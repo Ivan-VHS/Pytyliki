@@ -262,6 +262,29 @@ static void test_bus_capabilities_and_mmio_fences(void) {
         assert(pl_ll_register_write(&bus, &spec, UINT64_C(0x00123456)) == PL_LL_OK);
         assert(pl_ll_register_read(&bus, &spec, 0u, &register_value) == PL_LL_OK);
         assert(register_value == UINT64_C(0x00123456));
+
+        {
+            pl_ll_bus read_cap_bus;
+            pl_ll_bus write_cap_bus;
+
+            assert(pl_ll_bus_init(&read_cap_bus, &target, &map,
+                PL_LL_CAP_MMIO_READ, &backend, NULL, NULL) == PL_LL_OK);
+            assert(pl_ll_bus_init(&write_cap_bus, &target, &map,
+                PL_LL_CAP_MMIO_WRITE, &backend, NULL, NULL) == PL_LL_OK);
+
+            assert(pl_ll_register_read(&read_cap_bus, &spec, 0u,
+                &register_value) == PL_LL_OK);
+            assert(pl_ll_register_write(&read_cap_bus, &spec, 1u) ==
+                   PL_LL_CAPABILITY_DENIED);
+            assert(pl_ll_register_spec_validate(&read_cap_bus, &spec) ==
+                   PL_LL_CAPABILITY_DENIED);
+
+            assert(pl_ll_register_write(&write_cap_bus, &spec, 2u) == PL_LL_OK);
+            assert(pl_ll_register_read(&write_cap_bus, &spec, 0u,
+                &register_value) == PL_LL_CAPABILITY_DENIED);
+            assert(pl_ll_register_spec_validate(&write_cap_bus, &spec) ==
+                   PL_LL_CAPABILITY_DENIED);
+        }
         assert(pl_ll_register_write(&bus, &spec, UINT64_C(0x80123456)) ==
                PL_LL_PERMISSION_DENIED);
 
