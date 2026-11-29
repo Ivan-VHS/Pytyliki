@@ -154,6 +154,18 @@
         "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md",
         "contracts/pytyliki-low-level-rules.v1.json"
       ]
+    },
+    {
+      "id": "framework.catalog-capability-graph",
+      "status": "partial",
+      "summary": "A fixed-capacity C11 registry describes at most 43 framework boundaries, maturity states, evidence references and dependencies; the catalogue does not imply that every listed framework is implemented.",
+      "evidence": [
+        "src/framework_catalog.h",
+        "src/framework_catalog.c",
+        "src/framework_catalog_cli.c",
+        "tests/test_framework_catalog.c",
+        "docs/PYTYLIKI_43_FRAMEWORKS.md"
+      ]
     }
   ],
   "interfaces": [
