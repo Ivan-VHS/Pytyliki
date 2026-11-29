@@ -70,7 +70,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 - [Огляд можливостей](docs/FEATURES.md) · [Архітектура](docs/ARCHITECTURE.md)
 - [Статистика бенчмарків](docs/BENCHMARK_STATISTICS.md) · [Довідкова Embedded C-система](docs/EMBEDDED_C.md)
-- [Нативна перевірка QCS](docs/QCS_NATIVE.md) · [100 низькорівневих правил](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md) · [Індекс документації](docs/README.md)
+- [Нативна перевірка QCS](docs/QCS_NATIVE.md) · [Реєстр фреймворків машинної мови](docs/MACHINE_LANGUAGE_FRAMEWORKS.md) · [100 низькорівневих правил](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md) · [Індекс документації](docs/README.md)
 - [Процес релізу](docs/RELEASE.md) · [Формат звітів](docs/REPORT_ENVELOPE.md)
 - [Інтеграція з Reaper](docs/REAPER_INTEGRATION.md) · [Спільні стандарти екосистеми](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md)
 
