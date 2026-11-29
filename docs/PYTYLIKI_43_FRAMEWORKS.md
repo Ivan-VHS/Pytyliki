@@ -100,6 +100,20 @@ Peer capabilities remain peer-owned. No source tree is copied merely to make the
 
 Each implementation wave must be a focused, independently reviewable PR. The catalogue cap remains 43: a new framework must merge with an existing boundary or replace a retired entry rather than silently growing the registry.
 
+
+## Native workstation visual enhancements
+
+The visual layer is a cross-cutting part of the workstation, not a forty-fourth framework. Its job is to make dense processor and systems evidence understandable without turning the application into a decorative dashboard.
+
+- **Processor Atlas:** a readable topology view for logical processors, cache groups, ISA support and verified vector state. It is observational; it does not set affinity or scheduling policy.
+- **Benchmark Observatory:** compare runs side by side, show distributions and percentiles, and keep machine profile, workload bounds and run provenance visible beside every chart.
+- **Memory and Resource Lens:** show arena high-water marks, pool occupancy, allocation budgets and declared memory regions. Keep raw addresses hidden by default.
+- **Syntax Studio:** present dialect-aware source highlighting, exact diagnostic spans, source maps and a separate canonical-IR view. Inspection never executes the selected source.
+- **Hardware Lab:** distinguish simulated targets, fake backends and qualified physical adapters visually. A simulation must never look like a live hardware connection.
+- **Polished native ergonomics:** DPI-aware layouts, keyboard-first navigation, clear empty/error/loading states, accessible contrast, scalable typography, reduced-motion support and a consistent token system. Keep assets local and avoid cloud fonts or remote UI dependencies.
+
+The first visual pass should improve information hierarchy and navigation before adding animation. Motion is reserved for explaining state transitions; it must not obscure measurements or reduce responsiveness. Each surface needs screenshot/regression evidence at compact, standard and wide window sizes.
+
 ## Low-level and experimental boundaries
 
 "Low-level" means explicit types, memory layout, lifetimes, ownership, atomic ordering, target capabilities, MMIO/DMA contracts, interrupt context, calling conventions and bounded execution. It does not mean removing safety checks or pretending that unspecified hardware has universal semantics.
