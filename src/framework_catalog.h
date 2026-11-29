@@ -26,7 +26,7 @@ typedef struct {
     pl_framework_status status;
     const char *summary;
     const char *evidence;
-    const char *requires;
+    const char *dependencies;
 } pl_framework_descriptor;
 
 size_t pl_framework_catalog_count(void);
