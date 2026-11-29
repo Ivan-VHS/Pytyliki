@@ -347,7 +347,7 @@ int pl_framework_catalog_validate(void) {
             item->name == NULL || item->name[0] == '\0' ||
             item->domain == NULL || item->domain[0] == '\0' ||
             item->summary == NULL || item->evidence == NULL ||
-            item->requires == NULL ||
+            item->dependencies == NULL ||
             pl_framework_status_name(item->status)[0] == 'u') {
             return 0;
         }
@@ -387,7 +387,7 @@ int pl_framework_catalog_write_json(FILE *output) {
             fputs(", \"evidence\": ", output) == EOF ||
             !write_json_string(output, item->evidence) ||
             fputs(", \"requires\": ", output) == EOF ||
-            !write_json_string(output, item->requires) ||
+            !write_json_string(output, item->dependencies) ||
             fputs(index + 1u == pl_framework_catalog_count() ? " }\n" : " },\n",
                   output) == EOF) {
             return 0;
