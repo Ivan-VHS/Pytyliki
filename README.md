@@ -67,11 +67,11 @@ For GCC/Clang builds, AddressSanitizer and UndefinedBehaviorSanitizer can be ena
 
 Integrations do not grant hardware privileges or broaden the workstation's read-only discovery scope.
 
-- [GORN framework](docs/GORN_FRAMEWORK.md) — heterogeneous mathematical languages and implementation maturity.
 
 ## Documentation
 
 - [Feature overview](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md)
+- [GORN framework](docs/GORN_FRAMEWORK.md) — heterogeneous mathematical languages and implementation maturity.
 - [Benchmark statistics](docs/BENCHMARK_STATISTICS.md) · [Embedded C reference workbench](docs/EMBEDDED_C.md)
 - [QCS native inspection](docs/QCS_NATIVE.md) · [100 low-level rules](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md) · [Documentation index](docs/README.md)
 - [Release process](docs/RELEASE.md) · [Report envelope](docs/REPORT_ENVELOPE.md)

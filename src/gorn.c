@@ -203,6 +203,7 @@ int pl_gorn_parse(
     pl_gorn_ir staged;
     pl_gorn_error parser_error = {0};
     size_t i;
+    int validation_status;
 
     clear_error(error);
     if (registry == NULL || dialect_id == NULL || source == NULL || output == NULL ||
@@ -210,7 +211,8 @@ int pl_gorn_parse(
         registry->count > PL_GORN_REGISTRY_CAPACITY || output->count > PL_GORN_IR_CAPACITY)
         return set_error(error, PL_GORN_INVALID_ARGUMENT, 0u, 0u, 0u,
                          "a registered dialect, source and bounded output are required");
-    if (pl_gorn_ir_validate(registry, output, error) != PL_GORN_OK) return PL_GORN_INVALID_IR;
+    validation_status = pl_gorn_ir_validate(registry, output, error);
+    if (validation_status != PL_GORN_OK) return validation_status;
 
     dialect = pl_gorn_registry_find(registry, dialect_id);
     if (dialect == NULL)

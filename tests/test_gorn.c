@@ -30,6 +30,28 @@ static int sample_parser(
     return pl_gorn_ir_append(output, &node);
 }
 
+
+static int failing_parser(
+    const char *source,
+    size_t source_length,
+    const char *dialect_id,
+    pl_gorn_ir *output,
+    pl_gorn_error *error) {
+    pl_gorn_ir_node node;
+    (void)error;
+    if (source == NULL || source_length == 0u || dialect_id == NULL || output == NULL)
+        return PL_GORN_PARSE_FAILED;
+    memset(&node, 0, sizeof(node));
+    node.kind = PL_GORN_NODE_EXPRESSION;
+    (void)snprintf(node.dialect_id, sizeof(node.dialect_id), "%s", dialect_id);
+    (void)snprintf(node.name, sizeof(node.name), "%s", "staged-only");
+    (void)snprintf(node.expression, sizeof(node.expression), "%s", "temporary");
+    node.line = 1u;
+    node.column = 1u;
+    if (pl_gorn_ir_append(output, &node) != PL_GORN_OK) return PL_GORN_PARSE_FAILED;
+    return PL_GORN_PARSE_FAILED;
+}
+
 static pl_gorn_dialect custom_dialect(void) {
     pl_gorn_dialect dialect;
     memset(&dialect, 0, sizeof(dialect));
@@ -74,6 +96,21 @@ static void test_custom_parser_and_transactional_ir(void) {
     assert(strcmp(ir.nodes[0].dialect_id, "test.custom") == 0);
     assert(strcmp(ir.nodes[0].expression, "x + y") == 0);
     assert(pl_gorn_ir_validate(&registry, &ir, &error) == PL_GORN_OK);
+}
+
+
+static void test_failed_parser_does_not_commit_staged_nodes(void) {
+    pl_gorn_registry registry;
+    pl_gorn_dialect dialect = custom_dialect();
+    pl_gorn_ir ir;
+    pl_gorn_error error = {0};
+    assert(pl_gorn_registry_init(&registry) == PL_GORN_OK);
+    (void)snprintf(dialect.id, sizeof(dialect.id), "%s", "test.failing");
+    assert(pl_gorn_registry_register(&registry, &dialect, failing_parser) == PL_GORN_OK);
+    pl_gorn_ir_init(&ir);
+    assert(pl_gorn_parse(&registry, "test.failing", "a + b", 5u, &ir, &error)
+           == PL_GORN_PARSE_FAILED);
+    assert(ir.count == 0u);
 }
 
 static void test_profiles_without_parsers_are_not_executable(void) {
@@ -132,6 +169,7 @@ static void test_ir_capacity_and_source_span(void) {
 int main(void) {
     test_builtin_profiles();
     test_custom_parser_and_transactional_ir();
+    test_failed_parser_does_not_commit_staged_nodes();
     test_profiles_without_parsers_are_not_executable();
     test_invalid_ir_is_rejected();
     test_ir_capacity_and_source_span();

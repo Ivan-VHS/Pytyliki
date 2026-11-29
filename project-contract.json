@@ -265,7 +265,8 @@
     "MMIO reads/writes require device-region permissions and backend fences; a post-write fence failure means completion may be uncertain.",
     "Clock and power-state operations are bounded platform requests, not raw voltage or pin writes; physical target adapters need board-specific qualification.",
     "GORN built-in dialect entries are metadata profiles, not completed parsers or mathematical engines; only explicitly registered in-process parser callbacks are callable.",
-    "GORN parser adapters receive source text and bounded IR storage only; they do not receive hardware capabilities, process-launch privileges or network access."
+    "The GORN callback API passes source text, dialect identity, bounded IR storage and diagnostics; parser callbacks are trusted native code in the host process and are not sandboxed.",
+    "Do not register untrusted GORN parser callbacks; callback code runs with the privileges of the hosting process."
   ],
   "extension_points": [
     "Versioned public C ABI and caller-owned buffer interfaces.",

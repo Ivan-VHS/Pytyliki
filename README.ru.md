@@ -67,11 +67,11 @@ ctest --test-dir build -C Release --output-on-failure
 
 Интеграции не предоставляют аппаратных привилегий и не расширяют read-only-границы обнаружения оборудования.
 
-- [Фреймворк GORN](docs/GORN_FRAMEWORK.md) — неоднородные математические языки и границы реализации.
 
 ## Документация
 
 - [Обзор возможностей](docs/FEATURES.md) · [Архитектура](docs/ARCHITECTURE.md)
+- [Фреймворк GORN](docs/GORN_FRAMEWORK.md) — неоднородные математические языки и границы реализации.
 - [Статистика бенчмарков](docs/BENCHMARK_STATISTICS.md) · [Справочная Embedded C-среда](docs/EMBEDDED_C.md)
 - [Нативная проверка QCS](docs/QCS_NATIVE.md) · [100 низкоуровневых правил](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md) · [Индекс документации](docs/README.md)
 - [Процесс релиза](docs/RELEASE.md) · [Формат отчётов](docs/REPORT_ENVELOPE.md)

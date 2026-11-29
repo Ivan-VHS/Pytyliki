@@ -67,11 +67,11 @@ GCC/Clang 构建可通过 `-DPYTYLIKI_ENABLE_SANITIZERS=ON` 启用 AddressSaniti
 
 这些集成不会授予硬件权限，也不会扩大工作站只读硬件发现的范围。
 
-- [GORN 框架](docs/GORN_FRAMEWORK.md) — 异构数学语言及其实现成熟度边界。
 
 ## 文档
 
 - [功能概览](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md)
+- [GORN 框架](docs/GORN_FRAMEWORK.md) — 异构数学语言及其实现成熟度边界。
 - [基准统计](docs/BENCHMARK_STATISTICS.md) · [Embedded C 参考工作台](docs/EMBEDDED_C.md)
 - [QCS 原生检查](docs/QCS_NATIVE.md) · [100 条底层规则](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md) · [文档索引](docs/README.md)
 - [发布流程](docs/RELEASE.md) · [报告封装格式](docs/REPORT_ENVELOPE.md)

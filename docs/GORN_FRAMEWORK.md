@@ -37,13 +37,13 @@ The common layer is deliberately narrow:
 
 1. stable dialect identity and versioned metadata;
 2. source spans and diagnostics;
-3. a typed, bounded canonical IR;
+3. a bounded, source-aware canonical transport IR;
 4. explicit semantic-profile identity;
 5. explicit adapter registration;
 6. trust and maturity metadata;
 7. module boundaries and composition contracts.
 
-The canonical IR is an interoperability format, not a claim that all mathematical notions are equivalent or that one notation can express every domain naturally. IR nodes preserve the originating dialect identifier and source span. Domain-specific information may be carried by future typed IR extensions rather than erased during normalization.
+The canonical transport IR is an interoperability format, not a claim that all mathematical notions are equivalent or that one notation can express every domain naturally. IR nodes preserve the originating dialect identifier and source span. Domain-specific information may be carried by future typed IR extensions rather than erased during normalization.
 
 A dialect adapter translates its own syntax into canonical IR. Another adapter may render the same semantic object in a different notation. Cross-dialect transformations require explicit mappings and declared preconditions.
 
@@ -97,7 +97,7 @@ Will define domain-specific type systems, including dependent, graded, dimension
 
 ### GORN IR
 
-Carries typed nodes, dialect identity, source provenance and stable node kinds. Current C11 storage is caller-owned and fixed-capacity to keep memory use explicit.
+Carries node kinds, dialect identity, source provenance and bounded expression text. This baseline is a transport IR, not a complete typed mathematical IR. Current C11 storage is caller-owned and fixed-capacity to keep memory use explicit.
 
 ### GORN SEMANTICS
 
@@ -156,8 +156,9 @@ The current public interface is in src/gorn.h and implementation in src/gorn.c.
 - Parsing stages into a temporary IR; failed parsing does not append partial nodes to the caller's output.
 - IR nodes carry dialect IDs and one-based line/column positions.
 - All source spans are checked for size overflow.
-- No dynamic library auto-loading, network access, process execution or hardware access is part of GORN.
-- Parser callbacks are syntax adapters only; they do not receive hardware capabilities.
+- The GORN core itself performs no dynamic library loading, network access, process execution, filesystem access or hardware access.
+- Parser callbacks are trusted native code executed inside the host process; they are not sandboxed and must not be accepted from untrusted sources.
+- The callback API passes source text, dialect identity, bounded IR storage and diagnostics. It does not grant additional hardware capabilities.
 - No parser, symbolic engine, theorem prover or mathematical semantics is shipped by the initial catalogue.
 
 ## 9. CLI
