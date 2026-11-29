@@ -64,6 +64,7 @@ static const pl_workframe_kind kinds[] = {
     KIND("cross-frame", "кроссфрейм", "bridge"),
     KIND("frame-package-reuse", "фреймпакет", "package-reuse"),
     KIND("framework-layer", "фреймворк-слой", "layer"),
+    KIND("frame-link", "фреймолинк", "link"),
     KIND("frame-matrix", "фреймоматрица", "matrix"),
     KIND("framework-module", "фреймворк-модуль", "module"),
     KIND("work-system", "воркосистема", "system")
