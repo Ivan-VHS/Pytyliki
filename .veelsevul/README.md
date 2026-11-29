@@ -1,16 +1,15 @@
 # Veelsevul AppGuard v1
 
 
-## 🧸 Детский отдел
+## 🧸 Kids’ Corner
 
-**Что это?** Veelsevul — это набор защитных правил, которые помогают внимательно проверять проект и его программы.
+**What is this?** Veelsevul is a set of guardrails: rules that help people check a project and its software carefully.
 
-**Как начать?** Посмотри, что именно проверяет каждое правило и какой инструмент выполняет проверку. Не считай номер правила результатом проверки.
+**How do I use it?** Read what each rule checks and which tool performs the check. Follow the project’s normal review steps; do not treat a number as a result.
 
-**Важно помнить:** Числа 66 и 666 обозначают группы правил. Это не оценка безопасности и не доказательство того, что найдены вообще все проблемы.
+**Remember:** The numbers 66 and 666 label groups of checks. They are not a safety score and do not prove that every possible problem is caught.
 
-**Маленький словарик:** правило — напоминание о защите; проверка — небольшой осмотр; свидетельство — запись о том, что проверка действительно прошла.
-
+**Little dictionary:** rule = a safety reminder; check = a small inspection; evidence = what shows that a check really happened.
 
 > Component contract for **Pytyliki** · reviewed 2026-11-27 UTC · [Project README](../README.md)
 

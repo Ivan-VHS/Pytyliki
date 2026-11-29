@@ -3,14 +3,13 @@
 
 ## 🧸 Kids’ Corner
 
-**What is this?** 这是 Pytyliki 文档的地图，帮助你找到需要的页面，而不用打开每个文件。
+**What is this?** This page is a map of Pytyliki’s manuals. It helps you find the right page without opening every file.
 
-**How do I use it?** 选择一个主题，打开对应链接，再从上到下阅读。想先了解整个项目，请从主 README 开始。
+**How do I use it?** Pick the topic you need, open its link, and follow that page’s steps from top to bottom. Start with the project README for the big picture.
 
-**Remember:** 功能列表不代表所有计划中的功能都已完成。请查看每份文档标出的当前状态。
+**Remember:** A list of features is not a promise that every planned feature is already ready. Check the status written on the page.
 
-**Little dictionary:** 索引 = 目录；功能 = 程序能做的事；限制 = 程序不会做的事。
-
+**Little dictionary:** index = a table of contents; feature = something the program can do; limit = something it cannot do.
 
 > **Documentation review:** 2026-11-27 UTC · **CMake project:** 0.8.0 · **Core:** C11
 

@@ -1,16 +1,15 @@
 # Pytyliki — Processor Systems Workstation
 
 
-## 🧸 儿童小课堂
+## 🧸 Kids’ Corner
 
-**这是什么？** Pytyliki 是一个谨慎的小助手：它读取电脑的处理器和内存信息，再运行范围有限的小测试。
+**What is this?** Pytyliki is a careful helper for looking at a computer’s processor and memory, then running small, limited tests.
 
-**怎样开始？** 先看上面的 **Build and verify**。第一次构建时请让成年人或维护者帮忙，只使用文档列出的命令。
+**How do I use it?** Start with **Build and verify** above. Ask a grown-up or maintainer to help with the first build, then use only the commands listed there.
 
-**请记住：** 它负责观察和测量，不会更改 CPU 设置、安装驱动、刷写固件或重新配置设备。一次基准测试只是一次小测试，不代表所有电脑的表现。
+**Remember:** It looks and measures; it does not change CPU settings, install drivers, flash firmware, or reconfigure devices. One benchmark is one small race, not a promise about every computer.
 
-**小词典：** CPU = 电脑的计算器；RAM = 临时工作桌；只读 = 只看，不改。
-
+**Little dictionary:** CPU = the computer’s calculator; RAM = its work desk; read-only = look, do not change.
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 

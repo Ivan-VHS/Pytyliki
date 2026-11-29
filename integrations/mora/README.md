@@ -3,14 +3,13 @@
 
 ## 🧸 Kids’ Corner
 
-**What is this?** 这个文件描述 Pytyliki 与 Duck 桌面环境之间的一种可选连接方式。清单文件像一张说明卡，告诉桌面环境应用可能放在哪里。
+**What is this?** This file describes one optional way to connect Pytyliki with the Duck desktop. A manifest is like a little information card that tells the desktop where an app may live.
 
-**How do I use it?** 先阅读清单和状态说明，再查看 Duck 项目的对应规则。只有明确启用并完成实现后，连接才会真正生效。
+**How do I use it?** Read the manifest and its status first, then check the related Duck project rules. The connection only works after it is explicitly enabled and implemented.
 
-**Remember:** 这里写着“已说明，但尚未启用”。它不是安装器，也不会自动启动程序或改变电脑。
+**Remember:** The status says “specified, not activated”. This is not an installer and it will not start a program or change the computer by itself.
 
-**Little dictionary:** manifest = 应用说明卡；optional = 可以选择；not active = 还没有启用。
-
+**Little dictionary:** manifest = an app information card; optional = you may choose it; not active = it is not enabled yet.
 
 > Optional native launch registration · **Status:** specified, not activated · **Reviewed:** 2026-11-27 UTC
 
