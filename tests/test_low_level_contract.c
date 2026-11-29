@@ -86,6 +86,12 @@ static pl_ll_irq_result irq_handler(uint32_t vector, void *context) {
     return PL_LL_IRQ_HANDLED;
 }
 
+static pl_ll_irq_result invalid_irq_handler(uint32_t vector, void *context) {
+    (void)vector;
+    (void)context;
+    return (pl_ll_irq_result)99;
+}
+
 static void test_target_and_memory_map(void) {
     pl_ll_target target;
     pl_ll_memory_map map;
@@ -269,6 +275,19 @@ static void test_interrupt_contract(void) {
     assert(result == PL_LL_IRQ_HANDLED && called_vector == 7u);
     assert(pl_ll_irq_dispatch(&registry, PL_LL_CAP_IRQ_DISPATCH, 99u,
                               &result) == PL_LL_NOT_FOUND);
+
+    /* Corrupt entries must fail closed and leave the caller's output untouched. */
+    result = PL_LL_IRQ_DEFERRED;
+    registry.entries[0].flags |= UINT32_C(1) << 31;
+    assert(pl_ll_irq_dispatch(&registry, PL_LL_CAP_IRQ_DISPATCH, 7u,
+                              &result) == PL_LL_INVALID_STATE);
+    assert(result == PL_LL_IRQ_DEFERRED);
+
+    registry.entries[0].flags = PL_LL_IRQ_REQUIRED_FLAGS;
+    registry.entries[0].handler = invalid_irq_handler;
+    assert(pl_ll_irq_dispatch(&registry, PL_LL_CAP_IRQ_DISPATCH, 7u,
+                              &result) == PL_LL_INVALID_STATE);
+    assert(result == PL_LL_IRQ_DEFERRED);
 }
 
 int main(void) {
