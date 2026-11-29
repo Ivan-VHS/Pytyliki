@@ -157,7 +157,7 @@ static void audit_result(pl_ll_bus *bus, pl_ll_audit_operation operation,
         bus->audit(bus->audit_context, operation, address, width_bytes, result);
 }
 
-static pl_ll_status bus_check(pl_ll_bus *bus, uint64_t address,
+static pl_ll_status bus_check(const pl_ll_bus *bus, uint64_t address,
                               uint8_t width_bytes, int write,
                               const pl_ll_memory_region **out_region) {
     const pl_ll_memory_region *region;
@@ -311,12 +311,12 @@ pl_ll_status pl_ll_register_spec_validate(const pl_ll_bus *bus,
 
     required_flags = PL_LL_REGION_DEVICE;
     if (needs_read) {
-        status = bus_check((pl_ll_bus *)bus, spec->address,
+        status = bus_check(bus, spec->address,
                            spec->width_bytes, 0, &region);
         if (status != PL_LL_OK) return status;
     }
     if (needs_write) {
-        status = bus_check((pl_ll_bus *)bus, spec->address,
+        status = bus_check(bus, spec->address,
                            spec->width_bytes, 1, &write_region);
         if (status != PL_LL_OK) return status;
     }
