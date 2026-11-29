@@ -52,7 +52,6 @@ Useful first runs on Linux:
 ./build/pytyliki-metrics --demo
 ./build/pytyliki-godra examples/godra_nijenhuis.gdr
 ./build/pytyliki-godra --check-exchange model.gdx
-./build/pytyliki-godra examples/godra_nijenhuis.gdr
 ~~~
 
 On Windows, use the corresponding executable under the selected CMake configuration directory, for example `build/Release/pytyliki.exe`.
