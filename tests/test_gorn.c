@@ -144,6 +144,43 @@ static void test_invalid_ir_is_rejected(void) {
     assert(strstr(error.message, "unregistered") != NULL);
 }
 
+
+static int out_of_range_span_parser(
+    const char *source,
+    size_t source_length,
+    const char *dialect_id,
+    pl_gorn_ir *output,
+    pl_gorn_error *error) {
+    pl_gorn_ir_node node;
+    (void)source;
+    (void)source_length;
+    (void)error;
+    memset(&node, 0, sizeof(node));
+    node.kind = PL_GORN_NODE_EXPRESSION;
+    (void)snprintf(node.dialect_id, sizeof(node.dialect_id), "%s", dialect_id);
+    (void)snprintf(node.name, sizeof(node.name), "%s", "outside-source");
+    node.source_offset = 4u;
+    node.source_length = 2u;
+    node.line = 1u;
+    node.column = 1u;
+    return pl_gorn_ir_append(output, &node);
+}
+
+static void test_parser_source_span_must_fit_input(void) {
+    pl_gorn_registry registry;
+    pl_gorn_dialect dialect = custom_dialect();
+    pl_gorn_ir ir;
+    pl_gorn_error error = {0};
+    assert(pl_gorn_registry_init(&registry) == PL_GORN_OK);
+    (void)snprintf(dialect.id, sizeof(dialect.id), "%s", "test.bad-span");
+    assert(pl_gorn_registry_register(&registry, &dialect, out_of_range_span_parser) == PL_GORN_OK);
+    pl_gorn_ir_init(&ir);
+    assert(pl_gorn_parse(&registry, "test.bad-span", "abcde", 5u, &ir, &error)
+           == PL_GORN_INVALID_IR);
+    assert(ir.count == 0u);
+    assert(strstr(error.message, "outside its input") != NULL);
+}
+
 static void test_ir_capacity_and_source_span(void) {
     pl_gorn_ir ir;
     pl_gorn_ir_node node;
@@ -172,6 +209,7 @@ int main(void) {
     test_failed_parser_does_not_commit_staged_nodes();
     test_profiles_without_parsers_are_not_executable();
     test_invalid_ir_is_rejected();
+    test_parser_source_span_must_fit_input();
     test_ir_capacity_and_source_span();
     return 0;
 }

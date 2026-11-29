@@ -240,10 +240,16 @@ int pl_gorn_parse(
         return set_error(error, PL_GORN_INVALID_IR, 0u, 0u, 0u,
                          "parser returned an empty or invalid canonical IR");
     for (i = 0u; i < staged.count; ++i) {
-        if (strcmp(staged.nodes[i].dialect_id, dialect_id) != 0)
-            return set_error(error, PL_GORN_INVALID_IR, staged.nodes[i].source_offset,
-                             staged.nodes[i].line, staged.nodes[i].column,
+        const pl_gorn_ir_node *node = &staged.nodes[i];
+        if (strcmp(node->dialect_id, dialect_id) != 0)
+            return set_error(error, PL_GORN_INVALID_IR, node->source_offset,
+                             node->line, node->column,
                              "parser adapter emitted a node for another dialect");
+        if (node->source_offset > source_length ||
+            node->source_length > source_length - node->source_offset)
+            return set_error(error, PL_GORN_INVALID_IR, node->source_offset,
+                             node->line, node->column,
+                             "parser adapter emitted a source span outside its input");
     }
     if (staged.count > PL_GORN_IR_CAPACITY - output->count)
         return set_error(error, PL_GORN_CAPACITY_EXCEEDED, 0u, 0u, 0u,
