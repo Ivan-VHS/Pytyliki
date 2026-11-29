@@ -17,6 +17,7 @@ Start with a language-specific project README for scope, supported platforms, bu
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
 - [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.
+- [GodRa conformance](GODRA_CONFORMANCE.md) — the shared Reaper ↔ Pytyliki mathematical source language and portable GDX/1 exchange contract.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Reaper integration](REAPER_INTEGRATION.md)
 - [IRON CORE v1](IRON_CORE.md) — 100 hardware-engineering rules and evidence gates.
