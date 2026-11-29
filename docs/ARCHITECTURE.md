@@ -4,6 +4,7 @@
 |---|---|
 | CLI / Win32 GUI | arguments, interaction, reports |
 | C11 core | CPU probes, bounded tests, parser and metrics |
+| GORN C11 framework | heterogeneous mathematical dialect profiles, explicit parser adapters and canonical IR | bounded, local and separate from QCS; domain engines are phased work |
 | Safety layer | read-only defaults, checked arithmetic and safety boundaries |
 | TRACE | context-bound measurement records |
 | Tests | unit, regression and platform checks |

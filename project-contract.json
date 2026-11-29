@@ -4,7 +4,7 @@
     "id": "pytyliki",
     "name": "Pytyliki",
     "repository": "Ivan-VHS/Pytyliki",
-    "summary": "C11 processor-systems workstation with read-only discovery, bounded measurements, source diagnostics, numerical metrics, versioned native interoperability, and target-described low-level hardware contracts.",
+    "summary": "C11 processor-systems workstation with read-only discovery, bounded measurements, source diagnostics, numerical metrics, a heterogeneous mathematical-language framework (GORN), versioned native interoperability, and target-described low-level hardware contracts.",
     "documentation": "docs/UNIFIED_PROJECT_CONTRACT.md"
   },
   "implementation": {
@@ -154,6 +154,18 @@
         "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md",
         "contracts/pytyliki-low-level-rules.v1.json"
       ]
+    },
+    {
+      "id": "language.gorn-framework",
+      "status": "partial",
+      "summary": "GORN 0.1 provides a bounded C11 registry of heterogeneous mathematical-language profiles, opt-in in-process parser adapters, source-aware canonical IR and a CLI inventory; domain grammars, mathematical semantics, symbolic engines and proof kernel are not yet implemented.",
+      "evidence": [
+        "src/gorn.h",
+        "src/gorn.c",
+        "src/gorn_cli.c",
+        "tests/test_gorn.c",
+        "docs/GORN_FRAMEWORK.md"
+      ]
     }
   ],
   "interfaces": [
@@ -187,6 +199,17 @@
         "src/low_level_contract.h",
         "src/low_level_contract.c",
         "tests/test_low_level_contract.c"
+      ]
+    },
+    {
+      "id": "pytyliki.gorn.c-api.v0",
+      "format": "In-process C11 dialect registry, parser-adapter callback boundary and bounded canonical IR",
+      "direction": "provides",
+      "status": "partial",
+      "evidence": [
+        "src/gorn.h",
+        "src/gorn.c",
+        "tests/test_gorn.c"
       ]
     }
   ],
@@ -240,7 +263,9 @@
     "The system-array frontend validates one directive only; framing markers are metadata and never grant permissions or trigger hardware operations.",
     "The low-level hardware contract has no default physical backend; device access requires explicit capabilities, a declared region and trusted target callbacks.",
     "MMIO reads/writes require device-region permissions and backend fences; a post-write fence failure means completion may be uncertain.",
-    "Clock and power-state operations are bounded platform requests, not raw voltage or pin writes; physical target adapters need board-specific qualification."
+    "Clock and power-state operations are bounded platform requests, not raw voltage or pin writes; physical target adapters need board-specific qualification.",
+    "GORN built-in dialect entries are metadata profiles, not completed parsers or mathematical engines; only explicitly registered in-process parser callbacks are callable.",
+    "GORN parser adapters receive source text and bounded IR storage only; they do not receive hardware capabilities, process-launch privileges or network access."
   ],
   "extension_points": [
     "Versioned public C ABI and caller-owned buffer interfaces.",
@@ -250,6 +275,8 @@
     "Bounded saturating matrix self-product for repeated vertical architecture analysis.",
     "Versioned system-array syntax AST for future typed array declarations and Reaper hardware-dialect integration.",
     "Versioned target and memory-region descriptors plus capability-gated bus/IRQ adapter contracts for future x86-64, ARM, RISC-V and MCU backends.",
-    "Machine-readable mapping of 100 low-level principles to implemented, partial, target-specific, not-physical and planned engineering requirements."
+    "Machine-readable mapping of 100 low-level principles to implemented, partial, target-specific, not-physical and planned engineering requirements.",
+    "GORN heterogeneous mathematical-language registry with explicit grammar, notation, paradigm and semantic-profile identities.",
+    "GORN caller-owned canonical IR and explicitly registered C11 parser-adapter callbacks; domain engines and proof checking remain future phases."
   ]
 }

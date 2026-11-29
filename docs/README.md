@@ -16,6 +16,7 @@ Start with a language-specific project README for scope, supported platforms, bu
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
+- [GORN mathematical-language framework](GORN_FRAMEWORK.md) — heterogeneous grammars, dialect registry, parser-adapter boundary, canonical IR and maturity limits.
 - [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Reaper integration](REAPER_INTEGRATION.md)

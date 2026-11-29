@@ -24,6 +24,7 @@ Hardware discovery does not change CPU scheduling, affinity, voltage, frequency,
 - **Source inspection:** static diagnostics and QCS syntax validation; inspected source is not executed or rewritten.
 - **System-array syntax:** a bounded C11 frontend normalizes the documented framed aliases to `system(array)`; syntax-only, with no execution or hardware access.
 - **Numerical metrics:** C11 vector, distance, geometry and quadratic-form operations through a stable native API.
+- **GORN mathematical-language framework:** a heterogeneous catalogue of mathematical dialect profiles, an explicit C11 parser-adapter API and bounded canonical IR. Built-in grammar profiles are not yet complete mathematical parsers or proof engines.
 - **Memory utilities:** typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.
 - **Native interoperability:** versioned C ABI v1 with caller-owned buffers; consumers must explicitly select a trusted library.
 - **Embedded references:** MCU profiles, memory estimates, starter generation and simulated MMIO masks. These are reference tools, not physical memory mapping or firmware flashing.
@@ -65,6 +66,8 @@ For GCC/Clang builds, AddressSanitizer and UndefinedBehaviorSanitizer can be ena
 | OPlague | Optional metrics consumer | Explicit trusted-library selection; no implicit loading |
 
 Integrations do not grant hardware privileges or broaden the workstation's read-only discovery scope.
+
+- [GORN framework](docs/GORN_FRAMEWORK.md) — heterogeneous mathematical languages and implementation maturity.
 
 ## Documentation
 
