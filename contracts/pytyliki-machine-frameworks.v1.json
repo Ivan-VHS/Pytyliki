@@ -21,7 +21,10 @@
       "memory_bytes",
       "processing_time"
     ],
-    "overflow_behavior": "deterministic_error"
+    "overflow_behavior": "deterministic_error",
+    "manifest_validation": "strict_typed_schema",
+    "unqualified_name_collision": "error",
+    "dependency_cycles": "reject_by_default"
   },
   "canonical_invocation": {
     "form": "apply <selector>@<major> { <typed-parameters> }",
@@ -74,7 +77,39 @@
       "effects": [
         "declarative_analysis_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "target_id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "min_length": 1,
+              "max_length": 128
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.emb",
@@ -92,7 +127,74 @@
       "effects": [
         "declarative_analysis_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "word_width_bits",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "enum": [
+              8,
+              16,
+              32,
+              64
+            ]
+          },
+          {
+            "name": "address_width_bits",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "enum": [
+              16,
+              32,
+              64,
+              128
+            ]
+          },
+          {
+            "name": "endianness",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "enum": [
+              "little",
+              "big"
+            ]
+          },
+          {
+            "name": "memory_budget_bytes",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "minimum": 1
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.assyy"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.utila",
@@ -110,7 +212,50 @@
       "effects": [
         "declarative_analysis_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "operation_ids",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "string",
+              "min_items": 1
+            }
+          },
+          {
+            "name": "required_features",
+            "type": "array",
+            "required": false,
+            "default": [],
+            "constraints": {
+              "items": "string"
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.assyy"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.cons",
@@ -128,7 +273,39 @@
       "effects": [
         "static_validation_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "invariants",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "typed.constraint",
+              "min_items": 1
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.pons",
@@ -146,7 +323,50 @@
       "effects": [
         "declarative_planning_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "max_nodes",
+            "type": "integer",
+            "required": false,
+            "default": 4096,
+            "constraints": {
+              "minimum": 1
+            }
+          },
+          {
+            "name": "ordering",
+            "type": "string",
+            "required": false,
+            "default": "declaration",
+            "enum": [
+              "declaration",
+              "stable_id"
+            ]
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.cons"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.zhoiu",
@@ -164,7 +384,48 @@
       "effects": [
         "abstract_lowering_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "opcode_profile",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "min_length": 1,
+              "max_length": 128
+            }
+          },
+          {
+            "name": "preserve_source_spans",
+            "type": "boolean",
+            "required": false,
+            "default": true
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.pons",
+        "pytyliki.machine.core.utila"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.ulele",
@@ -182,7 +443,54 @@
       "effects": [
         "declarative_planning_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "mode",
+            "type": "string",
+            "required": false,
+            "default": "auto",
+            "enum": [
+              "auto",
+              "scalar",
+              "vector",
+              "batch"
+            ]
+          },
+          {
+            "name": "max_lanes",
+            "type": "integer",
+            "required": false,
+            "default": 1,
+            "constraints": {
+              "minimum": 1,
+              "maximum": "target.vector_lanes"
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.assyy",
+        "pytyliki.machine.core.emb"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.coneki",
@@ -200,7 +508,47 @@
       "effects": [
         "abstract_allocation_plan_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "register_class_profile",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "reserved_registers",
+            "type": "array",
+            "required": false,
+            "default": [],
+            "constraints": {
+              "items": "register_id"
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.zhoiu",
+        "pytyliki.machine.core.assyy"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.cocombur",
@@ -217,7 +565,49 @@
       "effects": [
         "declarative_composition_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "composition_mode",
+            "type": "string",
+            "required": false,
+            "default": "graph",
+            "enum": [
+              "serial",
+              "parallel",
+              "graph"
+            ]
+          },
+          {
+            "name": "conflict_policy",
+            "type": "string",
+            "required": false,
+            "default": "reject",
+            "enum": [
+              "reject"
+            ]
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.cocone",
@@ -234,7 +624,47 @@
       "effects": [
         "static_normalization_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "canonical_order",
+            "type": "string",
+            "required": false,
+            "default": "stable_id",
+            "enum": [
+              "stable_id",
+              "source_order"
+            ]
+          },
+          {
+            "name": "deduplicate_equivalent_nodes",
+            "type": "boolean",
+            "required": false,
+            "default": false
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.cocombur"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.cococici",
@@ -252,7 +682,52 @@
       "effects": [
         "declarative_mapping_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "abi_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "abi_major",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "minimum": 1
+            }
+          },
+          {
+            "name": "allow_optional_fields",
+            "type": "boolean",
+            "required": false,
+            "default": false
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.cocone"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.clone-eposh",
@@ -270,7 +745,41 @@
       "effects": [
         "immutable_data_snapshot_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "source_artifact_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "include_source_map",
+            "type": "boolean",
+            "required": false,
+            "default": true
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.clone-epoh",
@@ -288,7 +797,47 @@
       "effects": [
         "declarative_derivation_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "template_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "specialization_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "arguments",
+            "type": "object",
+            "required": true,
+            "default": null
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.identity-1",
@@ -305,7 +854,28 @@
       "effects": [
         "none"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.symbol-router-3a3a3b",
@@ -323,7 +893,41 @@
       "effects": [
         "syntax_routing_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "namespace",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "symbol_path",
+            "type": "string",
+            "required": true,
+            "default": null
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.paren-uben",
@@ -341,7 +945,62 @@
       "effects": [
         "declarative_memory_contract_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "region_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "capacity_bytes",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "minimum": 1
+            }
+          },
+          {
+            "name": "access",
+            "type": "string",
+            "required": false,
+            "default": "read_only",
+            "enum": [
+              "read_only",
+              "read_write"
+            ]
+          },
+          {
+            "name": "lifetime",
+            "type": "string",
+            "required": true,
+            "default": null
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.emb"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.kalesa",
@@ -359,7 +1018,54 @@
       "effects": [
         "static_state_validation_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "initial_state",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "enum": [
+              "boot",
+              "idle",
+              "active",
+              "degraded",
+              "halted"
+            ]
+          },
+          {
+            "name": "allowed_transitions",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "lifecycle.transition",
+              "min_items": 1
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.emb"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.kateeehan",
@@ -377,7 +1083,50 @@
       "effects": [
         "bounded_declarative_expansion_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "template_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "arguments",
+            "type": "object",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "max_expansion_nodes",
+            "type": "integer",
+            "required": false,
+            "default": 1024,
+            "constraints": {
+              "minimum": 1
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.ka",
@@ -395,7 +1144,47 @@
       "effects": [
         "abstract_primitive_description_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "primitive_ids",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "primitive.id",
+              "min_items": 1
+            }
+          },
+          {
+            "name": "target_profile_id",
+            "type": "string",
+            "required": false,
+            "default": null
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.assyy"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     },
     {
       "id": "pytyliki.machine.core.pa",
@@ -414,7 +1203,57 @@
       "effects": [
         "declarative_layout_only"
       ],
-      "status": "planned"
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "element_type",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "shape",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "positive_integer",
+              "min_items": 1
+            }
+          },
+          {
+            "name": "alignment_bytes",
+            "type": "integer",
+            "required": false,
+            "default": 1,
+            "constraints": {
+              "minimum": 1,
+              "power_of_two": true
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.emb"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
     }
   ]
 }
