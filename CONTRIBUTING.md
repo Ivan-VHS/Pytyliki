@@ -36,3 +36,7 @@ Explain the affected layer, compatibility impact, resource bounds, safety implic
 ## Security
 
 Do not include private hardware identifiers, secrets or personal machine data in fixtures. See [SECURITY.md](SECURITY.md) for the repository security policy.
+
+## Independent approval
+
+All non-trivial changes follow [the PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). An automated CI pass is not independent approval. Reviews count only when they attest the exact current head commit, disclose conflicts and identify the inspected evidence. High-assurance paths require two independent approvals and at least one passed independent verification.
