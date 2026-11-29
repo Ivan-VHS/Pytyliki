@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct {
@@ -14,6 +15,15 @@ typedef struct {
     int reject_clock;
     int reject_power;
 } fake_hardware;
+
+static void copy_name(char *destination, size_t capacity, const char *source) {
+    size_t length;
+
+    if (destination == NULL || source == NULL || capacity == 0u) abort();
+    length = strlen(source);
+    if (length >= capacity) abort();
+    memcpy(destination, source, length + 1u);
+}
 
 static unsigned char *select_region(fake_hardware *fake, uint64_t address,
                                     uint8_t width_bytes) {
@@ -31,7 +41,6 @@ static int fake_read(void *context, uint64_t address, uint8_t width_bytes,
     fake_hardware *fake = (fake_hardware *)context;
     unsigned char *bytes = select_region(fake, address, width_bytes);
     uint64_t value = 0u;
-    size_t dma_region_index = SIZE_MAX;
     unsigned index;
     if (bytes == NULL || out_value == NULL) return -1;
     for (index = 0u; index < width_bytes; ++index)
@@ -93,7 +102,7 @@ static void test_target_and_memory_map(void) {
     pl_ll_memory_region region;
     memset(&target, 0, sizeof(target));
     target.abi_version = PL_LL_ABI_VERSION;
-    strcpy(target.id, "test-x64");
+    copy_name(target.id, sizeof(target.id), "test-x64");
     target.address_bits = 32u;
     target.word_bits = 64u;
     target.byte_order = PL_LL_LITTLE_ENDIAN;
@@ -112,35 +121,35 @@ static void test_target_and_memory_map(void) {
     assert(pl_ll_memory_map_init(&map, 32u) == PL_LL_OK);
 
     memset(&region, 0, sizeof(region));
-    strcpy(region.name, "RAM");
+    copy_name(region.name, sizeof(region.name), "RAM");
     region.base = UINT64_C(0x1000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_CACHEABLE;
     region.access_alignment = 1u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
 
-    strcpy(region.name, "ROM");
+    copy_name(region.name, sizeof(region.name), "ROM");
     region.base = UINT64_C(0x2000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_EXECUTE;
     region.access_alignment = 1u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
 
-    strcpy(region.name, "MMIO");
+    copy_name(region.name, sizeof(region.name), "MMIO");
     region.base = UINT64_C(0x4000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_DEVICE;
     region.access_alignment = 4u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
 
-    strcpy(region.name, "DMA_RAM");
+    copy_name(region.name, sizeof(region.name), "DMA_RAM");
     region.base = UINT64_C(0x5000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_DMA;
     region.access_alignment = 16u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
 
-    strcpy(region.name, "DMA_DEVICE");
+    copy_name(region.name, sizeof(region.name), "DMA_DEVICE");
     region.base = UINT64_C(0x6000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE |
@@ -148,14 +157,14 @@ static void test_target_and_memory_map(void) {
     region.access_alignment = 16u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
 
-    strcpy(region.name, "OVERLAP");
+    copy_name(region.name, sizeof(region.name), "OVERLAP");
     region.base = UINT64_C(0x40F0);
     region.size = 64u;
     region.flags = PL_LL_REGION_READ;
     region.access_alignment = 1u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OVERLAP);
 
-    strcpy(region.name, "OUT_OF_RANGE");
+    copy_name(region.name, sizeof(region.name), "OUT_OF_RANGE");
     region.base = UINT64_C(0xFFFFFFF0);
     region.size = 64u;
     region.flags = PL_LL_REGION_READ;
@@ -165,7 +174,7 @@ static void test_target_and_memory_map(void) {
                                  PL_LL_REGION_READ) != NULL);
     assert(pl_ll_memory_map_find(&map, UINT64_C(0x1000), 257u,
                                  PL_LL_REGION_READ) == NULL);
-    strcpy(region.name, "W_X_REJECTED");
+    copy_name(region.name, sizeof(region.name), "W_X_REJECTED");
     region.base = UINT64_C(0x6000);
     region.size = 64u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_EXECUTE;
@@ -182,9 +191,10 @@ static void test_bus_capabilities_and_mmio_fences(void) {
     pl_ll_bus read_only_bus;
     fake_hardware fake;
     uint64_t value = 0u;
+    size_t dma_region_index = SIZE_MAX;
     memset(&target, 0, sizeof(target));
     target.abi_version = PL_LL_ABI_VERSION;
-    strcpy(target.id, "bus-test");
+    copy_name(target.id, sizeof(target.id), "bus-test");
     target.address_bits = 32u;
     target.word_bits = 32u;
     target.byte_order = PL_LL_LITTLE_ENDIAN;
@@ -196,18 +206,18 @@ static void test_bus_capabilities_and_mmio_fences(void) {
         PL_LL_POWER_MASK(PL_LL_POWER_THROTTLED);
     assert(pl_ll_memory_map_init(&map, 32u) == PL_LL_OK);
     memset(&region, 0, sizeof(region));
-    strcpy(region.name, "RAM");
+    copy_name(region.name, sizeof(region.name), "RAM");
     region.base = UINT64_C(0x1000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE;
     region.access_alignment = 1u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
-    strcpy(region.name, "ROM");
+    copy_name(region.name, sizeof(region.name), "ROM");
     region.base = UINT64_C(0x2000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_EXECUTE;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
-    strcpy(region.name, "MMIO");
+    copy_name(region.name, sizeof(region.name), "MMIO");
     region.base = UINT64_C(0x4000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_DEVICE;
