@@ -1,5 +1,17 @@
 # Pytyliki — Duck Desktop integration
 
+
+## 🧸 Kids’ Corner
+
+**What is this?** 这个文件描述 Pytyliki 与 Duck 桌面环境之间的一种可选连接方式。清单文件像一张说明卡，告诉桌面环境应用可能放在哪里。
+
+**How do I use it?** 先阅读清单和状态说明，再查看 Duck 项目的对应规则。只有明确启用并完成实现后，连接才会真正生效。
+
+**Remember:** 这里写着“已说明，但尚未启用”。它不是安装器，也不会自动启动程序或改变电脑。
+
+**Little dictionary:** manifest = 应用说明卡；optional = 可以选择；not active = 还没有启用。
+
+
 > Optional native launch registration · **Status:** specified, not activated · **Reviewed:** 2026-11-27 UTC
 
 [Pytyliki project README](../../README.md) · [Duck repository](https://github.com/Ivan-VHS/DAK)
