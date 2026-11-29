@@ -10,6 +10,7 @@
 | Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | simulation |
 | Low-level hardware contract | target descriptor, bounded memory map, capability-gated RAM/MMIO backend, IRQ registry | fake backend only; no physical backend shipped |
 | QCS | lexer, parser, AST | syntax-only |
+| Machine-language frameworks | Open-ended declarative registry contract; 20 versioned framework descriptors | planned; current frontend does not parse or execute framework invocations |
 | ABI | versioned C ABI v1 | explicit load |
 
 Catalogue: 66 language capabilities, 14 processor profiles, 33 systems-lab functions. Counts are inventory, not certification.
