@@ -9,16 +9,16 @@ static void test_catalog_and_lookup(void) {
     const pl_workframe_kind *catalog = pl_workframe_catalog(&count);
     assert(catalog != NULL);
     assert(count == PL_WORKFRAME_KIND_COUNT);
-    assert(strcmp(catalog[0].label, "фрейм") == 0);
+    assert(strcmp(catalog[0].label, u8"\u0444\u0440\u0435\u0439\u043c") == 0);
     assert(pl_workframe_find("workframe.frame.v1") == &catalog[0]);
-    assert(pl_workframe_find("воркфрейм-сетка") != NULL);
+    assert(pl_workframe_find(u8"\u0432\u043e\u0440\u043a\u0444\u0440\u0435\u0439\u043c-\u0441\u0435\u0442\u043a\u0430") != NULL);
     assert(pl_workframe_find("not-a-workframe") == NULL);
     assert(pl_workframe_find(NULL) == NULL);
 }
 
 static void test_autocreate_builds_bounded_minimum_graph(void) {
     const pl_workframe_spec specs[] = {
-        {"cpu.workers", "ворк", 2u, 8u, 2u, 7000u},
+        {"cpu.workers", u8"\u0432\u043e\u0440\u043a", 2u, 8u, 2u, 7000u},
         {"mesh.workers", "workframe.workframe-mesh.v1", 1u, 4u, 1u, 6500u}
     };
     pl_workframe_instance storage[16];
@@ -40,12 +40,12 @@ static void test_autocreate_rejects_bad_specs_without_partial_output(void) {
         {"bad.kind", "unknown-kind", 1u, 2u, 1u, 7000u}
     };
     const pl_workframe_spec duplicate[] = {
-        {"same.id", "ворк", 1u, 2u, 1u, 7000u},
-        {"same.id", "фрейм", 1u, 2u, 1u, 7000u}
+        {"same.id", u8"\u0432\u043e\u0440\u043a", 1u, 2u, 1u, 7000u},
+        {"same.id", u8"\u0444\u0440\u0435\u0439\u043c", 1u, 2u, 1u, 7000u}
     };
     const pl_workframe_spec too_many[] = {
-        {"first", "ворк", 2u, 4u, 2u, 7000u},
-        {"second", "фрейм", 2u, 4u, 2u, 7000u}
+        {"first", u8"\u0432\u043e\u0440\u043a", 2u, 4u, 2u, 7000u},
+        {"second", u8"\u0444\u0440\u0435\u0439\u043c", 2u, 4u, 2u, 7000u}
     };
     pl_workframe_instance storage[8];
     pl_workframe_plan plan = {storage, 0u, 8u};
@@ -82,8 +82,8 @@ static void test_scale_hysteresis_and_bounds(void) {
 
 static void test_autoscale_reconciles_graph_atomically(void) {
     const pl_workframe_spec specs[] = {
-        {"cpu.workers", "ворк", 1u, 5u, 2u, 7000u},
-        {"mesh.workers", "воркфрейм-сетка", 1u, 5u, 4u, 7000u}
+        {"cpu.workers", u8"\u0432\u043e\u0440\u043a", 1u, 5u, 2u, 7000u},
+        {"mesh.workers", u8"\u0432\u043e\u0440\u043a\u0444\u0440\u0435\u0439\u043c-\u0441\u0435\u0442\u043a\u0430", 1u, 5u, 4u, 7000u}
     };
     const unsigned loads[] = {9000u, 3000u};
     pl_workframe_instance storage[16];
@@ -104,7 +104,7 @@ static void test_autoscale_reconciles_graph_atomically(void) {
 
 static void test_autoscale_rejects_invalid_observations(void) {
     const pl_workframe_spec specs[] = {
-        {"cpu.workers", "ворк", 1u, 5u, 2u, 7000u}
+        {"cpu.workers", u8"\u0432\u043e\u0440\u043a", 1u, 5u, 2u, 7000u}
     };
     const unsigned bad_loads[] = {10001u};
     pl_workframe_instance storage[8];
