@@ -260,6 +260,117 @@ pl_ll_status pl_ll_bus_write(pl_ll_bus *bus, uint64_t address,
     return status;
 }
 
+pl_ll_status pl_ll_register_spec_validate(const pl_ll_bus *bus,
+                                           const pl_ll_register_spec *spec) {
+    uint64_t valid_mask;
+    uint32_t required_flags;
+    const pl_ll_memory_region *region = NULL;
+    const pl_ll_memory_region *write_region = NULL;
+    pl_ll_status status;
+    int needs_read;
+    int needs_write;
+
+    if (bus == NULL || spec == NULL || !width_valid(spec->width_bytes) ||
+        spec->reserved != 0u || !pl_ll_target_validate(bus->target) ||
+        bus->memory_map == NULL) {
+        return PL_LL_INVALID_ARGUMENT;
+    }
+
+    valid_mask = width_mask(spec->width_bytes);
+    if (((spec->writable_mask | spec->reserved_mask | spec->reset_value) &
+         ~valid_mask) != 0u ||
+        (spec->writable_mask & spec->reserved_mask) != 0u ||
+        (spec->reset_value & spec->reserved_mask) != 0u) {
+        return PL_LL_INVALID_ARGUMENT;
+    }
+
+    switch ((pl_ll_register_access)spec->access) {
+        case PL_LL_REGISTER_READ_WRITE:
+            needs_read = 1;
+            needs_write = 1;
+            break;
+        case PL_LL_REGISTER_READ_ONLY:
+            if (spec->writable_mask != 0u) return PL_LL_INVALID_ARGUMENT;
+            needs_read = 1;
+            needs_write = 0;
+            break;
+        case PL_LL_REGISTER_WRITE_ONLY:
+        case PL_LL_REGISTER_WRITE_ONE_TO_CLEAR:
+            if (spec->writable_mask == 0u) return PL_LL_INVALID_ARGUMENT;
+            needs_read = 0;
+            needs_write = 1;
+            break;
+        case PL_LL_REGISTER_READ_CLEAR:
+            if (spec->writable_mask != 0u) return PL_LL_INVALID_ARGUMENT;
+            needs_read = 1;
+            needs_write = 0;
+            break;
+        default:
+            return PL_LL_INVALID_ARGUMENT;
+    }
+
+    required_flags = PL_LL_REGION_DEVICE;
+    if (needs_read) {
+        status = bus_check((pl_ll_bus *)bus, spec->address,
+                           spec->width_bytes, 0, &region);
+        if (status != PL_LL_OK) return status;
+    }
+    if (needs_write) {
+        status = bus_check((pl_ll_bus *)bus, spec->address,
+                           spec->width_bytes, 1, &write_region);
+        if (status != PL_LL_OK) return status;
+    }
+
+    if (needs_read && (region->flags & required_flags) != required_flags)
+        return PL_LL_PERMISSION_DENIED;
+    if (needs_write && (write_region->flags & required_flags) != required_flags)
+        return PL_LL_PERMISSION_DENIED;
+    if (needs_read && needs_write && region != write_region)
+        return PL_LL_INVALID_STATE;
+
+    return PL_LL_OK;
+}
+
+pl_ll_status pl_ll_register_read(pl_ll_bus *bus,
+                                 const pl_ll_register_spec *spec,
+                                 uint32_t flags, uint64_t *out_value) {
+    pl_ll_status status;
+
+    if (out_value == NULL ||
+        (flags & ~PL_LL_REGISTER_ALLOW_SIDE_EFFECTS) != 0u)
+        return PL_LL_INVALID_ARGUMENT;
+
+    status = pl_ll_register_spec_validate(bus, spec);
+    if (status != PL_LL_OK) return status;
+
+    if (spec->access == PL_LL_REGISTER_WRITE_ONLY ||
+        spec->access == PL_LL_REGISTER_WRITE_ONE_TO_CLEAR)
+        return PL_LL_PERMISSION_DENIED;
+    if (spec->access == PL_LL_REGISTER_READ_CLEAR &&
+        (flags & PL_LL_REGISTER_ALLOW_SIDE_EFFECTS) == 0u)
+        return PL_LL_PERMISSION_DENIED;
+
+    return pl_ll_bus_read(bus, spec->address, spec->width_bytes, out_value);
+}
+
+pl_ll_status pl_ll_register_write(pl_ll_bus *bus,
+                                  const pl_ll_register_spec *spec,
+                                  uint64_t value) {
+    pl_ll_status status;
+
+    status = pl_ll_register_spec_validate(bus, spec);
+    if (status != PL_LL_OK) return status;
+
+    if (spec->access == PL_LL_REGISTER_READ_ONLY ||
+        spec->access == PL_LL_REGISTER_READ_CLEAR)
+        return PL_LL_PERMISSION_DENIED;
+    if ((value & ~spec->writable_mask) != 0u)
+        return PL_LL_PERMISSION_DENIED;
+
+    /* The caller supplies the complete write value; no read-modify-write occurs. */
+    return pl_ll_bus_write(bus, spec->address, spec->width_bytes, value);
+}
+
 pl_ll_status pl_ll_bus_request_clock(pl_ll_bus *bus, uint64_t frequency_hz) {
     pl_ll_status status = PL_LL_OK;
     if (bus == NULL || !pl_ll_target_validate(bus->target)) {
