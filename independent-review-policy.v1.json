@@ -15,10 +15,13 @@
       "src/interop",
       "contracts/",
       "security/",
-      ".github/workflows/"
+      ".github/workflows/",
+      ".github/scripts/"
     ],
     "exact_paths": [
-      "project-contract.json"
+      "project-contract.json",
+      "independent-review-policy.v1.json",
+      "schemas/independent-review-policy.v1.schema.json"
     ]
   }
 }
