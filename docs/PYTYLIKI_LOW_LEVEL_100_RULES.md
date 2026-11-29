@@ -23,6 +23,7 @@ The new `low_level_contract` module provides:
 - `pl_ll_target`: ABI version, target ID, address and word widths, byte order, bus width, cache line, CPU count, clock envelope and supported power states.
 - `pl_ll_memory_map`: fixed-capacity, non-overlapping regions with read/write/execute/device/DMA/cacheability flags and access alignment.
 - `pl_ll_bus`: explicit backend access with separate RAM and MMIO capabilities, width/range/permission checks, device fences and audit callbacks.
+- `pl_ll_dma_span_validate`: validates DMA direction, host-memory region, DMA capability, address-range and alignment requirements without pinning memory or submitting a transfer.
 - `pl_ll_bus_request_clock` and `pl_ll_bus_request_power_state`: capability-gated, target-bounded requests through trusted platform callbacks; no arbitrary voltage-write interface.
 - `pl_ll_irq_registry`: fixed-capacity vector registry whose handlers declare bounded, non-blocking and no-allocation constraints.
 
@@ -79,6 +80,7 @@ Existing code is evidence only for its actual behavior. It does not prove a phys
 | 25 | Cache is silicon memory | Cache line and cacheability are target metadata; maintenance operations need backends. | `partial` |
 | 26 | Registers hold state | Registers require typed width, reset, masks and side-effect policy. | `partial` |
 | 27 | Bus is nervous system | Bus access checks width, alignment, region and capability through trusted backend. | `implemented` |
+| 27a | DMA spans need ownership | DMA validation requires a declared host-memory DMA region, direction-specific read/write permissions, an explicit capability and alignment. Mapping, pinning, cache maintenance and transfer submission remain target-specific. | `partial` |
 | 28 | Interrupts are pain | Fixed IRQ dispatch requires bounded, non-blocking, no-allocation handler contracts. | `implemented` |
 | 29 | Clock is heartbeat | Clock is target metadata; jitter is measured with units and wrap bounds. | `partial` |
 | 30 | Energy is souls | Energy uses physical units, sensor provenance and uncertainty; no soul metric exists. | `not-physical` |

@@ -260,6 +260,60 @@ pl_ll_status pl_ll_bus_write(pl_ll_bus *bus, uint64_t address,
     return status;
 }
 
+pl_ll_status pl_ll_dma_span_validate(const pl_ll_bus *bus,
+                                     uint64_t address, uint64_t length,
+                                     pl_ll_dma_direction direction,
+                                     uint32_t alignment,
+                                     size_t *out_region_index) {
+    uint32_t required_flags = PL_LL_REGION_DMA;
+    uint64_t end;
+    const pl_ll_memory_region *region;
+    uint64_t address_limit;
+    size_t index;
+
+    if (bus == NULL || out_region_index == NULL ||
+        !pl_ll_target_validate(bus->target) || bus->memory_map == NULL ||
+        bus->memory_map->address_bits != bus->target->address_bits ||
+        bus->memory_map->count > PL_LL_MAX_REGIONS ||
+        !is_power_of_two_u32(alignment) || length == 0u ||
+        (direction != PL_LL_DMA_TO_DEVICE &&
+         direction != PL_LL_DMA_FROM_DEVICE &&
+         direction != PL_LL_DMA_BIDIRECTIONAL)) {
+        return PL_LL_INVALID_ARGUMENT;
+    }
+
+    if ((bus->capabilities & PL_LL_CAP_DMA_SUBMIT) == 0u)
+        return PL_LL_CAPABILITY_DENIED;
+
+    if ((address % alignment) != 0u || !range_end(address, length, &end))
+        return PL_LL_OUT_OF_RANGE;
+
+    if (bus->target->address_bits < 64u) {
+        address_limit = UINT64_C(1) << bus->target->address_bits;
+        if (end > address_limit) return PL_LL_OUT_OF_RANGE;
+    }
+
+    if (direction == PL_LL_DMA_TO_DEVICE ||
+        direction == PL_LL_DMA_BIDIRECTIONAL) {
+        required_flags |= PL_LL_REGION_READ;
+    }
+    if (direction == PL_LL_DMA_FROM_DEVICE ||
+        direction == PL_LL_DMA_BIDIRECTIONAL) {
+        required_flags |= PL_LL_REGION_WRITE;
+    }
+
+    region = pl_ll_memory_map_find(bus->memory_map, address, length,
+                                   required_flags);
+    if (region == NULL || (region->flags & PL_LL_REGION_DEVICE) != 0u)
+        return PL_LL_PERMISSION_DENIED;
+
+    index = (size_t)(region - bus->memory_map->regions);
+    if (index >= bus->memory_map->count) return PL_LL_INVALID_STATE;
+
+    *out_region_index = index;
+    return PL_LL_OK;
+}
+
 pl_ll_status pl_ll_bus_request_clock(pl_ll_bus *bus, uint64_t frequency_hz) {
     pl_ll_status status = PL_LL_OK;
     if (bus == NULL || !pl_ll_target_validate(bus->target)) {
