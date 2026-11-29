@@ -228,12 +228,12 @@ int pl_workframe_next_instances(size_t current,
 
     next = current;
     if ((uint64_t)observed_load_bps * 100u >=
-        (uint64_t)target_load_bps * 120u) {
+        (uint64_t)target_load_bps * PL_WORKFRAME_SCALE_OUT_PERCENT) {
         size_t available = maximum - current;
         size_t delta = max_step < available ? max_step : available;
         next = current + delta;
     } else if ((uint64_t)observed_load_bps * 100u <=
-               (uint64_t)target_load_bps * 60u) {
+               (uint64_t)target_load_bps * PL_WORKFRAME_SCALE_IN_PERCENT) {
         size_t available = current - minimum;
         size_t delta = max_step < available ? max_step : available;
         next = current - delta;
