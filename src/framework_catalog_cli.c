@@ -42,7 +42,7 @@ int main(int argc, char **argv) {
                item->id, item->name, item->domain,
                pl_framework_status_name(item->status));
         printf("summary: %s\nevidence: %s\nrequires: %s\n",
-               item->summary, item->evidence, item->requires);
+               item->summary, item->evidence, item->dependencies);
         return 0;
     }
 
