@@ -436,6 +436,7 @@ static void test_atomics_abi_sections_and_devices(void) {
     pl_nf_device_identity device;
     pl_nf_freestanding_profile freestanding;
     pl_nf_asm_contract asm_contract;
+    pl_nf_capability_set asm_capabilities;
 
     pl_nf_atomic_init(&atomic_value, 5u);
     assert(pl_nf_atomic_load(&atomic_value, PL_NF_ORDER_ACQUIRE, &value) ==
@@ -473,6 +474,12 @@ static void test_atomics_abi_sections_and_devices(void) {
     asm_contract.is_volatile = 1u;
     asm_contract.memory_clobber = 1u;
     assert(pl_nf_asm_contract_validate(&asm_contract, 64u) == PL_NF_OK);
+    memset(&asm_capabilities, 0, sizeof(asm_capabilities));
+    assert(pl_nf_asm_contract_authorize(&asm_contract, &asm_capabilities, 64u) ==
+           PL_NF_CAPABILITY_DENIED);
+    asm_capabilities.granted = PL_NF_CAP_INLINE_ASM;
+    assert(pl_nf_asm_contract_authorize(&asm_contract, &asm_capabilities, 64u) ==
+           PL_NF_OK);
     asm_contract.operands[1].kind = PL_NF_ASM_INOUT;
     assert(pl_nf_asm_contract_validate(&asm_contract, 64u) ==
            PL_NF_INVALID_ARGUMENT);
