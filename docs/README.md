@@ -25,6 +25,7 @@ Start with a language-specific project README for scope, supported platforms, bu
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
 - [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — bounded read-only audio metrics and companion-library contract.
+- [EBU R128 loudness analysis v1](AUDIO_LOUDNESS_V1.md) — bounded 48 kHz mono/stereo LUFS measurement and versioned report.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
