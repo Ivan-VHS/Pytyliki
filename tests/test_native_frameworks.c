@@ -258,12 +258,20 @@ static void test_layout_dma_and_retry(void) {
     dma.boundary = 256u;
     dma.direction = PL_NF_DMA_TO_DEVICE;
     assert(pl_nf_dma_buffer_validate(&dma, &map) == PL_NF_OK);
+    {
+        pl_ll_memory_map invalid_map = map;
+        invalid_map.regions[0].base = UINT64_C(0x4000);
+        assert(pl_nf_dma_buffer_validate(&dma, &invalid_map) == PL_NF_OVERLAP);
+    }
     dma.address.value = UINT64_C(0x10C0);
     dma.length = 128u;
     dma.capacity = 128u;
     assert(pl_nf_dma_buffer_validate(&dma, &map) == PL_NF_OUT_OF_RANGE);
 
     assert(pl_nf_retry_policy_validate(&retry) == PL_NF_OK);
+    retry.max_attempts = PL_NF_MAX_RETRY_ATTEMPTS + 1u;
+    assert(pl_nf_retry_policy_validate(&retry) == PL_NF_INVALID_ARGUMENT);
+    retry.max_attempts = 5u;
     assert(pl_nf_retry_delay(&retry, 0u, &delay) == PL_NF_OK && delay == 3u);
     assert(pl_nf_retry_delay(&retry, 3u, &delay) == PL_NF_OK && delay == 20u);
     assert(pl_nf_retry_delay(&retry, 5u, &delay) == PL_NF_OUT_OF_RANGE);
@@ -503,6 +511,16 @@ static void test_per_cpu_evidence_and_system_profile(void) {
     profile.feature_count = 1u;
     assert(pl_nf_system_profile_validate(&profile, &failure_mask) == PL_NF_OK);
     assert(failure_mask == 0u);
+    {
+        pl_nf_feature_observation duplicate_features[2] = {feature, feature};
+        profile.features = duplicate_features;
+        profile.feature_count = 2u;
+        assert(pl_nf_system_profile_validate(&profile, &failure_mask) ==
+               PL_NF_INVALID_STATE);
+        assert((failure_mask & PL_NF_SYSTEM_FAIL_FEATURES) != 0u);
+        profile.features = &feature;
+        profile.feature_count = 1u;
+    }
     profile.topology = NULL;
     assert(pl_nf_system_profile_validate(&profile, &failure_mask) ==
            PL_NF_INVALID_STATE);
