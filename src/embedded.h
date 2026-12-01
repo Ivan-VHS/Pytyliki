@@ -79,6 +79,10 @@ int pl_embedded_register_read(const pl_embedded_register_bank *bank,
                               const char *name, uint32_t *out_value);
 int pl_embedded_register_write(pl_embedded_register_bank *bank,
                                const char *name, uint32_t value);
+/* Update only writable bits selected by mask; -1 unknown, -2 read-only, -3 invalid mask/value. */
+int pl_embedded_register_update_bits(pl_embedded_register_bank *bank,
+                                     const char *name, uint32_t mask,
+                                     uint32_t value);
 
 int pl_embedded_template_write(const char *path);
 int pl_embedded_cli(int argc, char **argv);

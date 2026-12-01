@@ -135,6 +135,19 @@ int pl_embedded_register_write(pl_embedded_register_bank *bank,
     return 0;
 }
 
+int pl_embedded_register_update_bits(pl_embedded_register_bank *bank,
+                                     const char *name, uint32_t mask,
+                                     uint32_t value) {
+    pl_embedded_register *item = find_register(bank, name);
+    if (!item) return -1;
+    if (!item->writable) return -2;
+    if (mask == 0u || (mask & ~item->writable_mask) != 0u ||
+        (value & ~mask) != 0u) return -3;
+
+    item->value = (item->value & ~mask) | value;
+    return 0;
+}
+
 int pl_embedded_template_write(const char *path) {
     static const char template_text[] =
         "#include <stdint.h>\n"
