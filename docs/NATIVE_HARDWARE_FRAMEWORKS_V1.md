@@ -59,7 +59,7 @@ The existing low-level bus remains the only route used by the MMIO wrapper. It v
 
 ## Safety model
 
-All capabilities are opt-in. The framework's own capability catalogue starts with no grants. Register writes, privileged instructions, MMIO side effects, IRQ dispatch and exception dispatch use separate capability bits. Denials cannot be overridden by a simultaneous grant because an overlapping grant/deny set is rejected.
+All capabilities are opt-in. The framework's own capability catalogue starts with no grants. Register writes, privileged instructions, MMIO side effects, IRQ dispatch, exception dispatch, context capture/restore and inline-assembly translation use separate capability bits. Denials cannot be overridden by a simultaneous grant because an overlapping grant/deny set is rejected.
 
 Keep these invariants:
 
