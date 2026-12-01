@@ -99,9 +99,20 @@ static int fixed_string_valid(const char *value, size_t capacity,
 }
 
 static pl_nf_status map_low_level_status(pl_ll_status status) {
-    if ((unsigned)status <= (unsigned)PL_LL_INVALID_STATE)
-        return (pl_nf_status)status;
-    return PL_NF_BACKEND_ERROR;
+    switch (status) {
+        case PL_LL_OK: return PL_NF_OK;
+        case PL_LL_INVALID_ARGUMENT: return PL_NF_INVALID_ARGUMENT;
+        case PL_LL_OUT_OF_RANGE: return PL_NF_OUT_OF_RANGE;
+        case PL_LL_OVERLAP: return PL_NF_OVERLAP;
+        case PL_LL_PERMISSION_DENIED: return PL_NF_PERMISSION_DENIED;
+        case PL_LL_CAPABILITY_DENIED: return PL_NF_CAPABILITY_DENIED;
+        case PL_LL_UNSUPPORTED: return PL_NF_UNSUPPORTED;
+        case PL_LL_BACKEND_ERROR: return PL_NF_BACKEND_ERROR;
+        case PL_LL_CAPACITY_EXCEEDED: return PL_NF_CAPACITY_EXCEEDED;
+        case PL_LL_NOT_FOUND: return PL_NF_NOT_FOUND;
+        case PL_LL_INVALID_STATE: return PL_NF_INVALID_STATE;
+        default: return PL_NF_BACKEND_ERROR;
+    }
 }
 
 static pl_nf_status memory_map_validate(const pl_ll_memory_map *memory_map) {
