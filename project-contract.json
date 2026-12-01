@@ -66,11 +66,14 @@
       ]
     },
     {
-      "id": "audio.pcm16-dsp",
+      "id": "audio.offline-analysis-core",
       "status": "partial",
-      "summary": "PCM16 WAV and DSP processing are not present in the current source tree; this capability is incomplete and must not be advertised as shipped.",
+      "summary": "Provides a bounded, synchronous, read-only C11 analyzer for interleaved mono/stereo float buffers, reporting peak, RMS, crest, channel/DC, Mid/Side, correlation and descriptive band RMS. It is not a PCM16/WAV processor, LUFS meter, effect rack, synthesizer or real-time engine.",
       "evidence": [
-        "README.md"
+        "docs/AUDIO_DSP_CORE_V1.md",
+        "src/audio_dsp.h",
+        "src/audio_dsp.c",
+        "tests/test_audio_dsp.c"
       ]
     },
     {
@@ -153,6 +156,17 @@
         "tests/test_low_level_contract.c",
         "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md",
         "contracts/pytyliki-low-level-rules.v1.json"
+      ]
+    },
+    {
+      "id": "vhs.ecosystem-2035.profile",
+      "status": "partial",
+      "summary": "Maps Pytyliki's C11 processor, measurement, hardware, embedded and offline-DSP responsibilities to the ten VHS ecosystem domains with explicit privilege, ABI and maturity boundaries.",
+      "evidence": [
+        "docs/VHS_ECOSYSTEM_2035_PROFILE.md",
+        "docs/DIAGNOSTICS_C_ABI_V1.md",
+        "docs/AUDIO_DSP_CORE_V1.md",
+        "docs/TRACE_MEASUREMENT_PROVENANCE.md"
       ]
     }
   ],
