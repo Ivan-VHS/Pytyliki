@@ -4,7 +4,7 @@
 **Hardware profile:** `pytyliki.kremniy/v1`  
 **Implementation owner:** Pytyliki C11 core  
 **Baseline target:** `x86_64-sysv64-lp64`  
-**Status:** normative profile, native layout validator and bounded C11 frontend subset; complete language frontend and ELF object emitter remain compiler gates
+**Status:** normative profile, native layout validator, bounded C11 frontend subset and deterministic ELF64 probe writer; full language frontend and source-to-object backend remain compiler gates
 
 ## 1. Authority and boundary
 
@@ -171,6 +171,14 @@ The source frontend returns a separate stable KREMNIY status namespace:
 | `KREMNIY-0009` | Layout descriptor rejected; see the underlying `PYT-LAYOUT` code |
 | `KREMNIY-0010` | Declaration is outside the implemented frontend subset |
 
+The deterministic ELF64 probe writer has its own status namespace:
+
+| Code | Meaning |
+|---|---|
+| `KREMNIY-ELF64-0000` | Object bytes emitted successfully |
+| `KREMNIY-ELF64-0001` | Invalid output argument or I/O failure in the CLI |
+| `KREMNIY-ELF64-0002` | Caller-provided output buffer is too small |
+
 The CLI prints the underlying `PYT-LAYOUT` code for layout failures so that invalid offset/alignment fixtures can assert the precise native cause. The C API still returns `KREMNIY-0009` as its frontend status and exposes the native status separately in `kremniy_report_v1`.
 
 Machine status and field index are authoritative. Message text is explanatory and must not be parsed by callers.
@@ -179,9 +187,9 @@ Machine status and field index are authoritative. Message text is explanatory an
 
 `tests/test_layout_contract.c` exercises valid scalar/array/struct/packed/union/bitfield descriptors and invalid overlap, misalignment, out-of-bounds, overflow, ABI and bitfield cases. `tests/x86_64_abi_probe.c` contains compile-time size/alignment/offset assertions for the target profile.
 
-The `Pytyliki KREMNIY Conformance v1` workflow compiles the parser and native validator with strict diagnostics, runs the positive and negative .ptl source fixtures and native layout cases, compiles a freestanding x86-64 ABI probe and checks its ELF64 class/machine with `readelf` and `objdump`. CTest also runs the frontend and layout tests through the main CMake build.
+The `Pytyliki KREMNIY Conformance v1` workflow compiles the parser, native validator and ELF64 writer with strict diagnostics; runs positive/negative .ptl fixtures and native layout tests; emits two identical ET_REL probes and byte-compares them; checks `.text`, `.symtab`, `.strtab`, symbol metadata, relocation absence and disassembly with `readelf`/`objdump`; and checks the host toolchain's freestanding x86-64 ABI probe. CTest also runs the frontend, layout and writer tests through the main CMake build.
 
-The supported .ptl fixtures are executed by the frontend runner; invalid offset fixtures must return the corresponding stable `PYT-LAYOUT` status. A full language release still requires the remaining grammar productions, AST/source spans, region/IRQ/barrier semantics, transitive effect checks, a Reaper-to-Pytyliki contract adapter and a real ELF64 object writer with relocations, symbols, section-layout and repeatable-byte-hash goldens.
+The supported .ptl fixtures are executed by the frontend runner; invalid offset fixtures must return the corresponding stable `PYT-LAYOUT` status. The ELF64 writer currently emits a deterministic fixed x86-64 code probe as ET_REL with `.text`, `.symtab`, `.strtab` and `.shstrtab`; it does not consume .ptl or emit relocations. A full language release still requires the remaining grammar productions, AST/source spans, region/IRQ/barrier semantics, transitive effect checks, a Reaper-to-Pytyliki contract adapter and a source-integrated ELF64 backend with relocations, symbols, section-layout and repeatable-byte-hash goldens.
 
 ## 9. Compatibility and versioning
 
