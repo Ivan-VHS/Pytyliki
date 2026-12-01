@@ -13,6 +13,7 @@ typedef struct {
     uint64_t register_value;
     uint64_t instruction_value;
     uint32_t last_vector;
+    pl_nf_cpu_context context;
 } fake_target;
 
 static int fake_read(void *context, uint64_t address, uint8_t width,
@@ -90,6 +91,19 @@ static int fake_instruction(void *context, pl_nf_instruction instruction,
     fake->last_instruction = instruction;
     fake->instruction_value = operand0 ^ operand1;
     *out_value = fake->instruction_value;
+    return 0;
+}
+
+static int fake_capture_context(void *context, pl_nf_cpu_context *out_context) {
+    fake_target *fake = (fake_target *)context;
+    *out_context = fake->context;
+    return 0;
+}
+
+static int fake_restore_context(void *context,
+                               const pl_nf_cpu_context *cpu_context) {
+    fake_target *fake = (fake_target *)context;
+    fake->context = *cpu_context;
     return 0;
 }
 
@@ -302,9 +316,12 @@ static void test_result_and_cpu_backend(void) {
     backend.read_register = fake_register_read;
     backend.write_register = fake_register_write;
     backend.execute_instruction = fake_instruction;
+    backend.capture_context = fake_capture_context;
+    backend.restore_context = fake_restore_context;
     memset(&caps, 0, sizeof(caps));
     caps.granted = PL_NF_CAP_CPU_REGISTER_READ | PL_NF_CAP_CPU_REGISTER_WRITE |
-                   PL_NF_CAP_CPU_INTRINSIC | PL_NF_CAP_CPU_FENCE;
+                   PL_NF_CAP_CPU_INTRINSIC | PL_NF_CAP_CPU_FENCE |
+                   PL_NF_CAP_CONTEXT_SAVE | PL_NF_CAP_CONTEXT_RESTORE;
     assert(pl_nf_cpu_register_read(&backend, &caps, PL_NF_REGISTER_CR3,
                                    &value) == PL_NF_OK);
     assert(fake.last_register == PL_NF_REGISTER_CR3);
@@ -317,6 +334,17 @@ static void test_result_and_cpu_backend(void) {
     assert(pl_nf_instruction_execute(&backend, &caps, PL_NF_INSN_HLT,
                                      0u, 0u, &value) ==
            PL_NF_CAPABILITY_DENIED);
+    {
+        pl_nf_cpu_context captured;
+        memset(&fake.context, 0, sizeof(fake.context));
+        fake.context.version = PL_NF_ABI_VERSION;
+        fake.context.instruction_pointer = 0x1000u;
+        assert(pl_nf_cpu_context_capture(&backend, &caps, &captured) == PL_NF_OK);
+        assert(captured.instruction_pointer == 0x1000u);
+        captured.stack_pointer = 0x8000u;
+        assert(pl_nf_cpu_context_restore(&backend, &caps, &captured) == PL_NF_OK);
+        assert(fake.context.stack_pointer == 0x8000u);
+    }
 }
 
 static void test_mmio_traps_and_leases(void) {
@@ -407,6 +435,7 @@ static void test_atomics_abi_sections_and_devices(void) {
     pl_nf_section section;
     pl_nf_device_identity device;
     pl_nf_freestanding_profile freestanding;
+    pl_nf_asm_contract asm_contract;
 
     pl_nf_atomic_init(&atomic_value, 5u);
     assert(pl_nf_atomic_load(&atomic_value, PL_NF_ORDER_ACQUIRE, &value) ==
@@ -426,6 +455,27 @@ static void test_atomics_abi_sections_and_devices(void) {
     assert(pl_nf_abi_validate(&abi, &target) == PL_NF_OK);
     abi.stack_alignment = 3u;
     assert(pl_nf_abi_validate(&abi, &target) == PL_NF_INVALID_ARGUMENT);
+
+    memset(&asm_contract, 0, sizeof(asm_contract));
+    copy_text(asm_contract.architecture, sizeof(asm_contract.architecture), "x86_64");
+    copy_text(asm_contract.template_text, sizeof(asm_contract.template_text), "cpuid");
+    asm_contract.operand_count = 2u;
+    asm_contract.operands[0].index = 0u;
+    asm_contract.operands[0].width_bytes = 8u;
+    asm_contract.operands[0].kind = PL_NF_ASM_OUTPUT;
+    copy_text(asm_contract.operands[0].constraint,
+              sizeof(asm_contract.operands[0].constraint), "=a");
+    asm_contract.operands[1].index = 1u;
+    asm_contract.operands[1].width_bytes = 8u;
+    asm_contract.operands[1].kind = PL_NF_ASM_INPUT;
+    copy_text(asm_contract.operands[1].constraint,
+              sizeof(asm_contract.operands[1].constraint), "c");
+    asm_contract.is_volatile = 1u;
+    asm_contract.memory_clobber = 1u;
+    assert(pl_nf_asm_contract_validate(&asm_contract, 64u) == PL_NF_OK);
+    asm_contract.operands[1].kind = PL_NF_ASM_INOUT;
+    assert(pl_nf_asm_contract_validate(&asm_contract, 64u) ==
+           PL_NF_INVALID_ARGUMENT);
 
     memset(&section, 0, sizeof(section));
     copy_text(section.name, sizeof(section.name), ".boot");
