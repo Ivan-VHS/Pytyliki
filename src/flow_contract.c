@@ -255,7 +255,7 @@ int32_t pl_flow_contract_validate(const pl_flow_plan_v1 *plan,
                               "fold requires a stream, positive bound and one successor");
                     return PL_FLOW_INVALID_FOLD;
                 }
-                if (stage->max_iterations >= UINT64_MAX - step_cost) {
+                if (stage->max_iterations > UINT64_MAX - step_cost) {
                     set_error(error, PL_FLOW_BUDGET_EXCEEDED, index,
                               stage->source_offset,
                               "fold step cost overflows uint64");

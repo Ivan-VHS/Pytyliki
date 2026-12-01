@@ -284,7 +284,7 @@ static void test_fold_and_budgets(void) {
 
     set_linear_plan(&plan, stages);
     plan.max_steps = UINT64_MAX;
-    stages[1].max_iterations = UINT64_MAX - 1u;
+    stages[1].max_iterations = UINT64_MAX;
     assert(validate(&plan, &error) == PL_FLOW_BUDGET_EXCEEDED);
 }
 
