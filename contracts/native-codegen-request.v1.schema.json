@@ -204,6 +204,9 @@
             "contains": {
               "const": "emit.host-c17.pure"
             }
+          },
+          "input_ir": {
+            "const": "pytyliki.hardware-ir.v1"
           }
         }
       }
