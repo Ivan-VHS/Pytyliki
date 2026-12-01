@@ -146,7 +146,7 @@ static void test_types_ownership_and_edges(void) {
     pl_flow_error_v1 error;
 
     set_linear_plan(&plan, stages);
-    stages[1].input_type = PL_FLOW_TYPE_BYTES;
+    stages[2].input_type = PL_FLOW_TYPE_BYTES;
     assert(validate(&plan, &error) == PL_FLOW_TYPE_MISMATCH);
 
     set_linear_plan(&plan, stages);
@@ -158,7 +158,7 @@ static void test_types_ownership_and_edges(void) {
     assert(validate(&plan, &error) == PL_FLOW_INVALID_EDGE);
 
     set_linear_plan(&plan, stages);
-    stages[1].source_offset = 2u;
+    stages[2].source_offset = 6u;
     assert(validate(&plan, &error) == PL_FLOW_INVALID_STAGE);
 
     set_linear_plan(&plan, stages);
@@ -284,8 +284,8 @@ static void test_fold_and_budgets(void) {
 
     set_linear_plan(&plan, stages);
     plan.max_steps = UINT64_MAX;
-    stages[1].max_iterations = UINT64_MAX;
-    assert(validate(&plan, &error) == PL_FLOW_INVALID_FOLD);
+    stages[1].max_iterations = UINT64_MAX - 1u;
+    assert(validate(&plan, &error) == PL_FLOW_BUDGET_EXCEEDED);
 }
 
 static void test_stage_and_plan_flags(void) {
