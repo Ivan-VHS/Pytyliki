@@ -135,7 +135,7 @@ The layout API receives caller-owned descriptors and performs no allocation. The
 
 `no_alloc` is a static effect promise, not a hint. A code path declared `no_alloc` must not allocate directly or indirectly, including hidden allocator calls introduced by a runtime, standard library, logging or error path. The C11 layout validator itself uses bounded caller-owned memory only.
 
-An IRQ declaration must explicitly state `bounded no_block no_alloc`; the frontend parses these exact modifiers and checks vector bounds/uniqueness, while the native low-level C contract independently validates IRQ registration descriptors. Neither check performs transitive call-graph effect analysis or installs an interrupt handler. A source-level `no_alloc` declaration is not yet proof of whole-program no-allocation.
+An IRQ declaration must explicitly state `bounded no_block no_alloc`; the frontend parses these exact modifiers and checks vector range 32..255 and uniqueness, while the native low-level C contract independently validates IRQ registration descriptors. Neither check performs transitive call-graph effect analysis or installs an interrupt handler. A source-level `no_alloc` declaration is not yet proof of whole-program no-allocation.
 
 This repository change supplies executable source validation for memory-region descriptors, IRQ metadata, barrier orders and explicit type layouts. It does not map memory, access MMIO/ports, submit DMA, register an IRQ, execute a hardware fence or perform whole-program effect analysis.
 
@@ -173,7 +173,7 @@ The source frontend returns a separate stable KREMNIY status namespace:
 | `KREMNIY-0009` | Layout descriptor rejected; see the underlying `PYT-LAYOUT` code |
 | `KREMNIY-0010` | Declaration is outside the implemented frontend subset |
 | `KREMNIY-0011` | Invalid/overlapping address region, permission, alignment or range |
-| `KREMNIY-0012` | Invalid IRQ vector or duplicate IRQ vector |
+| `KREMNIY-0012` | Reserved/out-of-range IRQ vector or duplicate IRQ vector |
 | `KREMNIY-0013` | Unsupported memory-order declaration |
 
 The deterministic ELF64 probe writer has its own status namespace:
