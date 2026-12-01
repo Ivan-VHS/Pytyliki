@@ -23,7 +23,10 @@ typedef enum {
     KREMNIY_UNKNOWN_FIELD = 7,
     KREMNIY_STATIC_ASSERT_FAILED = 8,
     KREMNIY_LAYOUT_REJECTED = 9,
-    KREMNIY_UNSUPPORTED_DECLARATION = 10
+    KREMNIY_UNSUPPORTED_DECLARATION = 10,
+    KREMNIY_REGION_REJECTED = 11,
+    KREMNIY_IRQ_REJECTED = 12,
+    KREMNIY_BARRIER_REJECTED = 13
 } kremniy_status;
 
 typedef struct {
@@ -33,6 +36,9 @@ typedef struct {
     uint32_t column;
     uint32_t type_count;
     uint32_t contract_count;
+    uint32_t region_count;
+    uint32_t irq_count;
+    uint32_t barrier_count;
     uint32_t field_index;
     uint32_t layout_status;
     char message[128];
