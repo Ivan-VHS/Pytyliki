@@ -49,7 +49,7 @@ int main(void) {
 }
 ```
 
-The API returns explicit status values for invalid geometry, out-of-range access, misaligned erase, page crossing, protected regions, missing erase cycles and verification mismatch. The monotonically increasing revision changes when memory contents or protection policy changes.
+The API returns explicit status values for invalid geometry, out-of-range access, misaligned erase, page crossing, protected regions, missing erase cycles and verification mismatch. The revision counter changes when memory contents or protection policy changes.
 
 ## Build and tests
 
