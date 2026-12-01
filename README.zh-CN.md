@@ -2,6 +2,18 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
+## 实现状态与证据
+
+当前项目契约及与源代码相关的验证明确了以下边界：
+
+| 领域 | 状态 | 范围 |
+|---|---|---|
+| C11 处理器发现、受限基准测试、内存与数值基础组件、静态源码诊断、版本化 C ABI | `DONE` | 本地检查，以及通过调用方拥有的缓冲区进行原生互操作 |
+| 嵌入式参考工作台和 20 项底层硬件框架契约 | `PARTIAL` | 有界 C11 参考契约和 fake/test 后端；尚无物理 MMIO/DMA 后端、特权目标执行、固件烧录或 Pytyliki 源码编译器 |
+| 离线音频分析 | `PARTIAL` | 只读分析内存中的单声道/立体声 float 缓冲区；不是 WAV 处理器、效果器机架、合成器或实时引擎 |
+
+`DONE` 表示已有交付代码及相应验证。`PARTIAL` 表示仅交付了明确限定的部分。`STUB` 表示占位实现，`MISSING` 表示仓库中不存在，`DEPRECATED` 表示已被替代。仅有契约、目录条目或路线图不能证明功能已实现。详见[功能矩阵](docs/FEATURES.md)和[工程验证门槛](docs/ENGINEERING.md)。
+
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
 [![Windows desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
 [![README parity](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/readme-parity.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/readme-parity.yml)
