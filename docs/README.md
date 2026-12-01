@@ -25,6 +25,16 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Repository OS adapter v1](REPOSITORY_OS_ADAPTER_V1.md) — specified read-only repository scanning, APT-first verification, dependency graph, snapshots and mirror diagnostics.
 - [Repository OS evidence schema](../schemas/pytyliki.repository-os-evidence.v1.schema.json) — versioned observation envelope; schema presence is not implementation evidence.
 
+## ABI, target and KREMNIY conformance
+
+- [Pytyliki Spec v1.0](SPEC-PYTYLIKI-v1.0.md) — target, ABI, layout, address-domain and memory rules.
+- [KREMNIY v1](KREMNIY-v1.md) — hardware-first profile boundary and maturity.
+- [ABI layout schema](../spec/abi-layout.v1.schema.json) — machine-readable layout descriptor.
+- [x86_64 SYSV64 freestanding/no_alloc profile](../spec/targets/x86_64-sysv64-freestanding-noalloc.v1.json) — exact target metadata.
+- [ABI layout conformance manifest](../spec/conformance/abi-layout/manifest.v1.json) — 12 positive/negative cases and C-test traceability.
+- [RFC template](RFC_TEMPLATE.md) — ABI, target, hardware-domain and evidence requirements.
+- [Changelog](../CHANGELOG.md) — candidate and published release history.
+
 ## Core technical references
 
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
