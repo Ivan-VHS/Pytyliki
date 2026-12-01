@@ -27,8 +27,11 @@ static int valid_profile(const pytyliki_audio_genre_profile_v1 *profile)
         !isfinite(profile->crest_weight) || profile->crest_weight < 0.0 ||
         !isfinite(profile->stereo_weight) || profile->stereo_weight < 0.0) return 0;
 
-    if (profile->low_weight + profile->mid_weight + profile->high_weight +
-        profile->crest_weight + profile->stereo_weight <= 0.0) return 0;
+    {
+        const double total_weight = profile->low_weight + profile->mid_weight +
+            profile->high_weight + profile->crest_weight + profile->stereo_weight;
+        if (!isfinite(total_weight) || total_weight <= 0.0) return 0;
+    }
 
     return profile->require_stereo_correlation == 0 ||
            profile->require_stereo_correlation == 1;
@@ -61,6 +64,8 @@ static int valid_analysis(const pytyliki_audio_analysis_v1 *analysis)
            isfinite(analysis->crest_db) && analysis->crest_db >= 0.0 &&
            analysis->crest_db <= 120.0 &&
            isfinite(analysis->stereo_correlation) &&
+           analysis->stereo_correlation >= -1.0 &&
+           analysis->stereo_correlation <= 1.0 &&
            (analysis->stereo_correlation_valid == 0 ||
             analysis->stereo_correlation_valid == 1);
 }
