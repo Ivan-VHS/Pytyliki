@@ -167,7 +167,7 @@ static void test_types_ownership_and_edges(void) {
     assert(validate(&plan, &error) == PL_FLOW_INVALID_STAGE);
 
     set_linear_plan(&plan, stages);
-    stages[1].input_type = PL_FLOW_TYPE_BYTES;
+    stages[2].input_type = PL_FLOW_TYPE_BYTES;
     assert(pl_flow_contract_validate(&plan, NULL) == PL_FLOW_TYPE_MISMATCH);
 }
 
