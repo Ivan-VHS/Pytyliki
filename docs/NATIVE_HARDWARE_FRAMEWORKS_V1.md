@@ -19,7 +19,7 @@ The work builds on the existing \`low_level_contract\` and embedded lifecycle mo
 | 3 | **KLOP SU Unique** | Address spaces | Distinct physical, virtual, MMIO and port-I/O addresses; checked ranges and typed offsets prevent accidental address-space substitution. |
 | 4 | **KLO SOP Any** | Memory layout | Explicit aggregate size, alignment, field extents and packed-layout validation. |
 | 5 | **F SUPREME Some** | DMA descriptors | Validates physical DMA buffer span, capacity, direction, alignment, boundary and mapped RAM permissions. It does not allocate, map, submit or synchronize DMA. |
-| 6 | **RETRY SUPRA Another** | Retry policy | Deterministic bounded retry counts and capped delay schedules; the caller owns waiting, cancellation and deadlines. |
+| 6 | **RETRY SUPRA Another** | Retry policy | Deterministic retry counts (hard limit: 64) and capped delay schedules; the caller owns waiting, cancellation and deadlines. |
 | 7 | **RETURN GOD Certain** | Operation result | Versioned request/result envelope with status, request identity, requested/completed counts and explicit partial-result policy. |
 | 8 | **OBSESSION BOG Specific** | CPU registers | Capability-gated CR0/CR2/CR3/CR4 and general execution-register access through a supplied target backend. |
 | 9 | **PLAGUE LEVEL Individual** | MMIO | Typed device-register width, masks, permissions and side-effect declarations over the existing fenced bus abstraction. |
@@ -41,7 +41,7 @@ Public API: \`src/native_frameworks.h\`
 Implementation: \`src/native_frameworks.c\`  
 Tests: \`tests/test_native_frameworks.c\`
 
-The module uses fixed-capacity caller-owned structures. It does not allocate from the heap. Range arithmetic is checked before indexing or accepting spans. Resource ownership is explicit and generation-checked. Unsupported values and states fail closed.
+The module uses fixed-capacity caller-owned structures. Retry policies are capped at 64 attempts; topology, layouts, traps, leases and feature observations have explicit fixed limits. It does not allocate from the heap. Range arithmetic is checked before indexing or accepting spans. Resource ownership is explicit and generation-checked. Unsupported values and states fail closed.
 
 The existing low-level bus remains the only route used by the MMIO wrapper. It validates the target and memory map, checks access width/alignment/permissions/capabilities, calls a supplied backend and applies device fences. The framework does not provide a default physical backend.
 
