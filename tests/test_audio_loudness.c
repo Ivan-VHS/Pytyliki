@@ -1,6 +1,16 @@
 #include "audio_dsp.h"
 
 #include <math.h>
+#include <stddef.h>
+
+_Static_assert(sizeof(pytyliki_audio_loudness_v1) == PYTYLIKI_AUDIO_LOUDNESS_V1_SIZE,
+               "audio loudness v1 ABI size changed");
+_Static_assert(offsetof(pytyliki_audio_loudness_v1, frames) == 16u,
+               "audio loudness v1 frames offset changed");
+_Static_assert(offsetof(pytyliki_audio_loudness_v1, momentary_lufs) == 24u,
+               "audio loudness v1 momentary offset changed");
+_Static_assert(offsetof(pytyliki_audio_loudness_v1, integrated_blocks_total) == 48u,
+               "audio loudness v1 block-count offset changed");
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
