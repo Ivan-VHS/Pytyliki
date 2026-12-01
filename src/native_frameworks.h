@@ -17,6 +17,7 @@ extern "C" {
 #define PL_NF_MAX_TRAPS 128u
 #define PL_NF_MAX_LEASES 128u
 #define PL_NF_MAX_FEATURES 128u
+#define PL_NF_MAX_RETRY_ATTEMPTS 64u
 #define PL_NF_MAX_NAME 40u
 #define PL_NF_MAX_EVIDENCE_REF 64u
 #define PL_NF_PER_CPU_COUNTERS 8u
