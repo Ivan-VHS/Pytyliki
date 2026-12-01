@@ -584,6 +584,15 @@ pl_nf_status pl_nf_asm_contract_validate(const pl_nf_asm_contract *contract,
     return PL_NF_OK;
 }
 
+pl_nf_status pl_nf_asm_contract_authorize(
+    const pl_nf_asm_contract *contract,
+    const pl_nf_capability_set *capabilities,
+    uint8_t target_word_bits) {
+    pl_nf_status status = pl_nf_asm_contract_validate(contract, target_word_bits);
+    if (status != PL_NF_OK) return status;
+    return pl_nf_capability_check(capabilities, PL_NF_CAP_INLINE_ASM);
+}
+
 /* PLAGUE LEVEL Individual */
 
 pl_nf_status pl_nf_mmio_register_validate(const pl_nf_mmio_register *reg,
