@@ -51,6 +51,8 @@ There is no implicit cast between domains. A conversion must name the source dom
 
 The native low-level contract already models non-overlapping memory regions, permissions, access alignment, MMIO capabilities, fences, IRQ registrations and bounded registries. Those APIs validate descriptors; their backend callbacks remain the trusted boundary.
 
+The implemented frontend enforces the following hard limits: 65,536 source bytes per translation unit; 31 bytes per identifier; 16 declared types; 64 fields per aggregate; 32 memory regions; 32 IRQ declarations; and 16 barrier declarations. Integer literals and address/size arithmetic are bounded to unsigned 64-bit values with overflow rejection. Port-I/O regions are restricted to the 16-bit x86 port address space and access widths no larger than 32 bits.
+
 ## 4. .ptl declarative grammar
 
 The following EBNF freezes the intended v1 source surface. The repository now contains a bounded C11 lexer/parser for the tested subset: module and x86_64 target declarations; scalar and fixed-size array aliases; struct/union definitions; packed and explicit aggregate alignment; explicit field offsets and bit ranges; `sizeof`, `alignof`, `offsetof` and `static_assert` contracts; typed memory-region declarations for phys/virt/mmio/port/dma; bounded IRQ declaration metadata; and memory-order barrier declarations. The frontend validates ranges, alignment, permissions, overlap, vector uniqueness and memory-order names. It does not execute those declarations, resolve modules/imports, parse general expressions or produce a full AST/SourceMap.
