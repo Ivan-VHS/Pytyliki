@@ -418,6 +418,26 @@ pl_nf_status pl_nf_abi_validate(const pl_nf_abi *abi,
 
 /* TU CONN Atypical — instruction dispatch is target/backend supplied, never inline magic. */
 
+/* Linker section contracts are validated as metadata, not applied to a binary. */
+#define PL_NF_MAX_SECTION_NAME 24u
+enum {
+    PL_NF_SECTION_READ = UINT32_C(1) << 0,
+    PL_NF_SECTION_WRITE = UINT32_C(1) << 1,
+    PL_NF_SECTION_EXECUTE = UINT32_C(1) << 2,
+    PL_NF_SECTION_ALLOC = UINT32_C(1) << 3,
+    PL_NF_SECTION_NOBITS = UINT32_C(1) << 4
+};
+
+typedef struct {
+    char name[PL_NF_MAX_SECTION_NAME];
+    pl_nf_address address;
+    uint64_t size;
+    uint32_t alignment;
+    uint32_t flags;
+} pl_nf_section;
+
+pl_nf_status pl_nf_section_validate(const pl_nf_section *section);
+
 /* VA CONNECTIVE Distinct — bus identity, not driver enumeration. */
 typedef enum {
     PL_NF_DEVICE_PCI = 1,
