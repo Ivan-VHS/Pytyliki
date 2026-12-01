@@ -8,7 +8,7 @@
 #define CHECK(expression) do { \
     if (!(expression)) { \
         fprintf(stderr, "CHECK failed at line %d: %s", __LINE__, #expression); \
-        fputc('\\n', stderr); \
+        fputc('\n', stderr); \
         exit(EXIT_FAILURE); \
     } \
 } while (0)
