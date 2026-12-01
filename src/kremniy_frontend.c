@@ -695,7 +695,7 @@ static int parse_region(parser *state) {
             value.base < previous->end &&
             previous->base < value.end)
             return parser_fail(state, KREMNIY_REGION_REJECTED,
-                               "regions in the same address domain overlap");
+                               "regions in the same address namespace overlap");
     }
     (void)snprintf(value.name, sizeof(value.name), "%s", name);
     state->regions[state->region_count] = value;
