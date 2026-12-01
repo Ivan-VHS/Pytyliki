@@ -27,3 +27,7 @@ See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
 - Treat JSON schemas/data, Markdown and declarative build/workflow configuration as data/configuration, not as permission to embed third-language programs.
 - Preserve ABI, numeric precision, ordering, threading, ownership and serialized formats. Inspect callers and tests before changing a public boundary.
 - Keep hardware operations bounded and capability-gated. Read-only is the default; write/erase/protection operations require a separate explicit capability and recovery plan.
+
+## Architectural naming
+
+Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
