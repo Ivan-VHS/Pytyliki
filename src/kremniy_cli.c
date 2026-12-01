@@ -50,7 +50,8 @@ int main(int argc, char **argv) {
         }
         return 1;
     }
-    (void)printf("KREMNIY_FRONTEND:PASS types=%u contracts=%u\n",
-                 report.type_count, report.contract_count);
+    (void)printf("KREMNIY_FRONTEND:PASS types=%u contracts=%u regions=%u irqs=%u barriers=%u\n",
+                 report.type_count, report.contract_count, report.region_count,
+                 report.irq_count, report.barrier_count);
     return 0;
 }
