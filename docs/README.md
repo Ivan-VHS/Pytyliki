@@ -59,3 +59,5 @@ Describe behavior from source, build configuration, schemas, tests and CI eviden
 ## Repository structure
 
 - [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — maps the shared standard to the C11/CMake source, ABI, fixtures and CTest layout.
+
+- [Five development directions — Pytyliki adaptation](FIVE_DIRECTIONS_ADAPTED.md) — processor workstation, read-only device evidence, native ABI, platform diagnostics and audio-analysis boundaries.
