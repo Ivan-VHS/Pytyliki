@@ -19,7 +19,68 @@ int main(void) {
     pytyliki_metric_query_v1 metric_query;
     pytyliki_metric_operation_v1 metric_results[2];
     pytyliki_metric_search_result_v1 metric_result;
+    pl_flow_stage_v1 flow_stages[3];
+    pl_flow_plan_v1 flow_plan;
+    pl_flow_error_v1 flow_error;
     assert(pytyliki_abi_version()==PYTYLIKI_ABI_VERSION);
+
+    memset(&flow_plan, 0, sizeof(flow_plan));
+    memset(flow_stages, 0, sizeof(flow_stages));
+    flow_stages[0] = (pl_flow_stage_v1){
+        .struct_size = (uint32_t)sizeof(pl_flow_stage_v1),
+        .abi_version = PL_FLOW_CONTRACT_ABI_VERSION,
+        .stage_id = 0u,
+        .kind = PL_FLOW_STAGE_SOURCE,
+        .input_type = PL_FLOW_TYPE_NONE,
+        .output_type = PL_FLOW_TYPE_STREAM,
+        .input_ownership = PL_FLOW_OWNERSHIP_NONE,
+        .output_ownership = PL_FLOW_OWNERSHIP_HELD,
+        .next_stage = 1u,
+        .alternate_stage = PL_FLOW_CONTRACT_NO_STAGE,
+        .source_offset = 0u,
+        .source_length = 4u
+    };
+    flow_stages[1] = (pl_flow_stage_v1){
+        .struct_size = (uint32_t)sizeof(pl_flow_stage_v1),
+        .abi_version = PL_FLOW_CONTRACT_ABI_VERSION,
+        .stage_id = 1u,
+        .kind = PL_FLOW_STAGE_FOLD,
+        .input_type = PL_FLOW_TYPE_STREAM,
+        .output_type = PL_FLOW_TYPE_I64,
+        .input_ownership = PL_FLOW_OWNERSHIP_HELD,
+        .output_ownership = PL_FLOW_OWNERSHIP_STONE,
+        .next_stage = 2u,
+        .alternate_stage = PL_FLOW_CONTRACT_NO_STAGE,
+        .max_iterations = 4u,
+        .source_offset = 5u,
+        .source_length = 4u
+    };
+    flow_stages[2] = (pl_flow_stage_v1){
+        .struct_size = (uint32_t)sizeof(pl_flow_stage_v1),
+        .abi_version = PL_FLOW_CONTRACT_ABI_VERSION,
+        .stage_id = 2u,
+        .kind = PL_FLOW_STAGE_SINK,
+        .input_type = PL_FLOW_TYPE_I64,
+        .output_type = PL_FLOW_TYPE_NONE,
+        .input_ownership = PL_FLOW_OWNERSHIP_STONE,
+        .output_ownership = PL_FLOW_OWNERSHIP_NONE,
+        .next_stage = PL_FLOW_CONTRACT_NO_STAGE,
+        .alternate_stage = PL_FLOW_CONTRACT_NO_STAGE,
+        .source_offset = 10u,
+        .source_length = 4u
+    };
+    flow_plan.struct_size = (uint32_t)sizeof(flow_plan);
+    flow_plan.abi_version = PL_FLOW_CONTRACT_ABI_VERSION;
+    flow_plan.stage_count = 3u;
+    flow_plan.entry_stage = 0u;
+    flow_plan.flags = PL_FLOW_PLAN_DETERMINISTIC;
+    flow_plan.max_steps = 8u;
+    flow_plan.stages = flow_stages;
+    assert(pytyliki_v1_flow_error_init((uint32_t)sizeof(flow_error), &flow_error) == PYTYLIKI_ABI_OK);
+    assert(pytyliki_v1_flow_contract_validate(&flow_plan, &flow_error) == PL_FLOW_OK);
+    flow_plan.abi_version++;
+    assert(pytyliki_v1_flow_contract_validate(&flow_plan, &flow_error) == PL_FLOW_UNSUPPORTED_ABI);
+    assert(pytyliki_v1_flow_error_init(1u, &flow_error) == PYTYLIKI_ABI_INVALID_ARGUMENT);
     assert(pytyliki_v1_norm_f64(a,2u,&value)==0&&fabs(value-5.0)<1e-12);
     assert(pytyliki_v1_dot_f64(a,y,2u,&value)==0&&fabs(value-4.0)<1e-12);
     assert(pytyliki_v1_distance_f64(a,b,2u,&value)==0&&fabs(value-5.0)<1e-12);

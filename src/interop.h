@@ -2,6 +2,7 @@
 #define PYTYLIKI_INTEROP_H
 #include <stddef.h>
 #include <stdint.h>
+#include "flow_contract.h"
 #if defined(_WIN32)
 #  if defined(PYTYLIKI_FFI_BUILD)
 #    define PYTYLIKI_FFI_API __declspec(dllexport)
@@ -210,6 +211,10 @@ typedef struct {
  * Implementations never retain caller pointers or allocate caller-owned data. */
 PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_abi_version(void);
 PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_diagnostics_abi_version(void);
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_flow_error_init(
+    uint32_t out_size, pl_flow_error_v1 *out);
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_flow_contract_validate(
+    const pl_flow_plan_v1 *plan, pl_flow_error_v1 *error);
 PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_init(
     uint32_t out_size, pytyliki_diagnostic_v1 *out);
 PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
