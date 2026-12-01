@@ -616,6 +616,13 @@ static int parse_region_permission(parser *state, region_permission *out) {
     return 1;
 }
 
+static int shares_address_namespace(address_domain left,
+                                      address_domain right) {
+    if (left == right) return 1;
+    return (left == ADDRESS_PHYS || left == ADDRESS_MMIO) &&
+           (right == ADDRESS_PHYS || right == ADDRESS_MMIO);
+}
+
 static int permission_matches_domain(address_domain domain,
                                      region_permission permission) {
     if (domain == ADDRESS_PHYS || domain == ADDRESS_VIRT)
@@ -684,7 +691,7 @@ static int parse_region(parser *state) {
         if (strcmp(previous->name, name) == 0)
             return parser_fail(state, KREMNIY_DUPLICATE_NAME,
                                "duplicate region name");
-        if (previous->domain == value.domain &&
+        if (shares_address_namespace(previous->domain, value.domain) &&
             value.base < previous->end &&
             previous->base < value.end)
             return parser_fail(state, KREMNIY_REGION_REJECTED,
@@ -716,9 +723,9 @@ static int parse_irq(parser *state) {
         !expect_keyword(state, "no_alloc") ||
         !expect_semicolon(state))
         return 0;
-    if (vector_value > 255u)
+    if (vector_value < 32u || vector_value > 255u)
         return parser_fail(state, KREMNIY_IRQ_REJECTED,
-                           "x86_64 interrupt vector must be in range 0..255");
+                           "user IRQ vector must be in range 32..255");
     for (index = 0u; index < state->irq_count; ++index) {
         if (state->irqs[index].vector == (uint32_t)vector_value)
             return parser_fail(state, KREMNIY_IRQ_REJECTED,
