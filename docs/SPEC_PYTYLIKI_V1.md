@@ -166,7 +166,7 @@ The source frontend returns a separate stable KREMNIY status namespace:
 | `KREMNIY-0002` | Input or fixed-resource bound exceeded, including integer-literal overflow |
 | `KREMNIY-0003` | Lexical or grammar error |
 | `KREMNIY-0004` | Unsupported target tuple or target property |
-| `KREMNIY-0005` | Duplicate type name |
+| `KREMNIY-0005` | Duplicate type, region or IRQ-handler identifier |
 | `KREMNIY-0006` | Unknown or unsupported type |
 | `KREMNIY-0007` | Unknown field in `offsetof` |
 | `KREMNIY-0008` | Failed `static_assert` / layout contract |
