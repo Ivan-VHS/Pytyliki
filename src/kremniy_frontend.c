@@ -6,6 +6,9 @@
 
 #define KREMNIY_MAX_TYPES 16u
 #define KREMNIY_MAX_FIELDS 64u
+#define KREMNIY_MAX_REGIONS 32u
+#define KREMNIY_MAX_IRQS 32u
+#define KREMNIY_MAX_BARRIERS 16u
 #define KREMNIY_NAME_CAP 32u
 
 typedef enum {
@@ -30,6 +33,38 @@ typedef struct {
     pl_layout_field_v1 fields[KREMNIY_MAX_FIELDS];
 } type_record;
 
+typedef enum {
+    ADDRESS_PHYS = 1,
+    ADDRESS_VIRT,
+    ADDRESS_MMIO,
+    ADDRESS_PORT,
+    ADDRESS_DMA
+} address_domain;
+
+typedef enum {
+    PERMISSION_RO = 1,
+    PERMISSION_RW,
+    PERMISSION_RX,
+    PERMISSION_DEVICE_R,
+    PERMISSION_DEVICE_RW
+} region_permission;
+
+typedef struct {
+    char name[KREMNIY_NAME_CAP];
+    address_domain domain;
+    region_permission permission;
+    uint64_t base;
+    uint64_t size;
+    uint64_t end;
+    uint32_t access_size;
+    uint32_t alignment;
+} region_record;
+
+typedef struct {
+    char name[KREMNIY_NAME_CAP];
+    uint32_t vector;
+} irq_record;
+
 typedef struct {
     const char *source;
     size_t length;
@@ -39,7 +74,13 @@ typedef struct {
     token current;
     kremniy_report_v1 *report;
     type_record types[KREMNIY_MAX_TYPES];
+    region_record regions[KREMNIY_MAX_REGIONS];
+    irq_record irqs[KREMNIY_MAX_IRQS];
+    uint32_t barrier_orders[KREMNIY_MAX_BARRIERS];
     uint32_t type_count;
+    uint32_t region_count;
+    uint32_t irq_count;
+    uint32_t barrier_count;
     uint32_t contract_count;
     kremniy_status status;
 } parser;
