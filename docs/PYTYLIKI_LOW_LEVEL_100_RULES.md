@@ -28,6 +28,12 @@ The new `low_level_contract` module provides:
 
 No physical backend is shipped. A caller must supply target callbacks and capabilities. MMIO requires a device region, permissions, MMIO capability and backend; device access also requires a fence. W+X regions are rejected. This API does not map physical pages, install IRQs, switch CPU context, allocate DMA memory, load drivers or patch executable code.
 
+## Native framework extension v1
+
+The twenty named contracts in [Native hardware frameworks v1](NATIVE_HARDWARE_FRAMEWORKS_V1.md) extend the existing low-level boundary with target topology, typed address spaces, checked structure layouts, DMA descriptor validation, CPU register/instruction backend interfaces, typed MMIO descriptors, IRQ/exception dispatch, atomics, ABI/stack contracts, linker-section metadata, ownership leases, per-CPU reference storage, device identities, freestanding constraints, capability sets, evidence states and whole-system validation.
+
+The new `src/native_frameworks.c` / `.h` module is a C11 bootstrap/reference bridge only. Its fake-backend tests do not prove physical register access, page mapping, DMA submission, interrupt installation, context switching, linker output or device support. A language-native Pytyliki implementation remains gated on the compiler, typed IR, verifier and conformance runner described in the [framework migration contract](NATIVE_HARDWARE_FRAMEWORKS_V1.md).
+
 ## Existing foundations reused
 
 | Subsystem | Existing implementation |

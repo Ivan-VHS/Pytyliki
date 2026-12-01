@@ -147,6 +147,17 @@
       ]
     },
     {
+      "id": "hardware.native-frameworks.v1",
+      "status": "partial",
+      "summary": "Twenty named low-level framework contracts for target topology, typed address spaces, layout, DMA descriptor validation, retry/results, CPU register and context backends, bounded inline-assembly metadata, instructions, MMIO, IRQ/exceptions, ownership, atomics, ABI, linker section metadata, device identity, freestanding constraints, capabilities, per-CPU data, evidence and whole-system profile validation. C11 reference bridge only; no physical backend or Pytyliki source compiler is claimed.",
+      "evidence": [
+        "src/native_frameworks.h",
+        "src/native_frameworks.c",
+        "tests/test_native_frameworks.c",
+        "docs/NATIVE_HARDWARE_FRAMEWORKS_V1.md"
+      ]
+    },
+    {
       "id": "hardware.low-level-contract.v1",
       "status": "partial",
       "summary": "Versioned C11 target descriptor, bounded non-overlapping memory map, capability-gated RAM/MMIO backend, clock/power requests and fixed-capacity IRQ dispatch; fake-backend tested, no physical target backend shipped.",
@@ -203,6 +214,18 @@
       "evidence": [
         "federation/octa-pyramid.v1.json",
         "docs/OCTA_PYRAMID_FEDERATION.md"
+      ]
+    },
+    {
+      "id": "pytyliki.native-hardware-frameworks.v1",
+      "format": "Versioned C11 reference contract for twenty native system and hardware framework domains",
+      "direction": "provides",
+      "status": "partial",
+      "evidence": [
+        "src/native_frameworks.h",
+        "src/native_frameworks.c",
+        "tests/test_native_frameworks.c",
+        "docs/NATIVE_HARDWARE_FRAMEWORKS_V1.md"
       ]
     },
     {
@@ -275,6 +298,7 @@
     "The Embedded C MMIO surface is simulated/reference-only and does not access physical device registers.",
     "Native FFI consumers must explicitly select a trusted ABI-compatible library; ABI presence does not imply that every module is interoperable.",
     "The system-array frontend validates one directive only; framing markers are metadata and never grant permissions or trigger hardware operations.",
+    "The twenty native hardware frameworks are C11 reference contracts; CPU registers, instructions, DMA, MMIO, IRQ/trap entry, linker output, page tables and device discovery require separate target-qualified backends and are not executed by the reference module.",
     "The low-level hardware contract has no default physical backend; device access requires explicit capabilities, a declared region and trusted target callbacks.",
     "MMIO reads/writes require device-region permissions and backend fences; a post-write fence failure means completion may be uncertain.",
     "Clock and power-state operations are bounded platform requests, not raw voltage or pin writes; physical target adapters need board-specific qualification."

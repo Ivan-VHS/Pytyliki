@@ -110,6 +110,7 @@ ctest --test-dir build-sanitized --output-on-failure
 
 - **Embedded references.** Inspect MCU profiles, memory budgets and starter templates. MMIO examples remain simulated unless a separately qualified physical backend is delivered.
 - **Hardware contracts.** Explore bounded RAM/MMIO regions, target descriptors, access fences, clock/power requests and fixed-capacity interrupt dispatch through a fake/test backend.
+- **20 native hardware frameworks.** Use the shared target/topology, memory-layout, DMA-descriptor, CPU/MMIO, IRQ, atomic, ABI, freestanding, capability and system-validation contracts. These are a C11 reference bridge with fake-backend tests, not a physical driver stack or a completed Pytyliki compiler. See [Native hardware frameworks v1](docs/NATIVE_HARDWARE_FRAMEWORKS_V1.md).
 - **Native interoperability.** Integrate through a versioned C ABI with caller-owned buffers and explicit library selection. See the Reaper integration and report-envelope contracts.
 
 ## Built for controlled investigation
