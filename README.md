@@ -6,6 +6,17 @@ Pytyliki is a local processor-systems workstation built around a focused C11 cor
 
 From instruction-set availability to bounded matrix workloads, Pytyliki turns low-level system details into structured results you can inspect, compare and use in your own tools.
 
+
+## 🧸 Kids’ Corner
+
+**What is this?** Pytyliki is a careful helper for looking at a computer’s processor and memory, then running small, limited tests.
+
+**How do I use it?** Start with **Build and verify** above. Ask a grown-up or maintainer to help with the first build, then use only the commands listed there.
+
+**Remember:** It looks and measures; it does not change CPU settings, install drivers, flash firmware, or reconfigure devices. One benchmark is one small race, not a promise about every computer.
+
+**Little dictionary:** CPU = the computer’s calculator; RAM = its work desk; read-only = look, do not change.
+
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 ## A clearer picture of the machine

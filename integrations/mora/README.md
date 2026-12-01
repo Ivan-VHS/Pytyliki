@@ -1,5 +1,16 @@
 # Pytyliki — Duck Desktop integration
 
+
+## 🧸 Kids’ Corner
+
+**What is this?** This file describes one optional way to connect Pytyliki with the Duck desktop. A manifest is like a little information card that tells the desktop where an app may live.
+
+**How do I use it?** Read the manifest and its status first, then check the related Duck project rules. The connection only works after it is explicitly enabled and implemented.
+
+**Remember:** The status says “specified, not activated”. This is not an installer and it will not start a program or change the computer by itself.
+
+**Little dictionary:** manifest = an app information card; optional = you may choose it; not active = it is not enabled yet.
+
 > Optional native launch registration · **Status:** specified, not activated · **Reviewed:** 2026-11-27 UTC
 
 [Pytyliki project README](../../README.md) · [Duck repository](https://github.com/Ivan-VHS/DAK)

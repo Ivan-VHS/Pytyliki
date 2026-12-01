@@ -1,5 +1,16 @@
 # Pytyliki documentation
 
+
+## 🧸 Kids’ Corner
+
+**What is this?** This page is a map of Pytyliki’s manuals. It helps you find the right page without opening every file.
+
+**How do I use it?** Pick the topic you need, open its link, and follow that page’s steps from top to bottom. Start with the project README for the big picture.
+
+**Remember:** A list of features is not a promise that every planned feature is already ready. Check the status written on the page.
+
+**Little dictionary:** index = a table of contents; feature = something the program can do; limit = something it cannot do.
+
 > **Documentation review:** 2026-11-27 UTC · **CMake project:** 0.8.0 · **Core:** C11
 
 [English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md) · [Source](https://github.com/Ivan-VHS/Pytyliki) · [Issues](https://github.com/Ivan-VHS/Pytyliki/issues)
