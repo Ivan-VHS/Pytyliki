@@ -119,8 +119,7 @@ static void test_negative_layout_cases(void) {
     pl_layout_type_v1 invalid = type(PL_LAYOUT_STRUCT, 4u, 4u);
     invalid.field_count = 2u;
     invalid.fields = overlap;
-    assert(validate(&invalid, &error) == PL_LAYOUT_MISALIGNED ||
-           error.status == PL_LAYOUT_OVERLAP);
+    assert(validate(&invalid, &error) == PL_LAYOUT_OVERLAP);
 
     pl_layout_field_v1 misaligned[1] = { field("word", 2u, 4u, 4u) };
     invalid = type(PL_LAYOUT_STRUCT, 8u, 4u);
