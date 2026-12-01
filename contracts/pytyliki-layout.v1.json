@@ -96,11 +96,23 @@
     ]
   },
   "object_emitter": {
-    "status": "not_implemented",
-    "required_profile": "ELF64-x86-64",
-    "required_evidence": [
+    "status": "bootstrap_probe",
+    "implementation": "src/kremniy_elf64.c",
+    "output": "ELF64 ET_REL / EM_X86_64 / little-endian",
+    "sections": [
+      ".text",
+      ".symtab",
+      ".strtab",
+      ".shstrtab"
+    ],
+    "generated_code": "fixed six-byte x86_64 function probe",
+    "relocations": "none",
+    "deterministic": true,
+    "caller_owned_output": true,
+    "source_compiler_integration": "not_implemented",
+    "required_full_backend_evidence": [
       "relocations",
-      "symbols",
+      "source-generated-symbols",
       "sections",
       "repeatable-byte-hash",
       "objdump",
