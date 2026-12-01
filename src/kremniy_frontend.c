@@ -674,7 +674,8 @@ static int parse_region(parser *state) {
         (value.base % value.alignment) != 0u ||
         !add_u64(value.base, value.size, &value.end) ||
         !permission_matches_domain(value.domain, value.permission) ||
-        (value.domain == ADDRESS_PORT && access_size > 4u))
+        (value.domain == ADDRESS_PORT &&
+         (access_size > 4u || value.end > UINT64_C(65536))))
         return parser_fail(state, KREMNIY_REGION_REJECTED,
                            "region size, alignment, range, permission or access width is invalid");
 
