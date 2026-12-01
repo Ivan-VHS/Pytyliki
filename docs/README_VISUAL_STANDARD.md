@@ -1,4 +1,4 @@
-# README and Visual Documentation Standard
+# README and Visual Documentation Standard v2026.12
 
 **Scope:** Pytyliki README files, documentation entry points, diagrams and visual assets. Source code, tests, schemas and CI remain authoritative for product behavior.
 
@@ -7,12 +7,12 @@
 1. Lead with one factual sentence describing the product, audience and primary task.
 2. Keep the hero, project name, current CI/license badges and quick navigation above the fold.
 3. Treat this as documentation presentation, not a software release. Never invent a version, release date, passing CI state or shipped capability.
-4. Separate implementation maturity from test verification and platform availability.
+4. Separate implementation maturity from test verification and platform availability. Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` consistently; each status must be backed by repository-specific evidence.
 5. Keep the root README as an orientation page; put detailed contracts in their owning documents.
 
 ## Required README flow
 
-Use this order where it fits the product: adaptive hero; one-line pitch; badges and navigation; scope/status note; requirements and quick start; documentation-revival comparison; implemented capability matrix; visual overview; Mermaid architecture; configuration; repository map; verification; roadmap/status links; contribution and license.
+Use this order where it fits the product: adaptive hero; one-line pitch; badges and navigation; scope/status note; requirements and quick start; implementation status and evidence; implemented capability matrix; visual overview; Mermaid architecture; configuration; repository map; verification; roadmap/status links; contribution and license.
 
 The comparison table describes documentation changes, not fictional product-version changes.
 
@@ -36,6 +36,16 @@ Prefer Mermaid for editable source architecture. Diagram the implemented path an
 ## Localization and navigation
 
 Keep English, Ukrainian, Russian and Simplified Chinese README variants aligned in structure, scope and commands. Preserve canonical code, file names and CLI flags. Use relative links and ensure each README links to `docs/README.md`, `CONTRIBUTING.md` and `SECURITY.md`.
+
+## Evidence status vocabulary
+
+- `DONE`: shipped implementation and relevant passing verification exist for the stated scope.
+- `PARTIAL`: only a bounded subset, reference contract or platform slice is delivered.
+- `STUB`: a placeholder exists without the promised behavior.
+- `MISSING`: the capability is not present in the repository.
+- `DEPRECATED`: the capability or document is superseded and points to its replacement.
+
+A source file, catalog entry, screenshot, roadmap row or green unrelated workflow does not independently prove a capability. Link status claims to the owning source, contract, test or CI evidence. Keep unsupported platforms and simulated hardware paths explicit in every locale.
 
 ## Acceptance checklist
 
