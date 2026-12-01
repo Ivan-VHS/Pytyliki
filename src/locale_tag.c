@@ -63,18 +63,6 @@ static bool nli_part_is(const char *s, NliPart p, char expected)
            nli_lower((unsigned char)s[p.start]) == (unsigned char)expected;
 }
 
-static bool nli_part_equal_ci(const char *s, NliPart p, const char *expected)
-{
-    size_t n = strlen(expected);
-    if (p.length != n) return false;
-    for (size_t i = 0u; i < n; ++i) {
-        if (nli_lower((unsigned char)s[p.start + i]) != (unsigned char)expected[i]) {
-            return false;
-        }
-    }
-    return true;
-}
-
 static bool nli_grandfathered(const char *s, size_t length)
 {
     static const char *const tags[] = {
