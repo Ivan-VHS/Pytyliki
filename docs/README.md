@@ -23,7 +23,7 @@ The language-specific project README is the entry point for product scope, safet
 - [Diagnostics C ABI v1](DIAGNOSTICS_C_ABI_V1.md) — caller-buffer interface and ABI boundaries.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
-- [Low-level hardware contract](LOW_LEVEL_HARDWARE_CONTRACT_V1.md) — bounded target descriptors and explicit physical-backend status.
+- [Hardware rule engine](HARDWARE_RULE_ENGINE.md) — evidence-backed hardware findings and explicit action boundaries.
 - [Reaper integration](REAPER_INTEGRATION.md) — ownership and native integration boundaries.
 - [Reaper + Pytyliki native implementation target](REAPER_PYTYLIKI_ONLY_TARGET.md) — Pytyliki ownership, current bootstrap baseline and native-language retirement gates.
 - [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — separate bounded analysis library and its documented scope.
