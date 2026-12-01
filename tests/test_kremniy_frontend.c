@@ -23,7 +23,9 @@ static const char valid_source[] =
     "contract size_ok: sizeof(Header) == 16;\n"
     "contract align_ok: alignof(Header) == 8;\n"
     "contract offset_ok: offsetof(Header, flags) == 6;\n"
-    "contract explicit_assert: static_assert(sizeof(Header) >= 16);\n";
+    "type Queue = [4] u16;\n" +
+    "contract explicit_assert: static_assert(sizeof(Header) >= 16);\n" +
+    "contract array_size: sizeof(Queue) == 8;\n";
 
 static const char invalid_assert[] =
     "module test.fail\n"
@@ -46,7 +48,7 @@ int main(void) {
     assert(kremniy_validate_source(valid_source, sizeof(valid_source) - 1u,
                                    &report) == KREMNIY_OK);
     assert(report.type_count == 1u);
-    assert(report.contract_count == 4u);
+    assert(report.contract_count == 5u);
 
     assert(kremniy_validate_source(invalid_assert, sizeof(invalid_assert) - 1u,
                                    &report) == KREMNIY_STATIC_ASSERT_FAILED);
