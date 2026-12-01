@@ -21,7 +21,9 @@ on:
     branches: [main, "feat/**"]
     paths:
       - "src/abi_layout.*"
+      - "src/low_level_contract.*"
       - "tests/test_abi_layout.c"
+      - "tests/test_low_level_contract.c"
       - "tests/fixtures/abi/**"
       - "spec/abi-layout.v1.schema.json"
       - "spec/conformance/abi-layout/**"
@@ -52,13 +54,8 @@ jobs:
           cmake --build build --parallel --target pytyliki-abi-layout-tests
           cmake --build build --parallel --target pytyliki-low-level-contract-tests
       - name: Run layout, MMIO, fence and IRQ contract fixtures
-        run: ctest --test-dir build --output-on-failure -R '^(abi-layout-v1-tests|low-level-hardware-contract-tests)
+        run: ctest --test-dir build --output-on-failure -R '^(abi-layout-v1-tests|low-level-hardware-contract-tests)$'
       - name: Validate target profile and fixture traceability
         run: node tools/validate_abi_layout_manifest.mjs
-      - name: Validate x86_64 ELF64 ABI and deterministic object output
-        run: bash tools/check_elf64_conformance.sh
-
-      - name: Validate target profile and fixture traceability
-        run: node tools/validate_abi_layout_manifest.mjs
-      - name: Validate x86_64 ELF64 ABI and deterministic object output
+      - name: Validate x86_64 ELF64 ABI and deterministic freestanding object output
         run: bash tools/check_elf64_conformance.sh
