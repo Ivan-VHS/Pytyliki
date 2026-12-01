@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Validate the KREMNIY grammar fixture manifest
         run: |
-          jq -e '.schema == "pytyliki.kremniy-conformance/v1" and .profile == "pytyliki.kremniy/v1" and .suite_version == "1.0.0" and .frontend_status == "implemented_subset"' conformance/kremniy/v1/manifest.json
+          jq -e '.schema == "pytyliki.kremniy-conformance/v1" and .profile == "pytyliki.kremniy/v1" and .suite_version == "1.0.0" and .frontend_status == "implemented_subset" and .object_emitter_status == "bootstrap_probe"' conformance/kremniy/v1/manifest.json
           while IFS= read -r fixture; do test -f "conformance/kremniy/v1/$fixture"; done < <(jq -r '.fixtures[].file' conformance/kremniy/v1/manifest.json)
       - name: Compile the frontend, layout validator, and ELF64 writer
         run: |
