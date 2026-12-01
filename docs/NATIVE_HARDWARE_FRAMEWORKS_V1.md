@@ -27,7 +27,7 @@ The work builds on the existing \`low_level_contract\` and embedded lifecycle mo
 | 11 | **DER JUSTICE Sole** | Ownership | Generation-checked exclusive resource leases with explicit claim, transfer and release. |
 | 12 | **DIR SERUM Individualized** | Atomics | Fixed-width C11 atomic load/store/fetch-add/compare-exchange with validated explicit memory ordering. |
 | 13 | **TYP SR Singular** | ABI | Target-checked pointer representation, \`size_t\`, endianness, calling convention, stack alignment, red-zone and runtime flags. |
-| 14 | **TU CONN Atypical** | CPU instructions | Target-supplied instruction/intrinsic gateway for CLI/STI/HLT/CPUID/RDTSC/INVLPG and fences, gated by separate capabilities. No inline assembly is emitted by this module. |
+| 14 | **TU CONN Atypical** | CPU instructions | Target-supplied instruction/intrinsic gateway for CLI/STI/HLT/CPUID/RDTSC/INVLPG and fences, plus bounded inline-assembly operand/constraint metadata gated by a separate capability. This module validates descriptors but does not parse full compiler dialects or emit machine code. |
 | 15 | **VA CONNECTIVE Distinct** | Device identity | Typed PCI, USB, ACPI and platform identity descriptors. This is not a device enumerator or driver registry. |
 | 16 | **VQ ASSAULT Standalone** | Freestanding | Checks entrypoint, stack budget and declared libc/GC/exceptions/thread-runtime/hidden-allocation/TLS constraints. |
 | 17 | **BOMOND BIG Exclusive** | Capabilities | Explicit grant/deny set with deny precedence, unknown-bit rejection and a generation field. No capability is granted implicitly. |
