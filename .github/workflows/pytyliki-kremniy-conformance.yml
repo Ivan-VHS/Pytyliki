@@ -16,6 +16,7 @@ on:
   push:
     branches: [main, "feat/**"]
     paths:
+      - "CMakeLists.txt"
       - "src/layout_contract.*"
       - "src/low_level_contract.h"
       - "src/flow_contract.h"
@@ -35,6 +36,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Validate the KREMNIY grammar fixture manifest
+        run: |
+          jq -e '.schema == "pytyliki.kremniy-conformance/v1" and .profile == "pytyliki.kremniy/v1" and .suite_version == "1.0.0" and .frontend_status == "requires_frontend"' conformance/kremniy/v1/manifest.json
+          while IFS= read -r fixture; do test -f "conformance/kremniy/v1/$fixture"; done < <(jq -r '.fixtures[].file' conformance/kremniy/v1/manifest.json)
       - name: Compile the C11 layout validator with strict diagnostics
         run: |
           cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
