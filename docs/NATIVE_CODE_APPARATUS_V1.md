@@ -66,7 +66,7 @@ A request must identify:
 - the declared IR effects and a capability list;
 - a no-implicit-device-access policy.
 
-The initial policy supports validation-only requests for declared target profiles and a pure host C17 emission request for the `host` target. A compile request never grants a runtime MMIO/DMA/IRQ/clock/firmware capability.
+The initial policy supports validation-only requests for declared target profiles and a pure host C17 emission request for the `host` target using `pytyliki.hardware-ir.v1` only. The current writer does not accept the Reaper interchange envelope directly. A compile request never grants a runtime MMIO/DMA/IRQ/clock/firmware capability.
 
 ## 5. Safety and determinism
 
