@@ -302,6 +302,10 @@ typedef struct {
 
 pl_nf_status pl_nf_asm_contract_validate(const pl_nf_asm_contract *contract,
                                          uint8_t target_word_bits);
+pl_nf_status pl_nf_asm_contract_authorize(
+    const pl_nf_asm_contract *contract,
+    const pl_nf_capability_set *capabilities,
+    uint8_t target_word_bits);
 
 pl_nf_status pl_nf_cpu_register_read(const pl_nf_cpu_backend *backend,
                                      const pl_nf_capability_set *capabilities,
