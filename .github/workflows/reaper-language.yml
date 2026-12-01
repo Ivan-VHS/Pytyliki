@@ -30,7 +30,7 @@ jobs:
           repository: Ivan-VHS/Reaper
           ref: 0903c60e8831477d98583ab1d2927c5f318f8038
           path: _deps/Reaper
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build the actual Pytyliki ABI v1 shared library
