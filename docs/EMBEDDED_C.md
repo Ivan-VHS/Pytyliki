@@ -1,5 +1,7 @@
 # Embedded C workbench
 
+Every MCU profile is validated before memory budgeting: fixed-size identifiers must be terminated, FLASH/SRAM regions must be non-empty, non-overlapping and fit the 32-bit target address space, and the stack reserve must fit SRAM. Invalid profiles fail closed; the reference workbench remains a planning and build tool and does not flash hardware.
+
 The Embedded C workbench now has two explicit layers:
 
 - **Board planning:** reference MCU profiles, FLASH/SRAM budgets, compiler flags, linker-script generation and project templates. Profiles remain advisory until checked against the exact board and vendor documentation.
