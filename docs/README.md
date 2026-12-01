@@ -36,6 +36,8 @@ Start with a language-specific project README for scope, supported platforms, bu
 - [Omega-Null](OMEGA_NULL.md) — experimental physics-inspired profile and physical capability boundaries. — opt-in policy and C ABI boundaries.
 - [Reaper neural capacity evidence v1](REAPER_NEURAL_CAPACITY_EVIDENCE_V1.md) — bounded read-only resource evidence and deterministic ALLOW/DEFER/REJECT recommendations.
 
+- [Reaper + Pytyliki native implementation target](REAPER_PYTYLIKI_ONLY_TARGET.md) — Pytyliki ownership, current bootstrap baseline and native-language retirement gates.
+
 ## Browse by topic
 
 - [Architecture](clusters/architecture.md) · [Processor labs](clusters/processor-labs.md)
