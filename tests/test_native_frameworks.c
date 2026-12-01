@@ -368,9 +368,11 @@ static void test_result_and_cpu_backend(void) {
         memset(&fake.context, 0, sizeof(fake.context));
         fake.context.version = PL_NF_ABI_VERSION;
         fake.context.general_registers[0] = 0x1234u;
+        fake.context.control_registers[3] = 0xCAFEu;
         fake.context.instruction_pointer = 0x1000u;
         assert(pl_nf_cpu_context_capture(&backend, &caps, &captured) == PL_NF_OK);
         assert(captured.general_registers[0] == 0x1234u);
+        assert(captured.control_registers[3] == 0xCAFEu);
         assert(captured.instruction_pointer == 0x1000u);
         captured.stack_pointer = 0x8000u;
         assert(pl_nf_cpu_context_restore(&backend, &caps, &captured) == PL_NF_OK);
