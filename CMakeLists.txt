@@ -303,3 +303,27 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-runtime-transaction-tests PRIVATE pytyliki_core)
   add_test(NAME runtime-transaction-contract-tests COMMAND pytyliki-runtime-transaction-tests)
 endif()
+
+
+# Each public-API example is built and run by CTest on Linux and Windows.
+if(BUILD_TESTING)
+  add_executable(pytyliki-example-processor-profile examples/01_processor_profile.c)
+  target_link_libraries(pytyliki-example-processor-profile PRIVATE pytyliki_core)
+  add_test(NAME example-processor-profile COMMAND pytyliki-example-processor-profile)
+
+  add_executable(pytyliki-example-memory-arena examples/02_memory_arena.c)
+  target_link_libraries(pytyliki-example-memory-arena PRIVATE pytyliki_core)
+  add_test(NAME example-memory-arena COMMAND pytyliki-example-memory-arena)
+
+  add_executable(pytyliki-example-metric-geometry examples/03_metric_geometry.c)
+  target_link_libraries(pytyliki-example-metric-geometry PRIVATE pytyliki_core)
+  add_test(NAME example-metric-geometry COMMAND pytyliki-example-metric-geometry)
+
+  add_executable(pytyliki-example-benchmark-stats examples/04_benchmark_stats.c)
+  target_link_libraries(pytyliki-example-benchmark-stats PRIVATE pytyliki_core)
+  add_test(NAME example-benchmark-stats COMMAND pytyliki-example-benchmark-stats)
+
+  add_executable(pytyliki-example-audio-analysis examples/05_audio_analysis.c)
+  target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
+  add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
+endif()
