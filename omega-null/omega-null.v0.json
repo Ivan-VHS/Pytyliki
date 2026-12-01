@@ -380,7 +380,7 @@
       "result": "ReplayReport",
       "status": "planned",
       "constraints": [
-        "Replay does not reverse external physical events or restore an earlier real time."
+        "Replay does not reverse real-world time, reverse external physical events, or restore an earlier real time."
       ],
       "required_capability": "none",
       "operator_approval_required": false
