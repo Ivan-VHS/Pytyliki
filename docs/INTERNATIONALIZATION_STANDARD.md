@@ -81,3 +81,8 @@ The GitHub Actions workflow runs the same check on every change to the catalog c
 5. Never change stable message ids or protocol fields to match a translation.
 
 A locale is supported by the platform contract even when its UI translation pack is not yet complete.
+
+
+## Linguistic concepts are a separate contract
+
+UI localization and language-pack selection remain governed by this document. The distinct Reaper-owned taxonomy of language systems, varieties, speech/writing modalities, expressions, lexicons and communication protocols is defined in [Linguistic System v1](LINGUISTIC_SYSTEM_V1.md). A concept catalogue is not a translation catalogue and does not provide translation, speech recognition or text-to-speech.
