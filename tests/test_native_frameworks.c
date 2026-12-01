@@ -439,6 +439,10 @@ static void test_mmio_traps_and_leases(void) {
     assert(pl_nf_trap_dispatch(&traps, &caps, 32u, PL_NF_TRAP_IRQ,
                                &trap_result) == PL_NF_OK);
     assert(trap_result == PL_NF_TRAP_HANDLED && fake.last_vector == 32u);
+    traps.entries[0].flags = 0u;
+    assert(pl_nf_trap_dispatch(&traps, &caps, 32u, PL_NF_TRAP_IRQ,
+                               &trap_result) == PL_NF_INVALID_STATE);
+    traps.entries[0].flags = PL_NF_TRAP_REQUIRED_FLAGS;
     assert(pl_nf_trap_dispatch(&traps, &caps, 14u, PL_NF_TRAP_EXCEPTION,
                                &trap_result) == PL_NF_OK);
 
