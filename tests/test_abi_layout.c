@@ -99,11 +99,21 @@ static void test_rejects_duplicate_names_and_bad_alignment(void) {
         {"same", 1u, 1u, 0u, 0u},
         {"same", 1u, 1u, 0u, 0u}
     };
+    const pl_abi_field under_aligned[] = {
+        {"wide", 4u, 4u, 0u, 0u}
+    };
     pl_abi_type_layout scalar;
     pl_abi_aggregate_layout layout;
-    assert(pl_abi_struct_layout(duplicate, 2u, 0u, 0u, &layout) == PL_ABI_LAYOUT_DUPLICATE_FIELD);
-    assert(pl_abi_scalar_layout(4u, 3u, &scalar) == PL_ABI_LAYOUT_INVALID_ALIGNMENT);
-    assert(pl_abi_struct_layout(duplicate, 2u, 0u, 2u, &layout) == PL_ABI_LAYOUT_INVALID_ALIGNMENT);
+    pl_abi_layout_status status;
+    status = pl_abi_struct_layout(duplicate, 2u, 0u, 0u, &layout);
+    assert(status == PL_ABI_LAYOUT_DUPLICATE_FIELD);
+    assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E006") == 0);
+    status = pl_abi_scalar_layout(4u, 3u, &scalar);
+    assert(status == PL_ABI_LAYOUT_INVALID_ALIGNMENT);
+    assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E002") == 0);
+    status = pl_abi_struct_layout(under_aligned, 1u, 0u, 2u, &layout);
+    assert(status == PL_ABI_LAYOUT_INVALID_ALIGNMENT);
+    assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E002") == 0);
 }
 
 static void test_rejects_size_overflow(void) {
