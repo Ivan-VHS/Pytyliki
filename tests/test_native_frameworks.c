@@ -363,7 +363,7 @@ static void test_mmio_traps_and_leases(void) {
     assert(fake.fences >= 4u);
 
     memset(&caps, 0, sizeof(caps));
-    caps.granted = PL_NF_CAP_IRQ_INSTALL | PL_NF_CAP_EXCEPTION_DISPATCH;
+    caps.granted = PL_NF_CAP_IRQ_DISPATCH | PL_NF_CAP_EXCEPTION_DISPATCH;
     pl_nf_trap_registry_init(&traps);
     assert(pl_nf_trap_register(&traps, 32u, PL_NF_TRAP_IRQ,
         PL_NF_TRAP_REQUIRED_FLAGS, fake_trap, &fake) == PL_NF_OK);
