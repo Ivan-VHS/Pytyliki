@@ -51,6 +51,19 @@
       "8": "PYT-LAYOUT-0008",
       "9": "PYT-LAYOUT-0009",
       "10": "PYT-LAYOUT-0010"
+    },
+    "frontend_codes": {
+      "0": "KREMNIY-0000",
+      "1": "KREMNIY-0001",
+      "2": "KREMNIY-0002",
+      "3": "KREMNIY-0003",
+      "4": "KREMNIY-0004",
+      "5": "KREMNIY-0005",
+      "6": "KREMNIY-0006",
+      "7": "KREMNIY-0007",
+      "8": "KREMNIY-0008",
+      "9": "KREMNIY-0009",
+      "10": "KREMNIY-0010"
     }
   },
   "frontend": {
