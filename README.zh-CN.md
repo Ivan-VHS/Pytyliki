@@ -109,6 +109,7 @@ ctest --test-dir build-sanitized --output-on-failure
 
 - **嵌入式参考。** 查看 MCU 配置、内存预算和起始模板。除非交付独立且经过资格验证的物理后端，否则 MMIO 示例仅为模拟。
 - **硬件契约。** 通过 fake/test backend 研究有界 RAM/MMIO 区域、目标描述符、访问屏障、时钟/电源请求和固定容量中断分发。
+- **20 个原生硬件框架。** 提供地址空间、内存布局、DMA 描述符、CPU/MMIO、IRQ、原子操作、ABI、freestanding、能力控制和系统验证契约。这是带有 fake-backend 测试的 C11 参考桥接层，并非物理驱动栈，也不代表 Pytyliki 编译器已完成。详见 [v1 规范](docs/NATIVE_HARDWARE_FRAMEWORKS_V1.md)。
 - **原生互操作。** 通过版本化 C ABI 集成，使用调用方拥有的缓冲区并显式选择库。请参阅 Reaper 集成与报告封装契约。
 
 ## 为可控调查而构建
