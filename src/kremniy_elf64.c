@@ -123,7 +123,7 @@ kremniy_elf64_status kremniy_emit_probe_elf64(uint8_t *output,
     /* Null symbol, local .text section symbol, global function symbol. */
     put_symbol(output, SYMTAB_OFFSET, 0u, 0u, 0u, 0u, 0u);
     put_symbol(output, SYMTAB_OFFSET + ELF_SYMBOL_SIZE, 0u,
-               ELF_STT_SECTION, 1u, 0u, 0u);
+               (uint8_t)ELF_STT_SECTION, 1u, 0u, 0u);
     put_symbol(output, SYMTAB_OFFSET + (2u * ELF_SYMBOL_SIZE), 1u,
                (uint8_t)((ELF_STB_GLOBAL << 4) | ELF_STT_FUNC),
                1u, 0u, TEXT_SIZE);
