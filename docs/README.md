@@ -17,6 +17,7 @@ Start with a language-specific project README for scope, supported platforms, bu
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
 - [Pytyliki processor and physical-computing domain](PYTYLIKI_PROCESSOR_DOMAIN.md) — integrated processor, hardware, scientific and nuclear-physics language profile.
 - [Semantic Hardware Compiler](SEMANTIC_HARDWARE_COMPILER.md) — typed numeric hardware subset, dimension analysis, effect checks, verified HIR, Reaper interchange and restricted C17 lowering.
+- [Native Code Apparatus v1](NATIVE_CODE_APPARATUS_V1.md) — Reaper-to-Pytyliki target compilation contract, bounded backends and native artifact maturity gates.
 - [Pytyliki hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty-one hardware construct families, structural parser and safety contracts.
 - [Pytyliki Hardware Language Extension 0.4](PYTYLIKI_HARDWARE_LANGUAGE_SPEC_0.4.md) — target profiles, memory/capability model, ISA, microarchitecture, RTL, simulation and Reaper IR boundary.
 - [SystemArray sigil operators](SYSTEM_SIGIL_OPERATORS.md) — thirteen reserved operators, type signatures, effects and metadata-only frontend.
