@@ -100,11 +100,12 @@ bit-field = "@bits", "(", integer, ",", integer, ")" ;
 
 contract-declaration = "contract", identifier, ":",
                        contract-expression, ";" ;
-contract-expression = "sizeof", "(", qualified-name, ")", comparison, integer
-                    | "alignof", "(", qualified-name, ")", comparison, integer
-                    | "offsetof", "(", qualified-name, ",", identifier, ")",
-                      comparison, integer
-                    | "static_assert", "(", boolean-expression, ")" ;
+contract-expression = layout-comparison
+                    | "static_assert", "(", layout-comparison, ")" ;
+layout-comparison = "sizeof", "(", identifier, ")", comparison, integer
+                  | "alignof", "(", identifier, ")", comparison, integer
+                  | "offsetof", "(", identifier, ",", identifier, ")",
+                    comparison, integer ;
 
 irq-declaration = "irq", "handler", identifier, "vector", integer,
                   "bounded", "no_block", "no_alloc", ";" ;
@@ -114,11 +115,14 @@ memory-order = "relaxed" | "acquire" | "release" | "acq_rel" | "seq_cst" ;
 scalar-type = "u8" | "u16" | "u32" | "u64"
             | "i8" | "i16" | "i32" | "i64" ;
 comparison = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
-identifier = letter, { letter | digit | "_" } ;
+identifier = ( letter | "_" ), { letter | digit | "_" } ;
 qualified-name = identifier, { ".", identifier } ;
 integer = decimal-integer | hexadecimal-integer ;
 decimal-integer = digit, { digit } ;
 hexadecimal-integer = "0x", hex-digit, { hex-digit } ;
+letter = "A".."Z" | "a".."z" ;
+digit = "0".."9" ;
+hex-digit = digit | "A".."F" | "a".."f" ;
 ```
 
 Identifiers are ASCII, start with a letter or underscore and contain at most 31 bytes; qualified module names use dot-separated identifiers. Integer literals are unsigned decimal or `0x` hexadecimal without separators or suffixes. Comments start with `#` and end at LF. In the implemented frontend subset, line endings are whitespace and do not terminate declarations; braces and semicolons delimit nested declarations. A future full parser may tighten line-oriented productions only through an explicit conformance revision. Unknown attributes and target properties are errors, not ignored extensions.
