@@ -18,3 +18,11 @@ Read `AGENTS.md`, `CONTRIBUTING.md` and the relevant safety/ABI documentation be
 - Verify supported CPU instruction sets and operating-system capabilities before code uses them. Keep fallback behavior and feature detection consistent.
 - Check negative, malformed-input, boundary and failure-path tests. Prefer the repository's CMake/CTest and documented validation workflows; report commands as pending unless CI evidence exists.
 - For Reaper integration, inspect the versioned contract and both producer/consumer behavior. Do not move application policy into the native processor layer.
+
+## Approval and merge policy
+
+- Never merge a pull request manually. GitHub Auto-Merge owns the merge operation after the repository's configured requirements are satisfied.
+- When repository-level Copilot auto-approval is explicitly enabled and Copilot approvals are configured to count toward merge requirements, submit an `APPROVE` review only when this review finds no unresolved P1/P2 defects, the diff respects this repository's contracts, and every applicable required CI/status check has completed successfully.
+- If a P1/P2 defect exists, request changes and explain the exact trigger and impact. If CI is pending/failed, required evidence is missing, or review confidence is insufficient, do not approve; leave a clear comment describing the blocker.
+- Never treat an approval assessment, a green unrelated workflow, or an absence of findings as a substitute for required test evidence.
+- Do not dismiss human review requirements, branch protection, required status checks, merge queues, or code-owner controls to make auto-merge succeed.
