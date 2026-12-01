@@ -30,6 +30,7 @@ static pl_abi_layout_status validate_field(const pl_abi_field *field) {
     length = strlen(field->name);
     if (length >= PL_ABI_FIELD_NAME_MAX) return PL_ABI_LAYOUT_CAPACITY_EXCEEDED;
     if (!valid_alignment(field->alignment)) return PL_ABI_LAYOUT_INVALID_ALIGNMENT;
+    if ((field->size % field->alignment) != 0u) return PL_ABI_LAYOUT_INVALID_ARGUMENT;
     return PL_ABI_LAYOUT_OK;
 }
 
@@ -77,6 +78,8 @@ pl_abi_layout_status pl_abi_scalar_layout(uint64_t size, uint32_t alignment,
         return PL_ABI_LAYOUT_INVALID_ARGUMENT;
     if (!valid_alignment(alignment))
         return PL_ABI_LAYOUT_INVALID_ALIGNMENT;
+    if ((size % alignment) != 0u)
+        return PL_ABI_LAYOUT_INVALID_ARGUMENT;
     out_layout->size = size;
     out_layout->alignment = alignment;
     return PL_ABI_LAYOUT_OK;
@@ -90,6 +93,8 @@ pl_abi_layout_status pl_abi_array_layout(uint64_t element_size,
         return PL_ABI_LAYOUT_INVALID_ARGUMENT;
     if (!valid_alignment(element_alignment))
         return PL_ABI_LAYOUT_INVALID_ALIGNMENT;
+    if ((element_size % element_alignment) != 0u)
+        return PL_ABI_LAYOUT_INVALID_ARGUMENT;
     if (element_size > UINT64_MAX / count)
         return PL_ABI_LAYOUT_OVERFLOW;
     out_layout->size = element_size * count;
