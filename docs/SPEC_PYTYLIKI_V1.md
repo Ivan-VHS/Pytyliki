@@ -111,7 +111,7 @@ scalar-type = "u8" | "u16" | "u32" | "u64"
 comparison = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
 ```
 
-Identifiers and integer literals are ASCII in v1. Integer literals are unsigned decimal or `0x` hexadecimal without separators or suffixes. Comments start with `#` and end at LF. Newline is significant between top-level declarations; braces and semicolons delimit nested declarations. Unknown attributes and target properties are errors, not ignored extensions.
+Identifiers and integer literals are ASCII in v1. Integer literals are unsigned decimal or `0x` hexadecimal without separators or suffixes. Comments start with `#` and end at LF. In the implemented frontend subset, line endings are whitespace and do not terminate declarations; braces and semicolons delimit nested declarations. A future full parser may tighten line-oriented productions only through an explicit conformance revision. Unknown attributes and target properties are errors, not ignored extensions.
 
 ## 5. Layout semantics
 
