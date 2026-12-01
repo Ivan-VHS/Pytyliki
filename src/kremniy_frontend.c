@@ -586,6 +586,172 @@ static int parse_array(parser *state, type_record *record) {
     return validate_type_record(state, record);
 }
 
+static int parse_address_domain(parser *state, address_domain *out) {
+    char name[KREMNIY_NAME_CAP];
+    if (!expect_identifier(state, name, sizeof(name))) return 0;
+    if (strcmp(name, "phys") == 0) *out = ADDRESS_PHYS;
+    else if (strcmp(name, "virt") == 0) *out = ADDRESS_VIRT;
+    else if (strcmp(name, "mmio") == 0) *out = ADDRESS_MMIO;
+    else if (strcmp(name, "port") == 0) *out = ADDRESS_PORT;
+    else if (strcmp(name, "dma") == 0) *out = ADDRESS_DMA;
+    else return parser_fail(state, KREMNIY_REGION_REJECTED,
+                            "unknown address domain");
+    return 1;
+}
+
+static int parse_region_permission(parser *state, region_permission *out) {
+    char name[KREMNIY_NAME_CAP];
+    if (!expect_identifier(state, name, sizeof(name))) return 0;
+    if (strcmp(name, "ro") == 0) *out = PERMISSION_RO;
+    else if (strcmp(name, "rw") == 0) *out = PERMISSION_RW;
+    else if (strcmp(name, "rx") == 0) *out = PERMISSION_RX;
+    else if (strcmp(name, "device_r") == 0) *out = PERMISSION_DEVICE_R;
+    else if (strcmp(name, "device_rw") == 0) *out = PERMISSION_DEVICE_RW;
+    else return parser_fail(state, KREMNIY_REGION_REJECTED,
+                            "unknown region permission");
+    return 1;
+}
+
+static int permission_matches_domain(address_domain domain,
+                                     region_permission permission) {
+    if (domain == ADDRESS_PHYS || domain == ADDRESS_VIRT)
+        return permission == PERMISSION_RO ||
+               permission == PERMISSION_RW ||
+               permission == PERMISSION_RX;
+    if (domain == ADDRESS_MMIO || domain == ADDRESS_PORT)
+        return permission == PERMISSION_DEVICE_R ||
+               permission == PERMISSION_DEVICE_RW;
+    return domain == ADDRESS_DMA && permission == PERMISSION_RW;
+}
+
+static int parse_region(parser *state) {
+    char name[KREMNIY_NAME_CAP];
+    region_record value;
+    uint64_t access_size;
+    uint32_t access_alignment;
+    uint64_t alignment_value;
+    uint32_t index;
+
+    memset(&value, 0, sizeof(value));
+    if (state->region_count >= KREMNIY_MAX_REGIONS)
+        return parser_fail(state, KREMNIY_LIMIT_EXCEEDED,
+                           "translation unit exceeds maximum region count");
+    if (!expect_keyword(state, "region") ||
+        !expect_identifier(state, name, sizeof(name)) ||
+        !expect_punctuation(state, ":") ||
+        !parse_address_domain(state, &value.domain) ||
+        !expect_punctuation(state, "<"))
+        return 0;
+    if (!scalar_layout(&state->current, &access_size, &access_alignment))
+        return parser_fail(state, KREMNIY_UNKNOWN_TYPE,
+                           "region access type must be a fixed-width scalar");
+    if (!advance(state) ||
+        !expect_punctuation(state, ">") ||
+        !expect_keyword(state, "at") ||
+        !expect_number(state, &value.base) ||
+        !expect_keyword(state, "size") ||
+        !expect_number(state, &value.size) ||
+        !expect_keyword(state, "align") ||
+        !expect_number(state, &alignment_value) ||
+        !parse_region_permission(state, &value.permission) ||
+        !expect_semicolon(state))
+        return 0;
+
+    if (alignment_value > UINT32_MAX)
+        return parser_fail(state, KREMNIY_LIMIT_EXCEEDED,
+                           "region alignment exceeds uint32");
+    value.alignment = (uint32_t)alignment_value;
+    value.access_size = (uint32_t)access_size;
+    if (value.size == 0u ||
+        value.size % access_size != 0u ||
+        !is_power_of_two_u32(value.alignment) ||
+        value.alignment < access_alignment ||
+        (value.alignment % access_alignment) != 0u ||
+        (value.base % value.alignment) != 0u ||
+        !add_u64(value.base, value.size, &value.end) ||
+        !permission_matches_domain(value.domain, value.permission) ||
+        (value.domain == ADDRESS_PORT && access_size > 4u))
+        return parser_fail(state, KREMNIY_REGION_REJECTED,
+                           "region size, alignment, range, permission or access width is invalid");
+
+    for (index = 0u; index < state->region_count; ++index) {
+        const region_record *previous = &state->regions[index];
+        if (strcmp(previous->name, name) == 0)
+            return parser_fail(state, KREMNIY_DUPLICATE_NAME,
+                               "duplicate region name");
+        if (previous->domain == value.domain &&
+            value.base < previous->end &&
+            previous->base < value.end)
+            return parser_fail(state, KREMNIY_REGION_REJECTED,
+                               "regions in the same address domain overlap");
+    }
+    (void)snprintf(value.name, sizeof(value.name), "%s", name);
+    state->regions[state->region_count] = value;
+    ++state->region_count;
+    return 1;
+}
+
+static int parse_irq(parser *state) {
+    char name[KREMNIY_NAME_CAP];
+    uint64_t vector_value;
+    uint32_t index;
+    irq_record value;
+    memset(&value, 0, sizeof(value));
+
+    if (state->irq_count >= KREMNIY_MAX_IRQS)
+        return parser_fail(state, KREMNIY_LIMIT_EXCEEDED,
+                           "translation unit exceeds maximum IRQ count");
+    if (!expect_keyword(state, "irq") ||
+        !expect_keyword(state, "handler") ||
+        !expect_identifier(state, name, sizeof(name)) ||
+        !expect_keyword(state, "vector") ||
+        !expect_number(state, &vector_value) ||
+        !expect_keyword(state, "bounded") ||
+        !expect_keyword(state, "no_block") ||
+        !expect_keyword(state, "no_alloc") ||
+        !expect_semicolon(state))
+        return 0;
+    if (vector_value > 255u)
+        return parser_fail(state, KREMNIY_IRQ_REJECTED,
+                           "x86_64 interrupt vector must be in range 0..255");
+    for (index = 0u; index < state->irq_count; ++index) {
+        if (state->irqs[index].vector == (uint32_t)vector_value)
+            return parser_fail(state, KREMNIY_IRQ_REJECTED,
+                               "duplicate interrupt vector");
+        if (strcmp(state->irqs[index].name, name) == 0)
+            return parser_fail(state, KREMNIY_DUPLICATE_NAME,
+                               "duplicate IRQ handler name");
+    }
+    (void)snprintf(value.name, sizeof(value.name), "%s", name);
+    value.vector = (uint32_t)vector_value;
+    state->irqs[state->irq_count] = value;
+    ++state->irq_count;
+    return 1;
+}
+
+static int parse_barrier(parser *state) {
+    char order[KREMNIY_NAME_CAP];
+    uint32_t value;
+    if (state->barrier_count >= KREMNIY_MAX_BARRIERS)
+        return parser_fail(state, KREMNIY_LIMIT_EXCEEDED,
+                           "translation unit exceeds maximum barrier count");
+    if (!expect_keyword(state, "barrier") ||
+        !expect_keyword(state, "memory") ||
+        !expect_identifier(state, order, sizeof(order)) ||
+        !expect_semicolon(state))
+        return 0;
+    if (strcmp(order, "relaxed") == 0) value = 0u;
+    else if (strcmp(order, "acquire") == 0) value = 1u;
+    else if (strcmp(order, "release") == 0) value = 2u;
+    else if (strcmp(order, "acq_rel") == 0) value = 3u;
+    else if (strcmp(order, "seq_cst") == 0) value = 4u;
+    else return parser_fail(state, KREMNIY_BARRIER_REJECTED,
+                            "unknown memory-order value");
+    state->barrier_orders[state->barrier_count] = value;
+    ++state->barrier_count;
+    return 1;
+}
+
 static int parse_type(parser *state) {
     char name[KREMNIY_NAME_CAP];
     type_record *record;
@@ -762,15 +928,24 @@ kremniy_status kremniy_validate_source(const char *source,
             if (!parse_type(&state)) return state.status;
         } else if (token_is(&state.current, "contract")) {
             if (!parse_contract(&state)) return state.status;
+        } else if (token_is(&state.current, "region")) {
+            if (!parse_region(&state)) return state.status;
+        } else if (token_is(&state.current, "irq")) {
+            if (!parse_irq(&state)) return state.status;
+        } else if (token_is(&state.current, "barrier")) {
+            if (!parse_barrier(&state)) return state.status;
         } else {
             (void)parser_fail(&state, KREMNIY_UNSUPPORTED_DECLARATION,
-                              "v1 frontend supports type and contract declarations only");
+                              "declaration is outside the implemented v1 subset");
             return state.status;
         }
     }
     report->status = KREMNIY_OK;
     report->type_count = state.type_count;
     report->contract_count = state.contract_count;
+    report->region_count = state.region_count;
+    report->irq_count = state.irq_count;
+    report->barrier_count = state.barrier_count;
     (void)snprintf(report->message, sizeof(report->message), "%s", "valid");
     return KREMNIY_OK;
 }
@@ -787,7 +962,10 @@ const char *kremniy_status_code(kremniy_status status) {
         "KREMNIY-0007",
         "KREMNIY-0008",
         "KREMNIY-0009",
-        "KREMNIY-0010"
+        "KREMNIY-0010",
+        "KREMNIY-0011",
+        "KREMNIY-0012",
+        "KREMNIY-0013"
     };
     return (unsigned)status < (sizeof(codes) / sizeof(codes[0]))
         ? codes[(unsigned)status] : "KREMNIY-UNKNOWN";
