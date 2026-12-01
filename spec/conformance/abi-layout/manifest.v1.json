@@ -12,6 +12,8 @@
     {"id": "overlap-and-misalignment", "test": "test_rejects_overlap_and_misalignment", "kind": "negative", "expected": ["KREM-ABI-E004", "KREM-ABI-E005"]},
     {"id": "duplicate-and-invalid-alignment", "test": "test_rejects_duplicate_names_and_bad_alignment", "kind": "negative", "expected": ["KREM-ABI-E006", "KREM-ABI-E002"]},
     {"id": "invalid-element-stride", "test": "test_rejects_invalid_element_stride", "kind": "negative", "expected": "KREM-ABI-E001"},
+    {"id": "invalid-aggregate-options-and-capacity", "test": "test_rejects_invalid_aggregate_options_and_capacity", "kind": "negative", "expected": ["KREM-ABI-E001", "KREM-ABI-E002", "KREM-ABI-E008"]},
+    {"id": "union-rejects-member-offset", "test": "test_union_rejects_explicit_member_offsets", "kind": "negative", "expected": "KREM-ABI-E001"},
     {"id": "size-overflow", "test": "test_rejects_size_overflow", "kind": "negative", "expected": "KREM-ABI-E003"},
     {"id": "sizeof-alignof-offsetof-static-assert", "test": "test_sizeof_alignof_offsetof_macros", "kind": "positive", "expected": "KREM-ABI-OK"}
   ]
