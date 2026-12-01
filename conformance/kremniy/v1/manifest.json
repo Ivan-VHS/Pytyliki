@@ -32,6 +32,29 @@
       "file": "invalid/misaligned-offset.ptl",
       "status": "frontend_rejected",
       "error": "PYT-LAYOUT-0005"
+    },
+    {
+      "id": "hardware-regions-irq-barrier",
+      "file": "valid/hardware-contracts.ptl",
+      "status": "frontend_validated"
+    },
+    {
+      "id": "overlapping-address-regions",
+      "file": "invalid/overlapping-regions.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0011"
+    },
+    {
+      "id": "duplicate-irq-vector",
+      "file": "invalid/duplicate-irq-vector.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0012"
+    },
+    {
+      "id": "unknown-memory-order",
+      "file": "invalid/unknown-memory-order.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0013"
     }
   ],
   "elf64_writer_runner": "tests/test_kremniy_elf64.c",
