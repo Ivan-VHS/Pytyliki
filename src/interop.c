@@ -57,6 +57,18 @@ static const plugin_entry *plugin_catalog_find(const char *name) {
     return NULL;
 }
 uint32_t pytyliki_abi_version(void) { return PYTYLIKI_ABI_VERSION; }
+
+int32_t pytyliki_v1_flow_error_init(uint32_t out_size, pl_flow_error_v1 *out) {
+    if (out == NULL || out_size < (uint32_t)sizeof(*out))
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    pl_flow_error_init(out);
+    return PYTYLIKI_ABI_OK;
+}
+
+int32_t pytyliki_v1_flow_contract_validate(
+    const pl_flow_plan_v1 *plan, pl_flow_error_v1 *error) {
+    return pl_flow_contract_validate(plan, error);
+}
 static int count_to_size(uint64_t count, size_t *out) {
     if (out == NULL || count > (uint64_t)SIZE_MAX) return PYTYLIKI_ABI_INVALID_ARGUMENT;
     *out = (size_t)count; return PYTYLIKI_ABI_OK;
