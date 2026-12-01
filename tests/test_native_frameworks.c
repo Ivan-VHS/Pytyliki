@@ -198,12 +198,41 @@ static pl_nf_abi make_abi(void) {
 }
 
 static void test_catalog_and_capabilities(void) {
+    static const char *const expected_names[] = {
+        "BIG NATIVE One",
+        "GROW HYPER Single",
+        "KLOP SU Unique",
+        "KLO SOP Any",
+        "F SUPREME Some",
+        "RETRY SUPRA Another",
+        "RETURN GOD Certain",
+        "OBSESSION BOG Specific",
+        "PLAGUE LEVEL Individual",
+        "VER JUDO Particular",
+        "DER JUSTICE Sole",
+        "DIR SERUM Individualized",
+        "TYP SR Singular",
+        "TU CONN Atypical",
+        "VA CONNECTIVE Distinct",
+        "VQ ASSAULT Standalone",
+        "BOMOND BIG Exclusive",
+        "BAMOND TROUBLE Independent",
+        "FEL FIRE Unspecified",
+        "SYSTEM MAKER One-of-a-kind"
+    };
     const pl_nf_framework_info *info;
     pl_nf_capability_set caps = {
         PL_NF_CAP_CPU_REGISTER_READ | PL_NF_CAP_CPU_INTRINSIC,
         0u, 1u
     };
-    assert(pl_nf_framework_count() == 20u);
+    size_t index;
+    assert(pl_nf_framework_count() ==
+           sizeof(expected_names) / sizeof(expected_names[0]));
+    for (index = 0u; index < pl_nf_framework_count(); ++index) {
+        info = pl_nf_framework_at(index);
+        assert(info != NULL && strcmp(info->name, expected_names[index]) == 0);
+        assert(pl_nf_framework_find(info->id) == info);
+    }
     info = pl_nf_framework_find(PL_NF_FRAMEWORK_BIG_NATIVE_ONE);
     assert(info != NULL && strcmp(info->name, "BIG NATIVE One") == 0);
     assert(pl_nf_framework_at(20u) == NULL);
