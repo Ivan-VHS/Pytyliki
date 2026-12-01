@@ -70,7 +70,7 @@ The C helper macros `PL_ABI_SIZEOF`, `PL_ABI_ALIGNOF`, `PL_ABI_OFFSETOF` and `PL
 ## 5. Memory, allocation and execution
 
 - `no_alloc` forbids implicit and explicit dynamic allocation in the selected compilation unit. Stack and static storage remain available within declared limits.
-- Layout calculation uses caller-provided output storage and fixed field limits; the layout library performs no heap allocation.
+- Layout calculation uses caller-provided output storage and fixed field limits; the layout library performs no heap allocation and has no undefined libc/runtime symbol dependencies in its freestanding object.
 - Interrupt-context handlers are bounded, non-blocking and allocation-free.
 - Volatile access is not a memory-order primitive. MMIO/device ordering requires the adapter's fence contract; shared normal memory uses explicit atomic ordering.
 - Fixed-width integer overflow, address arithmetic and range endpoints are checked before memory access.
