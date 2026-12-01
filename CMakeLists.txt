@@ -27,7 +27,7 @@ target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
 # linked into the processor workstation or the general-purpose FFI by default.
-add_library(pytyliki_audio_dsp STATIC src/audio_dsp.c src/audio_dsp.h)
+add_library(pytyliki_audio_dsp STATIC src/audio_dsp.c src/audio_loudness.c src/audio_dsp.h)
 target_include_directories(pytyliki_audio_dsp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set_target_properties(pytyliki_audio_dsp PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(UNIX)
@@ -75,6 +75,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-audio-dsp-tests tests/test_audio_dsp.c)
   target_link_libraries(pytyliki-audio-dsp-tests PRIVATE pytyliki_audio_dsp)
   add_test(NAME offline-audio-analysis-v1-tests COMMAND pytyliki-audio-dsp-tests)
+
+  add_executable(pytyliki-audio-loudness-tests tests/test_audio_loudness.c)
+  target_link_libraries(pytyliki-audio-loudness-tests PRIVATE pytyliki_audio_dsp)
+  add_test(NAME ebu-r128-loudness-v1-tests COMMAND pytyliki-audio-loudness-tests)
 
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
