@@ -15,6 +15,21 @@ int main(void) {
     assert(pl_embedded_profile_count() == 3u);
     profile = pl_embedded_profile_find("cortex-m4-reference");
     assert(profile != NULL);
+    assert(pl_embedded_profile_validate(profile));
+    {
+        pl_embedded_profile invalid = *profile;
+        invalid.sram.base = invalid.flash.base;
+        assert(!pl_embedded_profile_validate(&invalid));
+        invalid = *profile;
+        invalid.flash.size_bytes = UINT64_C(0x100000000);
+        assert(!pl_embedded_profile_validate(&invalid));
+        invalid = *profile;
+        invalid.stack_reserve_bytes = invalid.sram.size_bytes + 1u;
+        assert(!pl_embedded_profile_validate(&invalid));
+        invalid = *profile;
+        memset(invalid.flash.name, 'X', sizeof(invalid.flash.name));
+        assert(!pl_embedded_profile_validate(&invalid));
+    }
     assert(profile->flash.size_bytes == UINT64_C(512) * 1024u);
     assert(profile->sram.size_bytes == UINT64_C(128) * 1024u);
     assert(pl_embedded_profile_at(3u) == NULL);
