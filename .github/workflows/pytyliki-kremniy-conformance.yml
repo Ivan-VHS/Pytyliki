@@ -1,0 +1,51 @@
+name: Pytyliki KREMNIY Conformance v1
+
+on:
+  pull_request:
+    paths:
+      - "src/layout_contract.*"
+      - "src/low_level_contract.h"
+      - "src/flow_contract.h"
+      - "tests/test_layout_contract.c"
+      - "tests/x86_64_abi_probe.c"
+      - "conformance/kremniy/**"
+      - "contracts/pytyliki-layout.v1.json"
+      - "docs/SPEC_PYTYLIKI_V1.md"
+      - ".github/workflows/pytyliki-kremniy-conformance.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "src/layout_contract.*"
+      - "src/low_level_contract.h"
+      - "src/flow_contract.h"
+      - "tests/test_layout_contract.c"
+      - "tests/x86_64_abi_probe.c"
+      - "conformance/kremniy/**"
+      - "contracts/pytyliki-layout.v1.json"
+      - "docs/SPEC_PYTYLIKI_V1.md"
+      - ".github/workflows/pytyliki-kremniy-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-layout-and-abi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compile the C11 layout validator with strict diagnostics
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Isrc src/layout_contract.c tests/test_layout_contract.c -o kremniy-layout-tests
+      - name: Run positive and negative native layout corpus
+        run: ./kremniy-layout-tests
+      - name: Compile the freestanding x86-64 LP64 ABI probe
+        run: |
+          cc -std=c11 -m64 -ffreestanding -fno-stack-protector -Wall -Wextra -Wpedantic -Werror \
+            -Isrc -c tests/x86_64_abi_probe.c -o kremniy-abi-probe.o
+      - name: Verify ELF64 class and x86-64 machine
+        run: |
+          readelf -h kremniy-abi-probe.o | grep -q "Class:.*ELF64"
+          readelf -h kremniy-abi-probe.o | grep -q "Machine:.*Advanced Micro Devices X86-64"
+          objdump -f kremniy-abi-probe.o | grep -q "architecture: i386:x86-64"
