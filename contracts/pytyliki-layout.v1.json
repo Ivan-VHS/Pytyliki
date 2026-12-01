@@ -63,7 +63,10 @@
       "7": "KREMNIY-0007",
       "8": "KREMNIY-0008",
       "9": "KREMNIY-0009",
-      "10": "KREMNIY-0010"
+      "10": "KREMNIY-0010",
+      "11": "KREMNIY-0011",
+      "12": "KREMNIY-0012",
+      "13": "KREMNIY-0013"
     }
   },
   "frontend": {
@@ -84,15 +87,18 @@
       "sizeof",
       "alignof",
       "offsetof",
-      "static_assert"
+      "static_assert",
+      "memory_regions.phys_virt_mmio_port_dma",
+      "irq_handler_declarations.bounded_no_block_no_alloc",
+      "memory_order_barriers"
     ],
     "remaining": [
-      "region_declarations",
-      "irq_declarations",
-      "barrier_declarations",
       "full_ast_and_source_map",
+      "module_import_resolution",
+      "general_constant_expressions",
       "transitive_effect_analysis",
-      "reaper_plan_adapter"
+      "reaper_plan_adapter",
+      "privileged_dak_hardware_adapter"
     ]
   },
   "object_emitter": {
