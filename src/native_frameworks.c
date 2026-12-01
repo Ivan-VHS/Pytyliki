@@ -497,6 +497,93 @@ pl_nf_status pl_nf_instruction_execute(const pl_nf_cpu_backend *backend,
     return PL_NF_OK;
 }
 
+
+pl_nf_status pl_nf_cpu_context_capture(const pl_nf_cpu_backend *backend,
+                                       const pl_nf_capability_set *capabilities,
+                                       pl_nf_cpu_context *out_context) {
+    pl_nf_cpu_context context;
+    pl_nf_status status;
+    if (backend == NULL || backend->capture_context == NULL ||
+        out_context == NULL) {
+        return PL_NF_INVALID_ARGUMENT;
+    }
+    status = pl_nf_capability_check(capabilities, PL_NF_CAP_CONTEXT_SAVE);
+    if (status != PL_NF_OK) return status;
+    memset(&context, 0, sizeof(context));
+    if (backend->capture_context(backend->context, &context) != 0)
+        return PL_NF_BACKEND_ERROR;
+    if (context.version != PL_NF_ABI_VERSION) return PL_NF_INVALID_STATE;
+    *out_context = context;
+    return PL_NF_OK;
+}
+
+pl_nf_status pl_nf_cpu_context_restore(const pl_nf_cpu_backend *backend,
+                                       const pl_nf_capability_set *capabilities,
+                                       const pl_nf_cpu_context *cpu_context) {
+    pl_nf_status status;
+    if (backend == NULL || backend->restore_context == NULL ||
+        cpu_context == NULL || cpu_context->version != PL_NF_ABI_VERSION) {
+        return PL_NF_INVALID_ARGUMENT;
+    }
+    status = pl_nf_capability_check(capabilities, PL_NF_CAP_CONTEXT_RESTORE);
+    if (status != PL_NF_OK) return status;
+    return backend->restore_context(backend->context, cpu_context) == 0
+        ? PL_NF_OK : PL_NF_BACKEND_ERROR;
+}
+
+static int asm_architecture_matches(const char *architecture,
+                                    uint8_t target_word_bits) {
+    if (target_word_bits == 32u)
+        return strcmp(architecture, "x86") == 0 ||
+               strcmp(architecture, "arm") == 0 ||
+               strcmp(architecture, "riscv32") == 0;
+    if (target_word_bits == 64u)
+        return strcmp(architecture, "x86_64") == 0 ||
+               strcmp(architecture, "aarch64") == 0 ||
+               strcmp(architecture, "riscv64") == 0;
+    return 0;
+}
+
+pl_nf_status pl_nf_asm_contract_validate(const pl_nf_asm_contract *contract,
+                                         uint8_t target_word_bits) {
+    size_t index;
+    if (contract == NULL ||
+        !fixed_string_valid(contract->architecture,
+                            sizeof(contract->architecture), 1) ||
+        !fixed_string_valid(contract->template_text,
+                            sizeof(contract->template_text), 1) ||
+        (target_word_bits != 32u && target_word_bits != 64u) ||
+        !asm_architecture_matches(contract->architecture, target_word_bits) ||
+        contract->operand_count > PL_NF_MAX_ASM_OPERANDS ||
+        contract->is_volatile > 1u || contract->memory_clobber > 1u) {
+        return PL_NF_INVALID_ARGUMENT;
+    }
+    for (index = 0u; index < contract->operand_count; ++index) {
+        const pl_nf_asm_operand *operand = &contract->operands[index];
+        size_t other;
+        char first;
+        if (!is_power_of_two_u32(operand->width_bytes) ||
+            operand->width_bytes > 64u ||
+            operand->kind < PL_NF_ASM_INPUT ||
+            operand->kind > PL_NF_ASM_INOUT ||
+            !fixed_string_valid(operand->constraint,
+                                sizeof(operand->constraint), 1)) {
+            return PL_NF_INVALID_ARGUMENT;
+        }
+        first = operand->constraint[0];
+        if ((operand->kind == PL_NF_ASM_INPUT && (first == '=' || first == '+')) ||
+            (operand->kind == PL_NF_ASM_OUTPUT && first != '=') ||
+            (operand->kind == PL_NF_ASM_INOUT && first != '+')) {
+            return PL_NF_INVALID_ARGUMENT;
+        }
+        for (other = index + 1u; other < contract->operand_count; ++other) {
+            if (operand->index == contract->operands[other].index)
+                return PL_NF_OVERLAP;
+        }
+    }
+    return PL_NF_OK;
+}
+
 /* PLAGUE LEVEL Individual */
 
 pl_nf_status pl_nf_mmio_register_validate(const pl_nf_mmio_register *reg,
