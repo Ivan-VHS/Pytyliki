@@ -1,6 +1,30 @@
 #include "abi_layout.h"
 
-#include <string.h>
+static size_t bounded_name_length(const char *name) {
+    size_t length = 0u;
+    while (length < PL_ABI_FIELD_NAME_MAX && name[length] != '\0') ++length;
+    return length;
+}
+
+static int names_equal(const char *left, const char *right) {
+    while (*left != '\0' && *right != '\0') {
+        if (*left != *right) return 0;
+        ++left;
+        ++right;
+    }
+    return *left == *right;
+}
+
+static void clear_layout(pl_abi_aggregate_layout *layout) {
+    uint8_t *bytes = (uint8_t *)layout;
+    size_t index;
+    for (index = 0u; index < sizeof(*layout); ++index) bytes[index] = 0u;
+}
+
+static void copy_name(char *target, const char *source, size_t length) {
+    size_t index;
+    for (index = 0u; index <= length; ++index) target[index] = source[index];
+}
 
 static int is_power_of_two(uint32_t value) {
     return value != 0u && (value & (value - 1u)) == 0u;
@@ -27,7 +51,7 @@ static pl_abi_layout_status validate_field(const pl_abi_field *field) {
         field->size == 0u || field->has_explicit_offset > 1u) {
         return PL_ABI_LAYOUT_INVALID_ARGUMENT;
     }
-    length = strlen(field->name);
+    length = bounded_name_length(field->name);
     if (length >= PL_ABI_FIELD_NAME_MAX) return PL_ABI_LAYOUT_CAPACITY_EXCEEDED;
     if (!valid_alignment(field->alignment)) return PL_ABI_LAYOUT_INVALID_ALIGNMENT;
     if ((field->size % field->alignment) != 0u) return PL_ABI_LAYOUT_INVALID_ARGUMENT;
@@ -38,7 +62,7 @@ static int duplicate_name(const pl_abi_field *fields, size_t before,
                           const char *name) {
     size_t index;
     for (index = 0u; index < before; ++index) {
-        if (strcmp(fields[index].name, name) == 0) return 1;
+        if (names_equal(fields[index].name, name)) return 1;
     }
     return 0;
 }
@@ -116,7 +140,7 @@ pl_abi_layout_status pl_abi_struct_layout(const pl_abi_field *fields,
         return PL_ABI_LAYOUT_INVALID_ARGUMENT;
     status = validate_aggregate_options(field_count, packing, explicit_alignment);
     if (status != PL_ABI_LAYOUT_OK) return status;
-    memset(out_layout, 0, sizeof(*out_layout));
+    clear_layout(out_layout);
 
     for (index = 0u; index < field_count; ++index) {
         const pl_abi_field *field = &fields[index];
@@ -146,8 +170,8 @@ pl_abi_layout_status pl_abi_struct_layout(const pl_abi_field *fields,
             return PL_ABI_LAYOUT_OVERFLOW;
         end = offset + field->size;
 
-        name_length = strlen(field->name);
-        memcpy(placed->name, field->name, name_length + 1u);
+        name_length = bounded_name_length(field->name);
+        copy_name(placed->name, field->name, name_length);
         placed->offset = offset;
         placed->size = field->size;
         placed->alignment = alignment;
@@ -180,7 +204,7 @@ pl_abi_layout_status pl_abi_union_layout(const pl_abi_field *fields,
         return PL_ABI_LAYOUT_INVALID_ARGUMENT;
     status = validate_aggregate_options(field_count, packing, explicit_alignment);
     if (status != PL_ABI_LAYOUT_OK) return status;
-    memset(out_layout, 0, sizeof(*out_layout));
+    clear_layout(out_layout);
 
     for (index = 0u; index < field_count; ++index) {
         const pl_abi_field *field = &fields[index];
@@ -199,8 +223,8 @@ pl_abi_layout_status pl_abi_union_layout(const pl_abi_field *fields,
         if (alignment > aggregate_alignment) aggregate_alignment = alignment;
         if (field->size > largest_size) largest_size = field->size;
 
-        name_length = strlen(field->name);
-        memcpy(placed->name, field->name, name_length + 1u);
+        name_length = bounded_name_length(field->name);
+        copy_name(placed->name, field->name, name_length);
         placed->offset = 0u;
         placed->size = field->size;
         placed->alignment = alignment;
@@ -234,7 +258,7 @@ pl_abi_layout_status pl_abi_offsetof(const pl_abi_aggregate_layout *layout,
         out_offset == NULL || layout->field_count > PL_ABI_LAYOUT_MAX_FIELDS)
         return PL_ABI_LAYOUT_INVALID_ARGUMENT;
     for (index = 0u; index < layout->field_count; ++index) {
-        if (strcmp(layout->fields[index].name, field_name) == 0) {
+        if (names_equal(layout->fields[index].name, field_name)) {
             *out_offset = layout->fields[index].offset;
             return PL_ABI_LAYOUT_OK;
         }
