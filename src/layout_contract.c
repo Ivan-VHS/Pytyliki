@@ -165,11 +165,17 @@ static pl_layout_status validate_aggregate(const pl_layout_type_v1 *type,
         }
     }
 
-    if (packed) aggregate_alignment = 1u;
-    if (type->alignment != aggregate_alignment)
+    if (packed) {
+        if (type->alignment != 1u)
+            return fail(error, PL_LAYOUT_INVALID_LAYOUT, UINT32_MAX,
+                        "packed aggregate alignment must be one");
+        aggregate_alignment = 1u;
+    } else if (type->alignment < aggregate_alignment ||
+               (type->alignment % aggregate_alignment) != 0u) {
         return fail(error, PL_LAYOUT_INVALID_LAYOUT, UINT32_MAX,
-                    "aggregate alignment does not match its fields");
-    if (!align_up_u64(maximum_end, aggregate_alignment, &expected_size))
+                    "aggregate alignment is smaller than or incompatible with its fields");
+    }
+    if (!align_up_u64(maximum_end, type->alignment, &expected_size))
         return fail(error, PL_LAYOUT_OVERFLOW, UINT32_MAX,
                     "aggregate size rounding overflows");
     if (type->size != expected_size)
