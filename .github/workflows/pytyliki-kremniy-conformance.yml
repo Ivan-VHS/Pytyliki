@@ -3,6 +3,7 @@ name: Pytyliki KREMNIY Conformance v1
 on:
   pull_request:
     paths:
+      - "CMakeLists.txt"
       - "src/layout_contract.*"
       - "src/low_level_contract.h"
       - "src/flow_contract.h"
