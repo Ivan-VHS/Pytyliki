@@ -16,6 +16,11 @@ The language-specific project README is the entry point for product scope, safet
 - [Engineering gates](ENGINEERING.md) — build, quality and safety checks.
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
 
+## Repository OS integration
+
+- [Repository OS adapter v1](REPOSITORY_OS_ADAPTER_V1.md) — specified read-only repository scanning, APT-first verification, dependency graph, snapshots and mirror diagnostics.
+- [Repository OS evidence schema](../schemas/pytyliki.repository-os-evidence.v1.schema.json) — versioned observation envelope; schema presence is not implementation evidence.
+
 ## Core technical references
 
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
