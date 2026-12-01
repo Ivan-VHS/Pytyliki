@@ -68,6 +68,12 @@ jobs:
           grep -q PYT-LAYOUT-0006 overlap.txt
           if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/misaligned-offset.ptl > alignment.txt 2>&1; then echo 'misaligned layout was accepted'; exit 1; fi
           grep -q PYT-LAYOUT-0005 alignment.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/overlapping-regions.ptl > regions.txt 2>&1; then echo 'overlapping address regions were accepted'; exit 1; fi
+          grep -q KREMNIY-0011 regions.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/duplicate-irq-vector.ptl > irq.txt 2>&1; then echo 'duplicate IRQ vector was accepted'; exit 1; fi
+          grep -q KREMNIY-0012 irq.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/unknown-memory-order.ptl > barrier.txt 2>&1; then echo 'unknown memory order was accepted'; exit 1; fi
+          grep -q KREMNIY-0013 barrier.txt
       - name: Verify deterministic ELF64 ET_REL generation
         run: |
           ./kremniy-elf64-tests
