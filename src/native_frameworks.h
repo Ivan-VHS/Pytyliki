@@ -21,6 +21,8 @@ extern "C" {
 #define PL_NF_MAX_NAME 40u
 #define PL_NF_MAX_EVIDENCE_REF 64u
 #define PL_NF_PER_CPU_COUNTERS 8u
+#define PL_NF_MAX_CPU_GENERAL_REGISTERS 32u
+#define PL_NF_MAX_CPU_CONTROL_REGISTERS 16u
 
 typedef enum {
     PL_NF_OK = 0,
@@ -244,11 +246,12 @@ typedef enum {
 
 typedef struct {
     uint32_t version;
+    uint64_t general_registers[PL_NF_MAX_CPU_GENERAL_REGISTERS];
     uint64_t instruction_pointer;
     uint64_t stack_pointer;
     uint64_t base_pointer;
     uint64_t flags;
-    uint64_t control_registers[4];
+    uint64_t control_registers[PL_NF_MAX_CPU_CONTROL_REGISTERS];
 } pl_nf_cpu_context;
 
 typedef struct {
