@@ -23,6 +23,9 @@ static const char valid_source[] =
     "type Queue = [4] u16;\n"
     "region ram: phys<u8> at 0x1000 size 4096 align 4096 rw;\n"
     "region uart: mmio<u32> at 0xfee00000 size 4096 align 4 device_rw;\n"
+    "region kernel_heap: virt<u64> at 0xffff800000100000 size 4096 align 4096 rw;\n"
+    "region ports: port<u8> at 0x3f8 size 8 align 1 device_rw;\n"
+    "region dma_buffer: dma<u64> at 0x800000 size 4096 align 8 rw;\n"
     "irq handler uart_irq vector 36 bounded no_block no_alloc;\n"
     "barrier memory seq_cst;\n"
     "contract size_ok: sizeof(Header) == 16;\n"
@@ -70,7 +73,7 @@ int main(void) {
                                    &report) == KREMNIY_OK);
     assert(report.type_count == 2u);
     assert(report.contract_count == 5u);
-    assert(report.region_count == 2u);
+    assert(report.region_count == 5u);
     assert(report.irq_count == 1u);
     assert(report.barrier_count == 1u);
 
