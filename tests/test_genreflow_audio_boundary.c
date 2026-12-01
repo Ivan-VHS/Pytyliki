@@ -54,7 +54,7 @@ int main(void) {
     assert(first.stereo_correlation == second.stereo_correlation);
     assert(memcmp(rendered_pcm, preserved_pcm, sizeof(rendered_pcm)) == 0);
 
-    before_invalid = first;
+    memcpy(&before_invalid, &first, sizeof(first));
     view.samples = invalid_pcm;
     view.frames = 1u;
     assert(pytyliki_audio_analyze_v1(&view, &first)
