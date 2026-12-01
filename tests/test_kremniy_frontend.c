@@ -52,6 +52,11 @@ static const char invalid_region_overlap[] =
     "region first: phys<u8> at 0x1000 size 4096 align 4096 rw;\n"
     "region second: phys<u8> at 0x1800 size 1024 align 4 rw;\n";
 
+static const char invalid_port_range[] =
+    "module test.port\n"
+    "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\n"
+    "region ports: port<u8> at 0xffff size 2 align 1 device_rw;\n";
+
 static const char invalid_irq_vector[] =
     "module test.irq\n"
     "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\n"
@@ -84,6 +89,9 @@ int main(void) {
                                    &report) == KREMNIY_UNKNOWN_FIELD);
     assert(kremniy_validate_source(invalid_region_overlap,
                                    sizeof(invalid_region_overlap) - 1u,
+                                   &report) == KREMNIY_REGION_REJECTED);
+    assert(kremniy_validate_source(invalid_port_range,
+                                   sizeof(invalid_port_range) - 1u,
                                    &report) == KREMNIY_REGION_REJECTED);
     assert(kremniy_validate_source(invalid_irq_vector,
                                    sizeof(invalid_irq_vector) - 1u,
