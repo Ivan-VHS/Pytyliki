@@ -1,13 +1,14 @@
 #include "virtual_programmer.h"
 
-#include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define CHECK(expression) do { \
     if (!(expression)) { \
-        fprintf(stderr, "CHECK failed at line %d: %s\\n", __LINE__, #expression); \
+        fprintf(stderr, "CHECK failed at line %d: %s", __LINE__, #expression); \
+        fputc('\\n', stderr); \
         exit(EXIT_FAILURE); \
     } \
 } while (0)
