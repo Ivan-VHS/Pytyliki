@@ -50,9 +50,9 @@ The existing low-level C contract implements bounded memory regions, overlap/ran
 
 The stable `pytyliki.abi-layout/v1` C11 contract computes layouts without heap allocation. It accepts sizes and alignments from an explicit target type table; host `sizeof` is not silently substituted for a target layout.
 
-- Scalar size is a positive byte count. Alignment is a power of two from 1 through 16 bytes.
-- Arrays are contiguous. Size is element-size multiplied by a positive count with checked 64-bit overflow. Array alignment equals element alignment.
-- Struct fields remain in declaration order. An implicit offset is the smallest offset at or after the previous field end that satisfies the effective alignment.
+- Scalar size is a positive byte count and must be a multiple of its alignment. Alignment is a power of two from 1 through 16 bytes.
+- Arrays are contiguous. Element size is the complete object stride (including any type tail padding), must be a multiple of element alignment, and is multiplied by a positive count with checked 64-bit overflow. Array alignment equals element alignment.
+- Struct fields remain in declaration order. Field size describes a complete object and must be a multiple of its natural alignment. An implicit offset is the smallest offset at or after the previous field end that satisfies the effective alignment.
 - A field may specify an explicit byte offset. It cannot overlap a prior field and must satisfy effective alignment. Gaps are retained.
 - Packing is either absent or a power of two up to 16; effective field alignment is the lesser of natural alignment and packing.
 - Explicit aggregate alignment may raise, but may not lower, the computed alignment.
