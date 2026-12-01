@@ -91,8 +91,13 @@ static void test_rejects_overlap_and_misalignment(void) {
         {"second", 4u, 4u, 2u, 1u}
     };
     pl_abi_aggregate_layout layout;
-    assert(pl_abi_struct_layout(overlap, 2u, 0u, 0u, &layout) == PL_ABI_LAYOUT_OVERLAP);
-    assert(pl_abi_struct_layout(misaligned, 2u, 0u, 0u, &layout) == PL_ABI_LAYOUT_MISALIGNED_OFFSET);
+    pl_abi_layout_status status;
+    status = pl_abi_struct_layout(overlap, 2u, 0u, 0u, &layout);
+    assert(status == PL_ABI_LAYOUT_OVERLAP);
+    assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E004") == 0);
+    status = pl_abi_struct_layout(misaligned, 2u, 0u, 0u, &layout);
+    assert(status == PL_ABI_LAYOUT_MISALIGNED_OFFSET);
+    assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E005") == 0);
 }
 
 static void test_rejects_duplicate_names_and_bad_alignment(void) {
@@ -135,7 +140,9 @@ static void test_rejects_invalid_element_stride(void) {
 
 static void test_rejects_size_overflow(void) {
     pl_abi_type_layout layout;
-    assert(pl_abi_array_layout(2u, 2u, UINT64_MAX, &layout) == PL_ABI_LAYOUT_OVERFLOW);
+    pl_abi_layout_status status = pl_abi_array_layout(2u, 2u, UINT64_MAX, &layout);
+    assert(status == PL_ABI_LAYOUT_OVERFLOW);
+    assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E003") == 0);
 }
 
 static void test_rejects_invalid_aggregate_options_and_capacity(void) {
@@ -164,7 +171,9 @@ static void test_union_rejects_explicit_member_offsets(void) {
         {"value", 4u, 4u, 4u, 1u}
     };
     pl_abi_aggregate_layout layout;
-    assert(pl_abi_union_layout(fields, 1u, 0u, 0u, &layout) == PL_ABI_LAYOUT_INVALID_ARGUMENT);
+    pl_abi_layout_status status = pl_abi_union_layout(fields, 1u, 0u, 0u, &layout);
+    assert(status == PL_ABI_LAYOUT_INVALID_ARGUMENT);
+    assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E001") == 0);
 }
 
 static void test_sizeof_alignof_offsetof_macros(void) {
