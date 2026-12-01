@@ -340,13 +340,16 @@ pl_ll_status pl_ll_irq_dispatch(const pl_ll_irq_registry *registry,
     for (index = 0u; index < registry->count; ++index) {
         const pl_ll_irq_entry *entry = &registry->entries[index];
         if (entry->vector == vector) {
+            pl_ll_irq_result handler_result;
             if (entry->handler == NULL ||
-                (entry->flags & PL_LL_IRQ_REQUIRED_FLAGS) != PL_LL_IRQ_REQUIRED_FLAGS)
+                (entry->flags & PL_LL_IRQ_REQUIRED_FLAGS) != PL_LL_IRQ_REQUIRED_FLAGS ||
+                (entry->flags & ~PL_LL_IRQ_REQUIRED_FLAGS) != 0u)
                 return PL_LL_INVALID_STATE;
-            *out_result = entry->handler(vector, entry->context);
-            if (*out_result < PL_LL_IRQ_UNHANDLED ||
-                *out_result > PL_LL_IRQ_DEFERRED)
+            handler_result = entry->handler(vector, entry->context);
+            if (handler_result < PL_LL_IRQ_UNHANDLED ||
+                handler_result > PL_LL_IRQ_DEFERRED)
                 return PL_LL_INVALID_STATE;
+            *out_result = handler_result;
             return PL_LL_OK;
         }
     }
