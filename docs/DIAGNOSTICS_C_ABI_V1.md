@@ -1,6 +1,6 @@
 # Pytyliki C Diagnostics ABI v1
 
-**Status:** additive ABI proposal; implementation is under review  
+**Status:** C11 producer, public header and native test target are restored in this pull request; downstream OPlague pin remains unchanged until this change is merged and verified  
 **Owner:** Pytyliki C11 core  
 **Consumer:** OPlague native integration  
 **Existing ABI:** `pytyliki.c-abi.v1` remains unchanged
@@ -28,7 +28,7 @@ The diagnostic extension has its own version constant, `PYTYLIKI_DIAGNOSTICS_ABI
 | `reserved` | `uint32_t` | 44 | Must be zero |
 | `message` | `char[96]` | 48 | Bounded UTF-8/ASCII diagnostic text |
 
-The required layout is **144 bytes**, alignment **8 bytes**. The public header contains C11/C++ compile-time assertions for size, alignment and offsets. Native tests repeat the assertions so a consumer build also verifies the contract.
+The required layout is **144 bytes**, alignment **8 bytes**. The public header contains C11/C++ compile-time assertions for size, alignment and every field offset. Native tests repeat the assertions so a consumer build also verifies the contract.
 
 `PYTYLIKI_DIAGNOSTIC_NO_SOURCE` (`UINT64_MAX`) means the operation has no source location. The distance operation uses that sentinel and a zero source length.
 
@@ -101,7 +101,7 @@ The diagnostic pointer is optional only when `diagnostic_buffer_size == 0`. The 
 
 ## Verification
 
-The native C11 test target verifies:
+The `diagnostics-abi-v1-tests` CTest target is built into the shared `pytyliki_ffi` library and is included in the existing Linux, Windows and sanitizer C11 CI jobs. It verifies:
 
 - exact size, alignment and member offsets;
 - initialization and version negotiation;
