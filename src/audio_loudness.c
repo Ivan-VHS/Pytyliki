@@ -59,11 +59,15 @@ static int scan_audio(
     double gate_lufs,
     loudness_scan *scan
 ) {
-    double energy_ring[PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES];
+    double chunk_ring[4] = {0.0, 0.0, 0.0, 0.0};
     biquad_state shelf[PYTYLIKI_AUDIO_DSP_MAX_CHANNELS] = {{0.0, 0.0}, {0.0, 0.0}};
     biquad_state highpass[PYTYLIKI_AUDIO_DSP_MAX_CHANNELS] = {{0.0, 0.0}, {0.0, 0.0}};
-    double rolling_energy = 0.0;
+    double rolling_block_energy = 0.0;
+    double current_chunk_energy = 0.0;
+    double momentary_energy = 0.0;
     double short_term_energy = 0.0;
+    const uint64_t momentary_start = audio->frames > PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES
+        ? audio->frames - PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES : 0u;
     const uint64_t short_term_start = audio->frames > PYTYLIKI_AUDIO_LOUDNESS_SHORT_TERM_FRAMES
         ? audio->frames - PYTYLIKI_AUDIO_LOUDNESS_SHORT_TERM_FRAMES : 0u;
     uint64_t frame;
@@ -77,7 +81,6 @@ static int scan_audio(
         };
         double frame_energy = 0.0;
         uint32_t channel;
-        const uint64_t slot = frame % PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES;
 
         for (channel = 0u; channel < audio->channels; ++channel) {
             double filtered;
@@ -88,34 +91,38 @@ static int scan_audio(
         }
 
         if (!isfinite(frame_energy)) return PYTYLIKI_AUDIO_LOUDNESS_INVALID_ARGUMENT;
+        if (frame >= momentary_start) momentary_energy += frame_energy;
         if (frame >= short_term_start) short_term_energy += frame_energy;
+        current_chunk_energy += frame_energy;
 
-        if (frame < PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES) {
-            energy_ring[slot] = frame_energy;
-            rolling_energy += frame_energy;
-        } else {
-            rolling_energy += frame_energy - energy_ring[slot];
-            energy_ring[slot] = frame_energy;
-        }
+        if ((frame + 1u) % PYTYLIKI_AUDIO_LOUDNESS_HOP_FRAMES == 0u) {
+            const uint64_t chunk_index = (frame + 1u)
+                / PYTYLIKI_AUDIO_LOUDNESS_HOP_FRAMES - 1u;
+            const uint32_t slot = (uint32_t)(chunk_index % 4u);
 
-        if (frame + 1u >= PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES
-            && (frame + 1u - PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES)
-                % PYTYLIKI_AUDIO_LOUDNESS_HOP_FRAMES == 0u) {
-            const double block_energy = rolling_energy
-                / (double)PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES;
-            const double block_lufs = loudness_from_energy(block_energy);
-            if (scan->total_blocks >= PYTYLIKI_AUDIO_LOUDNESS_MAX_BLOCKS)
-                return PYTYLIKI_AUDIO_LOUDNESS_INVALID_ARGUMENT;
-            ++scan->total_blocks;
-            if (block_lufs >= gate_lufs) {
-                scan->selected_energy += block_energy;
-                ++scan->selected_blocks;
+            if (chunk_index >= 4u) rolling_block_energy -= chunk_ring[slot];
+            chunk_ring[slot] = current_chunk_energy;
+            rolling_block_energy += current_chunk_energy;
+            current_chunk_energy = 0.0;
+
+            if (chunk_index >= 3u) {
+                const double block_energy = rolling_block_energy
+                    / (double)PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES;
+                const double block_lufs = loudness_from_energy(block_energy);
+
+                if (scan->total_blocks >= PYTYLIKI_AUDIO_LOUDNESS_MAX_BLOCKS)
+                    return PYTYLIKI_AUDIO_LOUDNESS_INVALID_ARGUMENT;
+                ++scan->total_blocks;
+                if (block_lufs >= gate_lufs) {
+                    scan->selected_energy += block_energy;
+                    ++scan->selected_blocks;
+                }
             }
         }
     }
 
     if (audio->frames >= PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES) {
-        const double energy = rolling_energy
+        const double energy = momentary_energy
             / (double)PYTYLIKI_AUDIO_LOUDNESS_WINDOW_FRAMES;
         const double lufs = loudness_from_energy(energy);
         if (isfinite(lufs)) {
