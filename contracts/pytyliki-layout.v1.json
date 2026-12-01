@@ -99,6 +99,61 @@
       "transitive_effect_analysis",
       "reaper_plan_adapter",
       "privileged_dak_hardware_adapter"
+    ],
+    "limits": {
+      "source_bytes": 65536,
+      "identifier_bytes": 31,
+      "declared_types": 16,
+      "fields_per_aggregate": 64,
+      "memory_regions": 32,
+      "irq_declarations": 32,
+      "barrier_declarations": 16,
+      "integer_domain": "uint64",
+      "port_address_bits": 16,
+      "port_max_access_bits": 32
+    },
+    "region_permissions": {
+      "phys": [
+        "ro",
+        "rw",
+        "rx"
+      ],
+      "virt": [
+        "ro",
+        "rw",
+        "rx"
+      ],
+      "mmio": [
+        "device_r",
+        "device_rw"
+      ],
+      "port": [
+        "device_r",
+        "device_rw"
+      ],
+      "dma": [
+        "rw"
+      ]
+    },
+    "region_rules": [
+      "base address must satisfy declared power-of-two alignment",
+      "alignment must be compatible with access type alignment",
+      "size must be positive and a multiple of access width",
+      "base-plus-size overflow is rejected",
+      "regions in the same address domain must not overlap"
+    ],
+    "irq_rules": [
+      "vector must be in range 0..255",
+      "vectors and handler names must be unique within the translation unit",
+      "bounded no_block no_alloc modifiers are mandatory",
+      "validation does not install or execute handlers"
+    ],
+    "barrier_orders": [
+      "relaxed",
+      "acquire",
+      "release",
+      "acq_rel",
+      "seq_cst"
     ]
   },
   "object_emitter": {
