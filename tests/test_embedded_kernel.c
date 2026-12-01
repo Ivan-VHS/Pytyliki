@@ -34,6 +34,12 @@ int main(void) {
     assert(model.peak_jitter == 0u);
     assert(pl_ek_sample_tick(&model, UINT32_C(0x80000004), 1u) == -2);
 
+    /* Fault clearing preserves accumulated pressure telemetry. */
+    assert(model.current_pressure == 80u);
+    assert(pl_ek_pressure_decide(&model) == PL_EK_PRESSURE_OBSERVE);
+    pl_ek_decay_pressure(&model, 80u);
+    assert(model.current_pressure == 0u);
+
     pl_ek_add_pressure(&model, PL_EK_PAIN_IRQ_JITTER, 60u);
     assert(pl_ek_pressure_decide(&model) == PL_EK_PRESSURE_OBSERVE);
     pl_ek_add_pressure(&model, PL_EK_PAIN_BUS_RETRY, 80u);
