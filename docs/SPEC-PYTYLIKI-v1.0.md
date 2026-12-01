@@ -57,7 +57,7 @@ The stable `pytyliki.abi-layout/v1` C11 contract computes layouts without heap a
 - Packing is either absent or a power of two up to 16; effective field alignment is the lesser of natural alignment and packing.
 - Explicit aggregate alignment may raise, but may not lower, the computed alignment.
 - Struct size includes tail padding to the aggregate alignment.
-- Union fields all begin at offset zero. Union size is the largest member size rounded up to the union alignment. Explicit member offsets are invalid.
+- Union fields all begin at offset zero. Union size is the largest member size rounded up to the union alignment. Explicit member offsets are invalid; the machine-readable descriptor schema rejects them for unions.
 - `sizeof` returns bytes; `alignof` returns byte alignment; `offsetof` returns a byte offset and fails for an unknown field.
 - Empty aggregates, zero-length arrays, duplicate field names, invalid alignments and integer overflow are rejected.
 
