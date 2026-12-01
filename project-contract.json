@@ -149,7 +149,7 @@
     {
       "id": "hardware.native-frameworks.v1",
       "status": "partial",
-      "summary": "Twenty named low-level framework contracts for target topology, typed address spaces, layout, DMA descriptor validation, retry/results, CPU register and instruction backends, MMIO, IRQ/exceptions, ownership, atomics, ABI, linker section metadata, device identity, freestanding constraints, capabilities, per-CPU data, evidence and whole-system profile validation. C11 reference bridge only; no physical backend or Pytyliki source compiler is claimed.",
+      "summary": "Twenty named low-level framework contracts for target topology, typed address spaces, layout, DMA descriptor validation, retry/results, CPU register and context backends, bounded inline-assembly metadata, instructions, MMIO, IRQ/exceptions, ownership, atomics, ABI, linker section metadata, device identity, freestanding constraints, capabilities, per-CPU data, evidence and whole-system profile validation. C11 reference bridge only; no physical backend or Pytyliki source compiler is claimed.",
       "evidence": [
         "src/native_frameworks.h",
         "src/native_frameworks.c",
