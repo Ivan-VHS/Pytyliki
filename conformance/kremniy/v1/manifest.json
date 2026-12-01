@@ -4,12 +4,34 @@
   "suite_version": "1.0.0",
   "native_layout_runner": "tests/test_layout_contract.c",
   "target_abi_runner": "tests/x86_64_abi_probe.c",
-  "frontend_status": "requires_frontend",
+  "frontend_status": "implemented_subset",
   "fixtures": [
-    { "id": "natural-struct", "file": "valid/natural-struct.ptl", "status": "specification_fixture" },
-    { "id": "packed-struct", "file": "valid/packed-struct.ptl", "status": "specification_fixture" },
-    { "id": "union-layout", "file": "valid/union-layout.ptl", "status": "specification_fixture" },
-    { "id": "overlapping-offset", "file": "invalid/overlapping-offset.ptl", "status": "requires_frontend", "error": "PYT-LAYOUT-0006" },
-    { "id": "misaligned-offset", "file": "invalid/misaligned-offset.ptl", "status": "requires_frontend", "error": "PYT-LAYOUT-0005" }
+    {
+      "id": "natural-struct",
+      "file": "valid/natural-struct.ptl",
+      "status": "frontend_validated"
+    },
+    {
+      "id": "packed-struct",
+      "file": "valid/packed-struct.ptl",
+      "status": "frontend_validated"
+    },
+    {
+      "id": "union-layout",
+      "file": "valid/union-layout.ptl",
+      "status": "frontend_validated"
+    },
+    {
+      "id": "overlapping-offset",
+      "file": "invalid/overlapping-offset.ptl",
+      "status": "frontend_rejected",
+      "error": "PYT-LAYOUT-0006"
+    },
+    {
+      "id": "misaligned-offset",
+      "file": "invalid/misaligned-offset.ptl",
+      "status": "frontend_rejected",
+      "error": "PYT-LAYOUT-0005"
+    }
   ]
 }
