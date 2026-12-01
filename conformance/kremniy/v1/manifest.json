@@ -9,7 +9,7 @@
     { "id": "natural-struct", "file": "valid/natural-struct.ptl", "status": "specification_fixture" },
     { "id": "packed-struct", "file": "valid/packed-struct.ptl", "status": "specification_fixture" },
     { "id": "union-layout", "file": "valid/union-layout.ptl", "status": "specification_fixture" },
-    { "id": "overlapping-offset", "file": "invalid/overlapping-offset.ptl", "status": "requires_frontend", "error": "KREM-LAY-0006" },
-    { "id": "misaligned-offset", "file": "invalid/misaligned-offset.ptl", "status": "requires_frontend", "error": "KREM-LAY-0005" }
+    { "id": "overlapping-offset", "file": "invalid/overlapping-offset.ptl", "status": "requires_frontend", "error": "PYT-LAYOUT-0006" },
+    { "id": "misaligned-offset", "file": "invalid/misaligned-offset.ptl", "status": "requires_frontend", "error": "PYT-LAYOUT-0005" }
   ]
 }
