@@ -140,10 +140,11 @@
       "alignment must be compatible with access type alignment",
       "size must be positive and a multiple of access width",
       "base-plus-size overflow is rejected",
-      "regions in the same address domain must not overlap"
+      "regions in the same address namespace must not overlap",
+      "phys and mmio declarations share the physical address namespace"
     ],
     "irq_rules": [
-      "vector must be in range 0..255",
+      "user IRQ vector must be in range 32..255; vectors 0..31 are reserved for processor exceptions",
       "vectors and handler names must be unique within the translation unit",
       "bounded no_block no_alloc modifiers are mandatory",
       "validation does not install or execute handlers"
