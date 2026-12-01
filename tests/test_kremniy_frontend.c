@@ -20,14 +20,14 @@ static const char valid_source[] =
     " flags: u16 @offset(6);\n"
     " address: u64 @offset(8);\n"
     "};\n"
-    "contract size_ok: sizeof(Header) == 16;\n"
-    "contract align_ok: alignof(Header) == 8;\n"
-    "contract offset_ok: offsetof(Header, flags) == 6;\n"
     "type Queue = [4] u16;\n"
     "region ram: phys<u8> at 0x1000 size 4096 align 4096 rw;\n"
     "region uart: mmio<u32> at 0xfee00000 size 4096 align 4 device_rw;\n"
     "irq handler uart_irq vector 36 bounded no_block no_alloc;\n"
     "barrier memory seq_cst;\n"
+    "contract size_ok: sizeof(Header) == 16;\n"
+    "contract align_ok: alignof(Header) == 8;\n"
+    "contract offset_ok: offsetof(Header, flags) == 6;\n"
     "contract explicit_assert: static_assert(sizeof(Header) >= 16);\n"
     "contract array_size: sizeof(Queue) == 8;\n";
 
@@ -44,21 +44,21 @@ static const char invalid_unknown_field[] =
     "contract bad_field: offsetof(Value, missing) == 0;\n";
 
 static const char invalid_region_overlap[] =
-    "module test.region\\n"
-    "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\\n"
-    "region first: phys<u8> at 0x1000 size 4096 align 4096 rw;\\n"
-    "region second: phys<u8> at 0x1800 size 1024 align 4 rw;\\n";
+    "module test.region\n"
+    "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\n"
+    "region first: phys<u8> at 0x1000 size 4096 align 4096 rw;\n"
+    "region second: phys<u8> at 0x1800 size 1024 align 4 rw;\n";
 
 static const char invalid_irq_vector[] =
-    "module test.irq\\n"
-    "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\\n"
-    "irq handler first vector 40 bounded no_block no_alloc;\\n"
-    "irq handler second vector 40 bounded no_block no_alloc;\\n";
+    "module test.irq\n"
+    "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\n"
+    "irq handler first vector 40 bounded no_block no_alloc;\n"
+    "irq handler second vector 40 bounded no_block no_alloc;\n";
 
 static const char invalid_barrier[] =
-    "module test.barrier\\n"
-    "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\\n"
-    "barrier memory consume;\\n";
+    "module test.barrier\n"
+    "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\n"
+    "barrier memory consume;\n";
 
 static const char invalid_target[] =
     "module test.target\n"
@@ -68,8 +68,11 @@ int main(void) {
     kremniy_report_v1 report;
     assert(kremniy_validate_source(valid_source, sizeof(valid_source) - 1u,
                                    &report) == KREMNIY_OK);
-    assert(report.type_count == 1u);
-    assert(report.contract_count == 5u);\n    assert(report.region_count == 2u);\n    assert(report.irq_count == 1u);\n    assert(report.barrier_count == 1u);
+    assert(report.type_count == 2u);
+    assert(report.contract_count == 5u);
+    assert(report.region_count == 2u);
+    assert(report.irq_count == 1u);
+    assert(report.barrier_count == 1u);
 
     assert(kremniy_validate_source(invalid_assert, sizeof(invalid_assert) - 1u,
                                    &report) == KREMNIY_STATIC_ASSERT_FAILED);
