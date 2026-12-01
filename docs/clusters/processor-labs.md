@@ -18,6 +18,7 @@ This hub is the topic-level entry point for the pages below. Use the linked spec
 - [Omega-Null — physics-inspired research profile](../OMEGA_NULL.md)
 - [MICROBUDGET PLANNER](../MICROBUDGET_PLANNER.md)
 - [ORTHOGONAL METRIC ENGINE](../ORTHOGONAL_METRIC_ENGINE.md)
+- [PFL dependency language core v1](../PFL_DEPENDENCY_LANGUAGE_V1.md)
 - [PROGRAM CATALOG 1000](../PROGRAM_CATALOG_1000.md)
 - [QCS NATIVE](../QCS_NATIVE.md)
 - [RESOURCE ALLOCATION 500 UAH](../RESOURCE_ALLOCATION_500_UAH.md)

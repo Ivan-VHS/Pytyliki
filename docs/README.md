@@ -12,6 +12,7 @@ The language-specific project README is the entry point for product scope, safet
 - [First steps and result interpretation](ONBOARDING.md) — configure, build, run and understand a local diagnostic session.
 - [Feature matrix](FEATURES.md) — implemented behavior and explicit boundaries.
 - [Architecture](ARCHITECTURE.md) — component ownership and data flow.
+- [PFL dependency language core v1](PFL_DEPENDENCY_LANGUAGE_V1.md) — native C11 typed measurement graph, atomic generations, provenance explanations and bounded observation.
 - [Engineering gates](ENGINEERING.md) — build, quality and safety checks.
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
 
