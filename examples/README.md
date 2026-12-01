@@ -2,6 +2,8 @@
 
 These examples exercise the public C interfaces directly. They are compiled as part of the normal CMake test build and executed by CTest on the same platforms as the core test suite.
 
+> Review: 2026-12-02 · These are bounded C11 API examples, not a separate application or a physical hardware driver sample. The audio example analyzes an in-memory float buffer; it does not decode WAV/PCM files.
+
 ## Examples
 
 | Source | API surface | Boundary |

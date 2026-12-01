@@ -11,7 +11,7 @@
 
 **Little dictionary:** rule = a safety reminder; check = a small inspection; evidence = what shows that a check really happened.
 
-> Component contract for **Pytyliki** · reviewed 2026-11-27 UTC · [Project README](../README.md)
+> Component contract for **Pytyliki** · reviewed 2026-12-02 UTC · [Project README](../README.md)
 
 This directory contains the shared repository/runtime security contract for Pytyliki.
 
@@ -23,6 +23,8 @@ This directory contains the shared repository/runtime security contract for Pyty
 - Verdicts: `allow`, `quarantine`, `deny` and `degrade`. The default is `deny`.
 
 The registry is a policy model, not evidence that all 666 controls are active in application code.
+
+**Maturity note (2026-12-02):** registry coverage, bidirectional mapping validation and the portable C11 runtime are separate from application enforcement. The wired WAV-ingress check documented below is a specific integration point; it does not activate every AppGuard control.
 
 ## Echelons
 
