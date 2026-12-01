@@ -4,9 +4,12 @@
   "sourceLocale": "en",
   "catalogSet": "catalogs.v1.json",
   "languageTags": {
-    "standard": "BCP-47",
+    "standard": "BCP 47 (RFC 5646)",
     "acceptAnyWellFormedTag": true,
-    "canonicalization": "Use the platform locale implementation; preserve the user's requested tag for persistence."
+    "parser": "native-c11-syntax",
+    "profileMaxBytes": 255,
+    "registryValidation": "separate-optional-local-IANA-snapshot",
+    "canonicalization": "Normalize presentation casing for comparison; preserve the exact requested tag for persistence."
   },
   "fallback": [
     "exact-tag",
