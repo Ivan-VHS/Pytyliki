@@ -21,7 +21,7 @@ Implementation: `src/audio_loudness.c`
 Tests: `tests/test_audio_loudness.c`  
 Library: `pytyliki_audio_dsp`
 
-The input is a caller-owned, interleaved mono/stereo float view. The accepted sample rate is exactly 48,000 Hz because v1 uses the published 48 kHz filter coefficients without resampling or coefficient redesign. The frame limit is 20,000,000. The call is synchronous, read-only, performs no heap allocation and retains no pointers.
+The input is a caller-owned, interleaved mono/stereo float view. The accepted sample rate is exactly 48,000 Hz because v1 uses the published 48 kHz filter coefficients without resampling or coefficient redesign. The frame limit is 20,000,000. The call is synchronous, read-only, performs no heap allocation and retains no pointers. Its integrated rolling window uses a four-slot 100 ms energy ring; the trailing 400 ms and 3 s windows are accumulated directly. Working storage is fixed and does not scale with the frame count.
 
 `struct_size` and `abi_version` are included in the result. A window validity flag is false when the source is too short or the measurement window is digital silence; invalid values are zero rather than NaN or infinity. The result is published only after both gating passes finish successfully.
 
