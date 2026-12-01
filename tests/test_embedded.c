@@ -48,6 +48,13 @@ int main(void) {
     assert(pl_embedded_register_read(&bank, "GPIOA.IDR", &value) == 0 && value == 3u);
     assert(pl_embedded_register_write(&bank, "GPIOA.ODR", 0x10000u) == -3);
     assert(pl_embedded_register_write(&bank, "GPIOA.IDR", 1u) == -2);
+    assert(pl_embedded_register_update_bits(&bank, "GPIOA.ODR", 0x00F0u, 0x00A0u) == 0);
+    assert(pl_embedded_register_read(&bank, "GPIOA.ODR", &value) == 0 && value == 0xA5u);
+    assert(pl_embedded_register_update_bits(&bank, "GPIOA.ODR", 0x10000u, 0u) == -3);
+    assert(pl_embedded_register_update_bits(&bank, "GPIOA.ODR", 0x000Fu, 0x0010u) == -3);
+    assert(pl_embedded_register_update_bits(&bank, "GPIOA.ODR", 0u, 0u) == -3);
+    assert(pl_embedded_register_update_bits(&bank, "GPIOA.IDR", 1u, 1u) == -2);
+    assert(pl_embedded_register_update_bits(&bank, "missing", 1u, 1u) == -1);
     assert(pl_embedded_register_read(&bank, "missing", &value) != 0);
     for (i = 0u; i < PL_EMBEDDED_MAX_REGISTERS; ++i) {
         char name[PL_EMBEDDED_REGISTER_NAME_MAX];
