@@ -2,6 +2,18 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
+## Стан реалізації та докази
+
+Поточний контракт проєкту та перевірки, пов’язані з вихідним кодом, визначають такі межі:
+
+| Область | Статус | Обсяг |
+|---|---|---|
+| Виявлення процесора на C11, обмежені benchmark-набори, примітиви пам’яті й числових операцій, статична діагностика вихідного коду, версіонований C ABI | `DONE` | Локальна діагностика та нативна взаємодія через буфери, що належать стороні-викликувачу |
+| Embedded-довідник і 20 низькорівневих апаратних контрактів | `PARTIAL` | Обмежені reference-контракти C11 та fake/test backend; фізичний MMIO/DMA backend, привілейоване керування ціллю, прошивання firmware і компілятор Pytyliki поки не постачаються |
+| Офлайн-аналіз аудіо | `PARTIAL` | Аналіз in-memory mono/stereo float-буферів лише для читання; це не WAV-процесор, стійка ефектів, синтезатор чи realtime-рушій |
+
+`DONE` потребує поставленого коду та відповідних перевірок. `PARTIAL` означає, що реалізовано лише зазначену частину. `STUB` — заглушка, `MISSING` — відсутнє в репозиторії, `DEPRECATED` — замінене новим рішенням. Сам по собі контракт, каталог або пункт roadmap не є доказом реалізації. Див. [матрицю можливостей](docs/FEATURES.md) та [інженерні перевірки](docs/ENGINEERING.md).
+
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
 [![Windows desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
 [![README parity](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/readme-parity.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/readme-parity.yml)
