@@ -26,6 +26,7 @@ The language-specific project README is the entry point for product scope, safet
 - [Hardware rule engine](HARDWARE_RULE_ENGINE.md) — evidence-backed hardware findings and explicit action boundaries.
 - [Reaper integration](REAPER_INTEGRATION.md) — ownership and native integration boundaries.
 - [Reaper + Pytyliki native implementation target](REAPER_PYTYLIKI_ONLY_TARGET.md) — Pytyliki ownership, current bootstrap baseline and native-language retirement gates.
+- [Audio genre-envelope analysis v1](AUDIO_GENRE_FINGERPRINT_V1.md) — read-only matching of spectral, crest and stereo envelopes.
 - [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — separate bounded analysis library and its documented scope.
 
 ## Browse by topic

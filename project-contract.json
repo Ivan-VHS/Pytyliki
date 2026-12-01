@@ -168,6 +168,19 @@
         "docs/AUDIO_DSP_CORE_V1.md",
         "docs/TRACE_MEASUREMENT_PROVENANCE.md"
       ]
+    },
+    {
+      "id": "audio.genre-envelope-analysis.v1",
+      "status": "partial",
+      "summary": "Adds a bounded read-only C11 comparator for low/mid/high power shares, crest-factor and optional stereo-correlation envelopes using the existing offline analysis report. It does not infer genres, estimate BPM/swing or process audio.",
+      "evidence": [
+        "src/audio_genre.h",
+        "src/audio_genre.c",
+        "tests/test_audio_genre.c",
+        "docs/AUDIO_GENRE_FINGERPRINT_V1.md",
+        "src/audio_dsp.h",
+        "src/audio_dsp.c"
+      ]
     }
   ],
   "interfaces": [
@@ -201,6 +214,16 @@
         "src/low_level_contract.h",
         "src/low_level_contract.c",
         "tests/test_low_level_contract.c"
+      ]
+    },
+    {
+      "id": "pytyliki.audio-genre-envelope.v1",
+      "format": "Versioned C11 profile and analysis-report comparator",
+      "direction": "provides",
+      "status": "partial",
+      "evidence": [
+        "src/audio_genre.h",
+        "docs/AUDIO_GENRE_FINGERPRINT_V1.md"
       ]
     }
   ],
@@ -264,6 +287,7 @@
     "Bounded saturating matrix self-product for repeated vertical architecture analysis.",
     "Versioned system-array syntax AST for future typed array declarations and Reaper hardware-dialect integration.",
     "Versioned target and memory-region descriptors plus capability-gated bus/IRQ adapter contracts for future x86-64, ARM, RISC-V and MCU backends.",
-    "Machine-readable mapping of 100 low-level principles to implemented, partial, target-specific, not-physical and planned engineering requirements."
+    "Machine-readable mapping of 100 low-level principles to implemented, partial, target-specific, not-physical and planned engineering requirements.",
+    "Explicit genre-envelope comparison over caller-supplied offline audio analysis reports; no automatic genre recognition or audio mutation."
   ]
 }
