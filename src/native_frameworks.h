@@ -88,7 +88,8 @@ const char *pl_nf_status_string(pl_nf_status status);
 #define PL_NF_CAP_EXCEPTION_DISPATCH       (UINT64_C(1) << 7)
 #define PL_NF_CAP_MMIO_SIDE_EFFECT         (UINT64_C(1) << 8)
 #define PL_NF_CAP_DEVICE_ENUMERATE         (UINT64_C(1) << 9)
-#define PL_NF_CAP_KNOWN                    ((UINT64_C(1) << 10) - 1u)
+#define PL_NF_CAP_IRQ_DISPATCH             (UINT64_C(1) << 10)
+#define PL_NF_CAP_KNOWN                    ((UINT64_C(1) << 11) - 1u)
 
 typedef struct {
     uint64_t granted;
