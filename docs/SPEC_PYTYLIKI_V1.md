@@ -4,7 +4,7 @@
 **Hardware profile:** `pytyliki.kremniy/v1`  
 **Implementation owner:** Pytyliki C11 core  
 **Baseline target:** `x86_64-sysv64-lp64`  
-**Status:** normative profile and native layout validator; source frontend and ELF emitter remain explicit compiler gates
+**Status:** normative profile, native layout validator and bounded C11 frontend subset; complete language frontend and ELF object emitter remain compiler gates
 
 ## 1. Authority and boundary
 
@@ -53,7 +53,7 @@ The native low-level contract already models non-overlapping memory regions, per
 
 ## 4. .ptl declarative grammar
 
-The following EBNF freezes the v1 source surface. It is a specification of the intended frontend; the current repository does not yet contain a complete .ptl lexer/parser. Until that frontend and its corpus runner exist, source fixtures are specification fixtures and must not be labeled parser-conformant.
+The following EBNF freezes the intended v1 source surface. The repository now contains a bounded C11 lexer/parser for the tested subset: module and x86_64 target declarations; scalar and fixed-size array aliases; struct/union definitions; packed and explicit aggregate alignment; explicit field offsets and bit ranges; and `sizeof`, `alignof`, `offsetof` plus `static_assert` contracts. The executable corpus validates these constructs. The frontend does not yet parse memory-region declarations, IRQ handlers, barriers, general expressions, modules/import resolution or produce a full AST/SourceMap.
 
 ```ebnf
 translation-unit = module-declaration, target-declaration,
@@ -127,13 +127,13 @@ The C11 layout validator implements the explicit-layout contract used by the fro
 - every field must be inside the aggregate, field names must be unique, and all arithmetic is checked;
 - `sizeof`, `alignof` and `offsetof` contracts compare against these validated values.
 
-The layout API receives caller-owned descriptors and performs no allocation. It validates an already-lowered descriptor; it is not a .ptl parser or a C compiler layout oracle.
+The layout API receives caller-owned descriptors and performs no allocation. The bounded .ptl frontend lowers its supported type declarations to these descriptors and evaluates layout contracts against the validated result. This remains a deliberately narrow frontend, not a general C compiler layout oracle.
 
 ## 6. no_alloc and interrupt context
 
 `no_alloc` is a static effect promise, not a hint. A code path declared `no_alloc` must not allocate directly or indirectly, including hidden allocator calls introduced by a runtime, standard library, logging or error path. The C11 layout validator itself uses bounded caller-owned memory only.
 
-An IRQ handler must additionally be bounded and non-blocking. The profile rejects declarations that request allocation, blocking I/O, unbounded iteration or unreviewed runtime services in IRQ context. An actual compiler must propagate these effects through the call graph before it may claim IRQ or `no_alloc` conformance.
+An IRQ handler must additionally be bounded and non-blocking. The low-level C contract already validates bounded/no-block/no-alloc IRQ registration flags, but the current .ptl frontend does not parse IRQ declarations or perform transitive call-graph effect analysis. A source-level `no_alloc` declaration is not yet proof of whole-program no-allocation.
 
 This repository change supplies executable validation for memory-map/IRQ primitives already present and for explicit type-layout descriptors. Full call-graph effect analysis is not claimed.
 
@@ -161,9 +161,9 @@ Machine status and field index are authoritative. Message text is explanatory an
 
 `tests/test_layout_contract.c` exercises valid scalar/array/struct/packed/union/bitfield descriptors and invalid overlap, misalignment, out-of-bounds, overflow, ABI and bitfield cases. `tests/x86_64_abi_probe.c` contains compile-time size/alignment/offset assertions for the target profile.
 
-The `Pytyliki KREMNIY Conformance v1` workflow compiles the C11 validator with strict diagnostics, runs the positive and negative native corpus, compiles a freestanding x86-64 object and checks its ELF64 class/machine with `readelf` and `objdump`.
+The `Pytyliki KREMNIY Conformance v1` workflow compiles the parser and native validator with strict diagnostics, runs the positive and negative .ptl source fixtures and native layout cases, compiles a freestanding x86-64 ABI probe and checks its ELF64 class/machine with `readelf` and `objdump`. CTest also runs the frontend and layout tests through the main CMake build.
 
-The .ptl source fixtures are retained as grammar goldens, but their manifest marks them `requires_frontend`. They do not count as passed parser tests. A full release claim additionally requires a .ptl lexer/parser, AST/source spans, layout-expression evaluator, Reaper-to-Pytyliki contract adapter and a real ELF64 object emitter with objdump/readelf golden checks.
+The supported .ptl fixtures are executed by the frontend runner; invalid offset fixtures must return the corresponding stable `PYT-LAYOUT` status. A full language release still requires the remaining grammar productions, AST/source spans, region/IRQ/barrier semantics, transitive effect checks, a Reaper-to-Pytyliki contract adapter and a real ELF64 object writer with relocations, symbols, section-layout and repeatable-byte-hash goldens.
 
 ## 9. Compatibility and versioning
 
