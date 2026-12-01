@@ -116,6 +116,22 @@ static void test_rejects_duplicate_names_and_bad_alignment(void) {
     assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E002") == 0);
 }
 
+static void test_rejects_invalid_element_stride(void) {
+    const pl_abi_field invalid_field[] = {
+        {"bad_stride", 3u, 4u, 0u, 0u}
+    };
+    pl_abi_type_layout layout;
+    pl_abi_aggregate_layout aggregate;
+    pl_abi_layout_status status;
+    status = pl_abi_scalar_layout(3u, 4u, &layout);
+    assert(status == PL_ABI_LAYOUT_INVALID_ARGUMENT);
+    assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E001") == 0);
+    status = pl_abi_array_layout(3u, 4u, 2u, &layout);
+    assert(status == PL_ABI_LAYOUT_INVALID_ARGUMENT);
+    status = pl_abi_struct_layout(invalid_field, 1u, 0u, 0u, &aggregate);
+    assert(status == PL_ABI_LAYOUT_INVALID_ARGUMENT);
+}
+
 static void test_rejects_size_overflow(void) {
     pl_abi_type_layout layout;
     assert(pl_abi_array_layout(2u, 2u, UINT64_MAX, &layout) == PL_ABI_LAYOUT_OVERFLOW);
@@ -137,6 +153,7 @@ int main(void) {
     test_union_layout();
     test_rejects_overlap_and_misalignment();
     test_rejects_duplicate_names_and_bad_alignment();
+    test_rejects_invalid_element_stride();
     test_rejects_size_overflow();
     test_sizeof_alignof_offsetof_macros();
     return 0;
