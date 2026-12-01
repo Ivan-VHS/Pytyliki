@@ -174,9 +174,15 @@ static int lex_next(parser *state) {
 
     next.kind = TOKEN_PUNCTUATION;
     next.length = 1u;
-    if (state->source[state->position] == '=' &&
-        state->position + 1u < state->length &&
-        state->source[state->position + 1u] == '=') {
+    if (state->position + 1u < state->length &&
+        ((state->source[state->position] == '=' &&
+          state->source[state->position + 1u] == '=') ||
+         (state->source[state->position] == '!' &&
+          state->source[state->position + 1u] == '=') ||
+         (state->source[state->position] == '<' &&
+          state->source[state->position + 1u] == '=') ||
+         (state->source[state->position] == '>' &&
+          state->source[state->position + 1u] == '='))) {
         next.length = 2u;
     }
     if (state->source[state->position] != '{' &&
