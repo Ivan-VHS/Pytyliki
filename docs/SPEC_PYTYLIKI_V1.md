@@ -155,6 +155,24 @@ The layout validator returns stable statuses:
 | `PYT-LAYOUT-0009` | Invalid bitfield storage/range |
 | `PYT-LAYOUT-0010` | Declared aggregate size/alignment mismatch |
 
+The source frontend returns a separate stable KREMNIY status namespace:
+
+| Code | Meaning |
+|---|---|
+| `KREMNIY-0000` | Valid source |
+| `KREMNIY-0001` | Invalid argument |
+| `KREMNIY-0002` | Source exceeds the 64 KiB input bound |
+| `KREMNIY-0003` | Lexical or grammar error |
+| `KREMNIY-0004` | Unsupported target tuple or target property |
+| `KREMNIY-0005` | Duplicate type name |
+| `KREMNIY-0006` | Unknown or unsupported type |
+| `KREMNIY-0007` | Unknown field in `offsetof` |
+| `KREMNIY-0008` | Failed `static_assert` / layout contract |
+| `KREMNIY-0009` | Layout descriptor rejected; see the underlying `PYT-LAYOUT` code |
+| `KREMNIY-0010` | Declaration is outside the implemented frontend subset |
+
+The CLI prints the underlying `PYT-LAYOUT` code for layout failures so that invalid offset/alignment fixtures can assert the precise native cause. The C API still returns `KREMNIY-0009` as its frontend status and exposes the native status separately in `kremniy_report_v1`.
+
 Machine status and field index are authoritative. Message text is explanatory and must not be parsed by callers.
 
 ## 8. Conformance and CI
