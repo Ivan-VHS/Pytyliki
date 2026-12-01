@@ -11,16 +11,28 @@
 #include <stdint.h>
 #include <string.h>
 
-_Static_assert(sizeof(pytyliki_diagnostic_v1) == 144u,
+_Static_assert(sizeof(pytyliki_diagnostic_v1) == PYTYLIKI_DIAGNOSTIC_V1_SIZE,
                "diagnostics v1 size must remain stable");
 _Static_assert(_Alignof(pytyliki_diagnostic_v1) == 8u,
                "diagnostics v1 alignment must remain stable");
+_Static_assert(offsetof(pytyliki_diagnostic_v1, struct_size) == 0u,
+               "diagnostics struct_size offset must remain stable");
+_Static_assert(offsetof(pytyliki_diagnostic_v1, abi_version) == 4u,
+               "diagnostics abi_version offset must remain stable");
 _Static_assert(offsetof(pytyliki_diagnostic_v1, code) == 8u,
                "diagnostics code offset must remain stable");
+_Static_assert(offsetof(pytyliki_diagnostic_v1, severity) == 12u,
+               "diagnostics severity offset must remain stable");
 _Static_assert(offsetof(pytyliki_diagnostic_v1, source_offset) == 16u,
                "diagnostics source offset must remain stable");
+_Static_assert(offsetof(pytyliki_diagnostic_v1, source_length) == 24u,
+               "diagnostics source length offset must remain stable");
 _Static_assert(offsetof(pytyliki_diagnostic_v1, detail) == 32u,
                "diagnostics detail offset must remain stable");
+_Static_assert(offsetof(pytyliki_diagnostic_v1, message_size) == 40u,
+               "diagnostics message size offset must remain stable");
+_Static_assert(offsetof(pytyliki_diagnostic_v1, reserved) == 44u,
+               "diagnostics reserved offset must remain stable");
 _Static_assert(offsetof(pytyliki_diagnostic_v1, message) == 48u,
                "diagnostics message offset must remain stable");
 
@@ -48,6 +60,7 @@ int main(void) {
     assert(diagnostic.abi_version == PYTYLIKI_DIAGNOSTICS_ABI_VERSION);
     assert(diagnostic.code == PYTYLIKI_DIAG_OK);
     assert(diagnostic.source_offset == PYTYLIKI_DIAGNOSTIC_NO_SOURCE);
+    assert(diagnostic.reserved == 0u);
 
     assert(pytyliki_v1_distance_f64_ex(
         left, right, 2u, &output, (uint32_t)sizeof(diagnostic), &diagnostic) ==
@@ -57,6 +70,8 @@ int main(void) {
     assert(diagnostic.severity == PYTYLIKI_DIAG_SEVERITY_INFO);
     assert(diagnostic.detail == 2u);
     assert(diagnostic.message_size == 3u);
+    assert(diagnostic.reserved == 0u);
+    assert(diagnostic.message[diagnostic.message_size - 1u] == '\0');
     assert(strcmp(diagnostic.message, "ok") == 0);
 
     output = -17.0;
@@ -67,6 +82,7 @@ int main(void) {
     assert(diagnostic.code == PYTYLIKI_DIAG_INVALID_ARGUMENT);
     assert(diagnostic.severity == PYTYLIKI_DIAG_SEVERITY_ERROR);
     assert(strstr(diagnostic.message, "nonzero count") != NULL);
+    assert(diagnostic.reserved == 0u);
 
     assert(pytyliki_v1_distance_f64_ex(
         left, right, 4097u, &output, (uint32_t)sizeof(diagnostic), &diagnostic) ==
@@ -102,6 +118,15 @@ int main(void) {
     assert(pytyliki_v1_distance_f64_ex(
         left, right, 2u, &output, (uint32_t)sizeof(diagnostic), &diagnostic) ==
         PYTYLIKI_ABI_UNSUPPORTED_ABI);
+    assert(memcmp(&diagnostic, &unchanged, sizeof(diagnostic)) == 0);
+
+    diagnostic = unchanged;
+    diagnostic.struct_size = (uint32_t)sizeof(diagnostic) - 1u;
+    diagnostic.abi_version = PYTYLIKI_DIAGNOSTICS_ABI_VERSION;
+    unchanged = diagnostic;
+    assert(pytyliki_v1_distance_f64_ex(
+        left, right, 2u, &output, (uint32_t)sizeof(diagnostic), &diagnostic) ==
+        PYTYLIKI_ABI_BUFFER_TOO_SMALL);
     assert(memcmp(&diagnostic, &unchanged, sizeof(diagnostic)) == 0);
 
     diagnostic = unchanged;
