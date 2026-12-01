@@ -391,7 +391,7 @@ static void test_mmio_traps_and_leases(void) {
 static void test_atomics_abi_sections_and_devices(void) {
     pl_nf_atomic_u64 atomic_value;
     uint64_t value = 0u;
-    uint64_t expected = 5u;
+    uint64_t expected = 8u;
     uint64_t previous = 0u;
     int exchanged = 0;
     pl_ll_target target;
