@@ -23,8 +23,8 @@ static const char valid_source[] =
     "contract size_ok: sizeof(Header) == 16;\n"
     "contract align_ok: alignof(Header) == 8;\n"
     "contract offset_ok: offsetof(Header, flags) == 6;\n"
-    "type Queue = [4] u16;\n" +
-    "contract explicit_assert: static_assert(sizeof(Header) >= 16);\n" +
+    "type Queue = [4] u16;\n"
+    "contract explicit_assert: static_assert(sizeof(Header) >= 16);\n"
     "contract array_size: sizeof(Queue) == 8;\n";
 
 static const char invalid_assert[] =
