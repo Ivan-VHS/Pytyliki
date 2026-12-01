@@ -1,6 +1,7 @@
 #include "audio_genre.h"
 
 #include <math.h>
+#include <stddef.h>
 #include <string.h>
 
 static int finite_range(double minimum, double maximum,
