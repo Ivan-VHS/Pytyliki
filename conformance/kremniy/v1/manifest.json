@@ -55,6 +55,12 @@
       "file": "invalid/unknown-memory-order.ptl",
       "status": "frontend_rejected",
       "error": "KREMNIY-0013"
+    },
+    {
+      "id": "port-range-overflow",
+      "file": "invalid/port-range-overflow.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0011"
     }
   ],
   "elf64_writer_runner": "tests/test_kremniy_elf64.c",
