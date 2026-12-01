@@ -13,8 +13,19 @@
     "execution": "freestanding",
     "no_alloc": true
   },
-  "address_domains": ["phys", "virt", "mmio", "port", "dma"],
-  "aggregate_kinds": ["scalar", "array", "struct", "union"],
+  "address_domains": [
+    "phys",
+    "virt",
+    "mmio",
+    "port",
+    "dma"
+  ],
+  "aggregate_kinds": [
+    "scalar",
+    "array",
+    "struct",
+    "union"
+  ],
   "aggregate_rules": {
     "natural_struct": "fields are non-overlapping and each offset satisfies field alignment; final size is rounded to aggregate alignment",
     "packed_struct": "aggregate alignment is one; explicit offsets are not rewritten",
@@ -43,13 +54,44 @@
     }
   },
   "frontend": {
-    "status": "specification_only",
+    "status": "implemented_subset",
     "source_extension": ".ptl",
-    "requires": ["lexer", "parser", "source_map", "layout_expression_evaluator"]
+    "implementation": "src/kremniy_frontend.c",
+    "supports": [
+      "module",
+      "target.x86_64-sysv64-lp64",
+      "scalar_types",
+      "fixed_arrays",
+      "struct",
+      "union",
+      "packed",
+      "explicit_alignment",
+      "explicit_offsets",
+      "bit_ranges",
+      "sizeof",
+      "alignof",
+      "offsetof",
+      "static_assert"
+    ],
+    "remaining": [
+      "region_declarations",
+      "irq_declarations",
+      "barrier_declarations",
+      "full_ast_and_source_map",
+      "transitive_effect_analysis",
+      "reaper_plan_adapter"
+    ]
   },
   "object_emitter": {
     "status": "not_implemented",
     "required_profile": "ELF64-x86-64",
-    "required_evidence": ["relocations", "symbols", "sections", "repeatable-byte-hash", "objdump", "readelf"]
+    "required_evidence": [
+      "relocations",
+      "symbols",
+      "sections",
+      "repeatable-byte-hash",
+      "objdump",
+      "readelf"
+    ]
   }
 }
