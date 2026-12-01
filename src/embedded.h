@@ -65,6 +65,7 @@ typedef struct {
 size_t pl_embedded_profile_count(void);
 const pl_embedded_profile *pl_embedded_profile_at(size_t index);
 const pl_embedded_profile *pl_embedded_profile_find(const char *id);
+int pl_embedded_profile_validate(const pl_embedded_profile *profile);
 
 int pl_embedded_budget_evaluate(const pl_embedded_profile *profile,
                                 const pl_embedded_sections *sections,
