@@ -33,7 +33,7 @@ The only standard target tuple in v1 is:
 
 A target profile must declare every property. Host defaults are not a substitute for target selection. A compiler must reject a target tuple it does not implement rather than silently using the host ABI.
 
-The CI ABI probe verifies the host toolchain's x86-64 LP64 layout and emits a freestanding ELF64 object for inspection. This probe is evidence about the C ABI fixture, not evidence that a .ptl compiler or ELF object writer exists.
+The CI ABI probe verifies the host toolchain's x86-64 LP64 layout and emits a freestanding ELF64 object for inspection. Separately, the bounded C11 writer emits a fixed ET_REL probe and is checked with readelf/objdump; neither artifact is source-generated from .ptl.
 
 ## 3. Address domains
 
@@ -59,7 +59,7 @@ The following EBNF freezes the intended v1 source surface. The repository now co
 translation-unit = module-declaration, target-declaration,
                    { declaration } ;
 
-module-declaration = "module", qualified-name, newline ;
+module-declaration = "module", qualified-name ;
 target-declaration = "target", target-name, "{",
                      "isa", "x86_64", ";",
                      "abi", "sysv64", ";",
@@ -196,3 +196,17 @@ The supported .ptl fixtures are executed by the frontend runner; invalid offset 
 The layout descriptor ABI is additive and independently versioned as `pytyliki.layout-contract/v1`. Existing `pytyliki.c-abi.v1`, low-level bus and flow-plan APIs are unchanged. Incompatible descriptor changes require a new ABI major version. The `.ptl` language version, KREMNIY profile version, target profile version and emitted artifact ABI are separate identities.
 
 Any semantic change requires synchronized updates to this specification, the JSON contract, positive/negative fixtures, C implementation, tests, CI and downstream DAK/Repository OS evidence.
+
+## 10. Versioning and RFC governance
+
+The .ptl language, KREMNIY hardware profile, layout descriptor ABI, existing Pytyliki C ABI, ELF64 target profile and Pytyliki toolchain use independent version identities. They must not be collapsed into one package version.
+
+| Surface | Version identity | Change policy |
+|---|---|---|
+| Pytyliki toolchain | SemVer | Patch fixes implementation defects without changing contract meaning; minor adds compatible tooling or opt-in capabilities; major may change supported source or runtime behavior |
+| .ptl language | `pytyliki.ptl/v1` | v1 grammar and semantics are frozen; incompatible syntax/semantic changes require a new language major identity |
+| KREMNIY profile | `pytyliki.kremniy/v1` | Target and hardware meaning are versioned independently from the language implementation |
+| Layout descriptor ABI | `pytyliki.layout-contract/v1` | Structure size, field meaning, alignment or ownership changes require a new ABI major identity |
+| ELF target profile | `ELF64-x86_64-sysv64-lp64` | Object-format and relocation changes require explicit profile revision and object goldens |
+
+The v1.0 target tuple and accepted frontend subset are frozen after acceptance. A clarification or implementation bug fix must preserve existing fixture meaning. Any semantic change must use [RFC_TEMPLATE.md](RFC_TEMPLATE.md), update the contract and diagnostic catalogue, add positive and negative fixtures, and obtain Reaper/DAK/Repository OS compatibility review. The current frontend subset must not be represented as full `.ptl` v1 conformance.
