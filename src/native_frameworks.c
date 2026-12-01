@@ -104,6 +104,24 @@ static pl_nf_status map_low_level_status(pl_ll_status status) {
     return PL_NF_BACKEND_ERROR;
 }
 
+static pl_nf_status memory_map_validate(const pl_ll_memory_map *memory_map) {
+    pl_ll_memory_map checked;
+    size_t index;
+    pl_ll_status status;
+    if (memory_map == NULL || memory_map->address_bits == 0u ||
+        memory_map->address_bits > 64u ||
+        memory_map->count > PL_LL_MAX_REGIONS) {
+        return PL_NF_INVALID_ARGUMENT;
+    }
+    status = pl_ll_memory_map_init(&checked, memory_map->address_bits);
+    if (status != PL_LL_OK) return map_low_level_status(status);
+    for (index = 0u; index < memory_map->count; ++index) {
+        status = pl_ll_memory_map_add(&checked, &memory_map->regions[index]);
+        if (status != PL_LL_OK) return map_low_level_status(status);
+    }
+    return PL_NF_OK;
+}
+
 static uint64_t width_mask(uint8_t width_bytes) {
     if (width_bytes == 8u) return UINT64_MAX;
     if (width_bytes == 0u || width_bytes > 8u) return 0u;
@@ -311,7 +329,7 @@ pl_nf_status pl_nf_dma_buffer_validate(const pl_nf_dma_buffer *buffer,
     uint64_t end;
     const pl_ll_memory_region *region;
     pl_nf_status status;
-    if (buffer == NULL || memory_map == NULL ||
+    if (buffer == NULL || memory_map_validate(memory_map) != PL_NF_OK ||
         buffer->direction < PL_NF_DMA_TO_DEVICE ||
         buffer->direction > PL_NF_DMA_BIDIRECTIONAL ||
         !is_power_of_two_u32(buffer->alignment) ||
@@ -353,6 +371,7 @@ pl_nf_status pl_nf_dma_buffer_validate(const pl_nf_dma_buffer *buffer,
 
 pl_nf_status pl_nf_retry_policy_validate(const pl_nf_retry_policy *policy) {
     if (policy == NULL || policy->max_attempts == 0u ||
+        policy->max_attempts > PL_NF_MAX_RETRY_ATTEMPTS ||
         policy->multiplier == 0u ||
         policy->max_delay_ticks < policy->initial_delay_ticks) {
         return PL_NF_INVALID_ARGUMENT;
@@ -484,7 +503,7 @@ pl_nf_status pl_nf_mmio_register_validate(const pl_nf_mmio_register *reg,
                                           const pl_ll_memory_map *memory_map) {
     uint32_t required = PL_LL_REGION_DEVICE;
     uint64_t mask;
-    if (reg == NULL || memory_map == NULL ||
+    if (reg == NULL || memory_map_validate(memory_map) != PL_NF_OK ||
         (reg->width_bytes != 1u && reg->width_bytes != 2u &&
          reg->width_bytes != 4u && reg->width_bytes != 8u) ||
         (reg->flags & ~PL_NF_KNOWN_REGISTER_FLAGS) != 0u ||
@@ -1037,7 +1056,7 @@ pl_nf_status pl_nf_system_profile_validate(const pl_nf_system_profile *profile,
     if (profile->memory_map == NULL ||
         profile->target == NULL ||
         profile->memory_map->address_bits != profile->target->address_bits ||
-        profile->memory_map->count > PL_LL_MAX_REGIONS) {
+        memory_map_validate(profile->memory_map) != PL_NF_OK) {
         failures |= PL_NF_SYSTEM_FAIL_MEMORY_MAP;
     }
     if (profile->topology == NULL || profile->target == NULL ||
@@ -1060,11 +1079,20 @@ pl_nf_status pl_nf_system_profile_validate(const pl_nf_system_profile *profile,
         failures |= PL_NF_SYSTEM_FAIL_FEATURES;
     } else {
         for (index = 0u; index < profile->feature_count; ++index) {
+            size_t other;
             if (pl_nf_feature_observation_validate(&profile->features[index]) !=
                 PL_NF_OK) {
                 failures |= PL_NF_SYSTEM_FAIL_FEATURES;
                 break;
             }
+            for (other = index + 1u; other < profile->feature_count; ++other) {
+                if (strcmp(profile->features[index].id,
+                           profile->features[other].id) == 0) {
+                    failures |= PL_NF_SYSTEM_FAIL_FEATURES;
+                    break;
+                }
+            }
+            if ((failures & PL_NF_SYSTEM_FAIL_FEATURES) != 0u) break;
         }
     }
     *out_failure_mask = failures;
