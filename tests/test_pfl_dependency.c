@@ -193,7 +193,7 @@ static void test_atomic_failure_and_retry(void) {
     /* Replace the staged invalid input and publish the next complete generation. */
     {
         pl_trace_record corrected = make_trace(4.0, "memory.bandwidth", "GB/s",
-                                                "workload.copy", 'g', 320u);
+                                                "workload.copy", '1', 320u);
         assert(pl_pfl_update_measurement(&graph, 11u, &corrected) == PL_PFL_OK);
     }
     assert(pl_pfl_evaluate(&graph) == PL_PFL_OK);
