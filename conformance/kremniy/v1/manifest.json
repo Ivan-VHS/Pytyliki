@@ -61,6 +61,18 @@
       "file": "invalid/port-range-overflow.ptl",
       "status": "frontend_rejected",
       "error": "KREMNIY-0011"
+    },
+    {
+      "id": "physical-mmio-alias",
+      "file": "invalid/physical-mmio-alias.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0011"
+    },
+    {
+      "id": "reserved-processor-exception-vector",
+      "file": "invalid/reserved-irq-vector.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0012"
     }
   ],
   "elf64_writer_runner": "tests/test_kremniy_elf64.c",
