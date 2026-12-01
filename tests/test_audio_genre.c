@@ -78,6 +78,10 @@ static void rejects_bad_profiles_and_silence(void)
     a = analysis();
     a.crest_db = NAN;
     assert(pytyliki_audio_genre_compare_v1(&a, &p, &m) == PYTYLIKI_AUDIO_GENRE_INVALID_ARGUMENT);
+    p = profile();
+    a = analysis();
+    a.stereo_correlation = 1.2;
+    assert(pytyliki_audio_genre_compare_v1(&a, &p, &m) == PYTYLIKI_AUDIO_GENRE_INVALID_ARGUMENT);
 }
 
 int main(void)
