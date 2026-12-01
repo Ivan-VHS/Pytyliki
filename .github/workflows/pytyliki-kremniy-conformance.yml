@@ -5,9 +5,12 @@ on:
     paths:
       - "CMakeLists.txt"
       - "src/layout_contract.*"
+      - "src/kremniy_frontend.*"
+      - "src/kremniy_cli.c"
       - "src/low_level_contract.h"
       - "src/flow_contract.h"
       - "tests/test_layout_contract.c"
+      - "tests/test_kremniy_frontend.c"
       - "tests/x86_64_abi_probe.c"
       - "conformance/kremniy/**"
       - "contracts/pytyliki-layout.v1.json"
@@ -18,9 +21,12 @@ on:
     paths:
       - "CMakeLists.txt"
       - "src/layout_contract.*"
+      - "src/kremniy_frontend.*"
+      - "src/kremniy_cli.c"
       - "src/low_level_contract.h"
       - "src/flow_contract.h"
       - "tests/test_layout_contract.c"
+      - "tests/test_kremniy_frontend.c"
       - "tests/x86_64_abi_probe.c"
       - "conformance/kremniy/**"
       - "contracts/pytyliki-layout.v1.json"
@@ -40,7 +46,23 @@ jobs:
         run: |
           jq -e '.schema == "pytyliki.kremniy-conformance/v1" and .profile == "pytyliki.kremniy/v1" and .suite_version == "1.0.0" and .frontend_status == "requires_frontend"' conformance/kremniy/v1/manifest.json
           while IFS= read -r fixture; do test -f "conformance/kremniy/v1/$fixture"; done < <(jq -r '.fixtures[].file' conformance/kremniy/v1/manifest.json)
-      - name: Compile the C11 layout validator with strict diagnostics
+      - name: Compile the KREMNIY parser and native tests with strict C11 diagnostics
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \\
+            -Isrc src/layout_contract.c src/kremniy_frontend.c src/kremniy_cli.c -o pytyliki-kremniy
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \\
+            -Isrc src/layout_contract.c src/kremniy_frontend.c tests/test_kremniy_frontend.c -o kremniy-frontend-tests
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \\
+            -Isrc src/layout_contract.c tests/test_layout_contract.c -o kremniy-layout-tests
+      - name: Run native positive and negative KREMNIY conformance tests
+        run: |
+          ./kremniy-frontend-tests
+          ./kremniy-layout-tests
+          for fixture in conformance/kremniy/v1/valid/*.ptl; do ./pytyliki-kremniy --check "$fixture"; done
+          ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/overlapping-offset.ptl 2> overlap.txt && exit 1 || true
+          grep -q PYT-LAYOUT-0006 overlap.txt
+          ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/misaligned-offset.ptl 2> alignment.txt && exit 1 || true
+          grep -q PYT-LAYOUT-0005 alignment.txt
         run: |
           cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
             -Isrc src/layout_contract.c tests/test_layout_contract.c -o kremniy-layout-tests
