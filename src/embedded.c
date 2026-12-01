@@ -54,7 +54,7 @@ const pl_embedded_profile *pl_embedded_profile_find(const char *id) {
 static int fixed_string_valid(const char *value, size_t capacity, int required) {
     const char *end;
     if (value == NULL || capacity == 0u) return 0;
-    end = (const char *)memchr(value, '\\0', capacity);
+    end = (const char *)memchr(value, '\0', capacity);
     return end != NULL && (!required || end != value);
 }
 
