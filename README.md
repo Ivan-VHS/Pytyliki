@@ -2,6 +2,18 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
+## Implementation status and evidence
+
+The current project contract and source-backed checks define these boundaries:
+
+| Area | Status | Scope |
+|---|---|---|
+| C11 processor discovery, bounded benchmark suites, memory and numerical primitives, static source diagnostics, versioned C ABI | `DONE` | Local inspection and caller-owned native interoperability |
+| Embedded reference workbench and 20 low-level hardware framework contracts | `PARTIAL` | Bounded C11 reference contracts and fake/test backends; no physical MMIO/DMA backend, privileged target execution, firmware flashing or Pytyliki source compiler |
+| Offline audio analysis | `PARTIAL` | Read-only analysis of in-memory mono/stereo float buffers; not a WAV processor, effect rack, synthesizer or real-time engine |
+
+`DONE` requires shipped code and relevant verification. `PARTIAL` means only the stated slice is delivered. `STUB` means placeholder behavior, `MISSING` means absent from this repository, and `DEPRECATED` means superseded. A contract, catalog entry or roadmap item alone is not implementation evidence. See the [feature matrix](docs/FEATURES.md) and [engineering gates](docs/ENGINEERING.md).
+
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
 [![Windows desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
 [![README parity](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/readme-parity.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/readme-parity.yml)
