@@ -90,7 +90,10 @@ const char *pl_nf_status_string(pl_nf_status status);
 #define PL_NF_CAP_MMIO_SIDE_EFFECT         (UINT64_C(1) << 8)
 #define PL_NF_CAP_DEVICE_ENUMERATE         (UINT64_C(1) << 9)
 #define PL_NF_CAP_IRQ_DISPATCH             (UINT64_C(1) << 10)
-#define PL_NF_CAP_KNOWN                    ((UINT64_C(1) << 11) - 1u)
+#define PL_NF_CAP_CONTEXT_SAVE             (UINT64_C(1) << 11)
+#define PL_NF_CAP_CONTEXT_RESTORE          (UINT64_C(1) << 12)
+#define PL_NF_CAP_INLINE_ASM               (UINT64_C(1) << 13)
+#define PL_NF_CAP_KNOWN                    ((UINT64_C(1) << 14) - 1u)
 
 typedef struct {
     uint64_t granted;
@@ -240,6 +243,15 @@ typedef enum {
 } pl_nf_instruction;
 
 typedef struct {
+    uint32_t version;
+    uint64_t instruction_pointer;
+    uint64_t stack_pointer;
+    uint64_t base_pointer;
+    uint64_t flags;
+    uint64_t control_registers[4];
+} pl_nf_cpu_context;
+
+typedef struct {
     void *context;
     int (*read_register)(void *context, pl_nf_cpu_register reg,
                          uint64_t *out_value);
@@ -248,7 +260,48 @@ typedef struct {
     int (*execute_instruction)(void *context, pl_nf_instruction instruction,
                                uint64_t operand0, uint64_t operand1,
                                uint64_t *out_value);
+    int (*capture_context)(void *context, pl_nf_cpu_context *out_context);
+    int (*restore_context)(void *context, const pl_nf_cpu_context *cpu_context);
 } pl_nf_cpu_backend;
+
+pl_nf_status pl_nf_cpu_context_capture(const pl_nf_cpu_backend *backend,
+                                       const pl_nf_capability_set *capabilities,
+                                       pl_nf_cpu_context *out_context);
+pl_nf_status pl_nf_cpu_context_restore(const pl_nf_cpu_backend *backend,
+                                       const pl_nf_capability_set *capabilities,
+                                       const pl_nf_cpu_context *cpu_context);
+
+/* Inline-assembly descriptor: the compiler validates and emits it; this API
+ * validates only bounded operand metadata and never executes template text. */
+#define PL_NF_MAX_ASM_OPERANDS 16u
+#define PL_NF_MAX_ASM_TEMPLATE 128u
+#define PL_NF_MAX_ASM_CONSTRAINT 8u
+
+typedef enum {
+    PL_NF_ASM_INPUT = 1,
+    PL_NF_ASM_OUTPUT,
+    PL_NF_ASM_INOUT
+} pl_nf_asm_operand_kind;
+
+typedef struct {
+    uint8_t index;
+    uint8_t width_bytes;
+    pl_nf_asm_operand_kind kind;
+    char constraint[PL_NF_MAX_ASM_CONSTRAINT];
+} pl_nf_asm_operand;
+
+typedef struct {
+    char architecture[16];
+    char template_text[PL_NF_MAX_ASM_TEMPLATE];
+    size_t operand_count;
+    pl_nf_asm_operand operands[PL_NF_MAX_ASM_OPERANDS];
+    uint64_t clobber_mask;
+    uint8_t is_volatile;
+    uint8_t memory_clobber;
+} pl_nf_asm_contract;
+
+pl_nf_status pl_nf_asm_contract_validate(const pl_nf_asm_contract *contract,
+                                         uint8_t target_word_bits);
 
 pl_nf_status pl_nf_cpu_register_read(const pl_nf_cpu_backend *backend,
                                      const pl_nf_capability_set *capabilities,
