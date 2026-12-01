@@ -98,6 +98,7 @@ ctest --test-dir build-sanitized --output-on-failure
 - **Processor discovery.** Inspect CPU identity, logical topology, memory totals and available memory.
 - **Instruction-set verification.** Report SSE, AVX, AVX2, AVX-512, AES and FMA flags, including OS-managed extended vector-state checks where applicable.
 - **Bounded measurements.** Run CPU, memory and matrix workloads with fixed workload parameters, repeat counts, checksums and integrity reporting.
+- **Explainable measurement models.** Compose validated TRACE inputs into a bounded, typed dependency graph; inspect provenance and publish derived values by atomic generation.
 
 ### Memory, Numerics & Diagnostics
 
@@ -119,7 +120,7 @@ The low-level hardware contract is a boundary model, not a device driver. Physic
 
 ## Explore the toolkit
 
-[Feature overview](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmark statistics](docs/BENCHMARK_STATISTICS.md) · [Embedded C workbench](docs/EMBEDDED_C.md) · [QCS inspection](docs/QCS_NATIVE.md) · [Documentation index](docs/README.md) · [First steps](docs/ONBOARDING.md)
+[Feature overview](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [PFL dependency core](docs/PFL_DEPENDENCY_LANGUAGE_V1.md) · [Benchmark statistics](docs/BENCHMARK_STATISTICS.md) · [Embedded C workbench](docs/EMBEDDED_C.md) · [QCS inspection](docs/QCS_NATIVE.md) · [Documentation index](docs/README.md) · [First steps](docs/ONBOARDING.md)
 
 For native integration, see [Reaper integration](docs/REAPER_INTEGRATION.md), the [report envelope](docs/REPORT_ENVELOPE.md), the [security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md), and the [low-level engineering rules](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md).
 
