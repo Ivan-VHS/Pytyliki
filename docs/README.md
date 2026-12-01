@@ -24,7 +24,8 @@ The language-specific project README is the entry point for product scope, safet
 - [Diagnostics C ABI v1](DIAGNOSTICS_C_ABI_V1.md) — caller-buffer interface and ABI boundaries.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
-- [Pytyliki / KREMNIY Spec v1](SPEC_PYTYLIKI_V1.md) — x86_64 SysV64 LP64 source subset, address domains, layout contracts, diagnostics and ELF64 probe status.
+- [Pytyliki / KREMNIY Spec v1](SPEC_PYTYLIKI_V1.md)
+- [KREMNIY v1 quick start](KREMNIY_QUICKSTART.md) — build, run `.ptl` fixtures and inspect the deterministic ELF64 probe. — x86_64 SysV64 LP64 source subset, address domains, layout contracts, diagnostics and ELF64 probe status.
 - [RFC template](RFC_TEMPLATE.md) — review process for language, ABI, target and cross-repository changes.
 - [Native hardware frameworks v1](NATIVE_HARDWARE_FRAMEWORKS_V1.md) — twenty named framework contracts, shared C11 reference API, fake-backend tests, hardware safety boundaries and Pytyliki migration gates.
 - [Hardware rule engine](HARDWARE_RULE_ENGINE.md) — evidence-backed hardware findings and explicit action boundaries.
