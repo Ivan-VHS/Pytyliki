@@ -51,6 +51,9 @@ There is no implicit cast between domains. A conversion must name the source dom
 
 The native low-level contract already models non-overlapping memory regions, permissions, access alignment, MMIO capabilities, fences, IRQ registrations and bounded registries. Those APIs validate descriptors; their backend callbacks remain the trusted boundary.
 
+Region permissions are domain-specific: phys/virt use ro/rw/rx, mmio/port use device_r/device_rw, and dma uses rw. Every region must have positive size, a power-of-two alignment compatible with its scalar access width, an aligned base and non-overflowing end address. Regions may not overlap within an address namespace; phys and mmio share the physical namespace and are checked against each other. Port regions must remain within the 16-bit I/O-port space and use widths no larger than 32 bits.
+
+User IRQ declarations accept vectors 32..255; vectors 0..31 are processor exception vectors and are rejected. The frontend checks uniqueness inside one translation unit, but DAK must still reject vectors reserved by the active kernel, platform firmware or driver configuration. A parsed IRQ declaration creates no registration or privilege.
 The implemented frontend enforces the following hard limits: 65,536 source bytes per translation unit; 31 bytes per identifier; 16 declared types; 64 fields per aggregate; 32 memory regions; 32 IRQ declarations; and 16 barrier declarations. Integer literals and address/size arithmetic are bounded to unsigned 64-bit values with overflow rejection. Port-I/O regions are restricted to the 16-bit x86 port address space and access widths no larger than 32 bits.
 
 ## 4. .ptl declarative grammar
@@ -62,7 +65,7 @@ translation-unit = module-declaration, target-declaration,
                    { declaration } ;
 
 module-declaration = "module", qualified-name ;
-target-declaration = "target", target-name, "{",
+target-declaration = "target", "x86_64", "{",
                      "isa", "x86_64", ";",
                      "abi", "sysv64", ";",
                      "model", "LP64", ";",
@@ -111,9 +114,14 @@ memory-order = "relaxed" | "acquire" | "release" | "acq_rel" | "seq_cst" ;
 scalar-type = "u8" | "u16" | "u32" | "u64"
             | "i8" | "i16" | "i32" | "i64" ;
 comparison = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+identifier = letter, { letter | digit | "_" } ;
+qualified-name = identifier, { ".", identifier } ;
+integer = decimal-integer | hexadecimal-integer ;
+decimal-integer = digit, { digit } ;
+hexadecimal-integer = "0x", hex-digit, { hex-digit } ;
 ```
 
-Identifiers and integer literals are ASCII in v1. Integer literals are unsigned decimal or `0x` hexadecimal without separators or suffixes. Comments start with `#` and end at LF. In the implemented frontend subset, line endings are whitespace and do not terminate declarations; braces and semicolons delimit nested declarations. A future full parser may tighten line-oriented productions only through an explicit conformance revision. Unknown attributes and target properties are errors, not ignored extensions.
+Identifiers are ASCII, start with a letter or underscore and contain at most 31 bytes; qualified module names use dot-separated identifiers. Integer literals are unsigned decimal or `0x` hexadecimal without separators or suffixes. Comments start with `#` and end at LF. In the implemented frontend subset, line endings are whitespace and do not terminate declarations; braces and semicolons delimit nested declarations. A future full parser may tighten line-oriented productions only through an explicit conformance revision. Unknown attributes and target properties are errors, not ignored extensions.
 
 ## 5. Layout semantics
 
