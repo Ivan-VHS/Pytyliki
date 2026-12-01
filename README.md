@@ -27,7 +27,7 @@ From instruction-set availability to bounded matrix workloads, Pytyliki turns lo
 - **Numerical building blocks.** Use native C11 operations for vectors, distances, geometry and quadratic forms.
 - **Memory primitives.** Work with typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.
 - **Native interoperability.** Connect through a versioned C ABI with caller-owned buffers and explicit library selection.
-- **Embedded reference tools.** Explore MCU profiles, memory estimates, starter generation and simulated MMIO masks without touching physical firmware or memory.
+- **Embedded workbench.** Explore MCU profiles and simulated MMIO; the C11 virtual programmer models sector erase, page writes, protected regions and read-back verification without accessing physical hardware.
 - **Hardware contracts.** Study bounded RAM/MMIO regions, target descriptors, fenced access, clock and power requests, and fixed-capacity interrupt dispatch through a test backend.
 
 ## Built for controlled investigation
