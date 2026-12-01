@@ -189,6 +189,20 @@ static void test_atomic_failure_and_retry(void) {
     assert(value.as.number == 16.0 && generation == 1u);
     assert(pl_pfl_read(&graph, 14u, &value, &generation, NULL, NULL) == PL_PFL_OK);
     assert(value.as.number == 8.0 && generation == 1u);
+
+    /* Replace the staged invalid input and publish the next complete generation. */
+    {
+        pl_trace_record corrected = make_trace(4.0, "memory.bandwidth", "GB/s",
+                                                "workload.copy", 'g', 320u);
+        assert(pl_pfl_update_measurement(&graph, 11u, &corrected) == PL_PFL_OK);
+    }
+    assert(pl_pfl_evaluate(&graph) == PL_PFL_OK);
+    assert(pl_pfl_read(&graph, 11u, &value, &generation, NULL, NULL) == PL_PFL_OK);
+    assert(value.as.number == 4.0 && generation == 2u);
+    assert(pl_pfl_read(&graph, 13u, &value, &generation, NULL, NULL) == PL_PFL_OK);
+    assert(value.as.number == 16.0 && generation == 1u);
+    assert(pl_pfl_read(&graph, 14u, &value, &generation, NULL, NULL) == PL_PFL_OK);
+    assert(value.as.number == 4.0 && generation == 2u);
 }
 static void test_boolean_invariants_and_watch_cursor(void) {
     pl_pfl_node storage[4];
@@ -197,6 +211,7 @@ static void test_boolean_invariants_and_watch_cursor(void) {
     pl_pfl_value no = boolean(0);
     pl_pfl_watch watch;
     pl_pfl_value value;
+    int changed = 0;
     size_t written = 0u;
     uint64_t ids[4];
 
@@ -208,7 +223,7 @@ static void test_boolean_invariants_and_watch_cursor(void) {
     assert(pl_pfl_evaluate(&graph) == PL_PFL_OK);
     assert(pl_pfl_require_true(&graph, 4u) == PL_PFL_OK);
     assert(pl_pfl_watch_open(&graph, 4u, &watch) == PL_PFL_OK);
-    assert(pl_pfl_watch_read(&graph, &watch, &value, NULL, NULL) == PL_PFL_OK);
+    assert(pl_pfl_watch_read(&graph, &watch, &value, NULL, &changed) == PL_PFL_OK);
     assert(value.kind == PL_PFL_VALUE_BOOL && value.as.boolean == 1);
     assert(pl_pfl_dependents(&graph, 1u, ids, 4u, &written) == PL_PFL_OK);
     assert(written == 2u && ids[0] == 3u && ids[1] == 4u);
