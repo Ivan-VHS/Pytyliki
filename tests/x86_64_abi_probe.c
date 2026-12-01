@@ -1,5 +1,6 @@
 #include "flow_contract.h"
 #include "layout_contract.h"
+#include "kremniy_frontend.h"
 #include "low_level_contract.h"
 
 #include <limits.h>
@@ -32,6 +33,9 @@ _Static_assert(offsetof(pl_layout_field_v1, offset) == 40, "layout field offset 
 _Static_assert(sizeof(pl_layout_type_v1) == 64, "layout type descriptor size");
 _Static_assert(offsetof(pl_layout_type_v1, fields) == 56, "layout type fields pointer");
 _Static_assert(sizeof(pl_layout_error_v1) == 112, "layout error descriptor size");
+_Static_assert(sizeof(kremniy_report_v1) == 172, "KREMNIY frontend report size");
+_Static_assert(offsetof(kremniy_report_v1, region_count) == 24, "KREMNIY region count offset");
+_Static_assert(offsetof(kremniy_report_v1, message) == 44, "KREMNIY report message offset");
 
 int main(void) {
     const uint32_t marker = UINT32_C(1);
