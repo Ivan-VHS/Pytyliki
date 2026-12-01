@@ -65,6 +65,14 @@ static void test_natural_and_packed_structs(void) {
     natural.fields = natural_fields;
     assert(validate(&natural, &error) == PL_LAYOUT_OK);
 
+    pl_layout_field_v1 aligned_fields[1] = {
+        field("value", 0u, 4u, 4u)
+    };
+    pl_layout_type_v1 over_aligned = type(PL_LAYOUT_STRUCT, 16u, 16u);
+    over_aligned.field_count = 1u;
+    over_aligned.fields = aligned_fields;
+    assert(validate(&over_aligned, &error) == PL_LAYOUT_OK);
+
     pl_layout_field_v1 packed_fields[2] = {
         field("tag", 0u, 1u, 1u),
         field("value", 1u, 4u, 4u)
