@@ -51,12 +51,54 @@ const pl_embedded_profile *pl_embedded_profile_find(const char *id) {
     return NULL;
 }
 
+static int fixed_string_valid(const char *value, size_t capacity, int required) {
+    const char *end;
+    if (value == NULL || capacity == 0u) return 0;
+    end = (const char *)memchr(value, '\\0', capacity);
+    return end != NULL && (!required || end != value);
+}
+
+static int region_valid(const pl_embedded_region *region) {
+    if (region == NULL ||
+        !fixed_string_valid(region->name, sizeof(region->name), 1) ||
+        region->size_bytes == 0u ||
+        region->size_bytes > UINT64_C(0x100000000) - (uint64_t)region->base) {
+        return 0;
+    }
+    return 1;
+}
+
+int pl_embedded_profile_validate(const pl_embedded_profile *profile) {
+    uint64_t flash_end;
+    uint64_t sram_end;
+
+    if (profile == NULL ||
+        !fixed_string_valid(profile->id, sizeof(profile->id), 1) ||
+        !fixed_string_valid(profile->architecture, sizeof(profile->architecture), 1) ||
+        !fixed_string_valid(profile->compiler, sizeof(profile->compiler), 1) ||
+        !fixed_string_valid(profile->compiler_flags, sizeof(profile->compiler_flags), 0) ||
+        !region_valid(&profile->flash) ||
+        !region_valid(&profile->sram) ||
+        profile->clock_hz == 0u ||
+        profile->stack_reserve_bytes > profile->sram.size_bytes ||
+        (profile->is_reference_profile != 0 && profile->is_reference_profile != 1)) {
+        return 0;
+    }
+
+    flash_end = (uint64_t)profile->flash.base + profile->flash.size_bytes;
+    sram_end = (uint64_t)profile->sram.base + profile->sram.size_bytes;
+    if ((uint64_t)profile->flash.base < sram_end &&
+        (uint64_t)profile->sram.base < flash_end) {
+        return 0;
+    }
+    return 1;
+}
+
 int pl_embedded_budget_evaluate(const pl_embedded_profile *profile,
                                 const pl_embedded_sections *sections,
                                 pl_embedded_memory_budget *out) {
     uint64_t flash = 0u, sram = 0u, static_sram = 0u;
-    if (!profile || !sections || !out || !profile->flash.size_bytes ||
-        !profile->sram.size_bytes ||
+    if (!pl_embedded_profile_validate(profile) || !sections || !out ||
         sections->stack_reserve_bytes > profile->sram.size_bytes ||
         add_u64(sections->text_bytes, sections->rodata_bytes, &flash) != 0 ||
         add_u64(flash, sections->data_bytes, &flash) != 0 ||
