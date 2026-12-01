@@ -41,6 +41,7 @@ static void test_struct_natural_layout(void) {
     assert(pl_abi_offsetof(&layout, "counter", &offset) == PL_ABI_LAYOUT_OK);
     assert(offset == 4u);
     assert(pl_abi_offsetof(&layout, "absent", &offset) == PL_ABI_LAYOUT_NOT_FOUND);
+    assert(strcmp(pl_abi_layout_status_code(PL_ABI_LAYOUT_NOT_FOUND), "KREM-ABI-E007") == 0);
 }
 
 static void test_struct_packed_layout(void) {
@@ -137,6 +138,35 @@ static void test_rejects_size_overflow(void) {
     assert(pl_abi_array_layout(2u, 2u, UINT64_MAX, &layout) == PL_ABI_LAYOUT_OVERFLOW);
 }
 
+static void test_rejects_invalid_aggregate_options_and_capacity(void) {
+    const pl_abi_field one_field[] = {
+        {"one", 1u, 1u, 0u, 0u}
+    };
+    const pl_abi_field long_name[] = {
+        {"12345678901234567890123456789012", 1u, 1u, 0u, 0u}
+    };
+    const pl_abi_field too_many[PL_ABI_LAYOUT_MAX_FIELDS + 1u] = {{0}};
+    pl_abi_aggregate_layout layout;
+    pl_abi_layout_status status;
+    status = pl_abi_struct_layout(one_field, 0u, 0u, 0u, &layout);
+    assert(status == PL_ABI_LAYOUT_INVALID_ARGUMENT);
+    status = pl_abi_struct_layout(one_field, 1u, 3u, 0u, &layout);
+    assert(status == PL_ABI_LAYOUT_INVALID_ALIGNMENT);
+    status = pl_abi_struct_layout(long_name, 1u, 0u, 0u, &layout);
+    assert(status == PL_ABI_LAYOUT_CAPACITY_EXCEEDED);
+    assert(strcmp(pl_abi_layout_status_code(status), "KREM-ABI-E008") == 0);
+    status = pl_abi_struct_layout(too_many, PL_ABI_LAYOUT_MAX_FIELDS + 1u, 0u, 0u, &layout);
+    assert(status == PL_ABI_LAYOUT_CAPACITY_EXCEEDED);
+}
+
+static void test_union_rejects_explicit_member_offsets(void) {
+    const pl_abi_field fields[] = {
+        {"value", 4u, 4u, 4u, 1u}
+    };
+    pl_abi_aggregate_layout layout;
+    assert(pl_abi_union_layout(fields, 1u, 0u, 0u, &layout) == PL_ABI_LAYOUT_INVALID_ARGUMENT);
+}
+
 static void test_sizeof_alignof_offsetof_macros(void) {
     assert(PL_ABI_SIZEOF(abi_probe) == 12u);
     assert(PL_ABI_ALIGNOF(abi_probe) == 4u);
@@ -155,6 +185,8 @@ int main(void) {
     test_rejects_duplicate_names_and_bad_alignment();
     test_rejects_invalid_element_stride();
     test_rejects_size_overflow();
+    test_rejects_invalid_aggregate_options_and_capacity();
+    test_union_rejects_explicit_member_offsets();
     test_sizeof_alignof_offsetof_macros();
     return 0;
 }
