@@ -1,70 +1,134 @@
 # Pytyliki
 
-**Know your machine. Measure it carefully. Keep every result explainable.**
-
-Pytyliki is a local processor-systems workstation built around a focused C11 core. It brings hardware discovery, repeatable CPU and memory measurements, source diagnostics and numerical tools into one deliberate workspace—so you can move beyond a spec sheet and work with evidence from the machine in front of you.
-
-From instruction-set availability to bounded matrix workloads, Pytyliki turns low-level system details into structured results you can inspect, compare and use in your own tools.
-
-
-## 🧸 Kids’ Corner
-
-**What is this?** Pytyliki is a careful helper for looking at a computer’s processor and memory, then running small, limited tests.
-
-**How do I use it?** Start with **Build and verify** above. Ask a grown-up or maintainer to help with the first build, then use only the commands listed there.
-
-**Remember:** It looks and measures; it does not change CPU settings, install drivers, flash firmware, or reconfigure devices. One benchmark is one small race, not a promise about every computer.
-
-**Little dictionary:** CPU = the computer’s calculator; RAM = its work desk; read-only = look, do not change.
-
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-## A clearer picture of the machine
+[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
+[![Windows desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+[![README parity](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/readme-parity.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/readme-parity.yml)
+[![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-- **Processor intelligence.** Inspect CPU topology, usable instruction-set features, memory information and operating-system vector-state support.
-- **Repeatable measurements.** Run bounded CPU, memory and matrix workloads with explicit limits and structured output.
-- **Source diagnostics.** Analyze source text and validate QCS syntax without executing or rewriting the inspected program.
-- **Numerical building blocks.** Use native C11 operations for vectors, distances, geometry and quadratic forms.
-- **Memory primitives.** Work with typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.
-- **Native interoperability.** Connect through a versioned C ABI with caller-owned buffers and explicit library selection.
-- **Embedded reference tools.** Explore MCU profiles, memory estimates, starter generation and simulated MMIO masks without touching physical firmware or memory.
-- **Hardware contracts.** Study bounded RAM/MMIO regions, target descriptors, fenced access, clock and power requests, and fixed-capacity interrupt dispatch through a test backend.
+**Know your machine. Measure with bounds. Trust only evidence.**
 
-## Built for controlled investigation
+Pytyliki is a local processor-systems workstation built around a native C11 core. It inspects processor capabilities and topology, runs bounded CPU and memory workloads, provides memory and numerical primitives, and validates source structure without executing the inspected program.
 
-Pytyliki is deliberately local and bounded. Hardware discovery is read-only: it does not change CPU scheduling, affinity, voltage, frequency, firmware, drivers or device configuration. Benchmarks describe a particular run on a particular machine; they are not universal performance rankings.
+It turns machine-specific observations into structured results. It does not turn one run into a universal performance claim.
 
-Imported profiles and source files are treated as untrusted input. Tools are discovered, not silently installed or launched. Hardware-facing examples remain reference contracts unless a physical backend is explicitly delivered.
+![Pytyliki Win32 workstation](assets/screenshots/pytyliki-workstation.png)
+
+*Native Win32 workstation. The desktop application is Windows-only.*
+
+### Example CLI output
+
+The following is the output layout emitted by `--profile`; angle-bracketed fields are detected at runtime, not fixed reference values.
+
+~~~text
+Architecture: <runtime architecture>
+CPU: <runtime CPU model>
+Vendor: <runtime vendor>
+Logical processors: <detected count>
+Family/model: <family>/<model>
+Physical memory: <MiB> MiB | available: <MiB> MiB
+ISA: SSE2=<0|1> SSE4.2=<0|1> AVX-HW=<0|1> OSXSAVE=<0|1> AVX-OS=<0|1> AVX-usable=<0|1> AVX2-usable=<0|1> AVX512F-usable=<0|1> AES=<0|1> FMA-usable=<0|1> virtualization=<0|1>
+AVX-family usable flags include OS-managed XCR0 vector-state validation; capability reporting does not execute SIMD instructions.
+~~~
+
+A three-run suite reports a warm-up separately from measured runs:
+
+~~~text
+Suite: 3 run(s), 1 warm-up | integer mean <ms> ms | checksum <value> | integrity <PASS|CHECK>
+~~~
+
+For structured output, `--profile --suite --repeat 3 --json` emits the versioned `pytyliki.report.v1` envelope. Its suite section uses `pytyliki.suite.v1` and includes per-run checksums, integrity flags and statistics.
+
+## Safety contract
+
+Pytyliki enforces explicit boundaries around hardware inspection and local workloads:
+
+- **Read-only processor discovery.** Profiling reads processor identity, topology, memory and reported ISA state. It does not change CPU registers, scheduling, affinity, voltage or frequency.
+- **No driver or firmware operations.** Pytyliki does not install, update or reconfigure drivers, flash firmware, or modify device configuration.
+- **No hidden network activity.** Core diagnostics run locally and do not send automatic telemetry. Optional integrations require explicit selection and configuration.
+- **Bounded workloads.** Diagnostic and benchmark paths use defined input, iteration or capacity limits. Measurements are observations, not real-time guarantees.
+- **Simulation is not hardware access.** Embedded register and memory contracts use a fake/test backend. No physical MMIO/DMA backend or firmware programmer is implied by those reference models.
+- **Untrusted inputs stay untrusted.** Imported profiles and inspected source files are treated as external data. Tools are not silently installed or launched.
 
 ## Get started
 
-**Requirements:** CMake 3.16+, a C11 compiler (MSVC, GCC or Clang) and Git. The Win32 desktop application is built on Windows; the core and CLI support Windows and Linux.
+**Requirements:** CMake 3.16+, a C11 compiler (MSVC, GCC or Clang), and Git.
+
+### Linux
 
 ~~~sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure
-~~~
-
-Try the command-line tools:
-
-~~~sh
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
 ./build/pytyliki --profile
-./build/pytyliki --suite
+./build/pytyliki --suite --repeat 3
 ./build/pytyliki --partition 10000 8 256
+./build/pytyliki --profile --suite --repeat 3 --json
 ./build/pytyliki-metrics --demo
 ~~~
 
-For GCC and Clang, enable AddressSanitizer and UndefinedBehaviorSanitizer with -DPYTYLIKI_ENABLE_SANITIZERS=ON.
+### Windows (MSVC)
+
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+.\build\Release\pytyliki.exe --profile
+.\build\Release\pytyliki.exe --suite --repeat 3
+.\build\Release\pytyliki.exe --partition 10000 8 256
+~~~
+
+For Visual Studio and other multi-configuration generators, executables are placed under `build/Release`. Single-configuration generators place them directly in `build`.
+
+### Sanitizer build (GCC / Clang)
+
+~~~sh
+cmake -S . -B build-sanitized -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPYTYLIKI_ENABLE_SANITIZERS=ON
+cmake --build build-sanitized --parallel
+ctest --test-dir build-sanitized --output-on-failure
+~~~
+
+**Platform boundary:** repository CI builds and tests the C11 core/CLI on hosted Ubuntu and Windows runners, with a separate Linux ASan/UBSan job. The Win32 GUI is built only on Windows. The project does not claim ARM64 certification or specific minimum Windows/Linux releases in this README; other CPU/OS targets require independent build and test evidence.
+
+## Capabilities
+
+### Hardware & Measurements
+
+- **Processor discovery.** Inspect CPU identity, logical topology, memory totals and available memory.
+- **Instruction-set verification.** Report SSE, AVX, AVX2, AVX-512, AES and FMA flags, including OS-managed extended vector-state checks where applicable.
+- **Bounded measurements.** Run CPU, memory and matrix workloads with fixed workload parameters, repeat counts, checksums and integrity reporting.
+
+### Memory, Numerics & Diagnostics
+
+- **Memory primitives.** Use typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.
+- **Numerical building blocks.** Use native C11 operations for vectors, distances, geometry and quadratic forms.
+- **Source diagnostics.** Inspect source structure and validate QCS syntax without executing or rewriting the inspected program.
+
+### Embedded & Native Integration
+
+- **Embedded references.** Inspect MCU profiles, memory budgets and starter templates. MMIO examples remain simulated unless a separately qualified physical backend is delivered.
+- **Hardware contracts.** Explore bounded RAM/MMIO regions, target descriptors, access fences, clock/power requests and fixed-capacity interrupt dispatch through a fake/test backend.
+- **Native interoperability.** Integrate through a versioned C ABI with caller-owned buffers and explicit library selection. See the Reaper integration and report-envelope contracts.
+
+## Built for controlled investigation
+
+Pytyliki keeps observation, planning and mutation separate. Processor discovery is read-only; benchmark results describe one machine under one load and can change with temperature, power policy and background activity. They are not universal rankings.
+
+The low-level hardware contract is a boundary model, not a device driver. Physical MMIO, DMA, firmware programming and privileged target operations require separate, target-qualified implementations and explicit authorization.
 
 ## Explore the toolkit
 
-[Feature overview](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmark statistics](docs/BENCHMARK_STATISTICS.md) · [Embedded C workbench](docs/EMBEDDED_C.md) · [QCS inspection](docs/QCS_NATIVE.md) · [Documentation index](docs/README.md)
+[Feature overview](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmark statistics](docs/BENCHMARK_STATISTICS.md) · [Embedded C workbench](docs/EMBEDDED_C.md) · [QCS inspection](docs/QCS_NATIVE.md) · [Documentation index](docs/README.md) · [First steps](docs/ONBOARDING.md)
 
-For native integration, see [Reaper integration](docs/REAPER_INTEGRATION.md), the [report envelope](docs/REPORT_ENVELOPE.md) and the [low-level engineering rules](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md).
+For native integration, see [Reaper integration](docs/REAPER_INTEGRATION.md), the [report envelope](docs/REPORT_ENVELOPE.md), the [security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md), and the [low-level engineering rules](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md).
 
-## Engineering principles
+## In plain language
 
-Local by default. Bounded by design. Explicit at every hardware boundary. No hidden network activity, automatic tool installation, privileged device changes or firmware writes.
+Pytyliki looks at a computer, records what it can observe and runs small, controlled tests. It does not repair, overclock, reconfigure or upgrade the machine. A benchmark is one measured run, not a promise about every computer. New readers can start with the [onboarding guide](docs/ONBOARDING.md).
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Security reports belong in [SECURITY.md](SECURITY.md). Pytyliki is distributed under the [MIT License](LICENSE).
+## Engineering principles & contribution
+
+Local by default. Bounded by design. Explicit at every hardware boundary. Keep every result explainable.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Report security vulnerabilities through [SECURITY.md](SECURITY.md). Pytyliki is distributed under the [MIT License](LICENSE).
