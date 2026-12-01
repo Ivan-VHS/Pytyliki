@@ -271,6 +271,7 @@ pl_nf_status pl_nf_layout_validate(const pl_nf_memory_layout *layout) {
     size_t index;
     if (layout == NULL || layout->size == 0u ||
         !is_power_of_two_u32(layout->alignment) ||
+        (layout->size % layout->alignment) != 0u ||
         layout->field_count == 0u ||
         layout->field_count > PL_NF_MAX_LAYOUT_FIELDS ||
         layout->packed > 1u) {
@@ -610,7 +611,7 @@ pl_nf_status pl_nf_trap_dispatch(const pl_nf_trap_registry *registry,
         (kind != PL_NF_TRAP_IRQ && kind != PL_NF_TRAP_EXCEPTION)) {
         return PL_NF_INVALID_ARGUMENT;
     }
-    required = kind == PL_NF_TRAP_IRQ ? PL_NF_CAP_IRQ_INSTALL
+    required = kind == PL_NF_TRAP_IRQ ? PL_NF_CAP_IRQ_DISPATCH
                                        : PL_NF_CAP_EXCEPTION_DISPATCH;
     status = pl_nf_capability_check(capabilities, required);
     if (status != PL_NF_OK) return status;
@@ -654,8 +655,8 @@ pl_nf_status pl_nf_lease_claim(pl_nf_lease_table *table, uint64_t resource_id,
     lease = find_lease(table, resource_id);
     if (lease != NULL) {
         if (lease->active != 0u) return PL_NF_OVERLAP;
-        lease->owner_id = owner_id;
         if (lease->generation == UINT32_MAX) return PL_NF_OUT_OF_RANGE;
+        lease->owner_id = owner_id;
         ++lease->generation;
         lease->active = 1u;
         *out_generation = lease->generation;
@@ -677,7 +678,8 @@ pl_nf_status pl_nf_lease_transfer(pl_nf_lease_table *table,
                                   uint64_t next_owner,
                                   uint32_t *out_generation) {
     pl_nf_lease *lease;
-    if (table == NULL || current_owner == 0u || next_owner == 0u ||
+    if (table == NULL || table->count > PL_NF_MAX_LEASES ||
+        current_owner == 0u || next_owner == 0u ||
         current_owner == next_owner || out_generation == NULL) {
         return PL_NF_INVALID_ARGUMENT;
     }
@@ -697,7 +699,8 @@ pl_nf_status pl_nf_lease_release(pl_nf_lease_table *table,
                                  uint64_t resource_id, uint64_t owner_id,
                                  uint32_t expected_generation) {
     pl_nf_lease *lease;
-    if (table == NULL || owner_id == 0u) return PL_NF_INVALID_ARGUMENT;
+    if (table == NULL || table->count > PL_NF_MAX_LEASES || owner_id == 0u)
+        return PL_NF_INVALID_ARGUMENT;
     lease = find_lease(table, resource_id);
     if (lease == NULL || lease->active == 0u) return PL_NF_NOT_FOUND;
     if (lease->owner_id != owner_id) return PL_NF_PERMISSION_DENIED;
@@ -865,7 +868,8 @@ pl_nf_status pl_nf_section_validate(const pl_nf_section *section) {
     }
     flags = section->flags;
     if (flags == 0u || (flags & ~PL_NF_SECTION_KNOWN) != 0u ||
-        (flags & PL_NF_SECTION_ALLOC) == 0u ||
+        (flags & (PL_NF_SECTION_ALLOC | PL_NF_SECTION_READ)) !=
+            (PL_NF_SECTION_ALLOC | PL_NF_SECTION_READ) ||
         (flags & (PL_NF_SECTION_WRITE | PL_NF_SECTION_EXECUTE)) ==
             (PL_NF_SECTION_WRITE | PL_NF_SECTION_EXECUTE) ||
         (section->address.value % section->alignment) != 0u) {
