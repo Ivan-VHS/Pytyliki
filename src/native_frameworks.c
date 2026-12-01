@@ -98,6 +98,12 @@ static int fixed_string_valid(const char *value, size_t capacity,
     return !require_nonempty || terminator != value;
 }
 
+static pl_nf_status map_low_level_status(pl_ll_status status) {
+    if ((unsigned)status <= (unsigned)PL_LL_INVALID_STATE)
+        return (pl_nf_status)status;
+    return PL_NF_BACKEND_ERROR;
+}
+
 static uint64_t width_mask(uint8_t width_bytes) {
     if (width_bytes == 8u) return UINT64_MAX;
     if (width_bytes == 0u || width_bytes > 8u) return 0u;
@@ -526,11 +532,11 @@ pl_nf_status pl_nf_mmio_register_read(pl_ll_bus *bus,
                                         PL_NF_CAP_MMIO_SIDE_EFFECT);
         if (status != PL_NF_OK) return status;
     }
-    if (pl_nf_mmio_register_validate(reg, bus->memory_map) != PL_NF_OK)
-        return PL_NF_PERMISSION_DENIED;
-    status = (pl_nf_status)pl_ll_bus_read(bus, reg->address.value,
-                                          reg->width_bytes, &value);
-    if (status != PL_NF_OK) return PL_NF_BACKEND_ERROR;
+    status = pl_nf_mmio_register_validate(reg, bus->memory_map);
+    if (status != PL_NF_OK) return status;
+    status = map_low_level_status(pl_ll_bus_read(bus, reg->address.value,
+                                                  reg->width_bytes, &value));
+    if (status != PL_NF_OK) return status;
     *out_value = value & reg->readable_mask;
     return PL_NF_OK;
 }
@@ -550,11 +556,11 @@ pl_nf_status pl_nf_mmio_register_write(pl_ll_bus *bus,
                                         PL_NF_CAP_MMIO_SIDE_EFFECT);
         if (status != PL_NF_OK) return status;
     }
-    if (pl_nf_mmio_register_validate(reg, bus->memory_map) != PL_NF_OK)
-        return PL_NF_PERMISSION_DENIED;
-    status = (pl_nf_status)pl_ll_bus_write(bus, reg->address.value,
-                                           reg->width_bytes, value);
-    return status == PL_NF_OK ? PL_NF_OK : PL_NF_BACKEND_ERROR;
+    status = pl_nf_mmio_register_validate(reg, bus->memory_map);
+    if (status != PL_NF_OK) return status;
+    status = map_low_level_status(pl_ll_bus_write(bus, reg->address.value,
+                                                   reg->width_bytes, value));
+    return status;
 }
 
 /* VER JUDO Particular */
@@ -845,12 +851,7 @@ pl_nf_status pl_nf_abi_validate(const pl_nf_abi *abi,
 
 /* Linker section descriptions are checked, not applied to a binary. */
 
-#define PL_NF_SECTION_READ      (UINT32_C(1) << 0)
-#define PL_NF_SECTION_WRITE     (UINT32_C(1) << 1)
-#define PL_NF_SECTION_EXECUTE   (UINT32_C(1) << 2)
-#define PL_NF_SECTION_ALLOC     (UINT32_C(1) << 3)
-#define PL_NF_SECTION_NOBITS    (UINT32_C(1) << 4)
-#define PL_NF_SECTION_KNOWN     ((UINT32_C(1) << 5) - 1u)
+#define PL_NF_SECTION_KNOWN ((UINT32_C(1) << 5) - 1u)
 
 pl_nf_status pl_nf_section_validate(const pl_nf_section *section) {
     uint32_t flags;
