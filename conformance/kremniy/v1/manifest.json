@@ -33,5 +33,8 @@
       "status": "frontend_rejected",
       "error": "PYT-LAYOUT-0005"
     }
-  ]
+  ],
+  "elf64_writer_runner": "tests/test_kremniy_elf64.c",
+  "elf64_output": "deterministic-x86_64-et_rel",
+  "object_emitter_status": "bootstrap_probe"
 }
