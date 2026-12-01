@@ -7,6 +7,7 @@
 | Source review | static diagnostics | no compile/run/rewrite |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
+| PFL | typed measurement dependencies, atomic generations, explain, watch cursor and readiness layers | bounded C11 core; no parser, polling or concurrent scheduler |
 | Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | simulation |
 | Low-level hardware contract | target descriptor, bounded memory map, capability-gated RAM/MMIO backend, IRQ registry | fake backend only; no physical backend shipped |
 | QCS | lexer, parser, AST | syntax-only |
