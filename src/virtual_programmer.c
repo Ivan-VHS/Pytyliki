@@ -117,7 +117,7 @@ pl_vprog_report pl_vprog_write(pl_vprog_device *device, size_t offset,
         if (current != data[i]) changed = 1;
     }
 
-    for (i = 0u; i < length; ++i) device->memory[offset + i] = data[i];
+    memmove(device->memory + offset, data, length);
     if (changed) ++device->revision;
     return make_report(device, PL_VPROG_OK, offset, length);
 }
