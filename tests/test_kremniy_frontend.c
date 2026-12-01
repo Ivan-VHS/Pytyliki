@@ -52,6 +52,17 @@ static const char invalid_region_overlap[] =
     "region first: phys<u8> at 0x1000 size 4096 align 4096 rw;\n"
     "region second: phys<u8> at 0x1800 size 1024 align 4 rw;\n";
 
+static const char invalid_phys_mmio_alias[] =
+    "module test.alias\n"
+    "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\n"
+    "region ram: phys<u8> at 0xfee00000 size 4096 align 4096 rw;\n"
+    "region device: mmio<u32> at 0xfee00000 size 4096 align 4 device_rw;\n";
+
+static const char invalid_reserved_irq[] =
+    "module test.reserved_irq\n"
+    "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\n"
+    "irq handler exception_alias vector 14 bounded no_block no_alloc;\n";
+
 static const char invalid_port_range[] =
     "module test.port\n"
     "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\n"
@@ -90,6 +101,12 @@ int main(void) {
     assert(kremniy_validate_source(invalid_region_overlap,
                                    sizeof(invalid_region_overlap) - 1u,
                                    &report) == KREMNIY_REGION_REJECTED);
+    assert(kremniy_validate_source(invalid_phys_mmio_alias,
+                                   sizeof(invalid_phys_mmio_alias) - 1u,
+                                   &report) == KREMNIY_REGION_REJECTED);
+    assert(kremniy_validate_source(invalid_reserved_irq,
+                                   sizeof(invalid_reserved_irq) - 1u,
+                                   &report) == KREMNIY_IRQ_REJECTED);
     assert(kremniy_validate_source(invalid_port_range,
                                    sizeof(invalid_port_range) - 1u,
                                    &report) == KREMNIY_REGION_REJECTED);
