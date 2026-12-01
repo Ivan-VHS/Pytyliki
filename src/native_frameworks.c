@@ -744,7 +744,14 @@ pl_nf_status pl_nf_trap_dispatch(const pl_nf_trap_registry *registry,
     for (index = 0u; index < registry->count; ++index) {
         const pl_nf_trap_entry *entry = &registry->entries[index];
         if (entry->vector == vector && entry->kind == kind) {
-            pl_nf_trap_result result = entry->handler(vector, entry->context);
+            pl_nf_trap_result result;
+            if (entry->handler == NULL ||
+                (entry->flags & ~PL_NF_KNOWN_TRAP_FLAGS) != 0u ||
+                (entry->flags & PL_NF_TRAP_REQUIRED_FLAGS) !=
+                    PL_NF_TRAP_REQUIRED_FLAGS) {
+                return PL_NF_INVALID_STATE;
+            }
+            result = entry->handler(vector, entry->context);
             if (result < PL_NF_TRAP_UNHANDLED ||
                 result > PL_NF_TRAP_DEFERRED) return PL_NF_INVALID_STATE;
             *out_result = result;
