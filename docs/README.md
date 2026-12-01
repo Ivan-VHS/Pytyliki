@@ -24,6 +24,7 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
+- [Programming mechanisms vocabulary v1](PROGRAMMING_MECHANISMS_V1.md) — Reaper-owned exact metadata labels mirrored for static inspection and documentation.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Diagnostics C ABI v1](DIAGNOSTICS_C_ABI_V1.md) — caller-buffer interface and ABI boundaries.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
