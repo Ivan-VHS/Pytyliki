@@ -53,7 +53,7 @@ The native low-level contract already models non-overlapping memory regions, per
 
 ## 4. .ptl declarative grammar
 
-The following EBNF freezes the intended v1 source surface. The repository now contains a bounded C11 lexer/parser for the tested subset: module and x86_64 target declarations; scalar and fixed-size array aliases; struct/union definitions; packed and explicit aggregate alignment; explicit field offsets and bit ranges; and `sizeof`, `alignof`, `offsetof` plus `static_assert` contracts. The executable corpus validates these constructs. The frontend does not yet parse memory-region declarations, IRQ handlers, barriers, general expressions, modules/import resolution or produce a full AST/SourceMap.
+The following EBNF freezes the intended v1 source surface. The repository now contains a bounded C11 lexer/parser for the tested subset: module and x86_64 target declarations; scalar and fixed-size array aliases; struct/union definitions; packed and explicit aggregate alignment; explicit field offsets and bit ranges; `sizeof`, `alignof`, `offsetof` and `static_assert` contracts; typed memory-region declarations for phys/virt/mmio/port/dma; bounded IRQ declaration metadata; and memory-order barrier declarations. The frontend validates ranges, alignment, permissions, overlap, vector uniqueness and memory-order names. It does not execute those declarations, resolve modules/imports, parse general expressions or produce a full AST/SourceMap.
 
 ```ebnf
 translation-unit = module-declaration, target-declaration,
@@ -79,7 +79,7 @@ region-declaration = "region", identifier, ":",
                      "align", integer, permission-set, ";" ;
 
 address-domain = "phys" | "virt" | "mmio" | "port" | "dma" ;
-permission-set = "ro" | "rw" | "rx" | "device-r" | "device-rw" ;
+permission-set = "ro" | "rw" | "rx" | "device_r" | "device_rw" ;
 
 type-declaration = "type", identifier, "=",
                    ( struct-type | union-type | array-type ), ";" ;
@@ -133,9 +133,9 @@ The layout API receives caller-owned descriptors and performs no allocation. The
 
 `no_alloc` is a static effect promise, not a hint. A code path declared `no_alloc` must not allocate directly or indirectly, including hidden allocator calls introduced by a runtime, standard library, logging or error path. The C11 layout validator itself uses bounded caller-owned memory only.
 
-An IRQ handler must additionally be bounded and non-blocking. The low-level C contract already validates bounded/no-block/no-alloc IRQ registration flags, but the current .ptl frontend does not parse IRQ declarations or perform transitive call-graph effect analysis. A source-level `no_alloc` declaration is not yet proof of whole-program no-allocation.
+An IRQ declaration must explicitly state `bounded no_block no_alloc`; the frontend parses these exact modifiers and checks vector bounds/uniqueness, while the native low-level C contract independently validates IRQ registration descriptors. Neither check performs transitive call-graph effect analysis or installs an interrupt handler. A source-level `no_alloc` declaration is not yet proof of whole-program no-allocation.
 
-This repository change supplies executable validation for memory-map/IRQ primitives already present and for explicit type-layout descriptors. Full call-graph effect analysis is not claimed.
+This repository change supplies executable source validation for memory-region descriptors, IRQ metadata, barrier orders and explicit type layouts. It does not map memory, access MMIO/ports, submit DMA, register an IRQ, execute a hardware fence or perform whole-program effect analysis.
 
 ## 7. Error catalogue
 
@@ -161,7 +161,7 @@ The source frontend returns a separate stable KREMNIY status namespace:
 |---|---|
 | `KREMNIY-0000` | Valid source |
 | `KREMNIY-0001` | Invalid argument |
-| `KREMNIY-0002` | Source exceeds the 64 KiB input bound |
+| `KREMNIY-0002` | Input or fixed-resource bound exceeded, including integer-literal overflow |
 | `KREMNIY-0003` | Lexical or grammar error |
 | `KREMNIY-0004` | Unsupported target tuple or target property |
 | `KREMNIY-0005` | Duplicate type name |
@@ -170,6 +170,9 @@ The source frontend returns a separate stable KREMNIY status namespace:
 | `KREMNIY-0008` | Failed `static_assert` / layout contract |
 | `KREMNIY-0009` | Layout descriptor rejected; see the underlying `PYT-LAYOUT` code |
 | `KREMNIY-0010` | Declaration is outside the implemented frontend subset |
+| `KREMNIY-0011` | Invalid/overlapping address region, permission, alignment or range |
+| `KREMNIY-0012` | Invalid IRQ vector or duplicate IRQ vector |
+| `KREMNIY-0013` | Unsupported memory-order declaration |
 
 The deterministic ELF64 probe writer has its own status namespace:
 
@@ -185,11 +188,11 @@ Machine status and field index are authoritative. Message text is explanatory an
 
 ## 8. Conformance and CI
 
-`tests/test_layout_contract.c` exercises valid scalar/array/struct/packed/union/bitfield descriptors and invalid overlap, misalignment, out-of-bounds, overflow, ABI and bitfield cases. `tests/x86_64_abi_probe.c` contains compile-time size/alignment/offset assertions for the target profile.
+`tests/test_layout_contract.c` exercises valid scalar/array/struct/packed/union/bitfield descriptors and invalid overlap, misalignment, out-of-bounds, overflow, ABI and bitfield cases. `tests/test_kremniy_frontend.c` covers memory regions, permissions, IRQ bounds/uniqueness and barrier orders. `tests/x86_64_abi_probe.c` contains compile-time size/alignment/offset assertions for the target profile.
 
 The `Pytyliki KREMNIY Conformance v1` workflow compiles the parser, native validator and ELF64 writer with strict diagnostics; runs positive/negative .ptl fixtures and native layout tests; emits two identical ET_REL probes and byte-compares them; checks `.text`, `.symtab`, `.strtab`, symbol metadata, relocation absence and disassembly with `readelf`/`objdump`; and checks the host toolchain's freestanding x86-64 ABI probe. CTest also runs the frontend, layout and writer tests through the main CMake build.
 
-The supported .ptl fixtures are executed by the frontend runner; invalid offset fixtures must return the corresponding stable `PYT-LAYOUT` status. The ELF64 writer currently emits a deterministic fixed x86-64 code probe as ET_REL with `.text`, `.symtab`, `.strtab` and `.shstrtab`; it does not consume .ptl or emit relocations. A full language release still requires the remaining grammar productions, AST/source spans, region/IRQ/barrier semantics, transitive effect checks, a Reaper-to-Pytyliki contract adapter and a source-integrated ELF64 backend with relocations, symbols, section-layout and repeatable-byte-hash goldens.
+The supported .ptl fixtures are executed by the frontend runner; invalid layout fixtures must return the corresponding stable `PYT-LAYOUT` status, while overlapping regions, duplicate IRQ vectors and unknown barrier orders must return `KREMNIY-0011`, `KREMNIY-0012` and `KREMNIY-0013` respectively. The ELF64 writer currently emits a deterministic fixed x86-64 code probe as ET_REL with `.text`, `.symtab`, `.strtab` and `.shstrtab`; it does not consume .ptl or emit relocations. A full language release still requires the remaining grammar productions, AST/source spans, region/IRQ/barrier semantics, transitive effect checks, a Reaper-to-Pytyliki contract adapter and a source-integrated ELF64 backend with relocations, symbols, section-layout and repeatable-byte-hash goldens.
 
 ## 9. Compatibility and versioning
 
