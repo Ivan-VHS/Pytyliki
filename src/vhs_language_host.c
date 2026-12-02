@@ -1468,6 +1468,12 @@ pl_vlf_status pl_vlf_execute(const pl_vlf_registry_v1 *registry,
     return status;
 }
 
+pl_vlf_status pl_vlf_ir_verify(const pl_vhs_ir_module_v1 *module,
+                                  pl_vhs_ir_diagnostic_v1 *diagnostic) {
+    return pl_vhs_ir_verify_v1(module, diagnostic) == PL_VHS_IR_OK
+        ? PL_VLF_OK : PL_VLF_IR_REJECTED;
+}
+
 const char *pl_vlf_status_name(pl_vlf_status status) {
     switch (status) {
         case PL_VLF_OK: return "ok";
@@ -1484,6 +1490,7 @@ const char *pl_vlf_status_name(pl_vlf_status status) {
         case PL_VLF_PROCESS_FAILED: return "process_failed";
         case PL_VLF_PROCESS_TIMEOUT: return "process_timeout";
         case PL_VLF_IO_ERROR: return "io_error";
+        case PL_VLF_IR_REJECTED: return "ir_rejected";
         default: return "unknown_status";
     }
 }
