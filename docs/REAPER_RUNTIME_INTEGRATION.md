@@ -21,3 +21,8 @@ Without `REAPER_SOURCE_DIR`, default builds remain self-contained. The functions
 When available, the Reaper evaluator receives explicit UTF-8 source bytes and uses the native lexer, parser, checked IR, optimizer and signed-i64 execution pipeline. It does not gain filesystem, process, network, device or plugin capabilities. This is an expression engine bridge, not a sandbox.
 
 Existing Pytyliki metric, C11 compute, embedded-memory and DSP APIs are unchanged. Reaper is an additional optional language/control runtime, not a replacement for the product's specialist C implementation.
+
+
+## Polyglot host declaration
+
+The 55-technology landscape is described by Reaper's [polyglot toolchain catalog](https://github.com/Ivan-VHS/Reaper/blob/main/language/polyglot-toolchain-catalog.v1.json). Pytyliki publishes a narrower [native host contract](POLYGLOT_NATIVE_ADAPTERS_V1.md) for 20 system, DSP and formal-proof candidates. This catalog is separate from the optional Reaper evaluator bridge and does not change the C11 ABI v1, load third-party libraries, invoke toolchains, or enable external execution.
