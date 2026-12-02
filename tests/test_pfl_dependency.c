@@ -199,6 +199,7 @@ static void test_boolean_invariants_and_watch_cursor(void) {
     pl_pfl_value value;
     size_t written = 0u;
     uint64_t ids[4];
+    int changed = 0;
 
     assert(pl_pfl_graph_init(&graph, storage, 4u) == PL_PFL_OK);
     assert(pl_pfl_add_constant(&graph, 1u, &yes, "") == PL_PFL_OK);
@@ -208,7 +209,8 @@ static void test_boolean_invariants_and_watch_cursor(void) {
     assert(pl_pfl_evaluate(&graph) == PL_PFL_OK);
     assert(pl_pfl_require_true(&graph, 4u) == PL_PFL_OK);
     assert(pl_pfl_watch_open(&graph, 4u, &watch) == PL_PFL_OK);
-    assert(pl_pfl_watch_read(&graph, &watch, &value, NULL, NULL) == PL_PFL_OK);
+    assert(pl_pfl_watch_read(&graph, &watch, &value, NULL, &changed) == PL_PFL_OK);
+    assert(changed == 0);
     assert(value.kind == PL_PFL_VALUE_BOOL && value.as.boolean == 1);
     assert(pl_pfl_dependents(&graph, 1u, ids, 4u, &written) == PL_PFL_OK);
     assert(written == 2u && ids[0] == 3u && ids[1] == 4u);
