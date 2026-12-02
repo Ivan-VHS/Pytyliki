@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <commctrl.h>
+#include <commdlg.h>
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
@@ -12,6 +13,7 @@
 #define ID_DISCOVER 1003
 #define ID_TOOLCHAIN_REPORT 1004
 #define ID_STATUS 1005
+#define ID_OPEN_SOURCE 1006
 
 typedef struct {
     const char *id;
@@ -67,8 +69,168 @@ static HWND g_details;
 static HWND g_toolchain_report;
 static HWND g_status;
 
+static const struct {
+    const wchar_t *extension;
+    const wchar_t *language_id;
+} SOURCE_EXTENSION_MAP[] = {
+    {L".rpr", L"reaper"}, {L".ptl", L"pytyliki"},
+    {L".c", L"c"}, {L".h", L"c"}, {L".cc", L"cpp20"}, {L".cpp", L"cpp20"},
+    {L".cxx", L"cpp20"}, {L".hpp", L"cpp20"}, {L".rs", L"rust"},
+    {L".py", L"python"}, {L".js", L"javascript"}, {L".mjs", L"javascript"},
+    {L".cjs", L"javascript"}, {L".ts", L"typescript"}, {L".tsx", L"typescript"},
+    {L".go", L"go"}, {L".java", L"java"}, {L".cs", L"csharp"},
+    {L".swift", L"swift"}, {L".kt", L"kotlin"}, {L".kts", L"kotlin"},
+    {L".zig", L"zig"}, {L".lua", L"lua"}, {L".rb", L"ruby"},
+    {L".php", L"php"}, {L".f", L"fortran"}, {L".f90", L"fortran"},
+    {L".f95", L"fortran"}, {L".jl", L"julia"}, {L".hs", L"haskell"},
+    {L".ml", L"ocaml"}, {L".mli", L"ocaml"}, {L".erl", L"erlang"},
+    {L".hrl", L"erlang"}, {L".ex", L"elixir"}, {L".exs", L"elixir"},
+    {L".dart", L"dart"}, {L".scala", L"scala"}, {L".sc", L"scala"},
+    {L".sh", L"bash"}, {L".bash", L"bash"}, {L".ps1", L"powershell"},
+    {L".psm1", L"powershell"}, {L".sql", L"sql"}, {L".wasm", L"wasm"}
+};
+
 static void set_status(const wchar_t *message) {
     if (g_status != NULL) SetWindowTextW(g_status, message);
+}
+
+static int append_ui_text(wchar_t *buffer, size_t capacity,
+                          size_t *length, const wchar_t *value) {
+    size_t amount;
+    if (buffer == NULL || length == NULL || value == NULL) return 0;
+    amount = wcslen(value);
+    if (*length >= capacity || amount >= capacity - *length) return 0;
+    memcpy(buffer + *length, value, amount * sizeof(wchar_t));
+    *length += amount;
+    buffer[*length] = L'\0';
+    return 1;
+}
+
+static const wchar_t *language_for_source_path(const wchar_t *path) {
+    const wchar_t *extension = wcsrchr(path, L'.');
+    const wchar_t *slash = wcsrchr(path, L'\\');
+    const wchar_t *forward_slash = wcsrchr(path, L'/');
+    size_t index;
+    if (forward_slash != NULL && (slash == NULL || forward_slash > slash))
+        slash = forward_slash;
+    if (extension == NULL || (slash != NULL && extension < slash))
+        return L"unclassified";
+    for (index = 0u; index < sizeof(SOURCE_EXTENSION_MAP) / sizeof(SOURCE_EXTENSION_MAP[0]); ++index) {
+        if (_wcsicmp(extension, SOURCE_EXTENSION_MAP[index].extension) == 0)
+            return SOURCE_EXTENSION_MAP[index].language_id;
+    }
+    return L"unclassified";
+}
+
+static void inspect_source_file(HWND owner) {
+    OPENFILENAMEW dialog;
+    wchar_t selected_path[PL_VLF_PATH_CAP];
+    static const wchar_t file_filter[] =
+        L"All source and module files\0*.rpr;*.ptl;*.c;*.h;*.cpp;*.rs;*.py;*.js;*.ts;*.go;*.java;*.cs;*.swift;*.kt;*.zig;*.wasm;*.sql;*.*\0"
+        L"All files\0*.*\0\0";
+    HANDLE file = INVALID_HANDLE_VALUE;
+    LARGE_INTEGER file_size;
+    unsigned char *bytes = NULL;
+    wchar_t *wide_source = NULL;
+    DWORD bytes_read = 0u;
+    wchar_t preview[16384];
+    wchar_t header[2048];
+    const wchar_t *language;
+    size_t preview_length = 0u;
+    int decoded_length;
+    size_t display_length;
+    int is_binary = 0;
+
+    memset(&dialog, 0, sizeof(dialog));
+    memset(selected_path, 0, sizeof(selected_path));
+    dialog.lStructSize = sizeof(dialog);
+    dialog.hwndOwner = owner;
+    dialog.lpstrFilter = file_filter;
+    dialog.lpstrFile = selected_path;
+    dialog.nMaxFile = (DWORD)(sizeof(selected_path) / sizeof(selected_path[0]));
+    dialog.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR |
+                   OFN_HIDEREADONLY;
+    if (!GetOpenFileNameW(&dialog)) return;
+
+    language = language_for_source_path(selected_path);
+    file = CreateFileW(selected_path, GENERIC_READ, FILE_SHARE_READ, NULL,
+                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT,
+                       NULL);
+    if (file == INVALID_HANDLE_VALUE) {
+        set_status(L"Source inspection failed: the selected file could not be opened read-only.");
+        return;
+    }
+    if (!GetFileSizeEx(file, &file_size) || file_size.QuadPart < 0 ||
+        file_size.QuadPart > 1048576) {
+        CloseHandle(file);
+        set_status(L"Source inspection rejected: file size must be between 0 and 1 MiB.");
+        return;
+    }
+    bytes = (unsigned char *)malloc((size_t)file_size.QuadPart + 1u);
+    if (bytes == NULL) {
+        CloseHandle(file);
+        set_status(L"Source inspection failed: memory allocation was unavailable.");
+        return;
+    }
+    if (file_size.QuadPart != 0 &&
+        (!ReadFile(file, bytes, (DWORD)file_size.QuadPart, &bytes_read, NULL) ||
+         bytes_read != (DWORD)file_size.QuadPart)) {
+        CloseHandle(file);
+        free(bytes);
+        set_status(L"Source inspection failed: incomplete read.");
+        return;
+    }
+    CloseHandle(file);
+    bytes[(size_t)file_size.QuadPart] = 0u;
+    if (memchr(bytes, 0, (size_t)file_size.QuadPart) != NULL)
+        is_binary = 1;
+
+    (void)swprintf(header, sizeof(header) / sizeof(header[0]),
+        L"SOURCE: %ls\r\nLANGUAGE PROFILE: %ls\r\nSIZE: %lld bytes\r\n"
+        L"INTAKE STATE: INSPECTED\r\nEXECUTION: NOT STARTED\r\n\r\n",
+        selected_path, language, (long long)file_size.QuadPart);
+    (void)append_ui_text(preview, sizeof(preview) / sizeof(preview[0]),
+                         &preview_length, header);
+
+    if (is_binary) {
+        (void)append_ui_text(preview, sizeof(preview) / sizeof(preview[0]),
+                             &preview_length,
+                             L"Binary payload detected. The content is preserved as data and is not loaded or executed.");
+        set_status(L"Binary source inspected. Adapter validation and an explicit execution plan are still required.");
+    } else {
+        wide_source = (wchar_t *)calloc((size_t)file_size.QuadPart + 1u, sizeof(wchar_t));
+        if (wide_source == NULL) {
+            free(bytes);
+            set_status(L"Source inspection failed: UTF-8 preview allocation was unavailable.");
+            return;
+        }
+        decoded_length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
+            (const char *)bytes, (int)file_size.QuadPart,
+            wide_source, (int)((size_t)file_size.QuadPart + 1u));
+        if (decoded_length <= 0) {
+            (void)append_ui_text(preview, sizeof(preview) / sizeof(preview[0]),
+                                 &preview_length,
+                                 L"Text preview unavailable: source is not valid UTF-8. No code was executed.");
+            set_status(L"Source inspected as opaque bytes: UTF-8 validation failed.");
+        } else {
+            display_length = (size_t)decoded_length;
+            if (display_length > 12000u) display_length = 12000u;
+            if (display_length >= (sizeof(preview) / sizeof(preview[0])) - preview_length)
+                display_length = (sizeof(preview) / sizeof(preview[0])) - preview_length - 1u;
+            memcpy(preview + preview_length, wide_source,
+                   display_length * sizeof(wchar_t));
+            preview_length += display_length;
+            preview[preview_length] = L'\0';
+            if ((size_t)decoded_length > display_length) {
+                (void)append_ui_text(preview, sizeof(preview) / sizeof(preview[0]),
+                                     &preview_length, L"\r\n\r\n[Preview truncated; original file is unchanged.]");
+            }
+            set_status(L"Source imported for inspection only. Parsing, compilation and execution were not started.");
+        }
+    }
+    SetWindowTextW(g_details, preview);
+    free(wide_source);
+    free(bytes);
 }
 
 static void show_language(size_t index) {
@@ -116,9 +278,8 @@ static void discover_toolchains(void) {
             (void)swprintf(line, sizeof(line) / sizeof(line[0]),
                            L"[NOT FOUND] %S\r\n", TOOLCHAINS[i]);
         }
-        if (used + wcslen(line) + 1u >= sizeof(report) / sizeof(report[0])) break;
-        (void)wcscat(report, line);
-        used = wcslen(report);
+        if (!append_ui_text(report, sizeof(report) / sizeof(report[0]),
+                            &used, line)) break;
     }
     SetWindowTextW(g_toolchain_report, report);
     set_status(L"Read-only discovery and SHA-256 only. No version probe, install or execution occurs.");
@@ -150,6 +311,9 @@ static LRESULT CALLBACK foundry_window_proc(HWND window, UINT message,
             CreateWindowW(L"BUTTON", L"Discover toolchains",
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 24, 580, 190, 34, window, (HMENU)(INT_PTR)ID_DISCOVER, g_instance, NULL);
+            CreateWindowW(L"BUTTON", L"Open source / Inspect",
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+                224, 580, 190, 34, window, (HMENU)(INT_PTR)ID_OPEN_SOURCE, g_instance, NULL);
             g_status = CreateWindowW(L"STATIC",
                 L"Inspect mode. Imported code is never executed during intake.",
                 WS_CHILD | WS_VISIBLE,
@@ -169,6 +333,10 @@ static LRESULT CALLBACK foundry_window_proc(HWND window, UINT message,
         case WM_COMMAND:
             if (LOWORD(wparam) == ID_DISCOVER) {
                 discover_toolchains();
+                return 0;
+            }
+            if (LOWORD(wparam) == ID_OPEN_SOURCE) {
+                inspect_source_file(window);
                 return 0;
             }
             if (LOWORD(wparam) == ID_LANGUAGE_LIST && HIWORD(wparam) == LBN_SELCHANGE) {
