@@ -592,8 +592,18 @@ pl_vlf_status pl_vlf_execution_admit(const pl_vlf_registry_v1 *registry,
         !absolute_path_valid(request->sandbox_directory) ||
         request->explicit_user_consent != 1u ||
         request->require_network_denied != 1u) return PL_VLF_INVALID_ARGUMENT;
-    if ((request->requested_effects & PL_VLF_EFFECT_NETWORK) != 0u ||
+    if ((request->requested_effects &
+         (PL_VLF_EFFECT_NETWORK | PL_VLF_EFFECT_DEVICE | PL_VLF_EFFECT_UNSAFE)) != 0u ||
         (request->requested_effects & ~VLF_KNOWN_EFFECTS) != 0u) return PL_VLF_CAPABILITY_DENIED;
+    if ((request->requested_effects & PL_VLF_EFFECT_FILE_READ) != 0u &&
+        (request->granted_capabilities & PL_VLF_CAP_WORKSPACE_READ) == 0u)
+        return PL_VLF_CAPABILITY_DENIED;
+    if ((request->requested_effects & PL_VLF_EFFECT_FILE_WRITE) != 0u &&
+        (request->granted_capabilities & PL_VLF_CAP_WORKSPACE_WRITE) == 0u)
+        return PL_VLF_CAPABILITY_DENIED;
+    if ((request->requested_effects & PL_VLF_EFFECT_PROCESS) != 0u &&
+        (request->granted_capabilities & PL_VLF_CAP_PROCESS_SPAWN) == 0u)
+        return PL_VLF_CAPABILITY_DENIED;
     for (i = 0u; i < request->argument_count; ++i) {
         if (request->arguments[i] == NULL || strlen(request->arguments[i]) > 4096u)
             return PL_VLF_INVALID_ARGUMENT;
@@ -707,6 +717,7 @@ typedef struct {
 } vlf_directory_acl;
 
 static int grant_appcontainer_directory_access(const wchar_t *directory, PSID sid,
+                                                int allow_write,
                                                 vlf_directory_acl *acl_state) {
     EXPLICIT_ACCESSW access_entry;
     DWORD result;
@@ -718,7 +729,8 @@ static int grant_appcontainer_directory_access(const wchar_t *directory, PSID si
                                    &acl_state->descriptor);
     if (result != ERROR_SUCCESS) return 0;
     memset(&access_entry, 0, sizeof(access_entry));
-    access_entry.grfAccessPermissions = GENERIC_ALL;
+    access_entry.grfAccessPermissions = allow_write
+        ? GENERIC_ALL : (GENERIC_READ | GENERIC_EXECUTE);
     access_entry.grfAccessMode = GRANT_ACCESS;
     access_entry.grfInheritance = SUB_CONTAINERS_AND_OBJECTS_INHERIT;
     access_entry.Trustee.TrusteeForm = TRUSTEE_IS_SID;
@@ -791,7 +803,10 @@ static pl_vlf_status execute_appcontainer(const pl_vlf_toolchain_v1 *toolchain,
         if (HRESULT_CODE(profile_result) != ERROR_ALREADY_EXISTS ||
             FAILED(DeriveAppContainerSidFromAppContainerName(profile_name, &app_sid))) goto cleanup;
     }
-    if (!grant_appcontainer_directory_access(workdir, app_sid, &directory_acl)) goto cleanup;
+    if (!grant_appcontainer_directory_access(
+            workdir, app_sid,
+            (request->granted_capabilities & PL_VLF_CAP_WORKSPACE_WRITE) != 0u,
+            &directory_acl)) goto cleanup;
 
     if (request->argument_count + 1u > PL_VLF_MAX_ARGUMENTS) {
         status = PL_VLF_LIMIT_EXCEEDED;
@@ -1014,7 +1029,12 @@ static pl_vlf_status execute_bubblewrap(const pl_vlf_toolchain_v1 *toolchain,
     PUSH_ARG("--proc"); PUSH_ARG("/proc");
     PUSH_ARG("--dev"); PUSH_ARG("/dev");
     PUSH_ARG("--tmpfs"); PUSH_ARG("/tmp");
-    PUSH_ARG("--bind"); PUSH_ARG(canonical_workspace); PUSH_ARG("/workspace");
+    if ((request->granted_capabilities & PL_VLF_CAP_WORKSPACE_WRITE) != 0u) {
+        PUSH_ARG("--bind");
+    } else {
+        PUSH_ARG("--ro-bind");
+    }
+    PUSH_ARG(canonical_workspace); PUSH_ARG("/workspace");
     PUSH_ARG("--chdir"); PUSH_ARG("/workspace");
     PUSH_ARG("--setenv"); PUSH_ARG("HOME"); PUSH_ARG("/workspace");
     PUSH_ARG("--setenv"); PUSH_ARG("TMPDIR"); PUSH_ARG("/tmp");
