@@ -78,7 +78,11 @@ ctest --test-dir build -C Release --output-on-failure
 
 **Pytyliki оптимізує або переналаштовує ПК?** Ні. Виявлення обладнання працює лише на читання; benchmarks вимірюють обмежені навантаження.
 
-**Результати benchmarks універсальні?** Ні. Вони стосуються певної машини та умов запуску. Контрольні суми й прапорці цілісності пояснюють результат, але не роблять різні системи порівнюваними без контрольованої методики.
+# Каталог 33 функцій лабораторії блокчейну та процесорних систем
+./build/pytyliki --systems-lab
+
+# Створити тестовий PCM16 WAV, 48 кГц
+./build/pytyliki --tone-out test-tone.wav --frequency 440 --seconds 3
 
 **Pytyliki — це мова програмування або заміна Reaper?** Ні. Це нативна системна робоча станція на C11 і поверхня інтеграції, а не друга мова загального призначення.
 
@@ -87,6 +91,8 @@ ctest --test-dir build -C Release --output-on-failure
 Почніть із [onboarding](docs/ONBOARDING.md), потім перегляньте [статистику benchmark](docs/BENCHMARK_STATISTICS.md), [Embedded C workbench](docs/EMBEDDED_C.md), [QCS inspection](docs/QCS_NATIVE.md) та [інтеграцію Reaper](docs/REAPER_INTEGRATION.md).
 
 Перед внеском прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Про вразливості повідомляйте через [SECURITY.md](SECURITY.md). Pytyliki поширюється за [MIT License](LICENSE).
+
+- **Лабораторія блокчейну та процесорних систем:** 33 C API для Merkle-доказів, виділення EVM-селекторів, аналізу trace, ізольованої симуляції fork, SPSC-черг, модульної арифметики та планування CPU-оптимізацій. ZK, міжмережевий relay, криптографічна перевірка й FPGA-синтез потребують явних адаптерів; фізичні налаштування CPU та прошивки не змінюються. Див. [контракт лабораторії](docs/BLOCKCHAIN_CPU_SYSTEMS_LAB.md).
 
 ## CI, якість і безпека
 

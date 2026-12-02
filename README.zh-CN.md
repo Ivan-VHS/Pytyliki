@@ -78,7 +78,11 @@ Windows 原生工作站请参阅[入门指南](docs/ONBOARDING.md)。GUI 仅支�
 
 **Pytyliki 会优化或重新配置我的 PC 吗？** 不会。硬件发现是只读的；benchmark 只测量有界负载。
 
-**基准结果是通用的吗？** 不是。结果对应特定机器和运行条件。校验和与完整性标记有助于解释结果，但没有受控方法就不能直接比较不同系统。
+# 查看 33 项区块链与处理器系统实验室功能
+./build/pytyliki --systems-lab
+
+# 生成 48 kHz PCM16 WAV 测试音
+./build/pytyliki --tone-out test-tone.wav --frequency 440 --seconds 3
 
 **Pytyliki 是编程语言或 Reaper 的替代品吗？** 不是。它是原生 C11 系统工作站和集成接口，并非第二门通用语言。
 
@@ -87,6 +91,8 @@ Windows 原生工作站请参阅[入门指南](docs/ONBOARDING.md)。GUI 仅支�
 从[入门指南](docs/ONBOARDING.md)开始，然后查看 [benchmark 统计](docs/BENCHMARK_STATISTICS.md)、[Embedded C workbench](docs/EMBEDDED_C.md)、[QCS 检查](docs/QCS_NATIVE.md)和 [Reaper 集成](docs/REAPER_INTEGRATION.md)。
 
 贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全漏洞请通过 [SECURITY.md](SECURITY.md) 报告。Pytyliki 使用 [MIT License](LICENSE)。
+
+- **区块链与处理器系统实验室：** 提供 33 个 C API，涵盖 Merkle 证明、EVM 选择器提取、执行轨迹分析、隔离状态分叉模拟、SPSC 队列、模运算和 CPU 优化规划。ZK、跨链中继、密码学验证和 FPGA 综合需要显式适配器；不会修改物理 CPU 或固件设置。参见[实验室接口契约](docs/BLOCKCHAIN_CPU_SYSTEMS_LAB.md)。
 
 ## CI、质量与安全
 
