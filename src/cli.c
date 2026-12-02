@@ -1,8 +1,7 @@
 #include "core.h"
-#include "clinical_rules.h"
-#include "pipeline.h"
-#include "policy.h"
-
+#include "processor.h"
+#include "dsp.h"
+#include "improvement.h"
 #include <stdio.h>
 #include <math.h>
 #include <errno.h>
@@ -10,14 +9,15 @@
 #include <string.h>
 
 static void usage(void) {
-    puts("Pytyliki CPU Lab 0.5.0");
-    puts("Usage: pytyliki [--profile] [--benchmark] [--analyze FILE]");
-    puts("                 [--json FILE] [--pipeline] [--target c11|c23]");
-    puts("                 [--clinical-catalog] [--policy-check ROLE ACTION] [--help]");
-    puts("Roles: viewer, analyst, contributor, maintainer, admin");
-    puts("Actions: read, analyze, benchmark, propose-patch, apply-patch,");
-    puts("         manage-access, change-policy, execute-inspected-code,");
-    puts("         write-firmware, change-cpu-controls");
+    puts("Pytyliki Processor Systems Workstation 0.7.0\n"
+         "Usage:\n"
+         "  pytyliki [--profile] [--capabilities] [--benchmark] [--suite]\n"
+         "           [--improvement-plan] [--review-processor FILE] (alias: --analyze FILE) [--json FILE]\n"
+         "  pytyliki --tone-out FILE.wav [--frequency HZ] [--seconds N]\n"
+         "  pytyliki --audio-info FILE.wav\n"
+         "  pytyliki --process-wav INPUT.wav OUTPUT.wav [--lowpass HZ]\n"
+         "           [--compress THRESHOLD_DB RATIO] [--saturate DRIVE] [--gain DB]\n"
+         "Processor inspection is read-only. Execution and DSP datapath workloads are bounded.");
 }
 
 static void print_clinical_catalog(void) {
@@ -34,69 +34,61 @@ static void print_clinical_catalog(void) {
     }
     puts("Configure approved local sources and obtain qualified clinical validation before use.");
 }
-
-static int print_pipeline(pl_pipeline_target target) {
-    pl_pipeline_plan plan;
-    size_t i;
-    if (pl_pipeline_build(target, &plan) != 0) return 1;
-    printf("Deterministic reference pipeline for %s:\n", pl_pipeline_target_name(plan.target));
-    for (i = 0; i < plan.stage_count; ++i)
-        printf("%u. %s\n", (unsigned)(i + 1u), pl_pipeline_stage_name(plan.stages[i]));
-    puts("Semantic-equivalence tests: required");
-    puts("Human review: required");
-    puts("Note: this is a workflow plan; automatic transpilation is not implemented.");
-    return 0;
+static void print_improvement_plan(void) {
+    const pl_improvement_capability *items = NULL;
+    size_t count = pl_improvement_catalog(&items);
+    puts("Recursive processor improvement capability matrix:");
+    for (size_t i = 0u; i < count; ++i)
+        printf("%02u | %-16s | %-16s | %s\n", items[i].id,
+               items[i].engineering, items[i].optimization, items[i].automation);
+    puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine");
+    printf("Evidence-gated iteration target: %llu (maximum %llu)\n",
+           (unsigned long long)PL_IMPROVEMENT_DEFAULT_ITERATIONS,
+           (unsigned long long)PL_IMPROVEMENT_MAX_ITERATIONS);
+    puts("The 66,666,666x ambition is not a guaranteed multiplier; progress requires measured evidence.");
+    puts("Integration requires human approval. This command displays the plan; it does not rewrite or merge code.");
 }
-
-int main(int argc, char **argv) {
-    int profile = 0, bench = 0, analyze = 0, json_requested = 0;
-    int pipeline_requested = 0, clinical_requested = 0, policy_requested = 0;
-    const char *analyze_path = NULL, *json_path = NULL;
-    pl_pipeline_target target = PL_TARGET_C11;
-    pl_role role;
-    pl_action action;
-    int i;
-
-    for (i = 1; i < argc; ++i) {
-        if (strcmp(argv[i], "--profile") == 0) profile = 1;
-        else if (strcmp(argv[i], "--benchmark") == 0) bench = 1;
-        else if (strcmp(argv[i], "--analyze") == 0 && i + 1 < argc) {
-            analyze = 1;
-            analyze_path = argv[++i];
-        } else if (strcmp(argv[i], "--json") == 0 && i + 1 < argc) {
-            json_requested = 1;
-            json_path = argv[++i];
-        } else if (strcmp(argv[i], "--pipeline") == 0) pipeline_requested = 1;
-        else if (strcmp(argv[i], "--target") == 0 && i + 1 < argc) {
-            const char *name = argv[++i];
-            if (strcmp(name, "c11") == 0) target = PL_TARGET_C11;
-            else if (strcmp(name, "c23") == 0) target = PL_TARGET_C23;
-            else {
-                fprintf(stderr, "Unsupported target: %s\n", name);
-                return 2;
-            }
-        } else if (strcmp(argv[i], "--clinical-catalog") == 0) clinical_requested = 1;
-        else if (strcmp(argv[i], "--policy-check") == 0 && i + 2 < argc) {
-            policy_requested = 1;
-            if (pl_policy_parse_role(argv[++i], &role) != 0 ||
-                pl_policy_parse_action(argv[++i], &action) != 0) {
-                fputs("Unknown role or action. Use --help.\n", stderr);
-                return 2;
-            }
-        } else if (strcmp(argv[i], "--help") == 0) {
-            usage();
-            return 0;
-        } else {
-            fprintf(stderr, "Unknown or incomplete option: %s\n", argv[i]);
-            usage();
-            return 2;
-        }
+static void print_profile(void) {
+    pl_processor_snapshot p; if(pl_processor_scan(&p)!=0){fprintf(stderr,"Processor scan failed.\n");return;}
+    printf("Architecture: %s\nCPU: %s\nVendor: %s\nLogical processors: %u\nFamily/model: %u/%u\nPhysical memory: %llu MiB | available: %llu MiB\n",
+           p.architecture,p.base.model,p.base.vendor,p.base.logical_cpus,p.base.family,p.base.model_id,
+           (unsigned long long)p.physical_memory_mib,(unsigned long long)p.available_memory_mib);
+    printf("ISA: SSE2=%u SSE4.2=%u AVX=%u AVX2=%u AVX-512F=%u AES=%u FMA=%u virtualization=%u\n",
+           p.sse2,p.sse42,p.avx,p.avx2,p.avx512f,p.aes,p.fma,p.virtualization);
+    puts("Note: AVX hardware flags are informational; OS vector-state support is not validated.");
+}
+int main(int argc,char **argv) {
+    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0; const char *analyze=NULL,*json=NULL;
+    const char *tone_out=NULL,*audio_info=NULL,*process_in=NULL,*process_out=NULL;
+    double frequency=440.0,seconds=3.0,lowpass=0.0,threshold=-12.0,ratio=4.0,saturation=0.0,gain=0.0;
+    int use_compressor=0,use_gain=0;
+    for(int i=1;i<argc;i++) {
+        if(!strcmp(argv[i],"--profile")) profile=1;
+        else if(!strcmp(argv[i],"--capabilities")) capabilities=1;
+        else if(!strcmp(argv[i],"--benchmark")) bench=1;
+        else if(!strcmp(argv[i],"--suite")) suite=1;
+        else if(!strcmp(argv[i],"--improvement-plan")) improvement_plan=1;
+        else if((!strcmp(argv[i],"--review-processor")||!strcmp(argv[i],"--analyze"))&&i+1<argc) analyze=argv[++i];
+        else if(!strcmp(argv[i],"--json")&&i+1<argc) json=argv[++i];
+        else if(!strcmp(argv[i],"--tone-out")&&i+1<argc) tone_out=argv[++i];
+        else if(!strcmp(argv[i],"--audio-info")&&i+1<argc) audio_info=argv[++i];
+        else if(!strcmp(argv[i],"--process-wav")&&i+2<argc){process_in=argv[++i];process_out=argv[++i];}
+        else if(!strcmp(argv[i],"--frequency")&&i+1<argc){if(parse_double(argv[++i],&frequency))return 2;}
+        else if(!strcmp(argv[i],"--seconds")&&i+1<argc){if(parse_double(argv[++i],&seconds))return 2;}
+        else if(!strcmp(argv[i],"--lowpass")&&i+1<argc){if(parse_double(argv[++i],&lowpass))return 2;}
+        else if(!strcmp(argv[i],"--compress")&&i+2<argc){if(parse_double(argv[++i],&threshold)||parse_double(argv[++i],&ratio))return 2;use_compressor=1;}
+        else if(!strcmp(argv[i],"--saturate")&&i+1<argc){if(parse_double(argv[++i],&saturation))return 2;}
+        else if(!strcmp(argv[i],"--gain")&&i+1<argc){if(parse_double(argv[++i],&gain))return 2;use_gain=1;}
+        else if(!strcmp(argv[i],"--help")){usage();return 0;}
+        else {fprintf(stderr,"Unknown or incomplete option: %s\n",argv[i]);usage();return 2;}
     }
-
-    if (!profile && !bench && !analyze && !json_requested &&
-        !pipeline_requested && !clinical_requested && !policy_requested) {
-        profile = 1;
-        bench = 1;
+    if(improvement_plan) print_improvement_plan();
+    if(tone_out) {
+        pl_audio_buffer a={0}; int rc=pl_audio_generate_tone(&a,48000,2,frequency,seconds);
+        if(rc!=0){fprintf(stderr,"Tone parameters rejected (%d).\n",rc);return 1;}
+        rc=pl_audio_write_wav(tone_out,&a); pl_audio_free(&a);
+        if(rc!=0){fprintf(stderr,"Could not write WAV: %s\n",tone_out);return 1;}
+        printf("Generated %s (%g Hz, %g s, stereo 48 kHz PCM16).\n",tone_out,frequency,seconds); return 0;
     }
 
     if (pipeline_requested && print_pipeline(target) != 0) return 1;
@@ -108,35 +100,14 @@ int main(int argc, char **argv) {
                pl_policy_role_name(role), pl_policy_action_name(action));
         if (!allowed) return 3;
     }
-
-    if (profile || bench || analyze || json_requested) {
-        pl_cpu_info cpu;
-        pl_benchmark b = {0};
-        pl_analysis a = {0};
-        char details[8192] = {0};
-
-        if (pl_cpu_profile(&cpu) != 0) return 1;
-        if (bench && pl_run_benchmark(UINT64_C(10000000), &b) != 0) return 1;
-        if (analyze && pl_analyze_file(analyze_path, &a, details, sizeof(details)) != 0) {
-            fprintf(stderr, "Could not read: %s\n", analyze_path);
-            return 1;
-        }
-        if (profile)
-            printf("CPU vendor: %s\nCPU model: %s\nLogical processors: %u\nFamily/model: %u/%u\n",
-                   cpu.vendor, cpu.model, cpu.logical_cpus, cpu.family, cpu.model_id);
-        if (bench)
-            printf("Benchmark: %llu iterations, %.3f ms, %.1f iterations/ms\n",
-                   (unsigned long long)b.iterations, b.elapsed_ms, b.score);
-        if (analyze)
-            printf("Static scan: %u file(s), %u finding(s), %u read error(s)\n%s",
-                   a.files_scanned, a.findings, a.read_errors, details);
-        if (json_requested) {
-            if (pl_write_json(json_path, &cpu, &b, &a) != 0) {
-                fprintf(stderr, "Could not write JSON report: %s\n", json_path);
-                return 1;
-            }
-            printf("JSON report: %s\n", json_path);
-        }
-    }
+    if(improvement_plan && argc==2) return 0;
+    if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!improvement_plan){profile=1;bench=1;}
+    pl_cpu_info cpu; pl_benchmark b={0}; pl_analysis a={0}; char details[8192]={0};
+    if(pl_cpu_profile(&cpu)!=0)return 1;
+    if((profile||capabilities))print_profile();
+    if(bench){if(pl_run_benchmark(UINT64_C(10000000),&b)!=0)return 1;printf("Benchmark: %llu iterations, %.3f ms, %.1f iterations/ms\n",(unsigned long long)b.iterations,b.elapsed_ms,b.score);}
+    if(suite){pl_suite_result sr;int rc=pl_processor_benchmark_suite(UINT64_C(12000000),8,4,&sr);if(rc!=0){fprintf(stderr,"Processor suite failed (%d).\n",rc);return 1;}printf("Suite: integer %.2f ms | memory %.2f ms | matrix %.2f ms | checksum %llu | integrity %s\n",sr.integer_ms,sr.memory_ms,sr.matrix_ms,(unsigned long long)sr.checksum,sr.integrity_ok?"PASS":"CHECK");}
+    if(analyze){if(pl_analyze_file(analyze,&a,details,sizeof(details))!=0){fprintf(stderr,"Could not inspect processor source: %s\n",analyze);return 1;}printf("Processor implementation review: %u file(s), %u finding(s), %u read error(s)\n%s",a.files_scanned,a.findings,a.read_errors,details);}
+    if(json){if(pl_write_json(json,&cpu,&b,&a)!=0){fprintf(stderr,"Could not write JSON report: %s\n",json);return 1;}printf("JSON report: %s\n",json);}
     return 0;
 }

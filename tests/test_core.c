@@ -21,20 +21,35 @@ static void test_cpu_and_benchmark(void) {
     assert(pl_run_benchmark(UINT64_C(500000001), &benchmark) != 0);
 }
 
-static void test_static_scanner(void) {
-    const char *path = "pytyliki_test_input.c";
-    FILE *file = fopen(path, "wb");
+    pl_processor_snapshot snapshot;
+    assert(pl_processor_scan(&snapshot) == 0);
+    assert(snapshot.architecture[0] != '\0');
+
+    pl_benchmark b;
+    assert(pl_run_benchmark(10000, &b) == 0);
+    assert(b.iterations == 10000);
+    assert(b.elapsed_ms >= 0);
+    assert(pl_run_benchmark(0, &b) != 0);
+    assert(pl_run_benchmark(UINT64_C(500000001), &b) != 0);
+
+    pl_suite_result suite;
+    assert(pl_processor_benchmark_suite(50000, 1, 2, &suite) == 0);
+    assert(suite.integrity_ok);
+    assert(suite.checksum != 0);
+    assert(pl_processor_benchmark_suite(50000, 0, 2, &suite) != 0);
+
+    const char *source_path = "pytyliki_test_input.c";
+    FILE *source = fopen(source_path, "wb");
+    assert(source);
+    fputs("void kernel(void){\n __cpuid(regs, 1);\n __m256 v;\n _mm_prefetch(ptr, 0);\n atomic_thread_fence(memory_order_relaxed);\n}\n", source);
+    fclose(source);
+
     pl_analysis analysis = {0};
     char details[1024];
-    assert(file != NULL);
-    fputs("int main(){ strcpy(dst, src); system(cmd); }\n", file);
-    assert(fclose(file) == 0);
-    assert(pl_analyze_file(path, &analysis, details, sizeof(details)) == 0);
-    assert(analysis.files_scanned == 1u);
-    assert(analysis.findings == 2u);
-    assert(strstr(details, "process execution API") != NULL);
-    assert(remove(path) == 0);
-}
+    assert(pl_analyze_file(source_path, &analysis, details, sizeof(details)) == 0);
+    assert(analysis.files_scanned == 1);
+    assert(analysis.findings == 4);
+    remove(source_path);
 
 static void test_policy(void) {
     pl_role role;
@@ -82,12 +97,11 @@ static void test_clinical_catalog(void) {
     assert(pl_clinical_rule_validate(&rule) == 0);
 }
 
-int main(void) {
-    test_cpu_and_benchmark();
-    test_static_scanner();
-    test_policy();
-    test_pipeline();
-    test_clinical_catalog();
-    puts("All Pytyliki core tests passed.");
+    remove(wav_path);
+    pl_audio_free(&loaded);
+    pl_audio_free(&audio);
+    assert(pl_audio_generate_tone(&audio, 48000, 2, 24000.0, 1.0) != 0);
+
+    puts("All processor, processor-DSP and core tests passed.");
     return 0;
 }

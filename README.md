@@ -1,61 +1,37 @@
-![Pytyliki — white / blue / red engineering workstation](assets/pytyliki-banner.svg)
+# Pytyliki — Processor Engineering Workstation 0.7.0
 
-<p align="center">
-  <strong>Native C11 engineering workstation · CPU diagnostics · static review · policy checks</strong>
-</p>
+Pytyliki is a native C11 desktop workstation for processor architecture discovery, instruction-set inventory, bounded micro-workload benchmarking, processor-source review, DSP datapath experiments and evidence-gated improvement planning. Windows builds include a native Win32 GUI; Windows and Linux builds include the CLI.
 
-<p align="center">
-  <a href="https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml"><img src="https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg" alt="C11 CI"></a>
-  <img src="https://img.shields.io/badge/language-ISO%20C11-245B9A" alt="ISO C11">
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-FFFFFF?labelColor=245B9A" alt="Windows and Linux">
-  <img src="https://img.shields.io/badge/license-MIT-D52B3F" alt="MIT license">
-</p>
+## Processor engineering modules
 
-# Pytyliki CPU Lab 0.5.0
+- **Architecture inventory:** CPU vendor, family/model, brand string, architecture, logical topology, OS-reported memory and selected ISA capability flags.
+- **Execution workload lab:** deterministic integer dependency chains, bounded memory traversal and matrix arithmetic, with timing and integrity checks.
+- **Processor implementation review:** read-only source inspection for CPUID use, timestamp counters, SIMD intrinsics, vector widths, cache prefetch, atomics, memory fences, volatile accesses, non-temporal stores, alignment and inline assembly.
+- **DSP datapath laboratory:** bounded sample-vector workloads for filter, compressor, saturation, gain and numerical metering. PCM16 WAV is retained strictly as a portable test-vector container.
+- **Recursive improvement engine:** a deterministic 20-row capability catalogue and a gated lifecycle from observation through verification, human review, integration and meta-improvement.
 
-Pytyliki is a native C11 workstation utility for local CPU diagnostics, a bounded benchmark, read-only source review, explicit permission checks, and engineering workflow planning.
+## Recursive improvement engine
 
-The application is designed around a strict boundary: inspect and report safely; do not silently change hardware, firmware, source files, or clinical decisions.
+Run `pytyliki --improvement-plan` to print the 20 capability rows. Each row combines an engineering transformation, an optimization activity and an automation direction.
 
-## Interface and visual identity
+The C11 API in `src/improvement.h` exposes the catalogue and an evidence-gated state machine:
 
-The project uses a crisp **white / blue / red** palette:
-- white and cool light-grey surfaces for readable workspace content;
-- deep blue for primary structure and navigation;
-- restrained red accents for important boundaries and warnings.
+`observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine`.
 
-The Windows desktop window uses the same visual system. The portable CLI remains available on Windows and Linux.
-
-## Current capabilities
-
-| Module | Status | What it does |
-|---|---|---|
-| CPU profile | Implemented | CPU vendor, brand string when available, logical processor count, extended family/model decoding |
-| Bounded benchmark | Implemented | Fixed integer workload with a hard iteration cap of 500,000,000 |
-| Static source review | Implemented, heuristic | Read-only review of a selected C/C++/Rust source file for selected risky API patterns |
-| JSON report | Implemented | Escaped JSON metadata for CPU, benchmark, and scan results |
-| Access policy | Implemented, local policy layer | Deny-by-default role/action checks; unsafe hardware and source-execution actions are denied |
-| C11/C23 pipeline plan | Reference planner | Deterministic stage order and quality gates; **not yet a transpiler** |
-| Clinical workflow catalogue | Template catalogue | Infection-control, emergency-response, and oncology-screening workflow shells; no clinical recommendations |
-| GitHub automation | CI implemented | Least-privilege workflow permissions and Windows/Linux build-test matrix |
-
-## Build
-
-Requires CMake 3.16+ and a C11 compiler.
-
-<pre><code>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure</code></pre>
-
-On Windows, the build also produces <code>pytyliki-gui</code>. On Linux, it produces the <code>pytyliki</code> CLI.
+The default target is **666,666 complete evidence-gated cycles**. Each cycle requires evidence for every phase and explicit human approval before integration. The state machine counts verified workflow iterations; it does not automatically execute 666,666 builds, rewrite source files, push commits, or merge pull requests. The requested **66,666,666×** factor is an aspirational goal, not a mathematical guarantee or measured benchmark. Regressions, missing evidence and failed tests stop progress. See [the engine specification](docs/recursive-processor-improvement.md).
 
 ## CLI
 
-<pre><code># CPU identity and hardware profile
-pytyliki --profile
+    pytyliki --profile --suite
+    pytyliki --capabilities
+    pytyliki --improvement-plan
+    pytyliki --review-processor path/to/processor_kernel.c
+    pytyliki --json processor-report.json
+    pytyliki --tone-out datapath-vector.wav --frequency 440 --seconds 3
+    pytyliki --audio-info input-vector.wav
+    pytyliki --process-wav input-vector.wav output-vector.wav --lowpass 5000 --compress -12 4 --saturate 1.8 --gain -1
 
-# Bounded local benchmark
-pytyliki --benchmark
+The legacy WAV option names are retained for command-line compatibility. Input is uncompressed PCM16 mono/stereo, 8–192 kHz; unsupported formats are rejected.
 
 # Read-only review of one source file
 pytyliki --analyze path/to/source.c
@@ -63,34 +39,45 @@ pytyliki --analyze path/to/source.c
 # Export the current diagnostic report
 pytyliki --profile --benchmark --json report.json
 
-# Display the reference transpilation pipeline
-pytyliki --pipeline --target c11
-pytyliki --pipeline --target c23
+On Windows, CMake also builds `pytyliki-gui.exe`.
 
-# Inspect the clinical workflow templates
-pytyliki --clinical-catalog
+## Processor-domain translation
 
-# Check a role/action pair
-pytyliki --policy-check analyst benchmark
-pytyliki --policy-check viewer apply-patch</code></pre>
+| General concept | Processor engineering function |
+|---|---|
+| Root cause / origin | Fault-origin tracing across front end, execution, cache, memory, interconnect and power/thermal domains |
+| Topology / cluster | CPU fleet topology, socket/core/thread grouping and affected-silicon scope |
+| Variant / phenotype | Stepping, family/model, microarchitecture, ISA profile and build-target variants |
+| Contamination / propagation | Corrupted inputs, compromised build dependencies, invalid instruction paths and fault propagation |
+| Resistance / recovery | Fault containment, bounds checks, reset recovery and integrity verification |
+| Scaling / saturation | Thread scaling, queue growth, cache pressure, bandwidth saturation and execution-resource occupancy |
+| Bottlenecks | Pipeline starvation, cache misses, memory stalls, port contention and interconnect backpressure |
+| Data-path efficiency | Operand movement, register allocation, cache residency, throughput and resource lifetime |
+| DSP execution | Vector arithmetic, filter state, saturation and numerical signal metering |
+| Regression / stability | Stable operating point, repeatability drift, performance regression and thermal throttling |
+| Audit / verification | Capability enumeration, source review, benchmark validation and reproducible CI evidence |
 
-Use <code>pytyliki --help</code> for all options. The policy check returns a non-zero exit status when an action is denied.
+## Safety and evidence contract
 
-## Architecture
-
-<pre><code>Pytyliki
-├── core/            CPU profile, bounded benchmark, source scanner, JSON
-├── policy/          role/action authorization, deny-by-default rules
-├── pipeline/        deterministic C11/C23 workflow reference plan
-├── clinical/        validated metadata templates with expert sign-off
-├── cli/             portable command-line interface
-├── win32-gui/       native Windows presentation
-├── tests/           core, policy, pipeline, and catalogue tests
-└── .github/         Windows/Linux CI</code></pre>
+- CPU discovery uses documented read-only OS queries and CPUID.
+- ISA flags are informational. AVX-family flags do not establish OS vector-state readiness.
+- Benchmarks have fixed workload and allocation limits and run without privileged access.
+- Source review reads text only. It does not compile, link, execute, load or rewrite inspected code.
+- DSP vectors are bounded local test data; there is no microphone capture, device control or network transfer.
+- No BIOS/UEFI, firmware, microcode, voltage, clock, power-limit, kernel or driver writes are performed.
+- Improvement proposals require deterministic tests, review and explicit human authorization. The engine cannot approve or merge its own changes, weaken tests or bypass branch protection.
+- Results are advisory, not silicon certification or performance guarantees.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/THREAD_CONTEXT.md](docs/THREAD_CONTEXT.md).
 
-## Safety model
+- `src/core.c`, `src/core.h` — CPU identity, bounded baseline benchmark, processor-source review and JSON output.
+- `src/processor.c`, `src/processor.h` — architecture/ISA inventory and execution workload suite.
+- `src/dsp.c`, `src/dsp.h` — bounded DSP datapath test-vector operations.
+- `src/improvement.c`, `src/improvement.h` — 20-capability catalogue and evidence-gated evolution lifecycle.
+- `src/win_gui.c` — native Windows engineering workstation UI.
+- `src/cli.c` — cross-platform command-line interface.
+- `tests/test_core.c`, `tests/test_improvement.c` — core and improvement-engine tests.
+- `.github/workflows/ci.yml` — Windows/Linux build and test matrix.
 
 - Static analysis is read-only. It does not compile, link, load, or execute inspected input.
 - The benchmark runs in the current process and is capped at 500,000,000 iterations.

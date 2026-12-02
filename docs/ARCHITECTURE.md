@@ -1,8 +1,17 @@
-# Pytyliki architecture
+# Processor workstation architecture and safety contract
+
+## Product boundary
+
+Every module must inspect, measure, validate or simulate a CPU, microarchitecture, processor implementation, execution path, memory subsystem, or DSP datapath. General-purpose functionality is accepted only when it directly supports those tasks.
 
 ## 1. Runtime shape
 
-The repository is a C11 application composed of a platform-neutral static library, a portable CLI, and an optional native Win32 presentation layer.
+1. **Core** — processor identity, platform topology, bounded baseline execution benchmark, processor-source review and structured report output.
+2. **Processor inventory** — architecture classification, vendor/family/model, selected ISA flags, OS memory inventory and logical processor topology.
+3. **Execution lab** — bounded integer dependency, memory traversal and matrix workloads; timing and integrity checksum.
+4. **Implementation review** — read-only inspection of CPUID, timestamp counters, SIMD intrinsics, vector types, prefetch hints, atomics, fences, volatile accesses, non-temporal stores, alignment and inline assembly.
+5. **DSP datapath lab** — bounded numerical sample vectors processed by filter, compressor, saturation and gain kernels. PCM16 WAV is only an import/export test-vector envelope.
+6. **Presentation** — native Win32 GUI and cross-platform CLI, both exposing the same local processor-engineering operations.
 
 The shared library currently contains:
 - CPU profile and bounded benchmark;
@@ -11,69 +20,21 @@ The shared library currently contains:
 - deterministic C11/C23 workflow reference planner;
 - clinical workflow metadata catalogue.
 
-The Windows GUI is presentation only. It calls the same profile and benchmark functions as the CLI.
-
-## 2. Data flow
-
-1. The CLI or Win32 window requests a CPU profile.
-2. The profile function reports the CPU vendor, brand string when exposed by the processor, logical processor count, and family/model identifiers.
-3. The benchmark runs a fixed-count integer workload with a hard upper bound.
-4. The scanner reads one explicitly selected source file and flags selected patterns for human review.
-5. The policy module evaluates a local role/action pair and denies unknown or unsafe actions.
-6. The pipeline module describes the ordered stages expected from a future transpilation implementation.
-7. The clinical catalogue exposes workflow shells that require a configured approved source and expert sign-off.
+- The presentation layer requests a processor snapshot; the core obtains OS topology and CPUID data where supported.
+- The execution lab runs bounded workloads and reports elapsed time and checksums.
+- The implementation reviewer reads selected source files as text and emits heuristic prompts for architecture-specific review.
+- The DSP lab validates vector dimensions, sample rate, channel count and payload bounds before allocating test data. Kernels operate only on in-memory vectors.
+- Reports contain measurements and explicit evidence limitations; missing telemetry is never invented.
 
 ## 3. Policy model
 
-Roles are viewer, analyst, contributor, maintainer, and admin. Permissions increase by responsibility:
-- viewer: read and analyze;
-- analyst: viewer permissions plus benchmark;
-- contributor: analyst permissions plus patch proposals;
-- maintainer: contributor permissions plus patch application;
-- admin: policy and access administration.
+- No privileged elevation, kernel driver, BIOS/UEFI, firmware, microcode, voltage, frequency or power-limit writes.
+- CPUID feature bits do not establish OSXSAVE/XCR0 readiness. AVX-family instructions are not dispatched by capability flags alone.
+- Workloads retain hard iteration, memory, pass-count and sample-frame ceilings.
+- Source review never compiles, loads, executes or modifies inspected files.
+- DSP vectors are local test data. No hardware audio capture, device playback, background monitoring or network activity is performed.
+- Findings are advisory and must be corroborated by trusted profiler, simulator, compiler, formal, timing or physical-design evidence.
 
-Execution of inspected code, firmware writes, and CPU-control changes are explicitly denied by the local policy function for every role.
+## Extension rules
 
-This is an application-level policy check. It does not grant GitHub API permissions, operating-system privileges, or authority over another service.
-
-## 4. Transpilation boundary
-
-The C11/C23 pipeline module currently builds a deterministic reference plan with these stages:
-1. lexical and syntax analysis;
-2. type and dependency validation;
-3. intermediate representation;
-4. C source generation;
-5. compiler validation;
-6. semantic and regression tests.
-
-The planner is not a source parser, compiler, intermediate representation implementation, or general-purpose transpiler. A real implementation must prove semantic equivalence and preserve defined behavior, error handling, ownership, and concurrency semantics.
-
-## 5. Clinical workflow boundary
-
-The catalogue contains three metadata templates:
-- infection-control workflow;
-- emergency-response workflow;
-- oncology-screening workflow.
-
-The templates deliberately contain no patient-specific thresholds, triage rules, eligibility criteria, diagnostic statements, or treatment advice. An entry is rejected until its approved source field is configured. A configured source is not proof of correctness: qualified clinical review, version control, validation scenarios, and regulatory assessment are still required before any clinical use.
-
-## 6. Security and safety contract
-
-- No privileged elevation or kernel driver.
-- No BIOS/UEFI, microcode, firmware, voltage, frequency, or power-limit writes.
-- No source rewriting, automatic patch application, remote execution, or automatic download of code.
-- Benchmark cap: 500,000,000 iterations.
-- Static findings are heuristic prompts, not proof of a vulnerability.
-- User-selected files are opened read-only.
-- JSON output is written only to the path explicitly provided by the caller.
-- CI has contents: read permission and runs a Windows/Linux build-test matrix.
-
-## 7. Known limitations
-
-- The scanner reads one file per invocation and uses heuristic pattern matching rather than an AST.
-- CPU brand strings depend on the processor exposing the extended CPUID brand leaves.
-- The benchmark is a local micro-workload, not a standardized benchmark suite.
-- The pipeline module is descriptive; transpilation is not implemented.
-- Policy evaluation is local and does not mirror GitHub App installation permissions.
-- Clinical entries are templates and are not a medical device or clinical decision-support system.
-- The GUI currently displays system profile information; richer navigation and workflow controls remain future work.
+New modules must declare: processor subsystem, required telemetry, supported architectures, workload limits, failure behavior, evidence quality, and whether the operation is read-only or simulated. Hardware-affecting actions remain out of scope unless a separately reviewed, vendor-documented and explicitly approved interface is designed.
