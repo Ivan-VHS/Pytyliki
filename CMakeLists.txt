@@ -23,7 +23,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
   endif()
 endif()
 
-add_library(pytyliki_core src/embedded_kernel.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/processor_languages.c)
+add_library(pytyliki_core src/embedded_kernel.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/system_sigil.c src/hardware_syntax.c src/mos_switch.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_sources(pytyliki_core PRIVATE
   src/processor_thread_recovery.c
@@ -86,7 +86,7 @@ target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_FFI_BUILD)
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_core ARCHIVE DESTINATION lib)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/processor_languages.h DESTINATION include/pytyliki)
+install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/system_sigil.h src/hardware_syntax.h src/mos_switch.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -113,6 +113,10 @@ add_executable(pytyliki-system-array src/system_array_cli.c)
 target_link_libraries(pytyliki-system-array PRIVATE pytyliki_core)
 add_executable(pytyliki-hw-syntax src/hardware_syntax_cli.c)
 target_link_libraries(pytyliki-hw-syntax PRIVATE pytyliki_core)
+add_executable(pytyliki-system-sigil src/system_sigil_cli.c)
+target_link_libraries(pytyliki-system-sigil PRIVATE pytyliki_core)
+add_executable(pytyliki-mos src/mos_switch_cli.c)
+target_link_libraries(pytyliki-mos PRIVATE pytyliki_core)
 
 include(CTest)
 if(BUILD_TESTING)
@@ -346,6 +350,14 @@ if(BUILD_TESTING)
   add_test(NAME system-array-cli-json COMMAND pytyliki-system-array --json "{]+/* systemArray >^")
   set_tests_properties(system-array-cli-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.system-array-ast.v1")
 
+  add_executable(pytyliki-system-sigil-tests tests/test_system_sigil.c)
+  target_link_libraries(pytyliki-system-sigil-tests PRIVATE pytyliki_core)
+  add_test(NAME system-sigil-registry-tests COMMAND pytyliki-system-sigil-tests)
+  add_test(NAME system-sigil-catalog COMMAND pytyliki-system-sigil --catalog)
+  set_tests_properties(system-sigil-catalog PROPERTIES PASS_REGULAR_EXPRESSION "logic.equal_with_validity.*operator_execution_performed.*false")
+  add_test(NAME system-sigil-cli-ast COMMAND pytyliki-system-sigil --ast-json "systemArray ^>==!")
+  set_tests_properties(system-sigil-cli-ast PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.system-sigil-ast.v1.*hardware_access_performed.*false")
+
   add_executable(pytyliki-hardware-syntax-tests tests/test_hardware_syntax.c)
   target_link_libraries(pytyliki-hardware-syntax-tests PRIVATE pytyliki_core)
   add_test(NAME hardware-construct-syntax-tests COMMAND pytyliki-hardware-syntax-tests)
@@ -382,6 +394,17 @@ if(BUILD_TESTING)
     )
   endforeach()
 
+  add_test(
+    NAME hardware-syntax-profile-hyper-switch
+    COMMAND pytyliki-hw-syntax --check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/profiles/01_hyper_switch_reality_synthesizer.syntax
+  )
+  add_test(
+    NAME hardware-syntax-profile-epoch-4m
+    COMMAND pytyliki-hw-syntax --check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/profiles/02_epoch_4m_vacuum_lattice.syntax
+  )
+
 endif()
 
 
@@ -398,18 +421,29 @@ if(BUILD_TESTING)
   add_test(NAME runtime-transaction-contract-tests COMMAND pytyliki-runtime-transaction-tests)
 endif()
 
+# Iron Core v1: bounded structural grammar and source AST.
+add_library(pytyliki_iron_core src/iron_core.c)
+target_include_directories(pytyliki_iron_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+add_executable(pytyliki-iron src/iron_core_cli.c)
+target_link_libraries(pytyliki-iron PRIVATE pytyliki_iron_core)
+if(BUILD_TESTING)
+  add_executable(pytyliki-iron-core-tests tests/test_iron_core.c)
+  target_link_libraries(pytyliki-iron-core-tests PRIVATE pytyliki_iron_core)
+  add_test(NAME iron-core-marker-tests COMMAND pytyliki-iron-core-tests)
+  add_test(NAME iron-core-pr-rollout-example COMMAND pytyliki-iron --check ${CMAKE_CURRENT_SOURCE_DIR}/examples/iron/01_sequential_pr_rollout.iron)
+  add_test(NAME iron-core-catalog-smoke COMMAND pytyliki-iron --catalog --json)
+  set_tests_properties(iron-core-catalog-smoke PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.iron-core-catalog.v1")
+endif()
+
 
 if(BUILD_TESTING)
-  add_executable(pytyliki-language-workbench-tests tests/test_processor_languages.c)
-  target_link_libraries(pytyliki-language-workbench-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-language-workbench-tests COMMAND pytyliki-language-workbench-tests)
-  add_test(NAME processor-language-catalog-cli COMMAND pytyliki --language catalog)
-  set_tests_properties(processor-language-catalog-cli PROPERTIES
-    PASS_REGULAR_EXPRESSION "66 unique profiles")
-  add_test(NAME processor-language-target-cli COMMAND pytyliki --language target sys-rust wasm32)
-  set_tests_properties(processor-language-target-cli PROPERTIES
-    PASS_REGULAR_EXPRESSION "compatible profile")
-  add_test(NAME processor-language-plan-cli COMMAND pytyliki --language plan sys-c x86_64 examples/hello.c build/hello.o)
-  set_tests_properties(processor-language-plan-cli PROPERTIES
-    PASS_REGULAR_EXPRESSION "Build plan only")
+  add_executable(pytyliki-mos-switch-tests tests/test_mos_switch.c)
+  target_link_libraries(pytyliki-mos-switch-tests PRIVATE pytyliki_core)
+  add_test(NAME mos-switch-level-tests COMMAND pytyliki-mos-switch-tests)
+  add_test(NAME mos-inverter-low-smoke COMMAND pytyliki-mos --inverter low)
+  set_tests_properties(mos-inverter-low-smoke PROPERTIES PASS_REGULAR_EXPRESSION "output=high")
+  add_test(NAME mos-inverter-high-smoke COMMAND pytyliki-mos --inverter high)
+  set_tests_properties(mos-inverter-high-smoke PROPERTIES PASS_REGULAR_EXPRESSION "output=low")
+  add_test(NAME mos-inverter-unknown-smoke COMMAND pytyliki-mos --inverter unknown)
+  set_tests_properties(mos-inverter-unknown-smoke PROPERTIES PASS_REGULAR_EXPRESSION "output=indeterminate")
 endif()

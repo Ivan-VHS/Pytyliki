@@ -13,6 +13,7 @@
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
 | Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | simulation |
+| MOS model | N/P MOS switch connectivity and rail-state resolution | ideal switch-level model; no analog solver or hardware access |
 | QCS | lexer, parser, AST | syntax-only |
 | Processor languages | 66 unique assembly, systems, VM/IR and HDL profiles; detect, bounded inspection, target checks and argv planning | static; no tool execution |
 | ABI | versioned C ABI v1 | explicit load |
