@@ -18,7 +18,7 @@ static int read_input(const char *path, char *buffer, size_t capacity) {
 }
 
 static void usage(FILE *stream) {
-    fputs("Pytyliki Iron Syntax v1 (syntax-only)\n"
+    fputs("Pytyliki Iron Syntax v2 (syntax-only)\n"
           "Usage:\n"
           "  pytyliki-iron --version\n"
           "  pytyliki-iron --catalog\n"
