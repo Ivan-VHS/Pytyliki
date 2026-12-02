@@ -137,7 +137,11 @@ ctest --test-dir build-sanitized --output-on-failure
 
 ## Capabilities
 
-### Hardware & Measurements
+- CPU topology, ISA and memory inventory; bounded CPU/memory measurements and workload-partition examples.
+- Profile import and analysis, folded stacks and SVG flamegraphs.
+- Source diagnostics, QCS syntax inspection and embedded-MCU FLASH/SRAM reference estimates.
+- Versioned C ABI and structured reports with provenance and explicit limitations.
+- **Kaskad K3 native calculator:** strict radix-1000 parsing, canonical formatting, checked integer addition/subtraction/multiplication, and a standalone `pytyliki-k3` CLI. Exact results are bounded to signed `int64`.
 
 - **Processor discovery.** Inspect CPU identity, logical topology, memory totals and available memory.
 - **Instruction-set verification.** Report SSE, AVX, AVX2, AVX-512, AES and FMA flags, including OS-managed extended vector-state checks where applicable.
@@ -196,20 +200,17 @@ Try the command-line tools:
 ./build/pytyliki --suite
 ./build/pytyliki --partition 10000 8 256
 ./build/pytyliki-metrics --demo
-./build/pytyliki-godra examples/godra_nijenhuis.gdr
-./build/pytyliki-godra --check-exchange model.gdx
-~~~
+./build/pytyliki-k3 parse 50k0k
+./build/pytyliki-k3 add 999k999 1
+./build/pytyliki-k3 mul 50k0k 25
+```
 
 For GCC and Clang, enable AddressSanitizer and UndefinedBehaviorSanitizer with -DPYTYLIKI_ENABLE_SANITIZERS=ON.
 
-## Explore the toolkit
+- [Documentation index](docs/README.md) · [Release process](docs/RELEASE.md) · [Report envelope](docs/REPORT_ENVELOPE.md)
+- [Reaper policy integration](docs/REAPER_INTEGRATION.md) is an optional CI validation example, not an application runtime dependency.
+- [Kaskad K3 bounded native engine](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md) documents exact syntax, arithmetic boundaries, provenance and conformance tests.
+- [Third-party notices](THIRD_PARTY_NOTICES.md) preserves Kaskad's Apache-2.0 source attribution and license text.
+- [Shared ecosystem standards](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
 
-[Feature overview](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmark statistics](docs/BENCHMARK_STATISTICS.md) · [Embedded C workbench](docs/EMBEDDED_C.md) · [QCS inspection](docs/QCS_NATIVE.md) · [Documentation index](docs/README.md)
-
-For native integration, see [Reaper integration](docs/REAPER_INTEGRATION.md), the current [report envelope](docs/REPORT_ENVELOPE.md) and the [security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md). Proposed future interfaces are documented in the [Reaper native execution target v1](docs/REAPER_NATIVE_EXECUTION_TARGET_V1.md) and [Reaper Stream Native Primitives v1](docs/REAPER_STREAM_NATIVE_PRIMITIVES_V1.md); both remain specified, not shipped.
-
-## Engineering principles
-
-Local by default. Bounded by design. Explicit at every hardware boundary. No hidden network activity, automatic tool installation, privileged device changes or firmware writes.
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Security reports belong in [SECURITY.md](SECURITY.md). Pytyliki is distributed under the [MIT License](LICENSE).
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
