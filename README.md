@@ -20,6 +20,7 @@ Run `pytyliki --improvement-plan` to print the 20 capability rows. Each row comb
 - **Bounded benchmark suite:** processor, memory and matrix workloads with timing and integrity checks. Results are local comparisons, not hardware certification.
 - **Static source review:** inspect supported source files and export findings without compiling, executing or rewriting them. Report export, sharing and telemetry actions have separate consent-aware role gates.
 - **Audio / DSP:** PCM16 WAV import/export, test-tone generation, low-pass filtering, compression, saturation, gain and metering.
+- **Division and workload planning:** checked Euclidean arithmetic, exact-divisibility queries, bounded balanced partitions, worker recommendations and exact weighted allocation.
 - **Memory kernel:** typed views, overflow-checked slices, bounded arenas, rewind checkpoints, telemetry and fixed-block pools.
 - **TRACE measurement provenance:** bounded C11 records preserve metric, unit, context, source digest, exact sampling window, sample count and declared uncertainty. Comparisons reject incompatible contexts instead of blending them ([design](docs/TRACE_MEASUREMENT_PROVENANCE.md)).
 - **Metric engine:** vector norms, distances, orthogonality, weighted quadratic forms, geometry and variance operations.
@@ -194,11 +195,20 @@ Pytyliki now includes a 66-slot capability catalogue spanning modern native lang
 
 # Write a machine-readable local report
 ./build/pytyliki --json report.json
+
+# Checked Euclidean division and bounded workload planning
+./build/pytyliki --divide -17 5
+./build/pytyliki --partition 10000 8 256
+./build/pytyliki --partition-auto 10000 256
 ```
 
 The probe only resolves candidate executable names on `PATH`; it never runs compilers, installs packages, loads native code or changes the machine.
 
-## Quantum Contour Syntax (QCS)
+## Division and workload planning
+
+The division module is available through `--divide`, `--partition` and `--partition-auto`. Euclidean division rejects zero divisors and signed overflow. Partition planning validates worker counts, caps the number of partitions, and preserves every item exactly once. `MIN_GRAIN` is an advisory minimum work size; the planner does not create threads or modify CPU affinity. Weighted allocation preserves the requested integer total and rejects inputs outside its arithmetic bounds.
+
+## Evolution and project scope
 
 Pytyliki includes a native C11 QCS lexer, frame-aware parser, compact parent-index AST and inspection CLI. It is designed to validate the shared hardware-domain notation used by Reaper.
 
@@ -253,14 +263,28 @@ Pytyliki follows explicit local-operation boundaries:
 
 ## Documentation
 
-- [Division and partitioning engine](docs/DIVISION_ENGINE.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [APSIA 2.0 routing design](docs/APSIA_2.0.md)
-- [Hardware rule engine](docs/HARDWARE_RULE_ENGINE.md)
-- [Processor taxonomy](docs/PROCESSOR_TAXONOMY.md)
-- [Platform validation policy](docs/PLATFORM_VALIDATION_POLICY.md)
-- [Recursive evolution model](docs/RECURSIVE_EVOLUTION.md)
-- [Quality audit](docs/QUALITY_AUDIT_0.7.1.md)
+[TRACE measurement provenance](docs/TRACE_MEASUREMENT_PROVENANCE.md)
+[Division and partitioning engine](docs/DIVISION_ENGINE.md)
+
+[Human-first governance](docs/HUMAN_FIRST_GOVERNANCE.md) · [UI/UX system](docs/UI_UX_SYSTEM.md) · [Architecture](docs/ARCHITECTURE.md) · [Memory kernel](docs/MEMORY_ARENA.md) · [Embedded C](docs/EMBEDDED_C.md) · [Systems-language atlas](docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md) · [Unified engineering standard](docs/UNIFIED_ENGINEERING_STANDARD.md)
+
+
+[Doctrine references](docs/HUMAN_FIRST_GOVERNANCE.md) · [Anatidae design system](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [UI/UX architecture](docs/UI_UX_ARCHITECTURE.md) · [12 animation principles](docs/DISNEY_MOTION_SYSTEM.md) · [Clinical safety architecture](docs/clinical-safety-architecture.md) · [Project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
+[Windows releases](https://github.com/Ivan-VHS/Pytyliki/releases) · [Desktop build workflow](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+
+## Anatidae engineering doctrine
+
+- **Human-first and consent-aware:** discovery, analysis and export stay distinct; report export, sharing and telemetry use separate consent-aware role gates.
+- **Bounded and safe by default:** validate inputs, overflow, slice bounds and workload limits. Processor discovery and source review remain read-only; no BIOS/UEFI, firmware, microcode, driver or device-register writes are performed. Simulation is labelled.
+- **Accessible workstation UX:** coherent design tokens, clear hierarchy, keyboard operation, visible focus, sufficient contrast, localization and reduced-motion accommodation.
+- **Purposeful motion:** animation supports state and feedback; it never replaces readable status or becomes a requirement for completing a task.
+- **Evidence-led claims:** distinguish implemented modules from reference profiles, simulations and advisory scores. Source and tests define the actual capability boundary.
+
+This is the project's design baseline, not a claim that every proposed doctrine item is already implemented.
+
+## Documentation governance
+
+[Documentation control](docs/DOCUMENTATION_CONTROL.md) defines the normative rules for public claims, evidence, privacy and integrations.
 
 ## Low-level language ecosystem
 

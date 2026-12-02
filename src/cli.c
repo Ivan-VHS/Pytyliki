@@ -1,4 +1,5 @@
 #include "core.h"
+#include "division.h"
 #include "processor.h"
 #include "dsp.h"
 #include "improvement.h"
@@ -32,6 +33,9 @@ static void usage(void) {
          "  pytyliki --tone-out FILE.wav [--frequency HZ] [--seconds N]\n"
          "  pytyliki --audio-info FILE.wav\n"
          "  pytyliki --process-wav INPUT.wav OUTPUT.wav [--lowpass HZ]\n"
+         "  pytyliki --divide INTEGER INTEGER | --partition ITEMS WORKERS [MIN_GRAIN]\n"
+         "  pytyliki --partition-auto ITEMS [MIN_GRAIN]\n"
+         "  pytyliki --embedded profiles|profile ID|budget ID TEXT RODATA DATA BSS STACK|template FILE.c\n"
          "           [--compress THRESHOLD_DB RATIO] [--saturate DRIVE] [--gain DB]\n"
          "Euclidean division is checked; partition recommendations are advisory and bounded.\n"
          "Processor inspection is read-only. Execution and DSP datapath workloads are bounded.");
@@ -351,9 +355,13 @@ static void print_profile(void) {
     puts("AVX-family usable flags include OS-managed XCR0 vector-state validation; capability reporting does not execute SIMD instructions.");
 }
 int main(int argc,char **argv) {
-    int division_mode=0,partition_mode=0,partition_auto=0; int64_t dividend=0,divisor=0;
-    uint64_t partition_items=0u,partition_workers=0u,partition_grain=1u;
-    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0,systems=0; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL;
+    if (argc > 1) {
+        int division_status = pl_division_cli(argc, argv);
+        if (division_status >= 0) return division_status;
+    }
+    if (argc > 1 && strcmp(argv[1], "--embedded") == 0)
+        return pl_embedded_cli(argc - 1, argv + 1);
+    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0,systems=0,systems_lab=0,architectures=0; const char *architecture_name=NULL; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL;
     const char *tone_out=NULL,*audio_info=NULL,*process_in=NULL,*process_out=NULL;
     pl_pipeline_target pipeline_target=PL_TARGET_C11; pl_role policy_role=PL_ROLE_VIEWER; pl_action policy_action=PL_ACTION_READ;
     unsigned evolution_rounds=8u;

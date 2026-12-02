@@ -1,16 +1,17 @@
 #include "division.h"
 
 #include <stdlib.h>
-#include <inttypes.h>
 #include <limits.h>
 #include <stdio.h>
 
-#define CHECK(condition) do { \\
-    if (!(condition)) { \\
-        fprintf(stderr, "CHECK failed at %s:%d: %s\\n", __FILE__, __LINE__, #condition); \\
-        exit(EXIT_FAILURE); \\
-    } \\
-} while (0)
+static void check_condition(int condition, const char *expression,
+                            const char *file, int line) {
+    if (!condition) {
+        fprintf(stderr, "CHECK failed at %s:%d: %s\n", file, line, expression);
+        exit(EXIT_FAILURE);
+    }
+}
+#define CHECK(condition) check_condition((condition), #condition, __FILE__, __LINE__)
 
 static void expect_division(int64_t a, int64_t b,
                             int64_t quotient, int64_t remainder) {
