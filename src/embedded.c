@@ -1,4 +1,9 @@
 #include "embedded.h"
+#include "silicon_runtime.h"
+
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 static const pl_embedded_target targets[] = {
     {"native-c11","host-native","host C ABI","cc","Portable host-side C11 development and test profile",0u,0u},
@@ -30,25 +35,166 @@ int pl_embedded_target_find(const char *id,const pl_embedded_target **out) {
     }
     return -1;
 }
-int pl_embedded_inspect_source(const char *source,size_t length,pl_embedded_source_report *out) {
-    size_t i;
-    if(source==NULL||out==NULL||length>PL_EMBEDDED_MAX_SOURCE_BYTES)return -1;
-    memset(out,0,sizeof(*out));
-    out->source_bytes=length;
-    if(length!=0u)out->line_count=1u;
-    for(i=0u;i<length;++i)if(source[i]=='\n')++out->line_count;
-    out->include_count=count_token(source,length,"#include");
-    out->heap_calls=count_token(source,length,"malloc(")+count_token(source,length,"calloc(")+
-        count_token(source,length,"realloc(")+count_token(source,length,"free(");
-    out->blocking_calls=count_token(source,length,"sleep(")+count_token(source,length,"usleep(")+
-        count_token(source,length,"HAL_Delay(")+count_token(source,length,"vTaskDelay(");
-    out->register_markers=count_token(source,length,"volatile")+count_token(source,length,"_MMIO")+
-        count_token(source,length,"GPIO")+count_token(source,length,"PORT")+count_token(source,length,"REG_");
-    out->host_io_calls=count_token(source,length,"printf(")+count_token(source,length,"fprintf(")+
-        count_token(source,length,"fopen(");
-    if(out->heap_calls!=0u)out->warnings|=PL_EMBEDDED_WARN_DYNAMIC_ALLOCATION;
-    if(out->blocking_calls!=0u)out->warnings|=PL_EMBEDDED_WARN_BLOCKING_CALLS;
-    if(out->register_markers!=0u)out->warnings|=PL_EMBEDDED_WARN_REGISTER_ACCESS;
-    if(out->host_io_calls!=0u)out->warnings|=PL_EMBEDDED_WARN_HOST_IO;
+
+int pl_embedded_register_write(pl_embedded_register_bank *bank,
+                               const char *name, uint32_t value) {
+    pl_embedded_register *item = find_register(bank, name);
+    if (!item) return -1;
+    if (!item->writable) return -2;
+    if ((value & ~item->writable_mask) != 0u) return -3;
+    item->value = (item->value & ~item->writable_mask) | value;
     return 0;
+}
+
+int pl_embedded_template_write(const char *path) {
+    static const char template_text[] =
+        "#include <stdint.h>\n"
+        "/* Hardware-neutral bring-up loop. Replace this with device-specific\n"
+        " * startup and SVD-derived GPIO operations after checking the datasheet. */\n"
+        "static volatile uint32_t heartbeat;\n"
+        "int main(void) {\n"
+        "    for (;;) { heartbeat++; }\n"
+        "}\n";
+    FILE *file;
+    size_t length = sizeof(template_text) - 1u;
+    if (!path || !path[0]) return -1;
+#if defined(_MSC_VER)
+    {
+        errno_t open_error = fopen_s(&file, path, "wb");
+        if (open_error != 0 || !file) return -1;
+    }
+#else
+    file = fopen(path, "wb");
+    if (!file) return -1;
+#endif
+    if (fwrite(template_text, 1u, length, file) != length) {
+        fclose(file);
+        return -1;
+    }
+    return fclose(file) == 0 ? 0 : -1;
+}
+
+
+static const char *silicon_arch_name(pl_silicon_arch arch) {
+    switch (arch) {
+    case PL_SILICON_ARCH_ARM_CORTEX_M: return "ARM Cortex-M";
+    case PL_SILICON_ARCH_RISCV32: return "RISC-V 32-bit";
+    case PL_SILICON_ARCH_X86: return "x86";
+    case PL_SILICON_ARCH_X86_64: return "x86_64";
+    case PL_SILICON_ARCH_SIMULATOR: return "HAL simulator";
+    default: return "unknown / unsupported";
+    }
+}
+
+static void print_native_silicon_target(void) {
+    const pl_silicon_arch arch = pl_silicon_native_architecture();
+    printf("Build target: %s\n", silicon_arch_name(arch));
+#if defined(__arm__) && defined(__ARM_ARCH_PROFILE) && (__ARM_ARCH_PROFILE == 'M') && defined(PL_SILICON_ENABLE_CORTEX_M_DWT)
+    puts("Cycle source: Cortex-M DWT CYCCNT (opt-in; verify target support and clock configuration)");
+#elif defined(__riscv) && ((__riscv_xlen == 32) || (__riscv_xlen == 64))
+    puts("Cycle source: RISC-V rdcycle (may be privilege-disabled)");
+#elif defined(_M_X64) || defined(__x86_64__) || defined(_M_IX86) || defined(__i386__)
+    puts("Cycle source: x86 TSC ticks (not guaranteed core cycles; calibrate before conversion)");
+#else
+    puts("Cycle source: no native counter backend for this build target");
+#endif
+#if defined(PL_SILICON_ENABLE_DIRECT_MMIO)
+    puts("Native volatile MMIO callbacks: compiled in; access still requires an exact registered allowlist");
+#else
+    puts("Native volatile MMIO callbacks: disabled (HAL callbacks only)");
+#endif
+    puts("Machine streams: Thumb-16 / RV32I restricted verifier; x86 decoding is not implemented");
+    puts("Native/JIT execution: disabled; RPR32 interpreter is bounded and allowlist-gated");
+    puts("This is build-target metadata only: no board probe, MMIO read/write, firmware or OS setting change.");
+}
+
+static int parse_u64(const char *text, uint64_t *out) {
+    char *end = NULL;
+    unsigned long long value;
+    if (!text || !text[0] || !out || text[0] == '-') return -1;
+    errno = 0;
+    value = strtoull(text, &end, 0);
+    if (errno == ERANGE || end == text || !end || *end) return -1;
+    *out = (uint64_t)value;
+    return 0;
+}
+
+static void print_profiles(void) {
+    size_t i;
+    puts("Pytyliki native Embedded C MCU profiles:");
+    for (i = 0u; i < pl_embedded_profile_count(); ++i) {
+        const pl_embedded_profile *p = pl_embedded_profile_at(i);
+        printf("%-26s | %-12s | %s | %llu Hz | FLASH %llu B | SRAM %llu B | stack %llu B%s\n",
+               p->id, p->architecture, p->compiler,
+               (unsigned long long)p->clock_hz,
+               (unsigned long long)p->flash.size_bytes,
+               (unsigned long long)p->sram.size_bytes,
+               (unsigned long long)p->stack_reserve_bytes,
+               p->is_reference_profile ? " | reference profile" : "");
+    }
+    puts("Reference addresses and sizes must be verified against the exact MCU datasheet.");
+}
+
+int pl_embedded_cli(int argc, char **argv) {
+    const char *command;
+    if (argc < 2 || !argv) {
+        fprintf(stderr, "Usage: pytyliki --embedded profiles|profile ID|budget ID TEXT RODATA DATA BSS STACK|template FILE.c|silicon\n");
+        return 2;
+    }
+    command = argv[1];
+    if (strcmp(command, "silicon") == 0) {
+        if (argc != 2) return 2;
+        print_native_silicon_target();
+        return 0;
+    }
+    if (strcmp(command, "profiles") == 0) {
+        if (argc != 2) return 2;
+        print_profiles();
+        return 0;
+    }
+    if (strcmp(command, "profile") == 0) {
+        const pl_embedded_profile *p;
+        if (argc != 3 || !(p = pl_embedded_profile_find(argv[2]))) {
+            fprintf(stderr, "Unknown or incomplete embedded profile.\n");
+            return 2;
+        }
+        printf("%s | %s | %s | %llu Hz\nFLASH: base=0x%08X size=%llu bytes\nSRAM: base=0x%08X size=%llu bytes\nStack reserve: %llu bytes\nFlags: %s\n",
+               p->id, p->architecture, p->compiler, (unsigned long long)p->clock_hz,
+               p->flash.base, (unsigned long long)p->flash.size_bytes,
+               p->sram.base, (unsigned long long)p->sram.size_bytes,
+               (unsigned long long)p->stack_reserve_bytes, p->compiler_flags);
+        return 0;
+    }
+    if (strcmp(command, "template") == 0) {
+        if (argc != 3 || pl_embedded_template_write(argv[2]) != 0) {
+            fprintf(stderr, "Could not write Embedded C template.\n");
+            return 1;
+        }
+        printf("Embedded C starter written: %s\n", argv[2]);
+        return 0;
+    }
+    if (strcmp(command, "budget") == 0) {
+        const pl_embedded_profile *p;
+        pl_embedded_sections sections = {0};
+        pl_embedded_memory_budget budget;
+        uint64_t *values[] = {
+            &sections.text_bytes, &sections.rodata_bytes, &sections.data_bytes,
+            &sections.bss_bytes, &sections.stack_reserve_bytes
+        };
+        size_t i;
+        if (argc != 8 || !(p = pl_embedded_profile_find(argv[2]))) return 2;
+        for (i = 0u; i < 5u; ++i)
+            if (parse_u64(argv[i + 3u], values[i]) != 0) return 2;
+        if (pl_embedded_budget_evaluate(p, &sections, &budget) != 0) return 2;
+        printf("FLASH %llu/%llu bytes (%.2f%%): %s\nSRAM incl. stack %llu/%llu bytes (%.2f%%): %s\n",
+               (unsigned long long)budget.flash_used_bytes,
+               (unsigned long long)budget.flash_total_bytes, budget.flash_percent,
+               budget.flash_fits ? "PASS" : "OVER BUDGET",
+               (unsigned long long)budget.sram_used_bytes,
+               (unsigned long long)budget.sram_total_bytes, budget.sram_percent,
+               budget.sram_fits ? "PASS" : "OVER BUDGET");
+        return budget.flash_fits && budget.sram_fits ? 0 : 3;
+    }
+    fprintf(stderr, "Unknown Embedded C command: %s\n", command);
+    return 2;
 }
