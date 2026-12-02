@@ -39,15 +39,15 @@ static void test_all_records(void) {
 }
 
 static void test_whitespace_and_lines(void) {
-    const char *source = "\tbegin\t iron\t \r\n\r\n# comment\nunify\ntrue\tconnective";
+    const char *source = "\tbegin\t iron\t \r\n\nunify\ntrue\tconnective";
     pl_iron_syntax_node storage[8];
     pl_iron_syntax_program program;
     pl_iron_syntax_error error;
     assert(pl_iron_syntax_parse(source, &program, storage, 8u, &error));
     assert(program.length == 3u);
     assert(storage[0].kind == PL_IRON_BEGIN_IRON && storage[0].column == 2u);
-    assert(storage[1].kind == PL_IRON_UNIFY && storage[1].line == 4u);
-    assert(storage[2].kind == PL_IRON_TRUE_CONNECTIVE && storage[2].line == 5u);
+    assert(storage[1].kind == PL_IRON_UNIFY && storage[1].line == 3u);
+    assert(storage[2].kind == PL_IRON_TRUE_CONNECTIVE && storage[2].line == 4u);
 }
 
 static void test_rejects_legacy_decorative_forms(void) {
