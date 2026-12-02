@@ -2,6 +2,14 @@
 
 ## Engineering entry points
 
+- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md)
+- [Architecture Decision Records](adr/README.md)
+- [Mathematical traceability](../math/README.md)
+- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md)
+
+
+## Native build boundaries
+
 | CMake target | Responsibility | Dependency direction |
 |---|---|---|
 | `pytyliki_division` | Checked Euclidean division and balanced partitioning | Static leaf; no dependency on workstation core |

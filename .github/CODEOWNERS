@@ -1,4 +1,5 @@
-# Verified module ownership; current ownership is maintained by Ivan-VHS.
+# Repository-level ownership.
+# Changes across the repository are reviewed by its maintainer.
 /src/ @Ivan-VHS
 /contracts/ @Ivan-VHS
 /schemas/ @Ivan-VHS

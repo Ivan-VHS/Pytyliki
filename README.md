@@ -109,6 +109,10 @@ For Visual Studio and other multi-configuration generators, executables are plac
 
 The native build contract is [CMakeLists.txt](CMakeLists.txt); it registers the C11 core, optional libraries, CLI/GUI targets and CTest suite. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the canonical build/test commands. The [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md), [ADRs](docs/adr/README.md) and [mathematical traceability index](math/README.md) define module ownership, ABI and formula-to-code evidence.
 
+## Engineering and verification
+
+The native build contract is [CMakeLists.txt](CMakeLists.txt); the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md), [ADRs](docs/adr/README.md) and [mathematical traceability index](math/README.md) define module ownership, ABI and formula-to-code evidence. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the exact CMake and CTest commands.
+
 ## Trust model
 
 ~~~sh
