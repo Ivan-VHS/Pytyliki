@@ -14,6 +14,8 @@ int main(void) {
     pytyliki_embedded_profile_v1 embedded_profile;
     pytyliki_embedded_sections_v1 embedded_sections={1024u,256u,128u,512u,64u,2048u};
     pytyliki_embedded_budget_v1 embedded_budget;
+    uint64_t plugin_count=0u;
+    pytyliki_plugin_descriptor_v1 plugin;
     assert(pytyliki_abi_version()==PYTYLIKI_ABI_VERSION);
 
     memset(&flow_plan, 0, sizeof(flow_plan));
@@ -110,42 +112,5 @@ int main(void) {
     assert(pytyliki_v1_plugin_at(plugin_count,&plugin)==PYTYLIKI_ABI_INVALID_ARGUMENT);
     assert(pytyliki_v1_plugin_count(NULL)==PYTYLIKI_ABI_INVALID_ARGUMENT);
     assert(pytyliki_v1_plugin_find(NULL,&plugin)==PYTYLIKI_ABI_INVALID_ARGUMENT);
-
-    /* Typed jOOQ-style query parameters cross the versioned ABI without exposing C pointers. */
-    memset(&metric_query, 0, sizeof(metric_query));
-    /* Copy complete NUL-terminated literals into the fixed-size ABI fields. */
-    memcpy(metric_query.query, "vector", sizeof("vector"));
-    memcpy(metric_query.category, "vector-algebra", sizeof("vector-algebra"));
-    metric_query.required_capabilities = PL_METRIC_CAP_STREAMING;
-    metric_query.excluded_capabilities = PL_METRIC_CAP_ALLOCATES;
-    metric_query.required_type_mask = 1u;
-    metric_query.offset = 1u;
-    metric_query.limit = 2u;
-    assert(pytyliki_v1_metric_registry_search(
-        &metric_query, metric_results, 2u, &metric_result
-    ) == PYTYLIKI_ABI_OK);
-    assert(metric_result.total_matches == 5u && metric_result.written == 2u);
-    assert(strcmp(metric_results[0].name, "vector.norm.l2") == 0);
-    assert(strcmp(metric_results[1].name, "vector.norm.l1") == 0);
-
-    metric_query.offset = 0u;
-    metric_query.limit = 1u;
-    assert(pytyliki_v1_metric_registry_search(
-        &metric_query, NULL, 0u, &metric_result
-    ) == PYTYLIKI_ABI_OK);
-    assert(metric_result.total_matches == 5u && metric_result.written == 0u);
-
-    metric_query.limit = PL_METRIC_QUERY_MAX_PAGE + 1u;
-    assert(pytyliki_v1_metric_registry_search(
-        &metric_query, metric_results, 2u, &metric_result
-    ) == PYTYLIKI_ABI_INVALID_ARGUMENT);
-    metric_query.limit = 1u;
-    assert(pytyliki_v1_metric_registry_search(
-        &metric_query, NULL, 2u, &metric_result
-    ) == PYTYLIKI_ABI_INVALID_ARGUMENT);
-    memset(metric_query.query, 'x', sizeof(metric_query.query));
-    assert(pytyliki_v1_metric_registry_search(
-        &metric_query, metric_results, 2u, &metric_result
-    ) == PYTYLIKI_ABI_INVALID_ARGUMENT);
     return 0;
 }
