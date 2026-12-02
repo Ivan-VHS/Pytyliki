@@ -65,17 +65,15 @@ On Windows, CMake also builds `pytyliki-gui.exe`.
 
 | General concept | Processor engineering function |
 |---|---|
-| Root cause / origin | Fault-origin tracing across front end, execution, cache, memory, interconnect and power/thermal domains |
-| Topology / cluster | CPU fleet topology, socket/core/thread grouping and affected-silicon scope |
-| Variant / phenotype | Stepping, family/model, microarchitecture, ISA profile and build-target variants |
-| Contamination / propagation | Corrupted inputs, compromised build dependencies, invalid instruction paths and fault propagation |
-| Resistance / recovery | Fault containment, bounds checks, reset recovery and integrity verification |
-| Scaling / saturation | Thread scaling, queue growth, cache pressure, bandwidth saturation and execution-resource occupancy |
-| Bottlenecks | Pipeline starvation, cache misses, memory stalls, port contention and interconnect backpressure |
-| Data-path efficiency | Operand movement, register allocation, cache residency, throughput and resource lifetime |
-| DSP execution | Vector arithmetic, filter state, saturation and numerical signal metering |
-| Regression / stability | Stable operating point, repeatability drift, performance regression and thermal throttling |
-| Audit / verification | Capability enumeration, source review, benchmark validation and reproducible CI evidence |
+| **Processor lab** | Inspect CPU identity, logical processors, memory and usable ISA capabilities |
+| **Benchmark suite** | Run bounded processor, memory and matrix workloads for local comparison |
+| **Source review** | Scan supported source files without executing or rewriting them; export JSON reports |
+| **Audio / DSP** | Read and write PCM16 WAV, generate test tones, process audio and inspect levels |
+| **Windows desktop** | Use the native Win32 GUI for processor scans, source review and audio controls |
+| **Engineering catalogue** | Explore improvement classifications, advisory hardware rules and reference plans |
+| **Metric Lab** | Compare n-dimensional vectors, orthogonality, quadratic forms and geometric models from a dedicated CLI |
+| **Memory arena** | Use bounded C11 bump allocation with alignment, checkpoints, reset and usage statistics |
+| **Verification** | Build with CMake and run CTest on Windows and Linux |
 
 ## Safety and evidence contract
 
@@ -153,7 +151,33 @@ CPU discovery is read-only. Pytyliki does **not** modify firmware, microcode, vo
 
 **「爱是理解，是陪伴，也是彼此成就。」**
 
-*Love is understanding, companionship, and helping one another grow.*
+Pytyliki now includes a 66-slot capability catalogue spanning modern native languages, formally verified languages, embedded targets, historical systems languages and experimental compiler tracks. The repeated Clay and Nimrod/early-Nim positions are retained as explicit aliases. This is a discovery and routing aid, not a claim that Pytyliki is transpiled into all 66 languages.
+
+```bash
+python tools/systems_languages.py --verify
+python tools/systems_languages.py --profile pytyliki
+python tools/systems_languages.py --profile pytyliki --available-only
+python tools/systems_languages.py --tag formal-verification,embedded --json
+```
+
+The probe only resolves candidate executable names on `PATH`; it never runs compilers, installs packages, loads native code or changes the machine.
+
+## Engineering capabilities
+
+- **Processor inventory:** CPU vendor/model, architecture, logical processor count, memory and ISA flags. AVX-family usability includes operating-system vector-state checks.
+- **Bounded measurements:** repeatable local workloads for processor, memory and matrix paths. Scores are workload- and platform-dependent, not certification.
+- **Orthogonal Metric Engine:** C11 APIs for n-dimensional norms/distances, dot products, orthogonality, quadratic forms, law of cosines, Parseval energy, spherical/hyperbolic right triangles, Minkowski intervals, de Gua areas and uncorrelated variance composition. See [the metric engine](docs/ORTHOGONAL_METRIC_ENGINE.md).
+- **C11 arena allocator:** bounded bump allocation, owned or external buffers, power-of-two alignment, overflow-checked zero-allocation, marks/rewind, reset and usage statistics. The arena is single-owner and not thread-safe; see [the memory contract](docs/MEMORY_ARENA.md).
+- **Static source diagnostics:** review supported source files and produce findings without running or modifying the files.
+- **PCM16 audio tools:** WAV import/export, test-tone generation, low-pass, compressor, soft saturation, gain and level metering.
+- **Syntax-pie:** a deterministic 20-layer catalogue linking function verbs and syntax abstractions; it is a lookup catalogue, not a general-purpose parser.
+- **Improvement matrix:** 20 engineering, 20 optimization and 20 automation classifications, displayed by `--improvement-plan`.
+- **HyperFusion:** six bounded analysis modules and 36 directed pair interactions per round. Readiness and synergy are heuristic planning indicators, not measured speedups.
+- **APSIA 2.0:** a language-routing planner with target-availability and FFI-cost gates. It proposes routes; it does not compile or execute the selected language module.
+- **Hardware rules:** 12 implemented advisory rules; other catalogue identifiers are reserved. Findings are prompts for engineering review, not hardware certification.
+- **Reference pipeline:** a C11/C23 planning model, not a production transpiler.
+
+## CI, quality and safety
 
 The GitHub Actions workflow builds and tests on **Ubuntu and Windows**. A separate Linux job runs the test suite with AddressSanitizer and UndefinedBehaviorSanitizer. CMake/CTest results are the source of truth for a given commit.
 
@@ -186,7 +210,8 @@ Pytyliki follows explicit local-operation boundaries:
 - [Platform validation policy](docs/PLATFORM_VALIDATION_POLICY.md)
 - [Recursive evolution model](docs/RECURSIVE_EVOLUTION.md)
 - [Quality audit](docs/QUALITY_AUDIT_0.7.1.md)
-- [HMGA v3.0 bounded operator matrix](docs/HMGA_V3.md)
+- [Orthogonal metric engine](docs/ORTHOGONAL_METRIC_ENGINE.md)
+- [C11 memory arena](docs/MEMORY_ARENA.md)
 
 
 ## Native desktop application
