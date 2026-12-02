@@ -22,8 +22,17 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
   endif()
 endif()
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/locale_tag.c src/linguistic_system.c)
+# Leaf contracts compile and test independently of the broad workstation core.
+add_library(pytyliki_division STATIC src/division.c)
+target_include_directories(pytyliki_division PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
+target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/linguistic_system.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_core PUBLIC pytyliki_division pytyliki_locale_tag)
+set_target_properties(pytyliki_core pytyliki_division pytyliki_locale_tag PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
 # linked into the processor workstation or the general-purpose FFI by default.
@@ -38,7 +47,7 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # Stable C11 ABI for explicitly configured FFI consumers.
-set_target_properties(pytyliki_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 add_library(pytyliki_ffi SHARED src/interop.c src/diagnostics_abi.c)
 target_link_libraries(pytyliki_ffi PRIVATE pytyliki_core)
 target_include_directories(pytyliki_ffi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -73,8 +82,12 @@ target_link_libraries(pytyliki-system-array PRIVATE pytyliki_core)
 include(CTest)
 if(BUILD_TESTING)
   add_executable(pytyliki-locale-tag-tests tests/test_locale_tag.c)
-  target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_core)
+  target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
+
+  add_executable(pytyliki-division-tests tests/test_division.c)
+  target_link_libraries(pytyliki-division-tests PRIVATE pytyliki_division)
+  add_test(NAME native-euclidean-division-v1-tests COMMAND pytyliki-division-tests)
 
   add_executable(pytyliki-audio-dsp-tests tests/test_audio_dsp.c)
   target_link_libraries(pytyliki-audio-dsp-tests PRIVATE pytyliki_audio_dsp)
