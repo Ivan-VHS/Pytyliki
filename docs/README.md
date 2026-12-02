@@ -62,4 +62,7 @@ Describe behavior from source, build configuration, schemas, tests and CI eviden
 
 **The index is navigation, not proof of implementation.** Mark partial or planned capabilities accordingly.
 
-- [Processor domain and physical models](PYTYLIKI_PROCESSOR_DOMAIN.md) — processor lifecycle, DMA ownership, pipelines and unit-aware physical models.
+
+## Pytyliki framework suite
+
+- [43-framework architecture and maturity catalogue](PYTYLIKI_43_FRAMEWORKS.md)

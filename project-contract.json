@@ -142,15 +142,15 @@
       ]
     },
     {
-      "id": "language.gorn-framework",
+      "id": "framework.catalog-capability-graph",
       "status": "partial",
-      "summary": "GORN 0.1 provides a bounded C11 registry of heterogeneous mathematical-language profiles, opt-in in-process parser adapters, source-aware canonical IR and a CLI inventory; domain grammars, mathematical semantics, symbolic engines and proof kernel are not yet implemented.",
+      "summary": "A fixed-capacity C11 registry describes at most 43 framework boundaries, maturity states, evidence references and dependencies; the catalogue does not imply that every listed framework is implemented.",
       "evidence": [
-        "src/gorn.h",
-        "src/gorn.c",
-        "src/gorn_cli.c",
-        "tests/test_gorn.c",
-        "docs/GORN_FRAMEWORK.md"
+        "src/framework_catalog.h",
+        "src/framework_catalog.c",
+        "src/framework_catalog_cli.c",
+        "tests/test_framework_catalog.c",
+        "docs/PYTYLIKI_43_FRAMEWORKS.md"
       ]
     }
   ],

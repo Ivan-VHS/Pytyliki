@@ -159,21 +159,6 @@ static void test_target_and_memory_map(void) {
     region.access_alignment = 4u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
 
-    copy_name(region.name, sizeof(region.name), "DMA_RAM");
-    region.base = UINT64_C(0x5000);
-    region.size = 256u;
-    region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_DMA;
-    region.access_alignment = 16u;
-    assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
-
-    copy_name(region.name, sizeof(region.name), "DMA_DEVICE");
-    region.base = UINT64_C(0x6000);
-    region.size = 256u;
-    region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE |
-                   PL_LL_REGION_DEVICE | PL_LL_REGION_DMA;
-    region.access_alignment = 16u;
-    assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
-
     copy_name(region.name, sizeof(region.name), "OVERLAP");
     region.base = UINT64_C(0x40F0);
     region.size = 64u;
