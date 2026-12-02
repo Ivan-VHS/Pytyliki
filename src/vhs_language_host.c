@@ -535,10 +535,12 @@ pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
                                         size_t resolved_path_capacity) {
     size_t candidate_index;
     const char *path_value = NULL;
-    char *owned_path_value = NULL;
     pl_vlf_status result = PL_VLF_NOT_FOUND;
 #if defined(_WIN32)
-    size_t owned_path_length = 0u;
+    wchar_t wide_path[32768];
+    char utf8_path[131072];
+    DWORD wide_length;
+    int utf8_length;
 #endif
     if (candidates == NULL || candidate_count == 0u || resolved_path == NULL ||
         resolved_path_capacity == 0u) return PL_VLF_INVALID_ARGUMENT;
@@ -554,9 +556,15 @@ pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
     }
 
 #if defined(_WIN32)
-    if (_dupenv_s(&owned_path_value, &owned_path_length, "PATH") != 0 ||
-        owned_path_value == NULL) return PL_VLF_NOT_FOUND;
-    path_value = owned_path_value;
+    wide_length = GetEnvironmentVariableW(L"PATH", wide_path,
+        (DWORD)(sizeof(wide_path) / sizeof(wide_path[0])));
+    if (wide_length == 0u) return PL_VLF_NOT_FOUND;
+    if (wide_length >= (DWORD)(sizeof(wide_path) / sizeof(wide_path[0])))
+        return PL_VLF_LIMIT_EXCEEDED;
+    utf8_length = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS,
+        wide_path, -1, utf8_path, (int)sizeof(utf8_path), NULL, NULL);
+    if (utf8_length <= 0) return PL_VLF_INVALID_ARGUMENT;
+    path_value = utf8_path;
 #else
     path_value = getenv("PATH");
     if (path_value == NULL) return PL_VLF_NOT_FOUND;
@@ -609,7 +617,6 @@ pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
     }
 
 cleanup:
-    free(owned_path_value);
     return result;
 }
 
