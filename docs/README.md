@@ -9,6 +9,8 @@ The language-specific project README is the entry point for product scope, safet
 - [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
 - [Module-boundary registry](../.architecture/module-boundaries.v1.json) — current leaf targets, public dependency edges and remaining core hotspots.
 
+- [Source decomposition v1](SOURCE_DECOMPOSITION_V1.md) — six C11 source modules, leaf contracts, compatibility aggregate and native extraction gates.
+
 ## Maturity and evidence
 
 Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation states, not promotional labels. A `DONE` claim requires shipped source plus relevant verification; a reference contract or roadmap item is not enough. Keep fake/test hardware backends, analysis-only DSP, platform-specific builds and opt-in native loading visibly scoped. The root README provides the concise capability summary; focused contracts remain authoritative for details.
