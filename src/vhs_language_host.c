@@ -479,6 +479,38 @@ static int executable_file(const char *path) {
 }
 #endif
 
+static int canonical_executable_path(const char *input, char *output,
+                                     size_t output_capacity) {
+    if (!text_present(input, PL_VLF_PATH_CAP) || output == NULL ||
+        output_capacity == 0u) return 0;
+#if defined(_WIN32)
+    {
+        wchar_t wide_input[PL_VLF_PATH_CAP];
+        wchar_t wide_output[PL_VLF_PATH_CAP];
+        DWORD count;
+        int converted = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
+                                             input, -1, wide_input,
+                                             (int)(sizeof(wide_input) / sizeof(wide_input[0])));
+        int encoded;
+        if (converted <= 0) return 0;
+        count = GetFullPathNameW(wide_input, (DWORD)(sizeof(wide_output) / sizeof(wide_output[0])),
+                                 wide_output, NULL);
+        if (count == 0u || count >= (DWORD)(sizeof(wide_output) / sizeof(wide_output[0]))) return 0;
+        encoded = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide_output, -1,
+                                      output, (int)output_capacity, NULL, NULL);
+        return encoded > 0 && executable_file(output);
+    }
+#else
+    {
+        char resolved[PL_VLF_PATH_CAP];
+        if (realpath(input, resolved) == NULL || !executable_file(resolved)) return 0;
+        if (strlen(resolved) >= output_capacity) return 0;
+        copy_text(output, output_capacity, resolved);
+        return 1;
+    }
+#endif
+}
+
 pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
                                         size_t candidate_count,
                                         char *resolved_path,
@@ -491,9 +523,8 @@ pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
     for (candidate_index = 0u; candidate_index < candidate_count; ++candidate_index) {
         const char *candidate = candidates[candidate_index];
         if (!text_present(candidate, PL_VLF_PATH_CAP)) continue;
-        if (absolute_path_valid(candidate) && executable_file(candidate)) {
-            if (strlen(candidate) >= resolved_path_capacity) return PL_VLF_LIMIT_EXCEEDED;
-            copy_text(resolved_path, resolved_path_capacity, candidate);
+        if (absolute_path_valid(candidate) &&
+            canonical_executable_path(candidate, resolved_path, resolved_path_capacity)) {
             return PL_VLF_OK;
         }
     }
@@ -532,9 +563,7 @@ pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
                 (void)strcat(full_path, "/");
                 (void)strcat(full_path, candidate);
 #endif
-                if (executable_file(full_path)) {
-                    if (strlen(full_path) >= resolved_path_capacity) return PL_VLF_LIMIT_EXCEEDED;
-                    copy_text(resolved_path, resolved_path_capacity, full_path);
+                if (canonical_executable_path(full_path, resolved_path, resolved_path_capacity)) {
                     return PL_VLF_OK;
                 }
             }
