@@ -31,26 +31,21 @@ int pl_arena_init_buffer(pl_arena *arena, void *buffer, size_t capacity) {
     arena->owns_storage = 0;
     return 0;
 }
-
-void *pl_arena_alloc(pl_arena *arena, size_t size, size_t alignment) {
-    uintptr_t base, current;
-    size_t padding, remaining;
-
-    if (!arena_is_valid(arena) || size == 0u || !is_power_of_two(alignment))
-        return NULL;
-    remaining = arena->capacity - arena->used;
-    base = (uintptr_t)arena->storage;
-    if (arena->used > (size_t)(UINTPTR_MAX - base)) return NULL;
-    current = base + (uintptr_t)arena->used;
-    padding = (size_t)((0u - current) & (uintptr_t)(alignment - 1u));
-    if (padding > remaining) return NULL;
-    remaining -= padding;
-    if (size > remaining) return NULL;
-
-    arena->used += padding + size;
-    if (arena->used > arena->peak_used) arena->peak_used = arena->used;
-    arena->allocation_count++;
-    return arena->storage + (arena->used - size);
+pl_status_t pl_view_init(pl_view_t *out,void *data,size_t count,pl_data_type_t type,
+                         size_t stride,size_t extent,uint32_t flags){
+ size_t elem=pl_data_type_size(type),offset,required;
+ if(out==NULL||elem==0u||stride==0u||stride<elem||
+    (flags&~(PL_VIEW_READ_ONLY|PL_VIEW_OWNS_DATA))!=0u)return PL_STATUS_INVALID_ARGUMENT;
+ if(count!=0u&&data==NULL)return PL_STATUS_INVALID_ARGUMENT;
+ if(count==0u){if(extent!=0u)return PL_STATUS_INVALID_ARGUMENT;}
+ else{
+  if(mul_overflow_size(count-1u,stride,&offset)||add_overflow_size(offset,elem,&required))return PL_STATUS_OVERFLOW;
+  if(required>extent)return PL_STATUS_OUT_OF_RANGE;
+  /* Validate the numeric address range before constructing any view pointer. */
+  if(required>(size_t)(UINTPTR_MAX-(uintptr_t)data))return PL_STATUS_OVERFLOW;
+ }
+ out->data=data;out->count=count;out->elem_size=elem;out->stride_bytes=stride;
+ out->extent_bytes=extent;out->type=type;out->flags=flags;return PL_STATUS_OK;
 }
 
 void *pl_arena_calloc(pl_arena *arena, size_t count, size_t element_size, size_t alignment) {
