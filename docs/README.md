@@ -13,6 +13,10 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Architecture](ARCHITECTURE.md) — components, ownership and data flow.
 - [Engineering gates](ENGINEERING.md) — build, quality and safety checks.
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
+- [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
+- [Neural Framework Suite](NEURO_SUITE.md) — six C11 model/contract frameworks and their explicit limits.
+- [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
+- [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Reaper integration](REAPER_INTEGRATION.md) — opt-in policy and ABI boundaries.
 - [Processor Thread Fault Recovery](PROCESSOR_THREAD_RECOVERY.md) — worker-fault cadence and bounded recovery plans.
