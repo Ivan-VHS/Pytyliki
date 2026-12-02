@@ -1,3 +1,12 @@
+/*
+ * Copyright 2026 Ivan-VHS
+ * K3 semantics adapted from Ivan-VHS/Kaskad revision
+ * 4bdd61024e8f719222d1cda4651294b9e16c23ec.
+ * This bounded C11 rewrite replaces arbitrary-precision integers with
+ * checked signed-int64 arithmetic and fixed-size caller-owned buffers.
+ * Modified file redistributed under Apache-2.0; see licenses/Kaskad-APACHE-2.0.txt.
+ * SPDX-License-Identifier: Apache-2.0
+ */
 #ifndef PYTYLIKI_K3_H
 #define PYTYLIKI_K3_H
 
