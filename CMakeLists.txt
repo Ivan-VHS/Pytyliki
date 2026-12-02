@@ -29,7 +29,82 @@ target_include_directories(pytyliki_division PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/linguistic_system.c)
+function(pytyliki_add_core_module target)
+  add_library(${target} OBJECT ${ARGN})
+  target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  set_target_properties(${target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endfunction()
+
+pytyliki_add_core_module(pytyliki_foundation_objects
+    src/embedded_kernel.c
+    src/low_level_contract.c
+    src/native_frameworks.c
+    src/core.c
+    src/concat.c
+    src/embedded.c
+)
+
+pytyliki_add_core_module(pytyliki_processor_objects
+    src/processor.c
+    src/processor_catalog.c
+    src/cpu_suite.c
+    src/hw_rules.c
+)
+
+pytyliki_add_core_module(pytyliki_compute_objects
+    src/compute_ops.c
+    src/memory.c
+    src/metric_geometry.c
+    src/metric_registry.c
+    src/systems_accel.c
+    src/qcs.c
+    src/atomic_quantum.c
+    src/three_medium.c
+)
+
+pytyliki_add_core_module(pytyliki_measurement_objects
+    src/benchmark_stats.c
+    src/benchmark_regression.c
+    src/trace.c
+    src/budget.c
+)
+
+pytyliki_add_core_module(pytyliki_flow_runtime_objects
+    src/flow_contract.c
+    src/pfl_dependency.c
+    src/pipeline.c
+    src/policy.c
+    src/runtime_transaction.c
+    src/snapshot_store.c
+    src/system_array.c
+    src/workframe.c
+)
+
+pytyliki_add_core_module(pytyliki_evolution_objects
+    src/improvement.c
+    src/evolution.c
+    src/apsia.c
+    src/syntax_pie.c
+    src/berry_core.c
+    src/mtte.c
+    src/ironclad_systems.c
+    src/forge66.c
+    src/trimatrix_autoforge.c
+    src/architecture_atlas.c
+    src/self_product.c
+    src/linguistic_system.c
+)
+
+# Compatibility aggregate: executables and FFI consumers keep the same target
+# while each subsystem is independently compiled and can gain its own tests.
+add_library(pytyliki_core
+    $<TARGET_OBJECTS:pytyliki_foundation_objects>
+    $<TARGET_OBJECTS:pytyliki_processor_objects>
+    $<TARGET_OBJECTS:pytyliki_compute_objects>
+    $<TARGET_OBJECTS:pytyliki_measurement_objects>
+    $<TARGET_OBJECTS:pytyliki_flow_runtime_objects>
+    $<TARGET_OBJECTS:pytyliki_evolution_objects>
+)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(pytyliki_core PUBLIC pytyliki_division pytyliki_locale_tag)
 set_target_properties(pytyliki_core pytyliki_division pytyliki_locale_tag PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -43,7 +118,15 @@ if(UNIX)
   target_link_libraries(pytyliki_audio_dsp PUBLIC m)
 endif()
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-  target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
+  foreach(target IN ITEMS
+      pytyliki_foundation_objects
+      pytyliki_processor_objects
+      pytyliki_compute_objects
+      pytyliki_measurement_objects
+      pytyliki_flow_runtime_objects
+      pytyliki_evolution_objects)
+    target_compile_options(${target} PRIVATE -Werror=multichar)
+  endforeach()
 endif()
 
 # Stable C11 ABI for explicitly configured FFI consumers.
