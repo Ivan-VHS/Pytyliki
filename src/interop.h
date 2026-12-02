@@ -33,180 +33,31 @@
 extern "C" {
 #endif
 #define PYTYLIKI_ABI_VERSION 1u
-enum {
-    PYTYLIKI_ABI_OK = 0,
-    PYTYLIKI_ABI_INVALID_ARGUMENT = -1,
-    PYTYLIKI_ABI_UNSUPPORTED_ABI = -2,
-    PYTYLIKI_ABI_BUFFER_TOO_SMALL = -3,
-    PYTYLIKI_ABI_NOT_FOUND = -4,
-    PYTYLIKI_ABI_LIMIT_EXCEEDED = -5,
-    PYTYLIKI_ABI_NON_FINITE_INPUT = -6,
-    PYTYLIKI_ABI_NUMERIC_OVERFLOW = -7
-};
-
-#define PYTYLIKI_DIAGNOSTICS_ABI_VERSION 1u
-#define PYTYLIKI_DIAGNOSTIC_MESSAGE_CAP 96u
-#define PYTYLIKI_DIAGNOSTIC_V1_SIZE UINT32_C(144)
-#define PYTYLIKI_DIAGNOSTIC_NO_SOURCE UINT64_MAX
-
-typedef enum {
-    PYTYLIKI_DIAG_OK = 0,
-    PYTYLIKI_DIAG_INVALID_ARGUMENT = 1001,
-    PYTYLIKI_DIAG_BUFFER_TOO_SMALL = 1002,
-    PYTYLIKI_DIAG_UNSUPPORTED_ABI = 1003,
-    PYTYLIKI_DIAG_LIMIT_EXCEEDED = 1004,
-    PYTYLIKI_DIAG_NON_FINITE_INPUT = 1005,
-    PYTYLIKI_DIAG_NUMERIC_OVERFLOW = 1006
-} pytyliki_diagnostic_code_v1;
-
-typedef enum {
-    PYTYLIKI_DIAG_SEVERITY_INFO = 1,
-    PYTYLIKI_DIAG_SEVERITY_WARNING = 2,
-    PYTYLIKI_DIAG_SEVERITY_ERROR = 3,
-    PYTYLIKI_DIAG_SEVERITY_FATAL = 4
-} pytyliki_diagnostic_severity_v1;
-
-/*
- * Caller-owned output record. All fields are fixed-width. The caller provides
- * at least struct_size writable bytes; the callee writes only the known v1
- * prefix and never retains the pointer. message_size includes its NUL byte.
- */
-typedef struct PYTYLIKI_ABI_ALIGN8 {
-    uint32_t struct_size;
-    uint32_t abi_version;
-    int32_t code;
-    uint32_t severity;
-    uint64_t source_offset;
-    uint64_t source_length;
-    uint64_t detail;
-    uint32_t message_size;
-    uint32_t reserved;
-    char message[PYTYLIKI_DIAGNOSTIC_MESSAGE_CAP];
-} pytyliki_diagnostic_v1;
-
-#if defined(__cplusplus)
-#  define PYTYLIKI_ABI_STATIC_ASSERT(condition, message) static_assert((condition), message)
-#  define PYTYLIKI_ABI_ALIGNOF(type) alignof(type)
-#elif defined(_MSC_VER)
-#  define PYTYLIKI_ABI_STATIC_ASSERT(condition, message) _Static_assert((condition), message)
-#  define PYTYLIKI_ABI_ALIGNOF(type) __alignof(type)
-#else
-#  define PYTYLIKI_ABI_STATIC_ASSERT(condition, message) _Static_assert((condition), message)
-#  define PYTYLIKI_ABI_ALIGNOF(type) _Alignof(type)
-#endif
-
-PYTYLIKI_ABI_STATIC_ASSERT(sizeof(pytyliki_diagnostic_v1) == PYTYLIKI_DIAGNOSTIC_V1_SIZE,
-                           "pytyliki_diagnostic_v1 size changed");
-PYTYLIKI_ABI_STATIC_ASSERT(PYTYLIKI_ABI_ALIGNOF(pytyliki_diagnostic_v1) == 8u,
-                           "pytyliki_diagnostic_v1 alignment changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, struct_size) == 0u,
-                           "pytyliki_diagnostic_v1.struct_size offset changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, abi_version) == 4u,
-                           "pytyliki_diagnostic_v1.abi_version offset changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, code) == 8u,
-                           "pytyliki_diagnostic_v1.code offset changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, severity) == 12u,
-                           "pytyliki_diagnostic_v1.severity offset changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, source_offset) == 16u,
-                           "pytyliki_diagnostic_v1.source_offset offset changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, source_length) == 24u,
-                           "pytyliki_diagnostic_v1.source_length offset changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, detail) == 32u,
-                           "pytyliki_diagnostic_v1.detail offset changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, message_size) == 40u,
-                           "pytyliki_diagnostic_v1.message_size offset changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, reserved) == 44u,
-                           "pytyliki_diagnostic_v1.reserved offset changed");
-PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, message) == 48u,
-                           "pytyliki_diagnostic_v1.message offset changed");
-#undef PYTYLIKI_ABI_STATIC_ASSERT
-#undef PYTYLIKI_ABI_ALIGNOF
-
-#define PYTYLIKI_EMBEDDED_PROFILE_ID_CAP 40u
-#define PYTYLIKI_EMBEDDED_ARCH_CAP 24u
+enum { PYTYLIKI_ABI_OK = 0, PYTYLIKI_ABI_INVALID_ARGUMENT = -1, PYTYLIKI_ABI_UNSUPPORTED_ABI = -2 };
+#define PYTYLIKI_EMBEDDED_ID_CAP 32u
+#define PYTYLIKI_EMBEDDED_ARCH_CAP 32u
+#define PYTYLIKI_EMBEDDED_ABI_CAP 32u
 #define PYTYLIKI_EMBEDDED_COMPILER_CAP 48u
-#define PYTYLIKI_EMBEDDED_FLAGS_CAP 96u
-
+#define PYTYLIKI_EMBEDDED_DESCRIPTION_CAP 128u
 typedef struct {
-    char id[PYTYLIKI_EMBEDDED_PROFILE_ID_CAP];
+    char id[PYTYLIKI_EMBEDDED_ID_CAP];
     char architecture[PYTYLIKI_EMBEDDED_ARCH_CAP];
+    char abi[PYTYLIKI_EMBEDDED_ABI_CAP];
     char compiler[PYTYLIKI_EMBEDDED_COMPILER_CAP];
-    char compiler_flags[PYTYLIKI_EMBEDDED_FLAGS_CAP];
-    uint64_t clock_hz;
-    uint32_t flash_base;
-    uint64_t flash_size_bytes;
-    uint32_t sram_base;
-    uint64_t sram_size_bytes;
-    uint64_t stack_reserve_bytes;
-    int32_t is_reference_profile;
-} pytyliki_embedded_profile_v1;
-
-typedef struct {
-    uint64_t text_bytes;
-    uint64_t rodata_bytes;
-    uint64_t data_bytes;
-    uint64_t bss_bytes;
-    uint64_t noinit_bytes;
-    uint64_t stack_reserve_bytes;
-} pytyliki_embedded_sections_v1;
-
-typedef struct {
-    uint64_t flash_used_bytes;
-    uint64_t sram_used_bytes;
-    uint64_t flash_total_bytes;
-    uint64_t sram_total_bytes;
-    double flash_percent;
-    double sram_percent;
-    int32_t flash_fits;
-    int32_t sram_fits;
-} pytyliki_embedded_budget_v1;
-
-#define PYTYLIKI_METRIC_QUERY_TEXT_CAP 257u
-#define PYTYLIKI_METRIC_NAME_CAP 64u
-#define PYTYLIKI_METRIC_CATEGORY_CAP 64u
-#define PYTYLIKI_METRIC_DESCRIPTION_CAP 192u
-#define PYTYLIKI_METRIC_COMPLEXITY_CAP 64u
-
-typedef struct {
-    char query[PYTYLIKI_METRIC_QUERY_TEXT_CAP];
-    char category[PYTYLIKI_METRIC_QUERY_TEXT_CAP];
-    uint32_t required_capabilities;
-    uint32_t excluded_capabilities;
-    uint32_t required_type_mask;
-    uint32_t excluded_type_mask;
-    uint64_t offset;
-    uint64_t limit;
-} pytyliki_metric_query_v1;
-
-typedef struct {
-    uint32_t id;
-    char name[PYTYLIKI_METRIC_NAME_CAP];
-    char category[PYTYLIKI_METRIC_CATEGORY_CAP];
-    char description[PYTYLIKI_METRIC_DESCRIPTION_CAP];
-    char complexity[PYTYLIKI_METRIC_COMPLEXITY_CAP];
-    uint32_t type_mask;
+    char description[PYTYLIKI_EMBEDDED_DESCRIPTION_CAP];
+    uint32_t word_bits;
     uint32_t capabilities;
-} pytyliki_metric_operation_v1;
-
+} pytyliki_embedded_target_v1;
 typedef struct {
-    uint64_t total_matches;
-    uint64_t written;
-} pytyliki_metric_search_result_v1;
-
-#define PYTYLIKI_PLUGIN_ID_CAP 32u
-#define PYTYLIKI_PLUGIN_NAME_CAP 64u
-#define PYTYLIKI_PLUGIN_DOMAIN_CAP 64u
-#define PYTYLIKI_PLUGIN_SERVICE_CAP 48u
-#define PYTYLIKI_PLUGIN_CAPABILITIES_CAP 256u
-
-typedef struct {
-    char id[PYTYLIKI_PLUGIN_ID_CAP];
-    char name[PYTYLIKI_PLUGIN_NAME_CAP];
-    char domain[PYTYLIKI_PLUGIN_DOMAIN_CAP];
-    char service[PYTYLIKI_PLUGIN_SERVICE_CAP];
-    char capabilities[PYTYLIKI_PLUGIN_CAPABILITIES_CAP];
-} pytyliki_plugin_descriptor_v1;
-
+    uint64_t source_bytes;
+    uint64_t line_count;
+    uint64_t include_count;
+    uint64_t heap_calls;
+    uint64_t blocking_calls;
+    uint64_t register_markers;
+    uint64_t host_io_calls;
+    uint32_t warnings;
+} pytyliki_embedded_source_report_v1;
 /* Contiguous float64 buffers, fixed-width uint64 counts, synchronous calls.
  * Implementations never retain caller pointers or allocate caller-owned data. */
 PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_abi_version(void);
@@ -224,26 +75,9 @@ PYTYLIKI_FFI_API int32_t pytyliki_v1_dot_f64(const double *, const double *, uin
 PYTYLIKI_FFI_API int32_t pytyliki_v1_norm_f64(const double *, uint64_t, double *);
 PYTYLIKI_FFI_API int32_t pytyliki_v1_distance_f64(const double *, const double *, uint64_t, double *);
 PYTYLIKI_FFI_API int32_t pytyliki_v1_orthogonal_f64(const double *, const double *, uint64_t, double, int32_t *);
-
-/* Embedded C metadata and host-side FLASH/SRAM budget evaluation.
- * All calls are synchronous and never access physical MCU addresses. */
-PYTYLIKI_FFI_API int32_t pytyliki_v1_embedded_profile_count(uint64_t *);
-PYTYLIKI_FFI_API int32_t pytyliki_v1_embedded_profile_at(uint64_t, pytyliki_embedded_profile_v1 *);
-PYTYLIKI_FFI_API int32_t pytyliki_v1_embedded_budget_evaluate(
-    const char *, const pytyliki_embedded_sections_v1 *, pytyliki_embedded_budget_v1 *);
-
-/* Cross-repository plugin catalogue discovery. These functions return bounded
- * metadata only; they do not load or execute plugin code. */
-PYTYLIKI_FFI_API int32_t pytyliki_v1_plugin_count(uint64_t *);
-PYTYLIKI_FFI_API int32_t pytyliki_v1_plugin_at(uint64_t, pytyliki_plugin_descriptor_v1 *);
-PYTYLIKI_FFI_API int32_t pytyliki_v1_plugin_find(const char *, pytyliki_plugin_descriptor_v1 *);
-/* Typed metric catalogue query. Strings are NUL-terminated fixed buffers;
- * limit is 1..4096 and result_capacity is caller-owned. No pointers are retained. */
-PYTYLIKI_FFI_API int32_t pytyliki_v1_metric_registry_search(
-    const pytyliki_metric_query_v1 *,
-    pytyliki_metric_operation_v1 *,
-    uint64_t,
-    pytyliki_metric_search_result_v1 *);
+PYTYLIKI_FFI_API uint64_t pytyliki_v1_embedded_target_count(void);
+PYTYLIKI_FFI_API int32_t pytyliki_v1_embedded_target_at(uint64_t, pytyliki_embedded_target_v1 *);
+PYTYLIKI_FFI_API int32_t pytyliki_v1_embedded_inspect_source(const char *, uint64_t, pytyliki_embedded_source_report_v1 *);
 #ifdef __cplusplus
 }
 #endif
