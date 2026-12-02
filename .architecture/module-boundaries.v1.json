@@ -60,13 +60,9 @@
         "src/compute_ops.c",
         "src/memory.c",
         "src/metric_registry.c",
-        "src/architecture_atlas.c",
-        "src/self_product.c",
         "src/embedded.c",
         "src/systems_accel.c",
-        "src/qcs.c",
         "src/three_medium.c",
-        "src/atomic_quantum.c",
         "src/runtime_transaction.c",
         "src/snapshot_store.c",
         "src/system_array.c",
@@ -78,7 +74,11 @@
         "division",
         "locale-tag",
         "trace",
-        "budget"
+        "budget",
+        "qcs",
+        "atomic-quantum",
+        "self-product",
+        "architecture-atlas"
       ]
     },
     {
@@ -143,6 +143,57 @@
       ],
       "role": "Deterministic budget planning and bounded scenario allocation.",
       "depends_on": []
+    },
+    {
+      "id": "qcs",
+      "target": "pytyliki_qcs",
+      "sources": [
+        "src/qcs.c"
+      ],
+      "tests": [
+        "tests/test_qcs.c"
+      ],
+      "role": "Bounded QCS lexer/parser and validated AST construction.",
+      "depends_on": []
+    },
+    {
+      "id": "atomic-quantum",
+      "target": "pytyliki_atomic_quantum",
+      "sources": [
+        "src/atomic_quantum.c"
+      ],
+      "tests": [
+        "tests/test_atomic_quantum.c"
+      ],
+      "role": "Bounded state-vector operations with explicit dimensions and deterministic noise seeds.",
+      "system_dependencies": [
+        "m on UNIX"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "self-product",
+      "target": "pytyliki_self_product",
+      "sources": [
+        "src/self_product.c"
+      ],
+      "tests": [
+        "tests/test_self_product.c"
+      ],
+      "role": "Bounded deterministic matrix self-product and overflow reporting.",
+      "depends_on": []
+    },
+    {
+      "id": "architecture-atlas",
+      "target": "pytyliki_architecture_atlas",
+      "sources": [
+        "src/architecture_atlas.c"
+      ],
+      "tests": [
+        "tests/test_architecture_atlas.c"
+      ],
+      "role": "Read-only architecture profile catalogue and lookup.",
+      "depends_on": []
     }
   ],
   "dependency_rules": [
@@ -151,7 +202,11 @@
     "Offline audio DSP remains independent of processor core and FFI.",
     "FFI is opt-in and never grants ambient device access.",
     "TRACE owns measurement records and cadence analysis independently; processor core consumes only the published trace contract.",
-    "Budget planning is a leaf calculation module; CLI presentation remains in the processor/application layer."
+    "Budget planning is a leaf calculation module; CLI presentation remains in the processor/application layer.",
+    "QCS lexical/AST validation is an independent language-contract library; CLI integration depends on its public API.",
+    "Atomic-quantum state operations are a bounded numerical leaf and declare their UNIX math dependency directly.",
+    "Self-product owns deterministic bounded matrix composition; it does not depend on the processor core.",
+    "Architecture atlas is a read-only catalogue and must not acquire hardware-probing authority."
   ],
   "remaining_hotspots": [
     "processor/platform source family",
