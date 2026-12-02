@@ -71,31 +71,8 @@ Partition plans are deterministic, bounded and advisory. They describe contiguou
 
 [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Releases](https://github.com/Ivan-VHS/Pytyliki/releases) · [MIT](LICENSE)
 
-## DUCK CORE // README & Motion Suite
 
-The shared visual reference for interactive demos and UI documentation defines three palettes: **Pond Noir** (default dark canvas), **Golden Reed** (warm high-contrast accents) and **Arctic Glacier** (cool cyan/blue accents). Use semantic tokens for canvas, surfaces, borders, text, accents and focus states instead of unrelated hard-coded component colors.
+## Bounded resource-allocation reference
+An illustrative 500 UAH budget model with a versioned JSON contract and an offline simulator. This is a documentation example, not a feature of the host runtime.
 
-Motion follows a clear hierarchy: restrained spring easing for intentional entrances and feedback, smooth easing for routine transitions, and optional Zen / Hyper intensity presets only where the application exposes them. Parallax, floating geometry and ripple effects are decorative, nonessential and must never carry information or block input. The `reduced-motion` preference overrides every preset and suppresses decorative movement.
-
-**Accessibility and responsive behavior:** preserve readable contrast, visible keyboard focus, touch-sized controls, predictable active/disabled states and layouts that collapse cleanly on narrow screens. Motion must not cause layout shifts or make controls harder to operate.
-
-This is a DUCK CORE visual reference, **not a claim** that every theme, animation or control ships in every application. The implementation and project-specific contract are authoritative: [UI motion contract](docs/UI_MOTION.md).
-
-<!-- VISUAL-DOCS:BEGIN -->
-## Visual architecture map
-
-![Pytyliki implementation map: shared C11 core, workstation modules, command-line tools and Windows GUI](assets/visual-documentation-map.svg)
-
-This is an architecture illustration, not a runtime screenshot. The real Windows capture above remains the visual reference for the shipped application. See [Visual documentation and graphics contract](docs/VISUAL_DOCUMENTATION.md) for SVG, screenshots, typography, Markdown, diagrams and rendering rules.
-<!-- VISUAL-DOCS:END -->
-
-
-## Motion Constitution v2026
-
-The shared interface contract is [Motion Constitution v2026](docs/MOTION_CONSTITUTION_V2026.md). It defines the common spring/snappy easing vocabulary, the 0.4×–2.2× motion-scale envelope, theme and reduced-motion precedence, the 2×2/focus-scene showcase, and rules for truthful SVG/Canvas telemetry. The [native UI motion contract](docs/UI_MOTION.md) remains authoritative for shipped Win32 behavior. Pytyliki currently provides persisted motion preferences and a restrained startup transition; graphs must use measured processor values. It does not provide overclocking or voltage-write controls.
-
-## Shared motion architecture map
-
-<p align="center"><img src="assets/motion-constitution-v2026.svg" alt="Motion Constitution v2026: four-domain architecture map" width="100%"></p>
-
-This is the shared 2×2 architecture reference, not a live application screenshot. It distinguishes each product's shipped scope from unavailable or planned capabilities.
+[Multilingual guide](docs/RESOURCE_ALLOCATION_500_UAH.md) · [Interactive simulator](docs/resource-allocation-500-uah.html) · [JSON example](examples/resource-allocation-500-uah.json) · [JSON Schema](schemas/resource-allocation.v1.schema.json)
