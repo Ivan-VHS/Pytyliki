@@ -87,9 +87,12 @@
       "id": "memory-resource-lifecycle",
       "title": "Memory ownership and resource lifetime",
       "status": "partial",
-      "assessment": "A dedicated memory/arena subsystem and regression test exist for selected local allocation and resource paths.",
+      "assessment": "The bounded memory subsystem is an independently built C11 static library with a namespaced public header and a focused native regression test; pytyliki_core preserves a public aggregate link for compatibility.",
       "evidence": [
-        "src/memory.c",
+        "modules/memory/src/memory.c",
+        "modules/memory/include/pytyliki/memory.h",
+        "modules/memory/CMakeLists.txt",
+        "modules/memory/README.md",
         "src/memory.h",
         "docs/MEMORY_ARENA.md"
       ],
