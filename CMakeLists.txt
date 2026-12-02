@@ -50,20 +50,34 @@ add_subdirectory(modules/memory)
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-# Reusable JSON string writer shared by CLI report producers.
-add_library(pytyliki_json_output STATIC src/json_output.c)
-target_include_directories(pytyliki_json_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_compile_features(pytyliki_json_output PUBLIC c_std_11)
-set_target_properties(pytyliki_json_output PROPERTIES
-  C_STANDARD 11
-  C_STANDARD_REQUIRED ON
-  C_EXTENSIONS OFF
-  POSITION_INDEPENDENT_CODE ON
-)
+add_library(pytyliki_trace STATIC src/trace.c)
+target_include_directories(pytyliki_trace PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(UNIX)
+  target_link_libraries(pytyliki_trace PUBLIC m)
+endif()
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/linguistic_system.c)
+add_library(pytyliki_budget STATIC src/budget.c)
+target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_qcs STATIC src/qcs.c)
+target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_atomic_quantum STATIC src/atomic_quantum.c)
+target_include_directories(pytyliki_atomic_quantum PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(UNIX)
+  target_link_libraries(pytyliki_atomic_quantum PUBLIC m)
+endif()
+
+add_library(pytyliki_self_product STATIC src/self_product.c)
+target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
+target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/embedded.c src/systems_accel.c src/three_medium.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/linguistic_system.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_core PUBLIC pytyliki_memory)
+target_link_libraries(pytyliki_core PUBLIC pytyliki_division pytyliki_locale_tag pytyliki_trace pytyliki_budget pytyliki_qcs pytyliki_atomic_quantum pytyliki_self_product pytyliki_architecture_atlas)
+set_target_properties(pytyliki_core pytyliki_division pytyliki_locale_tag pytyliki_trace pytyliki_budget pytyliki_qcs pytyliki_atomic_quantum pytyliki_self_product pytyliki_architecture_atlas PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
 # linked into the processor workstation or the general-purpose FFI by default.
@@ -91,7 +105,7 @@ set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_audio_dsp ARCHIVE DESTINATION lib)
 install(FILES src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/locale_tag.h src/linguistic_system.h src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/workframe.h src/low_level_contract.h src/native_frameworks.h src/flow_contract.h src/pulse_contract.h src/pfl_dependency.h src/benchmark_stats.h src/benchmark_regression.h DESTINATION include/pytyliki)
+install(FILES src/locale_tag.h src/linguistic_system.h src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/workframe.h src/low_level_contract.h src/native_frameworks.h src/flow_contract.h src/pfl_dependency.h src/architecture_atlas.h src/benchmark_stats.h src/benchmark_regression.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -201,11 +215,11 @@ if(BUILD_TESTING)
 
 
   add_executable(pytyliki-self-product-tests tests/test_self_product.c)
-  target_link_libraries(pytyliki-self-product-tests PRIVATE pytyliki_core)
+  target_link_libraries(pytyliki-self-product-tests PRIVATE pytyliki_self_product)
   add_test(NAME self-product-matrix-tests COMMAND pytyliki-self-product-tests)
 
   add_executable(pytyliki-architecture-atlas-tests tests/test_architecture_atlas.c)
-  target_link_libraries(pytyliki-architecture-atlas-tests PRIVATE pytyliki_core)
+  target_link_libraries(pytyliki-architecture-atlas-tests PRIVATE pytyliki_architecture_atlas)
   add_test(NAME architecture-atlas-tests COMMAND pytyliki-architecture-atlas-tests)
   add_test(NAME architecture-atlas-cli-smoke COMMAND pytyliki --architectures)
   set_tests_properties(architecture-atlas-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "Architecture systems atlas")
@@ -218,13 +232,13 @@ if(BUILD_TESTING)
   add_test(NAME mathematical-research-kernels COMMAND pytyliki-research-math-tests)
 
   add_executable(pytyliki-budget-tests tests/test_budget.c)
-  target_link_libraries(pytyliki-budget-tests PRIVATE pytyliki_core)
+  target_link_libraries(pytyliki-budget-tests PRIVATE pytyliki_budget)
   add_test(NAME budget-planner-tests COMMAND pytyliki-budget-tests)
   add_test(NAME budget-planner-cli-smoke COMMAND pytyliki --budget --budget-scenario coffee)
   set_tests_properties(budget-planner-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "460 грн")
 
   add_executable(pytyliki-atomic-quantum-tests tests/test_atomic_quantum.c)
-  target_link_libraries(pytyliki-atomic-quantum-tests PRIVATE pytyliki_core)
+  target_link_libraries(pytyliki-atomic-quantum-tests PRIVATE pytyliki_atomic_quantum)
   add_test(NAME atomic-quantum-133-tests COMMAND pytyliki-atomic-quantum-tests)
 
   add_executable(pytyliki-compute-ops-tests tests/test_compute_ops.c)
@@ -427,11 +441,11 @@ if(BUILD_TESTING)
   set_tests_properties(systems-lab-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "33-function blockchain and processor systems lab")
 
   add_executable(pytyliki-trace-tests tests/test_trace.c)
-  target_link_libraries(pytyliki-trace-tests PRIVATE pytyliki_core)
+  target_link_libraries(pytyliki-trace-tests PRIVATE pytyliki_trace)
   add_test(NAME measurement-trace-tests COMMAND pytyliki-trace-tests)
 
   add_executable(pytyliki-qcs-tests tests/test_qcs.c)
-  target_link_libraries(pytyliki-qcs-tests PRIVATE pytyliki_core)
+  target_link_libraries(pytyliki-qcs-tests PRIVATE pytyliki_qcs)
   add_test(NAME qcs-native-frontend-tests COMMAND pytyliki-qcs-tests)
   add_test(NAME qcs-cli-smoke COMMAND pytyliki-qcs check ${CMAKE_CURRENT_SOURCE_DIR}/examples/qcs_irq.qcs)
   set_tests_properties(qcs-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "QCS valid")
