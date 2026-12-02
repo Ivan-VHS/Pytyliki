@@ -83,6 +83,10 @@ static void test_formula_contract(void) {
     assert(!pl_quality_formula_matches(&formula, INFINITY, 3.2, NULL));
     formula.absolute_tolerance = -1.0;
     assert(!pl_quality_formula_matches(&formula, 3.2, 3.2, NULL));
+    formula.precision = PL_FORMULA_BINARY32;
+    assert(!pl_quality_formula_matches(&formula, 0.1, 0.1, NULL));
+    formula.precision = PL_FORMULA_DECIMAL128;
+    assert(!pl_quality_formula_matches(&formula, 3.2, 3.2, NULL));
     formula = (pl_formula_contract_v1) {
         "processor.count.v1", "count", PL_FORMULA_EXACT_INTEGER,
         PL_ROUND_NEAREST_EVEN, 0.0, 0.0, 1
