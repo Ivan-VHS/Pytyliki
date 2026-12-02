@@ -21,6 +21,7 @@ Run `pytyliki --improvement-plan` to print the 20 capability rows. Each row comb
 - **Static source review:** inspect supported source files and export findings without compiling, executing or rewriting them. Report export, sharing and telemetry actions have separate consent-aware role gates.
 - **Audio / DSP:** PCM16 WAV import/export, test-tone generation, low-pass filtering, compression, saturation, gain and metering.
 - **Memory kernel:** typed views, overflow-checked slices, bounded arenas, rewind checkpoints, telemetry and fixed-block pools.
+- **TRACE measurement provenance:** bounded C11 records preserve metric, unit, context, source digest, exact sampling window, sample count and declared uncertainty. Comparisons reject incompatible contexts instead of blending them ([design](docs/TRACE_MEASUREMENT_PROVENANCE.md)).
 - **Metric engine:** vector norms, distances, orthogonality, weighted quadratic forms, geometry and variance operations.
 - **Embedded C workbench:** reference MCU profiles, FLASH/SRAM budgeting, masked simulated MMIO and starter generation. It is not a physical register mapper or firmware flasher.
 - **Engineering catalogue:** 66 systems-language capability entries, 14 CPU/MCU/virtual-ISA profiles, APSIA routing and a 33-function processor/blockchain systems lab.
@@ -231,6 +232,8 @@ Pytyliki follows explicit local-operation boundaries:
 | Not claimed | macOS support, guaranteed ARM64/x86_64 performance, production RTL/FPGA synthesis or an autonomous source transformer |
 
 ## Documentation
+
+[TRACE measurement provenance](docs/TRACE_MEASUREMENT_PROVENANCE.md)
 
 [Human-first governance](docs/HUMAN_FIRST_GOVERNANCE.md) · [UI/UX system](docs/UI_UX_SYSTEM.md) · [Architecture](docs/ARCHITECTURE.md) · [Memory kernel](docs/MEMORY_ARENA.md) · [Embedded C](docs/EMBEDDED_C.md) · [Systems-language atlas](docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md) · [Unified engineering standard](docs/UNIFIED_ENGINEERING_STANDARD.md)
 

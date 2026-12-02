@@ -12,7 +12,17 @@ Pytyliki — локальная рабочая станция для иссле�
 
 [Быстрый старт](docs/ONBOARDING.md) · [Матрица возможностей](docs/FEATURES.md) · [Архитектура](docs/ARCHITECTURE.md) · [Границы доверия](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Документация](docs/README.md)
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+- **Инвентаризация CPU:** модель, архитектура, логические потоки, память и ISA-возможности. Для AVX учитывается состояние XCR0, управляемое ОС.
+- **Ограниченный бенчмарк:** процессорные, memory- и matrix-нагрузки со временем выполнения и проверкой целостности. Результаты не являются сертификацией оборудования.
+- **Статический анализ исходников:** проверка поддерживаемых файлов и экспорт замечаний без компиляции, запуска или перезаписи кода.
+- **Audio / DSP:** импорт и экспорт PCM16 WAV, тестовый тон, фильтр низких частот, компрессия, сатурация, усиление и измерение уровней.
+- **Ядро памяти:** типизированные представления, проверяемые срезы, ограниченные арены, контрольные точки отката, телеметрия и пулы фиксированных блоков.
+- **TRACE — происхождение измерений:** ограниченные записи C11 сохраняют метрику, единицу, контекст, дайджест источника, точное окно измерения, число выборок и заявленную неопределённость. Несопоставимые контексты не смешиваются ([описание](docs/TRACE_MEASUREMENT_PROVENANCE.md)).
+- **Метрический движок:** нормы и расстояния векторов, ортогональность, взвешенные квадратичные формы, геометрия и дисперсия.
+- **Embedded C:** справочные профили MCU, расчёт FLASH/SRAM, симуляция MMIO с масками и генерация стартового шаблона. Это не физический доступ к регистрам и не прошивальщик.
+- **Инженерные каталоги:** 66 записей языковых возможностей, 14 профилей CPU/MCU/виртуальных ISA, маршрутизатор APSIA и лаборатория из 33 системных функций.
+- **Интероперабельность:** Pytyliki C ABI v1 для нативных потребителей.
+- **QCS frontend:** нативные лексер C11, frame-парсер, компактный AST и CLI для проверки доменов и границ; это анализ синтаксиса, не компиляция или управление оборудованием ([спецификация](docs/QCS_NATIVE.md)).
 
 | Направление | Возможности |
 |---|---|
@@ -141,29 +151,9 @@ Pytyliki придерживается явных границ локальных
 
 ## Документация
 
-- [Архитектура](docs/ARCHITECTURE.md)
-- [Вычислительное ядро C11: память, метрики и реестр операций](docs/COMPUTE_KERNEL.md)
-- [Views, arenas и pools](docs/MEMORY_ARENA.md)
-- [Маршрутизация APSIA 2.0](docs/APSIA_2.0.md)
-- [Механизм аппаратных правил](docs/HARDWARE_RULE_ENGINE.md)
-- [Таксономия процессоров](docs/PROCESSOR_TAXONOMY.md)
-- [Политика проверки платформ](docs/PLATFORM_VALIDATION_POLICY.md)
-- [Модель рекурсивной эволюции](docs/RECURSIVE_EVOLUTION.md)
-- [Аудит качества](docs/QUALITY_AUDIT_0.7.1.md)
+[TRACE: происхождение измерений](docs/TRACE_MEASUREMENT_PROVENANCE.md)
 
-
-## Нативное desktop-приложение
-
-В проекте уже есть нативный **Win32 GUI**. Пакет Windows x64 включает:
-- `pytyliki-gui.exe` — настольный интерфейс для инвентаризации CPU, анализа исходников и инструментов PCM16/DSP.
-- `pytyliki.exe` — консольная рабочая станция.
-- `pytyliki-apsia.exe` — инструмент маршрутизации APSIA.
-
-- [Релизы Windows x64](https://github.com/Ivan-VHS/Pytyliki/releases)
-- [Сборка приложения и CI-артефакты](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-- [Последние запуски сборки](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml?query=branch%3Amain)
-
-Успешная сборка публикует `Pytyliki-windows-x64.zip`; тег `v*` создаёт GitHub Release. GUI доступен только в Windows; Linux CI проверяет переносимое ядро C11 и CLI.
+[Архитектура](docs/ARCHITECTURE.md) · [Ядро памяти](docs/MEMORY_ARENA.md) · [Embedded C](docs/EMBEDDED_C.md) · [Атлас языков и архитектур](docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md) · [Единый инженерный стандарт](docs/UNIFIED_ENGINEERING_STANDARD.md)
 
 
 [Доктрина и управление](docs/HUMAN_FIRST_GOVERNANCE.md) · [Дизайн-система Anatidae](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [Архитектура UI/UX](docs/UI_UX_ARCHITECTURE.md) · [12 принципов анимации](docs/DISNEY_MOTION_SYSTEM.md) · [Клиническая безопасность](docs/clinical-safety-architecture.md) · [Контракт проекта](docs/UNIFIED_PROJECT_CONTRACT.md)

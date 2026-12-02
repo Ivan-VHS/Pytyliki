@@ -12,7 +12,17 @@ Pytyliki — локальна робоча станція для дослідж�
 
 [Швидкий старт](docs/ONBOARDING.md) · [Матриця можливостей](docs/FEATURES.md) · [Архітектура](docs/ARCHITECTURE.md) · [Межі довіри](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Документація](docs/README.md)
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+- **Інвентаризація CPU:** модель, архітектура, логічні потоки, пам’ять та ISA-можливості. Для AVX перевіряється стан XCR0, яким керує ОС.
+- **Обмежений бенчмарк:** процесорні, memory- та matrix-навантаження з часом виконання й перевіркою цілісності. Це локальні вимірювання, а не сертифікація обладнання.
+- **Статичний аналіз коду:** перевірка підтримуваних файлів і звіти без компіляції, запуску чи перезапису джерел.
+- **Audio / DSP:** імпорт та експорт PCM16 WAV, тестовий тон, фільтр низьких частот, компресія, сатурація, підсилення й вимірювання рівнів.
+- **Ядро пам’яті:** типізовані представлення, перевірені зрізи, обмежені арени, контрольні точки, телеметрія та пули фіксованих блоків.
+- **TRACE — походження вимірювань:** обмежені записи C11 зберігають метрику, одиницю, контекст, дайджест джерела, точне вікно вимірювання, кількість вибірок і заявлену невизначеність. Незіставні контексти не змішуються ([опис](docs/TRACE_MEASUREMENT_PROVENANCE.md)).
+- **Метричний рушій:** норми й відстані векторів, ортогональність, зважені квадратичні форми, геометрія та дисперсія.
+- **Embedded C:** довідкові профілі MCU, бюджет FLASH/SRAM, симуляція MMIO з масками та генерація стартового шаблону. Це не фізичний доступ до регістрів і не прошивальник.
+- **Інженерні каталоги:** 66 профілів мовних можливостей, 14 профілів CPU/MCU/віртуальних ISA, маршрутизатор APSIA та лабораторія з 33 системних функцій.
+- **Інтероперабельність:** Pytyliki C ABI v1 для нативних споживачів.
+- **QCS frontend:** нативні лексер C11, frame-парсер, компактний AST і CLI для перевірки доменів та меж; це аналіз синтаксису, не компіляція чи керування обладнанням ([специфікація](docs/QCS_NATIVE.md)).
 
 ---
 
@@ -119,27 +129,9 @@ Pytyliki дотримується чітких меж локальних опе�
 
 ## Документація
 
-- [Архітектура](docs/ARCHITECTURE.md)
-- [Маршрутизація APSIA 2.0](docs/APSIA_2.0.md)
-- [Механізм апаратних правил](docs/HARDWARE_RULE_ENGINE.md)
-- [Таксономія процесорів](docs/PROCESSOR_TAXONOMY.md)
-- [Політика перевірки платформ](docs/PLATFORM_VALIDATION_POLICY.md)
-- [Модель рекурсивної еволюції](docs/RECURSIVE_EVOLUTION.md)
-- [Аудит якості](docs/QUALITY_AUDIT_0.7.1.md)
+[TRACE: походження вимірювань](docs/TRACE_MEASUREMENT_PROVENANCE.md)
 
-
-## Нативний desktop-застосунок
-
-У проєкті вже є нативний **Win32 GUI**. Пакет Windows x64 містить:
-- `pytyliki-gui.exe` — настільний інтерфейс для інвентаризації CPU, аналізу коду та інструментів PCM16/DSP.
-- `pytyliki.exe` — консольна робоча станція.
-- `pytyliki-apsia.exe` — інструмент маршрутизації APSIA.
-
-- [Релізи Windows x64](https://github.com/Ivan-VHS/Pytyliki/releases)
-- [Збирання застосунку та CI-артефакти](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-- [Останні запуски збирання](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml?query=branch%3Amain)
-
-Успішна збірка публікує `Pytyliki-windows-x64.zip`; тег `v*` створює GitHub Release. GUI доступний лише у Windows; Linux CI перевіряє переносне ядро C11 та CLI.
+[Архітектура](docs/ARCHITECTURE.md) · [Ядро пам’яті](docs/MEMORY_ARENA.md) · [Embedded C](docs/EMBEDDED_C.md) · [Атлас мов і архітектур](docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md) · [Єдиний інженерний стандарт](docs/UNIFIED_ENGINEERING_STANDARD.md)
 
 
 [Доктрина й управління](docs/HUMAN_FIRST_GOVERNANCE.md) · [Дизайн-система Anatidae](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [Архітектура UI/UX](docs/UI_UX_ARCHITECTURE.md) · [12 принципів анімації](docs/DISNEY_MOTION_SYSTEM.md) · [Клінічна безпека](docs/clinical-safety-architecture.md) · [Контракт проєкту](docs/UNIFIED_PROJECT_CONTRACT.md)

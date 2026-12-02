@@ -12,7 +12,17 @@ Pytyliki 是一个以本地优先为原则、基于原生 C11 核心的处理器
 
 [快速开始](docs/ONBOARDING.md) · [功能矩阵](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [信任边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [文档索引](docs/README.md)
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+- **处理器清单：** CPU 型号、架构、逻辑拓扑、内存与 ISA 能力；AVX 可用性会检查由操作系统管理的 XCR0 状态。
+- **受限基准套件：** CPU、内存和矩阵工作负载，提供耗时与完整性检查；结果仅供本机比较，不构成硬件认证。
+- **源码静态检查：** 检查受支持的源码并导出发现，不编译、不执行、不改写输入文件。
+- **音频 / DSP：** PCM16 WAV 导入导出、测试音生成、低通滤波、压缩、饱和、增益与电平测量。
+- **内存内核：** 类型化视图、溢出检查切片、有界 arena、回退检查点、遥测和固定块内存池。
+- **TRACE 测量溯源：** 有界 C11 记录保留指标、单位、上下文、来源摘要、精确采样窗口、样本数及声明的不确定度；不兼容的上下文不会被混合比较（[设计说明](docs/TRACE_MEASUREMENT_PROVENANCE.md)）。
+- **度量引擎：** 向量范数与距离、正交性、加权二次型、几何和方差运算。
+- **Embedded C：** MCU 参考配置、FLASH/SRAM 预算、带掩码的模拟 MMIO 和模板生成；并非真实寄存器映射器或固件烧录器。
+- **工程目录：** 66 项系统语言能力目录、14 个 CPU/MCU/虚拟 ISA 配置、APSIA 路由器及 33 项处理器/区块链系统实验室接口。
+- **互操作：** 面向显式配置原生调用方的 Pytyliki C ABI v1。
+- **QCS 前端：** 原生 C11 词法分析器、帧解析器、紧凑 AST 和 CLI，用于检查域与帧边界；仅做语法检查，不是编译器或硬件控制器（[规范](docs/QCS_NATIVE.md)）。
 
 ---
 
@@ -119,27 +129,9 @@ Pytyliki 遵循明确的本地操作边界：
 
 ## 文档
 
-- [系统架构](docs/ARCHITECTURE.md)
-- [APSIA 2.0 路由设计](docs/APSIA_2.0.md)
-- [硬件规则引擎](docs/HARDWARE_RULE_ENGINE.md)
-- [处理器分类](docs/PROCESSOR_TAXONOMY.md)
-- [平台验证策略](docs/PLATFORM_VALIDATION_POLICY.md)
-- [递归演进模型](docs/RECURSIVE_EVOLUTION.md)
-- [质量审计](docs/QUALITY_AUDIT_0.7.1.md)
+[TRACE 测量溯源](docs/TRACE_MEASUREMENT_PROVENANCE.md)
 
-
-## 原生桌面应用
-
-项目已包含原生 **Win32 工作站 GUI**。Windows x64 软件包包含：
-- `pytyliki-gui.exe` — 处理器清单、源码检查和 PCM16/DSP 工具的桌面界面。
-- `pytyliki.exe` — 命令行工作站。
-- `pytyliki-apsia.exe` — APSIA 路由工具。
-
-- [Windows x64 Releases](https://github.com/Ivan-VHS/Pytyliki/releases)
-- [桌面构建工作流与 CI 工件](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-- [最新构建运行](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml?query=branch%3Amain)
-
-成功运行会上传 `Pytyliki-windows-x64.zip`；`v*` 标签会发布 GitHub Release。GUI 仅支持 Windows；Linux CI 继续验证可移植的 C11 核心和 CLI。
+[架构](docs/ARCHITECTURE.md) · [内存内核](docs/MEMORY_ARENA.md) · [Embedded C](docs/EMBEDDED_C.md) · [系统语言与架构目录](docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md) · [统一工程标准](docs/UNIFIED_ENGINEERING_STANDARD.md)
 
 
 [治理准则](docs/HUMAN_FIRST_GOVERNANCE.md) · [Anatidae 设计系统](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [UI/UX 架构](docs/UI_UX_ARCHITECTURE.md) · [12 项动效原则](docs/DISNEY_MOTION_SYSTEM.md) · [临床安全架构](docs/clinical-safety-architecture.md) · [项目契约](docs/UNIFIED_PROJECT_CONTRACT.md)
