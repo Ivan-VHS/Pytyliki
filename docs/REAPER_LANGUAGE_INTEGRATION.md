@@ -41,13 +41,19 @@ The metrics example expects the Linux shared-library path `build/libpytyliki_ffi
 - There is no automatic network access, executable lookup, plugin loading or audio-callback dependency.
 - Reaper's reference runtime and bytecode VM are used by the existing integration workflow; Reaper's C17 compiler remains a separate, partial compiler track.
 
-## Safety boundaries
+The integration workflow builds the real C library and executes the `.rpr` program in the Reaper VM.
 
-- Processor and hardware discovery remain read-only. No scheduler, affinity, clock, voltage, firmware, BIOS/UEFI, driver or device-register writes are performed.
-- Reaper's slow-motion operation scales logical replay ticks; it does not throttle a physical CPU.
-- The tray snapshot is a small data record for a host UI; it is not a resident system-tray application.
-- Memory and Embedded C budgets are accounting/validation outputs. They do not allocate physical RAM, map MCU addresses or flash firmware.
-- Hardware policy returns an observation-only or simulation-plan result. It does not open a device adapter or execute MMIO.
-- The workflow pins Reaper to a reviewed commit. Updates to that pin are explicit and should be made together with the Reaper language module changes.
 
-The integration workflow builds the real C library, executes both `.rpr` programs, and verifies each versioned JSON report.
+## Deterministic processor control plane
+
+The Reaper VM also runs `automation/reaper/processor_kernel.rpr`. Its modules
+implement a versioned processor-state machine, action ledger, logical-lane
+scheduler, memory resize planner, read-only hardware-evidence validator,
+transition verifier and compact graph export. The runner checks deterministic
+replay and writes `build/processor-kernel-report.json` under the
+`pytyliki.processor-kernel-report.v1` contract.
+
+See [Reaper Processor Kernel](REAPER_PROCESSOR_KERNEL.md) for module boundaries,
+run instructions and explicit hardware/concurrency limits. The controller is
+a Reaper control-plane model; it does not start OS threads, allocate or resize
+process memory, probe physical registers, or change firmware or device state.

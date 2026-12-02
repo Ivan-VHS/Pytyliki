@@ -4,7 +4,7 @@
     "id": "pytyliki",
     "name": "Pytyliki",
     "repository": "Ivan-VHS/Pytyliki",
-    "summary": "C11 processor-systems workstation for read-only discovery, bounded CPU and memory analysis, source diagnostics, numerical metrics, versioned native interoperability, and optional Reaper-language processor orchestration.",
+    "summary": "C11 processor-systems workstation with an optional Reaper 0.2 deterministic control plane for versioned state, logical scheduling, memory planning and read-only processor evidence.",
     "documentation": "docs/UNIFIED_PROJECT_CONTRACT.md"
   },
   "implementation": {
@@ -12,7 +12,7 @@
       "C11",
       "CMake",
       "Python 3 tooling",
-      "Reaper (.rpr orchestration and CI policy)"
+      "Reaper 0.2"
     ],
     "runtime_platforms": [
       "Windows",
@@ -119,14 +119,18 @@
       ]
     },
     {
-      "id": "processor.intelligence.reaper-orchestration",
+      "id": "processor.control-plane.reaper",
       "status": "implemented",
-      "summary": "Optional Reaper .rpr orchestration validates deterministic processor-action histories, checkpoints, bounded memory and pulse summaries, graph reductions and structured exports. Synthetic processor records are marked as fixtures; actual hardware discovery and measurement remain native C11 and read-only.",
+      "summary": "Reaper 0.2 implements deterministic processor-state transitions, action accounting, logical-lane scheduling, memory resize planning, read-only hardware evidence validation, trace verification and versioned report export.",
       "evidence": [
-        "automation/reaper/processor_intelligence.rpr",
-        "automation/reaper/processor_metrics.rpr",
-        "docs/REAPER_LANGUAGE_INTEGRATION.md",
-        ".github/workflows/reaper-language.yml"
+        "automation/reaper/processor/state.rpr",
+        "automation/reaper/processor/scheduler.rpr",
+        "automation/reaper/processor/memory.rpr",
+        "automation/reaper/processor/hardware.rpr",
+        "automation/reaper/processor/verification.rpr",
+        "automation/reaper/processor_kernel.rpr",
+        "schemas/processor-kernel-report.v1.schema.json",
+        "automation/reaper/processor/tray.rpr"
       ]
     }
   ],
@@ -153,13 +157,14 @@
       ]
     },
     {
-      "id": "reaper.processor-intelligence.v1",
-      "format": "Pinned Reaper .rpr processor-state and report orchestration module",
-      "direction": "consumes",
+      "id": "pytyliki.reaper-processor-kernel.v1",
+      "format": "Reaper 0.2 processor control modules and versioned JSON report",
+      "direction": "provides",
       "status": "implemented",
       "evidence": [
-        "automation/reaper/processor_intelligence.rpr",
-        "docs/REAPER_LANGUAGE_INTEGRATION.md"
+        "automation/reaper/processor_kernel.rpr",
+        "schemas/processor-kernel-report.v1.schema.json",
+        "docs/REAPER_PROCESSOR_KERNEL.md"
       ]
     }
   ],
@@ -206,11 +211,11 @@
     },
     {
       "project": "reaper",
-      "interface": "reaper.processor-intelligence.v1",
-      "mode": "pinned-source-import",
+      "interface": "pytyliki.reaper-processor-kernel.v1",
+      "mode": "json-file",
       "status": "implemented",
       "opt_in": true,
-      "summary": "The Pytyliki Reaper integration workflow imports the reviewed Reaper Processor Intelligence source module and validates fixture-based reports alongside actual results from the existing Pytyliki C ABI v1 metrics program. The module does not provide live host CPU telemetry."
+      "summary": "The Reaper VM runs the deterministic Pytyliki processor control-plane modules and emits the versioned processor-kernel report; physical hardware and OS scheduling remain outside this interface."
     }
   ],
   "safety_boundaries": [
@@ -218,7 +223,7 @@
     "Source review does not execute or rewrite scanned files; benchmarks are bounded and hardware-dependent.",
     "The Embedded C MMIO surface is simulated/reference-only and does not access physical device registers.",
     "Native FFI consumers must explicitly select a trusted ABI-compatible library; ABI presence does not imply that every module is interoperable.",
-    "Reaper Processor Intelligence action traces, pulse intervals and processor-package topology in the integration fixture are deterministic test data, not live host telemetry; they carry explicit fixture/simulated provenance."
+    "The Reaper processor control plane models logical lanes only; it does not start OS threads, change affinity, allocate process memory, or write processor/device registers."
   ],
   "extension_points": [
     "Versioned public C ABI and caller-owned buffer interfaces.",
@@ -226,6 +231,6 @@
     "Evidence-backed architecture, MCU and toolchain profile catalogues.",
     "Explicit adapter layer for trusted external native consumers.",
     "Bounded saturating matrix self-product for repeated vertical architecture analysis.",
-    "Pinned Reaper .rpr processor-state, checkpoint, trace and report contracts for optional host-side orchestration without a Pytyliki runtime dependency."
+    "Versioned Reaper processor-state, scheduler, memory-plan and evidence modules with a JSON report contract for a future explicitly reviewed host adapter."
   ]
 }
