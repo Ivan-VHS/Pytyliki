@@ -517,8 +517,8 @@ int WINAPI WinMain(HINSTANCE h,HINSTANCE prev,LPSTR cmd,int show) {
     if(animations_enabled &&
        SystemParametersInfoA(SPI_GETCLIENTAREAANIMATION,0,&animations_enabled,0) &&
        animations_enabled) {
-        const UINT intro_ms = g_motion_mode == 1 ? 190u : 140u;
-        /* Expressive Motion uses one native vertical glide; no ambient animation loop. */
+        const UINT intro_ms = g_motion_mode == 1 ? 240u : 140u;
+        /* Expressive maps the paddle response to one native glide; no ambient loop. */
         const DWORD intro_flags = g_motion_mode == 1
             ? (AW_SLIDE | AW_VER_NEGATIVE | AW_ACTIVATE)
             : (AW_BLEND | AW_ACTIVATE);
