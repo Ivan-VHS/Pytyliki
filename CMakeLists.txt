@@ -47,7 +47,21 @@ endif()
 
 add_subdirectory(modules/memory)
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/locale_tag.c src/linguistic_system.c)
+add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
+target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# Reusable JSON string writer shared by CLI report producers.
+add_library(pytyliki_json_output STATIC src/json_output.c)
+target_include_directories(pytyliki_json_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_features(pytyliki_json_output PUBLIC c_std_11)
+set_target_properties(pytyliki_json_output PROPERTIES
+  C_STANDARD 11
+  C_STANDARD_REQUIRED ON
+  C_EXTENSIONS OFF
+  POSITION_INDEPENDENT_CODE ON
+)
+
+add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/linguistic_system.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(pytyliki_core PUBLIC pytyliki_memory)
 
@@ -90,8 +104,8 @@ if(WIN32)
   target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
 endif()
 add_executable(pytyliki src/cli.c)
-target_link_libraries(pytyliki PRIVATE pytyliki_core)
-target_sources(pytyliki PRIVATE src/division_cli.c src/processor_languages_cli.c)
+target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
+target_sources(pytyliki PRIVATE src/division_cli.c)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
 add_executable(pytyliki-metrics src/metric_cli.c)
@@ -114,6 +128,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-evidence-record-tests tests/test_evidence_record.c)
   target_link_libraries(pytyliki-evidence-record-tests PRIVATE pytyliki_core)
   add_test(NAME read-only-evidence-record-v1-tests COMMAND pytyliki-evidence-record-tests)
+
+  add_executable(pytyliki-json-output-tests tests/test_json_output.c)
+  target_link_libraries(pytyliki-json-output-tests PRIVATE pytyliki_json_output)
+  add_test(NAME native-json-string-output-tests COMMAND pytyliki-json-output-tests)
 
   add_executable(pytyliki-audio-dsp-tests tests/test_audio_dsp.c)
   target_link_libraries(pytyliki-audio-dsp-tests PRIVATE pytyliki_audio_dsp)

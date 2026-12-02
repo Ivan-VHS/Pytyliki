@@ -17,7 +17,7 @@
 #include "systems_accel.h"
 #include "trimatrix_autoforge.h"
 #include "embedded.h"
-#include "processor_languages_cli.h"
+#include "json_output.h"
 #include <stdio.h>
 #include <inttypes.h>
 #include <math.h>
@@ -27,23 +27,7 @@
 
 
 static void print_json_string(FILE *out, const char *value) {
-    const unsigned char *cursor = (const unsigned char *)(value ? value : "");
-    fputc('"', out);
-    for (; *cursor != '\0'; ++cursor) {
-        switch (*cursor) {
-        case '"': fputs("\\\"", out); break;
-        case '\\': fputs("\\\\", out); break;
-        case '\b': fputs("\\b", out); break;
-        case '\f': fputs("\\f", out); break;
-        case '\n': fputs("\n", out); break;
-        case '\r': fputs("\\r", out); break;
-        case '\t': fputs("\\t", out); break;
-        default:
-            if (*cursor < 0x20u) fprintf(out, "\\u%04x", (unsigned)*cursor);
-            else fputc((int)*cursor, out);
-        }
-    }
-    fputc('"', out);
+    (void)pl_json_write_string(out, value);
 }
 
 static int compare_doubles(const void *left, const void *right) {
