@@ -3,326 +3,402 @@
 #include <inttypes.h>
 #include <string.h>
 
-static int feature_usable(const pl_processor_topology_snapshot *topology,uint32_t bit) {
-    return bit<PL_TOPOLOGY_ISA_FEATURE_COUNT &&
-           topology->isa[bit].os_usable==1;
-}
-static int cpu_has_features(const pl_processor_topology_snapshot *topology,uint32_t required) {
-    for(uint32_t bit=0u;bit<PL_TOPOLOGY_ISA_FEATURE_COUNT;++bit)
-        if((required&(UINT32_C(1)<<bit))!=0u && !feature_usable(topology,bit)) return 0;
-    return (required>>PL_TOPOLOGY_ISA_FEATURE_COUNT)==0u;
-}
-static int cpu_allowed(const pl_placement_task *task,uint32_t logical_id) {
-    int unrestricted=1;
-    for(size_t i=0u;i<PL_TOPOLOGY_MASK_WORDS;++i)
-        if(task->affinity_mask[i]!=0u) unrestricted=0;
-    if(unrestricted) return 1;
-    return (task->affinity_mask[logical_id/64u]&(UINT64_C(1)<<(logical_id%64u)))!=0u;
-}
-static uint32_t clamp_cost(uint64_t value) {
-    return value>10000u?10000u:(uint32_t)value;
-}
-static uint64_t saturating_add(uint64_t a,uint64_t b) {
-    return a>UINT64_MAX-b?UINT64_MAX:a+b;
-}
-static uint32_t ratio_cost(uint64_t used,uint64_t requested,uint64_t capacity) {
-    uint64_t remainder=saturating_add(used,requested);
-    uint32_t scaled=0u;
-    if(capacity==0u) return 5000u;
-    if(remainder>=capacity) return 10000u;
-    for(unsigned bit=0u;bit<14u;++bit) {
-        scaled <<= 1u;
-        if(remainder>=capacity-remainder) {
-            remainder-=capacity-remainder;
-            scaled|=1u;
-        } else {
-            remainder+=remainder;
-        }
-    }
-    return (scaled*10000u)/16384u;
-}
-static size_t find_numa(const pl_processor_topology_snapshot *topology,uint32_t id) {
-    for(size_t i=0u;i<topology->numa_node_count;++i)
-        if(topology->numa_nodes[i].node_id==id) return i;
-    return topology->numa_node_count;
-}
-static size_t find_cpu(const pl_processor_topology_snapshot *topology,uint32_t logical_id) {
-    for(size_t i=0u;i<topology->logical_cpu_count;++i)
-        if(topology->logical_cpus[i].logical_id==logical_id) return i;
-    return topology->logical_cpu_count;
-}
-static int cache_contains(const pl_topology_cache *cache,uint32_t logical_id) {
-    return (cache->sharing_mask[logical_id/64u]&(UINT64_C(1)<<(logical_id%64u)))!=0u;
-}
-static void score_cpu(const pl_processor_topology_snapshot *topology,
-                      const pl_placement_task *task,
-                      const pl_placement_pressure *pressure,
-                      size_t cpu_index,pl_placement_assignment *score) {
-    const pl_topology_logical_cpu *cpu=&topology->logical_cpus[cpu_index];
-    uint32_t id=cpu->logical_id;
-    uint64_t weighted;
-    uint32_t sibling_count=0u,sibling_load=0u;
-    uint64_t cache_capacity=0u,cache_used=0u;
-    uint32_t best_cache_level=0u;
-    score->logical_cpu_id=id;
-    score->cpu_load_cost=clamp_cost((uint64_t)pressure->cpu_load_basis_points[id]+task->requested_load_basis_points);
-    score->capacity_cost=score->cpu_load_cost;
-    if(score->cpu_load_cost>=10000u) score->reason_mask|=PL_PLACEMENT_REASON_CAPACITY_PRESSURE;
+typedef struct {
+    uint32_t task_id;
+    uint32_t logical_id;
+    uint32_t core_id;
+    uint32_t package_id;
+    uint32_t die_id;
+    uint32_t numa_node_id;
+    uint64_t bandwidth;
+    uint64_t working_set;
+    uint32_t load_basis_points;
+} assigned_task;
 
-    if(task->preferred_numa_node_id!=PL_TOPOLOGY_UNKNOWN) {
-        if(cpu->numa_node_id==PL_TOPOLOGY_UNKNOWN) {
-            score->reason_mask|=PL_PLACEMENT_REASON_NUMA_UNKNOWN;
-            score->numa_locality_cost=5000u;
-        } else if(cpu->numa_node_id!=task->preferred_numa_node_id) {
-            score->reason_mask|=PL_PLACEMENT_REASON_REMOTE_NUMA;
-            score->numa_locality_cost=8000u;
-        }
-    }
+static uint64_t add_saturating(uint64_t left, uint64_t right) {
+    return left > UINT64_MAX - right ? UINT64_MAX : left + right;
+}
 
-    for(uint32_t i=0u;i<topology->cache_count;++i) {
-        const pl_topology_cache *cache=&topology->caches[i];
-        if(cache_contains(cache,id) &&
-           (cache->kind==PL_TOPOLOGY_CACHE_UNIFIED || cache->kind==PL_TOPOLOGY_CACHE_DATA) &&
-           cache->level>best_cache_level) {
-            best_cache_level=cache->level;
-            cache_capacity=cache->size_bytes;
-            cache_used=pressure->cache_working_set_bytes[i];
-        }
-    }
-    if(best_cache_level!=0u && cache_capacity!=0u) {
-        score->cache_pressure_cost=ratio_cost(cache_used,task->working_set_bytes,cache_capacity);
-        if(score->cache_pressure_cost!=0u) score->reason_mask|=PL_PLACEMENT_REASON_SHARED_CACHE;
-    } else {
-        score->cache_pressure_cost=task->working_set_bytes==0u?0u:2500u;
-        if(task->working_set_bytes!=0u) score->reason_mask|=PL_PLACEMENT_REASON_CACHE_UNKNOWN;
-    }
+static int mask_contains(const uint64_t mask[PL_TOPOLOGY_MASK_WORDS],
+                         uint32_t logical_id) {
+    if (logical_id >= PL_PLACEMENT_MAX_WORKERS) return 0;
+    return (mask[logical_id / 64u] &
+            (UINT64_C(1) << (logical_id % 64u))) != 0u;
+}
 
-    if(cpu->package_id!=PL_TOPOLOGY_UNKNOWN && cpu->core_id!=PL_TOPOLOGY_UNKNOWN) {
-        for(size_t i=0u;i<topology->logical_cpu_count;++i) {
-            const pl_topology_logical_cpu *other=&topology->logical_cpus[i];
-            if(other->logical_id!=id && other->online!=0u &&
-               other->package_id==cpu->package_id && other->die_id==cpu->die_id &&
-               other->core_id==cpu->core_id) {
-                ++sibling_count;
-                sibling_load+=pressure->cpu_load_basis_points[other->logical_id];
+static const pl_placement_numa_capacity *find_numa(
+    const pl_placement_input *input, uint32_t node_id
+) {
+    size_t i;
+    for (i = 0u; i < input->numa_capacity_count; ++i)
+        if (input->numa_capacity[i].node_id == node_id)
+            return &input->numa_capacity[i];
+    return NULL;
+}
+
+static uint64_t assigned_bandwidth_on_node(const assigned_task *assigned,
+                                           size_t count, uint32_t node_id) {
+    size_t i;
+    uint64_t total = 0u;
+    for (i = 0u; i < count; ++i)
+        if (assigned[i].numa_node_id == node_id)
+            total = add_saturating(total, assigned[i].bandwidth);
+    return total;
+}
+
+static uint64_t assigned_working_set_on_cache(
+    const pl_processor_placement_input *input,
+    const assigned_task *assigned, size_t assigned_count,
+    const pl_topology_cache *cache
+) {
+    size_t i, j;
+    uint64_t total = 0u;
+    for (i = 0u; i < assigned_count; ++i) {
+        int shares = 0;
+        for (j = 0u; j < input->worker_count; ++j) {
+            if (input->workers[j].logical_id == assigned[i].logical_id) {
+                shares = mask_contains(cache->sharing_mask, input->workers[j].logical_id);
+                break;
             }
         }
+        if (shares) total = add_saturating(total, assigned[i].working_set);
     }
-    if(sibling_count!=0u) {
-        score->smt_contention_cost=clamp_cost(
-            (uint64_t)sibling_load/sibling_count+(uint64_t)sibling_count*1500u);
-        score->reason_mask|=PL_PLACEMENT_REASON_SHARED_CORE;
-    }
+    return total;
+}
 
-    if(cpu->numa_node_id==PL_TOPOLOGY_UNKNOWN) {
-        score->bandwidth_pressure_cost=task->memory_bandwidth_bytes_per_second==0u?0u:3000u;
-        if(task->memory_bandwidth_bytes_per_second!=0u)
-            score->reason_mask|=PL_PLACEMENT_REASON_BANDWIDTH_UNKNOWN;
-    } else {
-        size_t node=find_numa(topology,cpu->numa_node_id);
-        if(node>=topology->numa_node_count ||
-           pressure->numa_bandwidth_capacity_bytes_per_second[node]==0u) {
-            score->bandwidth_pressure_cost=task->memory_bandwidth_bytes_per_second==0u?0u:3000u;
-            if(task->memory_bandwidth_bytes_per_second!=0u)
-                score->reason_mask|=PL_PLACEMENT_REASON_BANDWIDTH_UNKNOWN;
+static uint64_t ratio_basis_points(uint64_t value, uint64_t capacity) {
+    uint64_t quotient = 0u;
+    uint64_t remainder = 0u;
+    int bit;
+    if (capacity == 0u) return value == 0u ? 0u : 10000u;
+    if (value >= capacity) return 10000u;
+    for (bit = 13; bit >= 0; --bit) {
+        uint64_t carry = 0u;
+        if (remainder >= capacity - remainder) {
+            remainder -= capacity - remainder;
+            carry = 1u;
         } else {
-            score->bandwidth_pressure_cost=ratio_cost(
-                pressure->numa_bandwidth_used_bytes_per_second[node],
-                task->memory_bandwidth_bytes_per_second,
-                pressure->numa_bandwidth_capacity_bytes_per_second[node]);
-            if(score->bandwidth_pressure_cost>=7000u)
-                score->reason_mask|=PL_PLACEMENT_REASON_BANDWIDTH_PRESSURE;
+            remainder += remainder;
         }
+        if (((UINT32_C(10000) >> (unsigned)bit) & 1u) != 0u) {
+            if (remainder >= capacity - value) {
+                remainder -= capacity - value;
+                ++carry;
+            } else {
+                remainder += value;
+            }
+        }
+        quotient = quotient * 2u + carry;
     }
-    weighted=(uint64_t)score->cpu_load_cost*2u+
-             (uint64_t)score->numa_locality_cost*3u+
-             (uint64_t)score->cache_pressure_cost*2u+
-             (uint64_t)score->smt_contention_cost*2u+
-             (uint64_t)score->bandwidth_pressure_cost*3u+
-             (uint64_t)score->capacity_cost*2u;
-    score->total_cost=(uint32_t)(weighted/14u);
+    return quotient;
 }
-static int task_before(const pl_placement_task *a,const pl_placement_task *b) {
-    return a->priority>b->priority || (a->priority==b->priority && a->task_id<b->task_id);
+
+static int better(const pl_placement_result *candidate,
+                  const pl_placement_result *best,
+                  uint32_t candidate_logical, uint32_t best_logical) {
+    if (!best->assigned) return 1;
+    if (candidate->total_cost != best->total_cost)
+        return candidate->total_cost < best->total_cost;
+    return candidate_logical < best_logical;
 }
-static void update_pressure(const pl_processor_topology_snapshot *topology,
-                            const pl_placement_task *task,size_t cpu_index,
-                            pl_placement_pressure *pressure) {
-    const pl_topology_logical_cpu *selected=&topology->logical_cpus[cpu_index];
-    uint32_t id=selected->logical_id;
-    pressure->cpu_load_basis_points[id]=clamp_cost(
-        (uint64_t)pressure->cpu_load_basis_points[id]+task->requested_load_basis_points);
-    for(uint32_t i=0u;i<topology->cache_count;++i)
-        if(cache_contains(&topology->caches[i],id))
-            pressure->cache_working_set_bytes[i]=saturating_add(
-                pressure->cache_working_set_bytes[i],task->working_set_bytes);
-    if(selected->numa_node_id!=PL_TOPOLOGY_UNKNOWN) {
-        size_t node=find_numa(topology,selected->numa_node_id);
-        if(node<topology->numa_node_count)
-            pressure->numa_bandwidth_used_bytes_per_second[node]=saturating_add(
-                pressure->numa_bandwidth_used_bytes_per_second[node],
-                task->memory_bandwidth_bytes_per_second);
-    }
-}
-pl_placement_status pl_processor_placement_plan(
+
+pl_placement_status pl_processor_placement_workers_from_topology(
     const pl_processor_topology_snapshot *topology,
-    const pl_placement_task *tasks,size_t task_count,
-    pl_placement_pressure *pressure,pl_placement_result *out) {
-    size_t order[PL_PLACEMENT_MAX_TASKS];
-    if(topology==NULL || pressure==NULL || out==NULL ||
-       (task_count!=0u && tasks==NULL)) return PL_PLACEMENT_INVALID_ARGUMENT;
-    if(task_count>PL_PLACEMENT_MAX_TASKS) return PL_PLACEMENT_LIMIT_EXCEEDED;
-    if(pressure->generation!=topology->generation) return PL_PLACEMENT_STALE_GENERATION;
-    if(pl_processor_topology_validate(topology)!=PL_TOPOLOGY_OK) return PL_PLACEMENT_INVALID_TOPOLOGY;
-    memset(out,0,sizeof(*out));
-    out->report.generation=topology->generation;
-    out->report.topology_complete =
-        topology->completeness == PL_TOPOLOGY_COMPLETE ? 1u : 0u;
-    for (size_t i=0u;i<topology->logical_cpu_count;++i)
-        if (pressure->cpu_load_basis_points[topology->logical_cpus[i].logical_id] != 0u)
-            out->report.pressure_input_present=1u;
-    for (size_t i=0u;i<topology->cache_count;++i)
-        if (pressure->cache_working_set_bytes[i] != 0u)
-            out->report.pressure_input_present=1u;
-    for (size_t i=0u;i<topology->numa_node_count;++i)
-        if (pressure->numa_bandwidth_used_bytes_per_second[i] != 0u ||
-            pressure->numa_bandwidth_capacity_bytes_per_second[i] != 0u)
-            out->report.pressure_input_present=1u;
-    for(size_t i=0u;i<task_count;++i) {
-        if(tasks[i].task_id==0u || tasks[i].requested_load_basis_points>10000u ||
-           tasks[i].require_local_numa>1u || tasks[i].dependencies_pending>1u ||
-           (tasks[i].require_local_numa!=0u &&
-            tasks[i].preferred_numa_node_id==PL_TOPOLOGY_UNKNOWN))
+    pl_placement_worker *workers,
+    size_t worker_capacity,
+    size_t *worker_count
+) {
+    size_t i;
+    if (worker_count == NULL) return PL_PLACEMENT_INVALID_ARGUMENT;
+    *worker_count = 0u;
+    if (topology == NULL || workers == NULL ||
+        topology->generation == 0u || topology->logical_processor_count == 0u)
+        return PL_PLACEMENT_INVALID_ARGUMENT;
+    if (topology->logical_processor_count > 64u ||
+        topology->logical_processor_count > worker_capacity ||
+        topology->logical_processor_count > PL_PLACEMENT_MAX_WORKERS)
+        return PL_PLACEMENT_OUTPUT_TOO_SMALL;
+    for (i = 0u; i < topology->logical_processor_count; ++i) {
+        const pl_topology_logical_processor *cpu = &topology->logical_processors[i];
+        pl_placement_worker *worker = &workers[i];
+        if (cpu->logical_id != i || 
+            cpu->online > 1u)
             return PL_PLACEMENT_INVALID_ARGUMENT;
-        order[i]=i;
-        for(size_t j=i+1u;j<task_count;++j)
-            if(tasks[i].task_id==tasks[j].task_id) return PL_PLACEMENT_INVALID_ARGUMENT;
+        memset(worker, 0, sizeof(*worker));
+        worker->logical_id = cpu->logical_id;
+        worker->core_id = cpu->core_id;
+        worker->numa_node_id = cpu->numa_node_id;
+        worker->current_load_basis_points = 0u;
+        worker->interrupt_load_basis_points = 0u;
+        worker->capacity_basis_points = cpu->online
+            ? PL_PLACEMENT_MAX_LOAD_BASIS_POINTS : 0u;
+        worker->isa_usable_mask = topology->isa_os_usable;
+        worker->online = cpu->online;
+        worker->package_id = cpu->package_id;
+        worker->die_id = cpu->die_id;
     }
-    for(size_t i=1u;i<task_count;++i) {
-        size_t j=i;
-        while(j>0u && task_before(&tasks[order[j]],&tasks[order[j-1u]])) {
-            size_t tmp=order[j]; order[j]=order[j-1u]; order[j-1u]=tmp; --j;
+    *worker_count = topology->logical_processor_count;
+    return PL_PLACEMENT_OK;
+}
+
+
+pl_placement_status pl_processor_placement_plan(
+    const pl_placement_input *input,
+    pl_placement_result *results,
+    size_t result_capacity,
+    size_t *result_count
+) {
+    assigned_task assigned[PL_PLACEMENT_MAX_TASKS];
+    uint8_t task_done[PL_PLACEMENT_MAX_TASKS];
+    size_t assigned_count = 0u, output_count = 0u, step;
+    if (result_count == NULL) return PL_PLACEMENT_INVALID_ARGUMENT;
+    *result_count = 0u;
+    if (input == NULL || results == NULL ||
+        (input->worker_count != 0u && input->workers == NULL) ||
+        (input->cache_count != 0u && input->caches == NULL) ||
+        (input->numa_capacity_count != 0u && input->numa_capacity == NULL) ||
+        (input->task_count != 0u && input->tasks == NULL))
+        return PL_PLACEMENT_INVALID_ARGUMENT;
+    if (input->worker_count == 0u || input->task_count == 0u ||
+        input->worker_count > PL_PLACEMENT_MAX_WORKERS ||
+        input->task_count > PL_PLACEMENT_MAX_TASKS ||
+        input->cache_count > PL_TOPOLOGY_MAX_CACHES ||
+        input->numa_capacity_count > PL_TOPOLOGY_MAX_NUMA_NODES)
+        return PL_PLACEMENT_LIMIT_EXCEEDED;
+    if (result_capacity < input->task_count) return PL_PLACEMENT_OUTPUT_TOO_SMALL;
+    {
+    size_t validation_index;
+    for (validation_index = 0u; validation_index < input->worker_count; ++validation_index) {
+        const pl_placement_worker *worker = &input->workers[validation_index];
+        size_t other;
+        if (worker->logical_id >= PL_PLACEMENT_MAX_WORKERS ||
+            worker->online > 1u || worker->capacity_basis_points > PL_PLACEMENT_MAX_LOAD_BASIS_POINTS ||
+            worker->current_load_basis_points > PL_PLACEMENT_MAX_LOAD_BASIS_POINTS ||
+            worker->interrupt_load_basis_points > PL_PLACEMENT_MAX_LOAD_BASIS_POINTS ||
+            worker->current_load_basis_points >
+                PL_PLACEMENT_MAX_LOAD_BASIS_POINTS - worker->interrupt_load_basis_points)
+            return PL_PLACEMENT_INVALID_LOAD;
+        for (other = 0u; other < validation_index; ++other)
+            if (input->workers[other].logical_id == worker->logical_id)
+                return PL_PLACEMENT_INVALID_ARGUMENT;
+    }
+    for (validation_index = 0u; validation_index < input->task_count; ++validation_index) {
+        size_t other;
+        const pl_placement_task *task = &input->tasks[validation_index];
+        if (task->locality_required > 1u || task->dependencies_ready > 1u ||
+            task->requested_load_basis_points > PL_PLACEMENT_MAX_LOAD_BASIS_POINTS)
+            return PL_PLACEMENT_INVALID_LOAD;
+        for (other = 0u; other < validation_index; ++other)
+            if (input->tasks[other].task_id == task->task_id)
+                return PL_PLACEMENT_INVALID_ARGUMENT;
+    }
+    }
+    memset(assigned, 0, sizeof(assigned));
+    memset(task_done, 0, sizeof(task_done));
+
+    /* Choose each next task by priority descending, then stable task ID. */
+    for (step = 0u; step < input->task_count; ++step) {
+        size_t task_index = input->task_count;
+        size_t i, worker_index;
+        const pl_placement_task *task;
+        pl_placement_result best;
+        uint32_t best_logical = UINT32_MAX;
+        memset(&best, 0, sizeof(best));
+        for (i = 0u; i < input->task_count; ++i) {
+            if (task_done[i]) continue;
+            if (task_index == input->task_count ||
+                input->tasks[i].priority > input->tasks[task_index].priority ||
+                (input->tasks[i].priority == input->tasks[task_index].priority &&
+                 input->tasks[i].task_id < input->tasks[task_index].task_id))
+                task_index = i;
         }
-    }
-    for(size_t pos=0u;pos<task_count;++pos) {
-        const pl_placement_task *task=&tasks[order[pos]];
-        pl_placement_assignment best;
-        size_t best_index=topology->logical_cpu_count;
-        int found=0,capacity_candidate=0,locality_unknown=0,compatible_seen=0;
-        memset(&best,0,sizeof(best));
-        best.task_id=task->task_id;
-        best.state=PL_PLACEMENT_NO_COMPATIBLE_CPU;
-        best.logical_cpu_id=PL_TOPOLOGY_UNKNOWN;
-        if(task->dependencies_pending!=0u) {
-            best.state=PL_PLACEMENT_WAITING_DEPENDENCY;
-            out->assignments[out->assignment_count++]=best;
+        if (task_index == input->task_count) return PL_PLACEMENT_INVALID_ARGUMENT;
+        task_done[task_index] = 1u;
+        task = &input->tasks[task_index];
+        results[output_count].task_id = task->task_id;
+        results[output_count].logical_id = UINT32_MAX;
+        results[output_count].assigned = 0u;
+        results[output_count].reasons = 0u;
+        if (task->requested_load_basis_points > 10000u) return PL_PLACEMENT_INVALID_LOAD;
+        if (!task->dependencies_ready) {
+            results[output_count].reasons |= PL_PLACEMENT_REASON_DEPENDENCY_WAIT;
+            ++output_count;
             continue;
         }
-        for(size_t i=0u;i<topology->logical_cpu_count;++i) {
-            const pl_topology_logical_cpu *record=&topology->logical_cpus[i];
-            pl_placement_assignment candidate;
-            uint32_t logical_id=record->logical_id;
-            if(record->online==0u || !cpu_allowed(task,logical_id) ||
-               !cpu_has_features(topology,task->required_isa_mask)) continue;
-            compatible_seen=1;
-            if(task->require_local_numa!=0u) {
-                if(record->numa_node_id==PL_TOPOLOGY_UNKNOWN) {
-                    locality_unknown=1;
+
+        for (worker_index = 0u; worker_index < input->worker_count; ++worker_index) {
+            const pl_placement_worker *worker = &input->workers[worker_index];
+            pl_placement_result candidate;
+            uint64_t load, projected_load, bandwidth_after;
+            uint32_t reasons = 0u;
+            size_t previous;
+            if (!worker->online) {
+                results[output_count].reasons |= PL_PLACEMENT_REASON_OFFLINE_FILTERED;
+                continue;
+            }
+            if ((worker->isa_usable_mask & task->required_isa_mask) != task->required_isa_mask) {
+                results[output_count].reasons |= PL_PLACEMENT_REASON_ISA_FILTERED;
+                continue;
+            }
+            if (task->allowed_logical_mask[0] != 0u ||
+                task->allowed_logical_mask[1] != 0u ||
+                task->allowed_logical_mask[2] != 0u ||
+                task->allowed_logical_mask[3] != 0u) {
+                if (!mask_contains(task->allowed_logical_mask, worker->logical_id)) {
+                    results[output_count].reasons |= PL_PLACEMENT_REASON_AFFINITY_FILTERED;
                     continue;
                 }
-                if(record->numa_node_id!=task->preferred_numa_node_id) continue;
             }
-            memset(&candidate,0,sizeof(candidate));
-            score_cpu(topology,task,pressure,i,&candidate);
-            if(candidate.capacity_cost>=10000u) { capacity_candidate=1; continue; }
-            if(!found || candidate.total_cost<best.total_cost ||
-               (candidate.total_cost==best.total_cost &&
-                candidate.logical_cpu_id<best.logical_cpu_id)) {
-                best=candidate;
-                best.state=PL_PLACEMENT_ASSIGNED;
-                best_index=i;
-                found=1;
+            memset(&candidate, 0, sizeof(candidate));
+            candidate.task_id = task->task_id;
+            candidate.logical_id = worker->logical_id;
+            candidate.assigned = 1u;
+            load = (uint64_t)worker->current_load_basis_points +
+                   worker->interrupt_load_basis_points;
+            for (previous = 0u; previous < assigned_count; ++previous) {
+                if (assigned[previous].logical_id == worker->logical_id)
+                    load = add_saturating(load, assigned[previous].load_basis_points);
+            }
+            projected_load = add_saturating(load, task->requested_load_basis_points);
+            if (worker->capacity_basis_points == 0u ||
+                projected_load > worker->capacity_basis_points) {
+                reasons |= PL_PLACEMENT_REASON_CAPACITY_PRESSURE;
+                results[output_count].reasons |= reasons;
+                continue;
+            }
+            candidate.load_cost = projected_load;
+            if (task->preferred_numa_node_id != PL_TOPOLOGY_UNKNOWN_ID) {
+                if (worker->numa_node_id == PL_TOPOLOGY_UNKNOWN_ID) {
+                    reasons |= PL_PLACEMENT_REASON_NUMA_UNKNOWN;
+                    if (task->locality_required) { results[output_count].reasons |= reasons; continue; }
+                    candidate.numa_cost = 2500u;
+                } else if (worker->numa_node_id != task->preferred_numa_node_id) {
+                    reasons |= PL_PLACEMENT_REASON_NUMA_REMOTE;
+                    if (task->locality_required) { results[output_count].reasons |= reasons; continue; }
+                    candidate.numa_cost = 3000u;
+                }
+            }
+            if (worker->core_id == PL_TOPOLOGY_UNKNOWN_ID ||
+                worker->package_id == PL_TOPOLOGY_UNKNOWN_ID ||
+                worker->die_id == PL_TOPOLOGY_UNKNOWN_ID) {
+                reasons |= PL_PLACEMENT_REASON_CORE_UNKNOWN;
+                candidate.smt_cost = add_saturating(candidate.smt_cost, 500u);
+            } else {
+                for (previous = 0u; previous < assigned_count; ++previous) {
+                    if (assigned[previous].core_id == worker->core_id &&
+                        assigned[previous].package_id == worker->package_id &&
+                        assigned[previous].die_id == worker->die_id) {
+                        reasons |= PL_PLACEMENT_REASON_SHARED_CORE;
+                        candidate.smt_cost = add_saturating(candidate.smt_cost, 1800u);
+                    }
+                }
+            }
+            {
+                int cache_evidence_seen = 0;
+                for (previous = 0u; previous < input->cache_count; ++previous) {
+                    const pl_topology_cache *cache = &input->caches[previous];
+                    uint64_t working, pressure;
+                    if (!mask_contains(cache->sharing_mask, worker->logical_id)) continue;
+                    cache_evidence_seen = 1;
+                    working = add_saturating(task->working_set_bytes,
+                        assigned_working_set_on_cache(input, assigned, assigned_count, cache));
+                    pressure = ratio_basis_points(working, cache->size_bytes);
+                    candidate.cache_cost = add_saturating(candidate.cache_cost, pressure / 4u);
+                    if (assigned_count != 0u) reasons |= PL_PLACEMENT_REASON_SHARED_CACHE;
+                }
+                if (!cache_evidence_seen && task->working_set_bytes != 0u) {
+                    reasons |= PL_PLACEMENT_REASON_CACHE_UNKNOWN;
+                    candidate.cache_cost = add_saturating(candidate.cache_cost, 700u);
+                }
+            }
+            if (task->bandwidth_demand_bytes_per_sec != 0u) {
+                const pl_placement_numa_capacity *capacity =
+                    find_numa(input, worker->numa_node_id);
+                if (capacity == NULL || capacity->bandwidth_capacity_bytes_per_sec == 0u) {
+                    reasons |= PL_PLACEMENT_REASON_BANDWIDTH_PRESSURE;
+                    candidate.bandwidth_cost = 1500u;
+                } else {
+                    bandwidth_after = add_saturating(
+                        assigned_bandwidth_on_node(assigned, assigned_count, worker->numa_node_id),
+                        task->bandwidth_demand_bytes_per_sec);
+                    candidate.bandwidth_cost = ratio_basis_points(
+                        bandwidth_after, capacity->bandwidth_capacity_bytes_per_sec);
+                    if (bandwidth_after > capacity->bandwidth_capacity_bytes_per_sec)
+                        reasons |= PL_PLACEMENT_REASON_BANDWIDTH_PRESSURE;
+                }
+            }
+            candidate.total_cost = add_saturating(candidate.load_cost, candidate.numa_cost);
+            candidate.total_cost = add_saturating(candidate.total_cost, candidate.cache_cost);
+            candidate.total_cost = add_saturating(candidate.total_cost, candidate.smt_cost);
+            candidate.total_cost = add_saturating(candidate.total_cost, candidate.bandwidth_cost);
+            candidate.reasons = reasons;
+            if (better(&candidate, &best, worker->logical_id, best_logical)) {
+                best = candidate;
+                best_logical = worker->logical_id;
             }
         }
-        if(found) {
-            update_pressure(topology,task,best_index,pressure);
-            ++out->report.assigned;
-            out->report.total_estimated_cost+=best.total_cost;
-        } else if(locality_unknown) {
-            best.state=PL_PLACEMENT_REQUIRED_LOCALITY_UNKNOWN;
-            best.reason_mask|=PL_PLACEMENT_REASON_NUMA_UNKNOWN;
-            ++out->report.locality_unknown;
-        } else if(capacity_candidate) {
-            best.state=PL_PLACEMENT_CAPACITY_EXHAUSTED;
-            ++out->report.capacity_exhausted;
-        } else {
-            best.state=PL_PLACEMENT_NO_COMPATIBLE_CPU;
-            if(compatible_seen) best.reason_mask|=PL_PLACEMENT_REASON_REMOTE_NUMA;
-            ++out->report.no_compatible_cpu;
+        if (best.assigned) {
+            results[output_count] = best;
+            assigned[assigned_count].task_id = task->task_id;
+            assigned[assigned_count].logical_id = best.logical_id;
+            assigned[assigned_count].core_id = PL_TOPOLOGY_UNKNOWN_ID;
+            assigned[assigned_count].package_id = PL_TOPOLOGY_UNKNOWN_ID;
+            assigned[assigned_count].die_id = PL_TOPOLOGY_UNKNOWN_ID;
+            assigned[assigned_count].numa_node_id = PL_TOPOLOGY_UNKNOWN_ID;
+            assigned[assigned_count].bandwidth = task->bandwidth_demand_bytes_per_sec;
+            assigned[assigned_count].working_set = task->working_set_bytes;
+            assigned[assigned_count].load_basis_points = task->requested_load_basis_points;
+            for (worker_index = 0u; worker_index < input->worker_count; ++worker_index)
+                if (input->workers[worker_index].logical_id == best.logical_id) {
+                    assigned[assigned_count].core_id = input->workers[worker_index].core_id;
+                    assigned[assigned_count].package_id = input->workers[worker_index].package_id;
+                    assigned[assigned_count].die_id = input->workers[worker_index].die_id;
+                    assigned[assigned_count].numa_node_id = input->workers[worker_index].numa_node_id;
+                    break;
+                }
+            ++assigned_count;
         }
-        out->assignments[out->assignment_count++]=best;
+        ++output_count;
     }
-    out->report.execution_performed=0u;
-    out->report.affinity_changed=0u;
-    out->report.scheduling_changed=0u;
+    *result_count = output_count;
     return PL_PLACEMENT_OK;
 }
 
-pl_placement_status pl_processor_placement_write_json(const pl_placement_result *result,FILE *output) {
-    if(result==NULL || output==NULL || result->assignment_count>PL_PLACEMENT_MAX_TASKS)
+pl_placement_status pl_processor_placement_write_json(
+    const pl_placement_result *results, size_t result_count, FILE *output
+) {
+    size_t i;
+    if (output == NULL || (result_count != 0u && results == NULL) ||
+        result_count > PL_PLACEMENT_MAX_TASKS)
         return PL_PLACEMENT_INVALID_ARGUMENT;
-    if(fprintf(output,"{\"schema\":\"pytyliki.processor-placement-report.v2\","
-        "\"generation\":%" PRIu32 ",\"summary\":{\"assigned\":%" PRIu32
-        ",\"no_compatible_cpu\":%" PRIu32 ",\"capacity_exhausted\":%" PRIu32
-        ",\"locality_unknown\":%" PRIu32 ",\"total_estimated_cost\":%" PRIu64
-        ",\"topology_complete\":%s,\"pressure_input_present\":%s"
-        "},\"assignments\":[",result->report.generation,result->report.assigned,
-        result->report.no_compatible_cpu,result->report.capacity_exhausted,
-        result->report.locality_unknown,result->report.total_estimated_cost,
-        result->report.topology_complete ? "true" : "false",
-        result->report.pressure_input_present ? "true" : "false")<0)
-        return PL_PLACEMENT_INVALID_ARGUMENT;
-    for(size_t i=0u;i<result->assignment_count;++i) {
-        const pl_placement_assignment *a=&result->assignments[i];
-        if((i!=0u && fputc(',',output)==EOF) ||
-           fprintf(output,"{\"task_id\":%" PRIu32 ",\"logical_cpu_id\":",a->task_id)<0)
-            return PL_PLACEMENT_INVALID_ARGUMENT;
-        if(a->logical_cpu_id==PL_TOPOLOGY_UNKNOWN) {
-            if(fputs("null",output)<0) return PL_PLACEMENT_INVALID_ARGUMENT;
-        } else if(fprintf(output,"%" PRIu32,a->logical_cpu_id)<0)
-            return PL_PLACEMENT_INVALID_ARGUMENT;
-        if(fprintf(output,",\"state\":\"%s\",\"total_cost\":%" PRIu32
-            ",\"cost\":{\"cpu_load\":%" PRIu32 ",\"numa_locality\":%" PRIu32
-            ",\"cache_pressure\":%" PRIu32 ",\"smt_contention\":%" PRIu32
-            ",\"bandwidth_pressure\":%" PRIu32 ",\"capacity\":%" PRIu32
-            "},\"reason_mask\":%" PRIu32 "}",pl_placement_state_name(a->state),
-            a->total_cost,a->cpu_load_cost,a->numa_locality_cost,a->cache_pressure_cost,
-            a->smt_contention_cost,a->bandwidth_pressure_cost,a->capacity_cost,a->reason_mask)<0)
-            return PL_PLACEMENT_INVALID_ARGUMENT;
+    fputs("{\"schema\":\"pytyliki.processor-placement-report.v2\","
+          "\"execution_performed\":false,\"affinity_changed\":false,\"assignments\":[", output);
+    for (i = 0u; i < result_count; ++i) {
+        const pl_placement_result *r = &results[i];
+        if (i != 0u) fputc(',', output);
+        fprintf(output,
+            "{\"task_id\":%u,\"logical_id\":", r->task_id);
+        if (r->assigned) fprintf(output, "%u", r->logical_id);
+        else fputs("null", output);
+        fprintf(output,
+            ",\"assigned\":%s,\"cost\":%" PRIu64
+            ",\"components\":{\"load\":%" PRIu64 ",\"numa\":%" PRIu64
+            ",\"cache\":%" PRIu64 ",\"smt\":%" PRIu64
+            ",\"bandwidth\":%" PRIu64 "},\"reasons\":%u}",
+            r->assigned ? "true" : "false", r->total_cost, r->load_cost,
+            r->numa_cost, r->cache_cost, r->smt_cost, r->bandwidth_cost, r->reasons);
     }
-    if(fputs("],\"execution_performed\":false,\"affinity_changed\":false,"
-             "\"scheduling_changed\":false}\n",output)<0 || ferror(output))
-        return PL_PLACEMENT_INVALID_ARGUMENT;
-    return PL_PLACEMENT_OK;
+    fputs("]}\n", output);
+    return ferror(output) ? PL_PLACEMENT_INVALID_ARGUMENT : PL_PLACEMENT_OK;
 }
 
-const char *pl_placement_state_name(pl_placement_state s) {
-    switch(s) {
-    case PL_PLACEMENT_ASSIGNED:return "assigned";
-    case PL_PLACEMENT_WAITING_DEPENDENCY:return "waiting-dependency";
-    case PL_PLACEMENT_NO_COMPATIBLE_CPU:return "no-compatible-cpu";
-    case PL_PLACEMENT_CAPACITY_EXHAUSTED:return "capacity-exhausted";
-    case PL_PLACEMENT_REQUIRED_LOCALITY_UNKNOWN:return "required-locality-unknown";
-    }
-    return "unknown";
-}
-const char *pl_placement_status_name(pl_placement_status s) {
-    switch(s) {
-    case PL_PLACEMENT_OK:return "ok";
-    case PL_PLACEMENT_INVALID_ARGUMENT:return "invalid-argument";
-    case PL_PLACEMENT_LIMIT_EXCEEDED:return "limit-exceeded";
-    case PL_PLACEMENT_STALE_GENERATION:return "stale-generation";
-    case PL_PLACEMENT_INVALID_TOPOLOGY:return "invalid-topology";
+const char *pl_placement_status_name(pl_placement_status status) {
+    switch (status) {
+    case PL_PLACEMENT_OK: return "ok";
+    case PL_PLACEMENT_INVALID_ARGUMENT: return "invalid-argument";
+    case PL_PLACEMENT_LIMIT_EXCEEDED: return "limit-exceeded";
+    case PL_PLACEMENT_OUTPUT_TOO_SMALL: return "output-too-small";
+    case PL_PLACEMENT_INVALID_LOAD: return "invalid-load";
     }
     return "unknown";
 }

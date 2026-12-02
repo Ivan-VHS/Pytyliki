@@ -1,17 +1,26 @@
 #include "processor_topology.h"
+
 #include <stdio.h>
 #include <string.h>
 
-int main(int argc,char **argv) {
-    pl_processor_topology_snapshot snapshot;
-    if(argc!=2 || strcmp(argv[1],"--json")!=0) {
-        fprintf(stderr,"usage: pytyliki-topology --json\n");
+int main(int argc, char **argv) {
+    pl_processor_topology_snapshot topology;
+    pl_processor_snapshot cpu;
+    pl_topology_status status;
+    if (argc != 2 || strcmp(argv[1], "--json") != 0) {
+        fputs("Usage: pytyliki-topology --json\n", stderr);
         return 2;
     }
-    pl_topology_status status=pl_processor_topology_scan(&snapshot);
-    if(status!=PL_TOPOLOGY_OK) {
-        fprintf(stderr,"topology scan failed: %s\n",pl_topology_status_name(status));
+    status = pl_processor_topology_collect(&topology, &cpu);
+    if (status != PL_TOPOLOGY_OK) {
+        fprintf(stderr, "pytyliki-topology: %s\n", pl_topology_status_name(status));
         return 1;
     }
-    return pl_processor_topology_write_json(&snapshot,stdout)==PL_TOPOLOGY_OK ? 0 : 1;
+    status = pl_processor_topology_write_json(&topology, stdout);
+    if (status != PL_TOPOLOGY_OK) {
+        fprintf(stderr, "pytyliki-topology: report failed: %s\n",
+                pl_topology_status_name(status));
+        return 1;
+    }
+    return 0;
 }

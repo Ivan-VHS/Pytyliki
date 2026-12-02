@@ -8,6 +8,7 @@
     "schema",
     "version",
     "generation",
+    "devices",
     "address_spaces",
     "memory_regions",
     "register_banks",
@@ -400,7 +401,7 @@
     },
     "devices": {
       "type": "array",
-      "maxItems": 128,
+      "maxItems": 1024,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -417,6 +418,20 @@
           "generation": {
             "type": "integer",
             "minimum": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "capabilities": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
           }
         }
       }

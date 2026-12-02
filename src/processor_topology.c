@@ -1,988 +1,772 @@
 #define _POSIX_C_SOURCE 200809L
 #include "processor_topology.h"
-#include "processor.h"
 
-#include <ctype.h>
-#include <errno.h>
 #include <inttypes.h>
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <stdatomic.h>
 
 #if defined(_WIN32)
-#ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0A00
-#endif
-#ifndef WINVER
-#define WINVER 0x0A00
-#endif
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <intrin.h>
 #elif defined(__linux__)
 #include <dirent.h>
-#include <sys/utsname.h>
 #include <unistd.h>
+#include <sys/types.h>
+#include <sys/stat.h>
 #endif
 
-#if defined(_WIN32)
-static volatile LONG topology_generation = 0;
-static uint32_t next_generation(void) {
-    return (uint32_t)InterlockedIncrement(&topology_generation);
-}
-#else
-#include <stdatomic.h>
-static atomic_uint topology_generation = ATOMIC_VAR_INIT(0u);
-static uint32_t next_generation(void) {
-    return atomic_fetch_add_explicit(&topology_generation, 1u,
-                                     memory_order_relaxed) + 1u;
-}
-#endif
+static atomic_uint_least32_t topology_generation = ATOMIC_VAR_INIT(1u);
 
-static void set_unknown_cpu(pl_topology_logical_cpu *cpu) {
-    memset(cpu, 0, sizeof(*cpu));
-    cpu->group_id = PL_TOPOLOGY_UNKNOWN;
-    cpu->package_id = PL_TOPOLOGY_UNKNOWN;
-    cpu->die_id = PL_TOPOLOGY_UNKNOWN;
-    cpu->core_id = PL_TOPOLOGY_UNKNOWN;
-    cpu->numa_node_id = PL_TOPOLOGY_UNKNOWN;
-    cpu->evidence = PL_TOPOLOGY_EVIDENCE_UNKNOWN;
+static void set_unknown_topology(pl_processor_topology_snapshot *snapshot) {
+    uint32_t index;
+    memset(snapshot, 0, sizeof(*snapshot));
+    for (index = 0u; index < PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS; ++index) {
+        snapshot->logical_processors[index].logical_id = index;
+        snapshot->logical_processors[index].group_id = PL_TOPOLOGY_UNKNOWN_ID;
+        snapshot->logical_processors[index].thread_id = PL_TOPOLOGY_UNKNOWN_ID;
+        snapshot->logical_processors[index].package_id = PL_TOPOLOGY_UNKNOWN_ID;
+        snapshot->logical_processors[index].die_id = PL_TOPOLOGY_UNKNOWN_ID;
+        snapshot->logical_processors[index].core_id = PL_TOPOLOGY_UNKNOWN_ID;
+        snapshot->logical_processors[index].numa_node_id = PL_TOPOLOGY_UNKNOWN_ID;
+        snapshot->logical_processors[index].evidence = PL_TOPOLOGY_EVIDENCE_UNKNOWN;
+    }
 }
 
-static void set_string(char *target, size_t capacity, const char *source) {
-    if (capacity == 0u) return;
-    (void)snprintf(target, capacity, "%s", source != NULL ? source : "");
-}
-
-static void capture_time(char output[32]) {
+static void set_timestamp(char output[32]) {
     time_t now = time(NULL);
     struct tm value;
-    memset(&value, 0, sizeof(value));
+    if (now == (time_t)-1) {
+        (void)snprintf(output, 32u, "1970-01-01T00:00:00Z");
+        return;
+    }
 #if defined(_WIN32)
     if (gmtime_s(&value, &now) != 0) {
-        set_string(output, 32u, "unknown");
+        (void)snprintf(output, 32u, "1970-01-01T00:00:00Z");
         return;
     }
 #else
     if (gmtime_r(&now, &value) == NULL) {
-        set_string(output, 32u, "unknown");
+        (void)snprintf(output, 32u, "1970-01-01T00:00:00Z");
         return;
     }
 #endif
-    (void)strftime(output, 32u, "%Y-%m-%dT%H:%M:%SZ", &value);
+    if (strftime(output, 32u, "%Y-%m-%dT%H:%M:%SZ", &value) == 0u)
+        (void)snprintf(output, 32u, "1970-01-01T00:00:00Z");
 }
 
-static void set_isa_from_profile(pl_processor_topology_snapshot *out) {
-    pl_processor_snapshot profile;
-    int x86;
-    memset(&profile, 0, sizeof(profile));
-    if (pl_processor_scan(&profile) != 0) return;
-    set_string(out->architecture, sizeof(out->architecture), profile.architecture);
-    x86 = strcmp(out->architecture, "x86") == 0 ||
-          strcmp(out->architecture, "x86-64") == 0;
-    set_string(out->vendor, sizeof(out->vendor), profile.base.vendor);
-    set_string(out->model, sizeof(out->model), profile.base.model);
-    if (!x86) return;
-#define SET_ISA(feature, hw, usable, source) do { \
-    out->isa[(feature)].hardware_present = (int8_t)(hw); \
-    out->isa[(feature)].os_usable = (int8_t)(usable); \
-    out->isa[(feature)].evidence = (uint8_t)(source); \
-} while (0)
-    SET_ISA(PL_TOPOLOGY_ISA_SSE2, profile.sse2 ? 1 : 0,
-            profile.sse2 ? 1 : 0, 1u);
-    SET_ISA(PL_TOPOLOGY_ISA_SSE42, profile.sse42 ? 1 : 0,
-            profile.sse42 ? 1 : 0, 1u);
-    SET_ISA(PL_TOPOLOGY_ISA_AES, profile.aes ? 1 : 0,
-            profile.aes ? 1 : 0, 1u);
-    SET_ISA(PL_TOPOLOGY_ISA_AVX, profile.avx_hw ? 1 : 0,
-            profile.avx ? 1 : 0, 2u);
-    SET_ISA(PL_TOPOLOGY_ISA_AVX2, profile.avx2_hw ? 1 : 0,
-            profile.avx2 ? 1 : 0, 2u);
-    SET_ISA(PL_TOPOLOGY_ISA_AVX512F, profile.avx512f_hw ? 1 : 0,
-            profile.avx512f ? 1 : 0, 2u);
-    SET_ISA(PL_TOPOLOGY_ISA_FMA, profile.fma_hw ? 1 : 0,
-            profile.fma ? 1 : 0, 2u);
-    SET_ISA(PL_TOPOLOGY_ISA_VIRTUALIZATION,
-            profile.virtualization ? 1 : 0, -1, 1u);
-#undef SET_ISA
-}
-
-static size_t find_cpu(const pl_processor_topology_snapshot *out,
-                       uint32_t group_id, uint32_t os_id) {
-    for (size_t i = 0u; i < out->logical_cpu_count; ++i) {
-        if (out->logical_cpus[i].group_id == group_id &&
-            out->logical_cpus[i].os_id == os_id) return i;
+static void set_isa_evidence(pl_processor_topology_snapshot *out,
+                             const pl_processor_snapshot *cpu) {
+    if ((strcmp(cpu->architecture, "x86-64") == 0 ||
+         strcmp(cpu->architecture, "x86") == 0) && cpu->cpuid_available) {
+        out->isa_known = PL_TOPOLOGY_ISA_SSE2 | PL_TOPOLOGY_ISA_SSE42 |
+            PL_TOPOLOGY_ISA_AVX | PL_TOPOLOGY_ISA_AVX2 |
+            PL_TOPOLOGY_ISA_AVX512F | PL_TOPOLOGY_ISA_AES |
+            PL_TOPOLOGY_ISA_FMA | PL_TOPOLOGY_ISA_VIRTUALIZE;
+        out->isa_os_known = out->isa_known & ~PL_TOPOLOGY_ISA_VIRTUALIZE;
+        if (cpu->sse2) {
+            out->isa_hardware_present |= PL_TOPOLOGY_ISA_SSE2;
+            out->isa_os_usable |= PL_TOPOLOGY_ISA_SSE2;
+        }
+        if (cpu->sse42) {
+            out->isa_hardware_present |= PL_TOPOLOGY_ISA_SSE42;
+            out->isa_os_usable |= PL_TOPOLOGY_ISA_SSE42;
+        }
+        if (cpu->avx_hw) out->isa_hardware_present |= PL_TOPOLOGY_ISA_AVX;
+        if (cpu->avx) out->isa_os_usable |= PL_TOPOLOGY_ISA_AVX;
+        if (cpu->avx2_hw) out->isa_hardware_present |= PL_TOPOLOGY_ISA_AVX2;
+        if (cpu->avx2) out->isa_os_usable |= PL_TOPOLOGY_ISA_AVX2;
+        if (cpu->avx512f_hw) out->isa_hardware_present |= PL_TOPOLOGY_ISA_AVX512F;
+        if (cpu->avx512f) out->isa_os_usable |= PL_TOPOLOGY_ISA_AVX512F;
+        if (cpu->aes) {
+            out->isa_hardware_present |= PL_TOPOLOGY_ISA_AES;
+            out->isa_os_usable |= PL_TOPOLOGY_ISA_AES;
+        }
+        if (cpu->fma_hw) out->isa_hardware_present |= PL_TOPOLOGY_ISA_FMA;
+        if (cpu->fma) out->isa_os_usable |= PL_TOPOLOGY_ISA_FMA;
+        if (cpu->virtualization)
+            out->isa_hardware_present |= PL_TOPOLOGY_ISA_VIRTUALIZE;
     }
-    return out->logical_cpu_count;
 }
 
-static size_t add_cpu(pl_processor_topology_snapshot *out,
-                      uint32_t group_id, uint32_t os_id, int online) {
-    size_t found = find_cpu(out, group_id, os_id);
-    if (found < out->logical_cpu_count) {
-        if (online) out->logical_cpus[found].online = 1u;
-        return found;
-    }
-    if (out->logical_cpu_count >= PL_TOPOLOGY_MAX_LOGICAL_CPUS) return SIZE_MAX;
-    found = out->logical_cpu_count++;
-    set_unknown_cpu(&out->logical_cpus[found]);
-    out->logical_cpus[found].logical_id = (uint32_t)found;
-    out->logical_cpus[found].group_id = group_id;
-    out->logical_cpus[found].os_id = os_id;
-    out->logical_cpus[found].online = online ? 1u : 0u;
-    if (online) ++out->online_logical_cpu_count;
-    return found;
-}
-
-static void set_mask_bit(uint64_t mask[PL_TOPOLOGY_MASK_WORDS],
-                         uint32_t logical_id) {
-    if (logical_id < PL_TOPOLOGY_MAX_LOGICAL_CPUS)
-        mask[logical_id / 64u] |= UINT64_C(1) << (logical_id % 64u);
-}
-
-static uint64_t parse_size_bytes(const char *text) {
-    char *end = NULL;
-    unsigned long long amount;
-    unsigned long long multiplier = 1ULL;
-    if (text == NULL || text[0] == '\0') return 0u;
-    errno = 0;
-    amount = strtoull(text, &end, 10);
-    if (errno != 0 || end == text) return 0u;
-    while (*end == ' ' || *end == '\t') ++end;
-    if (*end == 'K' || *end == 'k') multiplier = 1024ULL;
-    else if (*end == 'M' || *end == 'm') multiplier = 1024ULL * 1024ULL;
-    else if (*end == 'G' || *end == 'g') multiplier = 1024ULL * 1024ULL * 1024ULL;
-    else if (*end != '\0') return 0u;
-    if (amount > ULLONG_MAX / multiplier) return 0u;
-    return (uint64_t)(amount * multiplier);
+static void copy_cpu_profile(pl_processor_topology_snapshot *out,
+                             const pl_processor_snapshot *cpu) {
+    (void)snprintf(out->architecture, sizeof(out->architecture), "%s",
+                   cpu->architecture);
+    (void)snprintf(out->vendor, sizeof(out->vendor), "%s", cpu->base.vendor);
+    (void)snprintf(out->model, sizeof(out->model), "%s", cpu->base.model);
+    set_isa_evidence(out, cpu);
 }
 
 #if defined(__linux__)
-static int read_text(const char *path, char *buffer, size_t capacity) {
+static int read_line(const char *path, char *buffer, size_t capacity) {
     FILE *file = fopen(path, "r");
     if (file == NULL) return 0;
     if (fgets(buffer, (int)capacity, file) == NULL) {
-        (void)fclose(file);
+        fclose(file);
         return 0;
     }
-    (void)fclose(file);
+    fclose(file);
     buffer[strcspn(buffer, "\r\n")] = '\0';
     return 1;
 }
 
-static uint32_t read_u32_file(const char *path) {
-    char buffer[64];
+static int read_unsigned_file(const char *path, uint32_t *value) {
+    char line[128];
     char *end = NULL;
-    unsigned long value;
-    if (!read_text(path, buffer, sizeof(buffer))) return PL_TOPOLOGY_UNKNOWN;
-    errno = 0;
-    value = strtoul(buffer, &end, 10);
-    if (errno != 0 || end == buffer || *end != '\0' || value > UINT32_MAX)
-        return PL_TOPOLOGY_UNKNOWN;
-    return (uint32_t)value;
+    unsigned long parsed;
+    if (!read_line(path, line, sizeof(line))) return 0;
+    parsed = strtoul(line, &end, 10);
+    if (end == line || (*end != '\0' && *end != '\n') || parsed > UINT32_MAX)
+        return 0;
+    *value = (uint32_t)parsed;
+    return 1;
 }
 
-static int parse_cpu_list(const char *text, uint64_t mask[PL_TOPOLOGY_MASK_WORDS],
-                          uint32_t *count) {
+static int parse_size_bytes(const char *text, uint64_t *bytes) {
+    char *end = NULL;
+    unsigned long long number = strtoull(text, &end, 10);
+    uint64_t multiplier = 1u;
+    if (end == text) return 0;
+    while (*end == ' ' || *end == '\t') ++end;
+    if (*end == 'K' || *end == 'k') multiplier = UINT64_C(1024);
+    else if (*end == 'M' || *end == 'm') multiplier = UINT64_C(1024) * 1024u;
+    else if (*end == 'G' || *end == 'g') multiplier = UINT64_C(1024) * 1024u * 1024u;
+    if ((uint64_t)number > UINT64_MAX / multiplier) return 0;
+    *bytes = (uint64_t)number * multiplier;
+    return 1;
+}
+
+static int parse_cpu_list(const char *text, uint32_t *ids, size_t capacity,
+                          size_t *count) {
     const char *cursor = text;
-    uint32_t total = 0u;
-    memset(mask, 0, sizeof(uint64_t) * PL_TOPOLOGY_MASK_WORDS);
+    size_t used = 0u;
+    if (count == NULL) return 0;
+    *count = 0u;
     while (*cursor != '\0') {
         char *end = NULL;
-        unsigned long first, last;
-        while (*cursor == ',' || isspace((unsigned char)*cursor)) ++cursor;
-        if (*cursor == '\0') break;
-        errno = 0;
-        first = strtoul(cursor, &end, 10);
-        if (errno != 0 || end == cursor || first >= PL_TOPOLOGY_MAX_LOGICAL_CPUS)
-            return 0;
+        unsigned long first = strtoul(cursor, &end, 10);
+        unsigned long last = first;
+        if (end == cursor || first > 65535u) return 0;
         cursor = end;
-        last = first;
         if (*cursor == '-') {
             ++cursor;
-            errno = 0;
             last = strtoul(cursor, &end, 10);
-            if (errno != 0 || end == cursor || last < first ||
-                last >= PL_TOPOLOGY_MAX_LOGICAL_CPUS) return 0;
+            if (end == cursor || last < first || last > 65535u) return 0;
             cursor = end;
         }
-        for (unsigned long cpu = first; cpu <= last; ++cpu) {
-            uint64_t before = mask[cpu / 64u];
-            set_mask_bit(mask, (uint32_t)cpu);
-            if (before != mask[cpu / 64u] ||
-                (before & (UINT64_C(1) << (cpu % 64u))) == 0u) ++total;
-        }
-        if (*cursor != '\0' && *cursor != ',' && !isspace((unsigned char)*cursor))
-            return 0;
+        if (last - first + 1u > capacity - used) return 0;
+        while (first <= last) ids[used++] = (uint32_t)first++;
+        if (*cursor == ',') ++cursor;
+        else if (*cursor != '\0') return 0;
     }
-    if (count != NULL) *count = total;
-    return total != 0u;
+    *count = used;
+    return 1;
 }
 
-static int same_cache(const pl_topology_cache *cache,
-                      uint32_t level, pl_topology_cache_kind kind,
-                      uint64_t size_bytes, uint32_t line_bytes,
-                      const uint64_t mask[PL_TOPOLOGY_MASK_WORDS]) {
-    return cache->level == level && cache->kind == kind &&
-           cache->size_bytes == size_bytes && cache->line_bytes == line_bytes &&
-           memcmp(cache->sharing_mask, mask,
-                  sizeof(uint64_t) * PL_TOPOLOGY_MASK_WORDS) == 0;
+static int logical_index_for_os_id(const pl_processor_topology_snapshot *s,
+                                   uint32_t os_id) {
+    uint32_t i;
+    for (i = 0u; i < s->logical_processor_count; ++i)
+        if (s->logical_processors[i].os_id == os_id) return (int)i;
+    return -1;
 }
 
-static pl_topology_status scan_linux_numa(pl_processor_topology_snapshot *out) {
-    DIR *directory = opendir("/sys/devices/system/node");
-    struct dirent *entry;
-    if (directory == NULL) return PL_TOPOLOGY_OK;
-    while ((entry = readdir(directory)) != NULL) {
-        unsigned node_id;
-        char *end = NULL;
-        char path[256];
-        char text[512];
-        int cpu_list_observed = 0;
-        int memory_total_observed = 0;
-        int memory_available_observed = 0;
-        pl_topology_numa_node node;
-        if (strncmp(entry->d_name, "node", 4u) != 0) continue;
-        errno = 0;
-        node_id = (unsigned)strtoul(entry->d_name + 4u, &end, 10);
-        if (errno != 0 || end == entry->d_name + 4u || *end != '\0') continue;
-        if (out->numa_node_count >= PL_TOPOLOGY_MAX_NUMA_NODES) {
-            (void)closedir(directory);
-            return PL_TOPOLOGY_LIMIT_EXCEEDED;
-        }
-        memset(&node, 0, sizeof(node));
-        node.node_id = node_id;
-        node.evidence = PL_TOPOLOGY_EVIDENCE_PARTIAL;
-        (void)snprintf(path, sizeof(path), "/sys/devices/system/node/%s/cpulist", entry->d_name);
-        if (read_text(path, text, sizeof(text)) &&
-            parse_cpu_list(text, node.logical_mask, &node.logical_count)) {
-            cpu_list_observed = 1;
-            for (size_t i = 0u; i < out->logical_cpu_count; ++i) {
-                const uint32_t id = out->logical_cpus[i].os_id;
-                if (id < PL_TOPOLOGY_MAX_LOGICAL_CPUS &&
-                    (node.logical_mask[id / 64u] & (UINT64_C(1) << (id % 64u))) != 0u)
-                    out->logical_cpus[i].numa_node_id = node_id;
-            }
-        }
-        (void)snprintf(path, sizeof(path), "/sys/devices/system/node/%s/meminfo", entry->d_name);
-        {
-            FILE *meminfo = fopen(path, "r");
-            char line[256];
-            if (meminfo != NULL) {
-                while (fgets(line, sizeof(line), meminfo) != NULL) {
-                    char *value = NULL;
-                    uint64_t bytes;
-                    if (strstr(line, "MemTotal:") != NULL) {
-                        value = strstr(line, "MemTotal:") + 9;
-                    } else if (strstr(line, "MemAvailable:") != NULL) {
-                        value = strstr(line, "MemAvailable:") + 13;
-                    }
-                    if (value == NULL) continue;
-                    {
-                        unsigned long long kib = strtoull(value, NULL, 10);
-                        if (kib > UINT64_MAX / UINT64_C(1024)) continue;
-                        bytes = (uint64_t)kib * UINT64_C(1024);
-                    }
-                    if (strstr(line, "MemTotal:") != NULL) {
-                        node.memory_total_bytes = bytes;
-                        memory_total_observed = 1;
-                    } else {
-                        node.memory_available_bytes = bytes;
-                        node.memory_available_observed = 1u;
-                        if (strstr(line, "MemAvailable:") != NULL)
-                            memory_available_observed = 1;
-                    }
-                }
-                (void)fclose(meminfo);
-            }
-        }
-        if (cpu_list_observed && memory_total_observed && memory_available_observed)
-            node.evidence = PL_TOPOLOGY_EVIDENCE_OBSERVED;
-        else if (cpu_list_observed)
-            node.evidence = PL_TOPOLOGY_EVIDENCE_PARTIAL;
-        out->numa_nodes[out->numa_node_count++] = node;
-    }
-    (void)closedir(directory);
-    return PL_TOPOLOGY_OK;
+static void mask_set(uint64_t mask[PL_TOPOLOGY_MASK_WORDS], uint32_t index) {
+    if (index < PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS)
+        mask[index / 64u] |= UINT64_C(1) << (index % 64u);
 }
 
-static pl_topology_status scan_linux_caches(pl_processor_topology_snapshot *out) {
-    for (size_t cpu_index = 0u; cpu_index < out->logical_cpu_count; ++cpu_index) {
-        const uint32_t os_id = out->logical_cpus[cpu_index].os_id;
-        char directory_path[256];
-        DIR *directory;
-        struct dirent *entry;
-        (void)snprintf(directory_path, sizeof(directory_path),
-                       "/sys/devices/system/cpu/cpu%u/cache", os_id);
-        directory = opendir(directory_path);
-        if (directory == NULL) continue;
-        while ((entry = readdir(directory)) != NULL) {
-            char path[320];
-            char value[256];
-            uint32_t level, line_bytes, sharing_count = 0u;
-            uint64_t size_bytes;
-            uint64_t mask[PL_TOPOLOGY_MASK_WORDS];
+static int mask_equal(const uint64_t a[PL_TOPOLOGY_MASK_WORDS],
+                      const uint64_t b[PL_TOPOLOGY_MASK_WORDS]) {
+    uint32_t i;
+    for (i = 0u; i < PL_TOPOLOGY_MASK_WORDS; ++i)
+        if (a[i] != b[i]) return 0;
+    return 1;
+}
+
+static void collect_linux_caches(pl_processor_topology_snapshot *out,
+                                 uint32_t *unique_id) {
+    uint32_t cpu_index;
+    for (cpu_index = 0u; cpu_index < out->logical_processor_count; ++cpu_index) {
+        uint32_t cache_index;
+        for (cache_index = 0u; cache_index < 16u; ++cache_index) {
+            char path[256], line[4096];
+            uint32_t level = 0u, line_size = 0u, os_cpu_ids[PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS];
+            uint64_t size_bytes = 0u, sharing[PL_TOPOLOGY_MASK_WORDS] = {0};
+            size_t os_count = 0u, j;
             pl_topology_cache_kind kind = PL_TOPOLOGY_CACHE_UNKNOWN;
-            pl_topology_cache *cache = NULL;
-            if (strncmp(entry->d_name, "index", 5u) != 0) continue;
-            (void)snprintf(path, sizeof(path), "%s/%s/level", directory_path, entry->d_name);
-            level = read_u32_file(path);
-            if (level == PL_TOPOLOGY_UNKNOWN || level == 0u || level > 4u) continue;
-            (void)snprintf(path, sizeof(path), "%s/%s/type", directory_path, entry->d_name);
-            if (read_text(path, value, sizeof(value))) {
-                if (strcmp(value, "Data") == 0) kind = PL_TOPOLOGY_CACHE_DATA;
-                else if (strcmp(value, "Instruction") == 0) kind = PL_TOPOLOGY_CACHE_INSTRUCTION;
-                else if (strcmp(value, "Unified") == 0) kind = PL_TOPOLOGY_CACHE_UNIFIED;
+            int found = 0;
+            (void)snprintf(path, sizeof(path),
+                "/sys/devices/system/cpu/cpu%u/cache/index%u/level",
+                out->logical_processors[cpu_index].os_id, cache_index);
+            if (!read_unsigned_file(path, &level)) break;
+            (void)snprintf(path, sizeof(path),
+                "/sys/devices/system/cpu/cpu%u/cache/index%u/type",
+                out->logical_processors[cpu_index].os_id, cache_index);
+            if (!read_line(path, line, sizeof(line))) continue;
+            if (strcmp(line, "Data") == 0) kind = PL_TOPOLOGY_CACHE_DATA;
+            else if (strcmp(line, "Instruction") == 0) kind = PL_TOPOLOGY_CACHE_INSTRUCTION;
+            else if (strcmp(line, "Unified") == 0) kind = PL_TOPOLOGY_CACHE_UNIFIED;
+            else if (strcmp(line, "Trace") == 0) kind = PL_TOPOLOGY_CACHE_TRACE;
+            (void)snprintf(path, sizeof(path),
+                "/sys/devices/system/cpu/cpu%u/cache/index%u/size",
+                out->logical_processors[cpu_index].os_id, cache_index);
+            if (!read_line(path, line, sizeof(line)) || !parse_size_bytes(line, &size_bytes))
+                continue;
+            (void)snprintf(path, sizeof(path),
+                "/sys/devices/system/cpu/cpu%u/cache/index%u/coherency_line_size",
+                out->logical_processors[cpu_index].os_id, cache_index);
+            (void)read_unsigned_file(path, &line_size);
+            (void)snprintf(path, sizeof(path),
+                "/sys/devices/system/cpu/cpu%u/cache/index%u/shared_cpu_list",
+                out->logical_processors[cpu_index].os_id, cache_index);
+            if (!read_line(path, line, sizeof(line)) ||
+                !parse_cpu_list(line, os_cpu_ids, PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS, &os_count))
+                continue;
+            for (j = 0u; j < os_count; ++j) {
+                int logical = logical_index_for_os_id(out, os_cpu_ids[j]);
+                if (logical >= 0) mask_set(sharing, (uint32_t)logical);
             }
-            (void)snprintf(path, sizeof(path), "%s/%s/size", directory_path, entry->d_name);
-            size_bytes = read_text(path, value, sizeof(value)) ? parse_size_bytes(value) : 0u;
-            (void)snprintf(path, sizeof(path), "%s/%s/coherency_line_size", directory_path, entry->d_name);
-            line_bytes = read_u32_file(path);
-            (void)snprintf(path, sizeof(path), "%s/%s/shared_cpu_list", directory_path, entry->d_name);
-            if (!read_text(path, value, sizeof(value)) ||
-                !parse_cpu_list(value, mask, &sharing_count)) continue;
-            for (size_t i = 0u; i < out->cache_count; ++i) {
-                if (same_cache(&out->caches[i], level, kind, size_bytes,
-                               line_bytes, mask)) {
-                    cache = &out->caches[i];
+            for (j = 0u; j < out->cache_count; ++j) {
+                const pl_topology_cache *old = &out->caches[j];
+                if (old->level == level && old->kind == kind &&
+                    old->size_bytes == size_bytes && old->line_bytes == line_size &&
+                    mask_equal(old->sharing_mask, sharing)) {
+                    found = 1;
                     break;
                 }
             }
-            if (cache == NULL) {
-                if (out->cache_count >= PL_TOPOLOGY_MAX_CACHES) {
-                    (void)closedir(directory);
-                    return PL_TOPOLOGY_LIMIT_EXCEEDED;
-                }
-                cache = &out->caches[out->cache_count];
+            if (!found && out->cache_count < PL_TOPOLOGY_MAX_CACHES) {
+                pl_topology_cache *cache = &out->caches[out->cache_count++];
                 memset(cache, 0, sizeof(*cache));
-                cache->cache_id = out->cache_count;
+                cache->cache_id = (*unique_id)++;
                 cache->level = level;
                 cache->kind = kind;
                 cache->size_bytes = size_bytes;
-                cache->line_bytes = line_bytes;
-                memcpy(cache->sharing_mask, mask, sizeof(mask));
-                cache->sharing_count = sharing_count;
-                cache->evidence = (size_bytes != 0u && line_bytes != PL_TOPOLOGY_UNKNOWN &&
-                                   kind != PL_TOPOLOGY_CACHE_UNKNOWN)
-                                      ? PL_TOPOLOGY_EVIDENCE_OBSERVED
-                                      : PL_TOPOLOGY_EVIDENCE_PARTIAL;
-                ++out->cache_count;
+                cache->line_bytes = line_size;
+                memcpy(cache->sharing_mask, sharing, sizeof(sharing));
+                cache->evidence = PL_TOPOLOGY_EVIDENCE_OBSERVED;
             }
         }
-        (void)closedir(directory);
     }
-    return PL_TOPOLOGY_OK;
 }
 
-static pl_topology_status scan_linux(pl_processor_topology_snapshot *out) {
-    DIR *directory = opendir("/sys/devices/system/cpu");
-    struct dirent *entry;
-    struct utsname system_info;
-    if (directory == NULL) return PL_TOPOLOGY_IO_ERROR;
-    while ((entry = readdir(directory)) != NULL) {
-        char *end = NULL;
-        unsigned long os_id;
-        char path[256];
-        pl_topology_logical_cpu *cpu;
-        size_t index;
-        if (strncmp(entry->d_name, "cpu", 3u) != 0 ||
-            !isdigit((unsigned char)entry->d_name[3])) continue;
-        errno = 0;
-        os_id = strtoul(entry->d_name + 3u, &end, 10);
-        if (errno != 0 || end == entry->d_name + 3u || *end != '\0') continue;
-        if (os_id >= PL_TOPOLOGY_MAX_LOGICAL_CPUS) {
-            (void)closedir(directory);
-            return PL_TOPOLOGY_LIMIT_EXCEEDED;
+static void collect_linux_numa(pl_processor_topology_snapshot *out) {
+    uint32_t node_id;
+    for (node_id = 0u; node_id < PL_TOPOLOGY_MAX_NUMA_NODES; ++node_id) {
+        char path[256], line[512];
+        uint32_t os_ids[PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS];
+        size_t os_count = 0u, i;
+        pl_topology_numa_node node;
+        (void)snprintf(path, sizeof(path),
+                       "/sys/devices/system/node/node%u/cpulist", node_id);
+        if (!read_line(path, line, sizeof(line))) continue;
+        if (!parse_cpu_list(line, os_ids, PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS, &os_count))
+            continue;
+        memset(&node, 0, sizeof(node));
+        node.node_id = node_id;
+        node.evidence = PL_TOPOLOGY_EVIDENCE_OBSERVED;
+        for (i = 0u; i < os_count; ++i) {
+            int logical = logical_index_for_os_id(out, os_ids[i]);
+            if (logical >= 0) {
+                mask_set(node.logical_mask, (uint32_t)logical);
+                out->logical_processors[logical].numa_node_id = node_id;
+            }
         }
-        index = add_cpu(out, PL_TOPOLOGY_UNKNOWN, (uint32_t)os_id, 1);
-        if (index == SIZE_MAX) { (void)closedir(directory); return PL_TOPOLOGY_LIMIT_EXCEEDED; }
-        cpu = &out->logical_cpus[index];
-        cpu->logical_id = (uint32_t)os_id;
-        (void)snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%lu/online", os_id);
-        cpu->online = (uint8_t)(read_u32_file(path) == 0u ? 0u : 1u);
-        (void)snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%lu/topology/physical_package_id", os_id);
-        cpu->package_id = read_u32_file(path);
-        (void)snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%lu/topology/die_id", os_id);
-        cpu->die_id = read_u32_file(path);
-        (void)snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%lu/topology/core_id", os_id);
-        cpu->core_id = read_u32_file(path);
-        if (cpu->package_id != PL_TOPOLOGY_UNKNOWN &&
-            cpu->die_id != PL_TOPOLOGY_UNKNOWN &&
-            cpu->core_id != PL_TOPOLOGY_UNKNOWN &&
-            cpu->numa_node_id != PL_TOPOLOGY_UNKNOWN)
-            cpu->evidence = PL_TOPOLOGY_EVIDENCE_OBSERVED;
-        else cpu->evidence = PL_TOPOLOGY_EVIDENCE_PARTIAL;
+        (void)snprintf(path, sizeof(path),
+                       "/sys/devices/system/node/node%u/meminfo", node_id);
+        {
+            FILE *memory_info = fopen(path, "r");
+            if (memory_info != NULL) {
+                while (fgets(line, sizeof(line), memory_info) != NULL) {
+                    char *total = strstr(line, "MemTotal:");
+                    char *free_mem = strstr(line, "MemFree:");
+                    unsigned long long kib;
+                    if (total != NULL && sscanf(total, "MemTotal: %llu kB", &kib) == 1) {
+                        node.memory_total_bytes = (uint64_t)kib * UINT64_C(1024);
+                        node.has_memory_total = 1u;
+                    }
+                    if (free_mem != NULL && sscanf(free_mem, "MemFree: %llu kB", &kib) == 1) {
+                        node.memory_available_bytes = (uint64_t)kib * UINT64_C(1024);
+                        node.has_memory_available = 1u;
+                    }
+                }
+                fclose(memory_info);
+            }
+        }
+        if (out->numa_node_count < PL_TOPOLOGY_MAX_NUMA_NODES)
+            out->numa_nodes[out->numa_node_count++] = node;
     }
-    (void)closedir(directory);
-    out->online_logical_cpu_count = 0u;
-    for (size_t i = 0u; i < out->logical_cpu_count; ++i)
-        if (out->logical_cpus[i].online != 0u) ++out->online_logical_cpu_count;
-    {
-        pl_topology_status status = scan_linux_numa(out);
-        if (status != PL_TOPOLOGY_OK) return status;
+}
+
+static pl_topology_status collect_linux(pl_processor_topology_snapshot *out) {
+    long configured = sysconf(_SC_NPROCESSORS_CONF);
+    uint32_t os_ids[PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS];
+    size_t os_count = 0u, cpu_index;
+    uint32_t online = 0u, cache_id = 0u;
+    char present[4096];
+    if (configured <= 0) return PL_TOPOLOGY_IO_ERROR;
+    if (!read_line("/sys/devices/system/cpu/present", present, sizeof(present))) {
+        uint32_t fallback;
+        if (configured > (long)PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS)
+            return PL_TOPOLOGY_LIMIT_EXCEEDED;
+        for (fallback = 0u; fallback < (uint32_t)configured; ++fallback)
+            os_ids[os_count++] = fallback;
+    } else if (!parse_cpu_list(present, os_ids,
+                               PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS, &os_count)) {
+        return PL_TOPOLOGY_LIMIT_EXCEEDED;
     }
-    for (size_t i = 0u; i < out->logical_cpu_count; ++i) {
-        pl_topology_logical_cpu *cpu = &out->logical_cpus[i];
-        cpu->evidence = (cpu->package_id != PL_TOPOLOGY_UNKNOWN &&
-                         cpu->die_id != PL_TOPOLOGY_UNKNOWN &&
-                         cpu->core_id != PL_TOPOLOGY_UNKNOWN &&
-                         cpu->numa_node_id != PL_TOPOLOGY_UNKNOWN)
-                            ? PL_TOPOLOGY_EVIDENCE_OBSERVED
-                            : PL_TOPOLOGY_EVIDENCE_PARTIAL;
+    for (cpu_index = 0u; cpu_index < os_count; ++cpu_index) {
+        const uint32_t os_id = os_ids[cpu_index];
+        char path[256], line[4096];
+        uint32_t value;
+        pl_topology_logical_processor *cpu = &out->logical_processors[cpu_index];
+        int is_online = 1;
+        cpu->logical_id = (uint32_t)cpu_index;
+        cpu->os_id = os_id;
+        (void)snprintf(path, sizeof(path),
+                       "/sys/devices/system/cpu/cpu%u/online", os_id);
+        if (read_line(path, line, sizeof(line)))
+            is_online = (line[0] == '1');
+        cpu->online = (uint8_t)(is_online != 0);
+        if (is_online) ++online;
+        (void)snprintf(path, sizeof(path),
+                       "/sys/devices/system/cpu/cpu%u/topology/physical_package_id", os_id);
+        if (access(path, F_OK) != 0) {
+            cpu->evidence = PL_TOPOLOGY_EVIDENCE_PARTIAL;
+            continue;
+        }
+        cpu->evidence = PL_TOPOLOGY_EVIDENCE_OBSERVED;
+        if (read_unsigned_file(path, &value)) cpu->package_id = value;
+        (void)snprintf(path, sizeof(path),
+                       "/sys/devices/system/cpu/cpu%u/topology/die_id", os_id);
+        if (read_unsigned_file(path, &value)) cpu->die_id = value;
+        (void)snprintf(path, sizeof(path),
+                       "/sys/devices/system/cpu/cpu%u/topology/core_id", os_id);
+        if (read_unsigned_file(path, &value)) cpu->core_id = value;
+        (void)snprintf(path, sizeof(path),
+                       "/sys/devices/system/cpu/cpu%u/topology/thread_siblings_list", os_id);
+        if (read_line(path, line, sizeof(line))) {
+            uint32_t siblings[PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS];
+            size_t sibling_count = 0u, sibling_index;
+            if (parse_cpu_list(line, siblings, PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS,
+                               &sibling_count)) {
+                for (sibling_index = 0u; sibling_index < sibling_count; ++sibling_index)
+                    if (siblings[sibling_index] == os_id) {
+                        cpu->thread_id = (uint32_t)sibling_index;
+                        break;
+                    }
+            }
+        }
+        {
+            uint32_t node_id;
+            for (node_id = 0u; node_id < PL_TOPOLOGY_MAX_NUMA_NODES; ++node_id) {
+                (void)snprintf(path, sizeof(path),
+                    "/sys/devices/system/cpu/cpu%u/node%u", os_id, node_id);
+                if (access(path, F_OK) == 0) {
+                    cpu->numa_node_id = node_id;
+                    break;
+                }
+            }
+        }
     }
-    {
-        pl_topology_status status = scan_linux_caches(out);
-        if (status != PL_TOPOLOGY_OK) return status;
+    out->logical_processor_count = (uint32_t)os_count;
+    out->online_logical_processor_count = online;
+    if (os_count == 0u) return PL_TOPOLOGY_IO_ERROR;
+    collect_linux_numa(out);
+    collect_linux_caches(out, &cache_id);
+    (void)snprintf(out->collector, sizeof(out->collector), "linux-sysfs");
+    out->complete = 1u;
+    if (out->numa_node_count == 0u || out->cache_count == 0u)
+        out->complete = 0u;
+    for (cpu_index = 0u; cpu_index < os_count; ++cpu_index) {
+        const pl_topology_logical_processor *cpu = &out->logical_processors[cpu_index];
+        if (cpu->package_id == PL_TOPOLOGY_UNKNOWN_ID ||
+            cpu->core_id == PL_TOPOLOGY_UNKNOWN_ID ||
+            cpu->thread_id == PL_TOPOLOGY_UNKNOWN_ID ||
+            cpu->numa_node_id == PL_TOPOLOGY_UNKNOWN_ID)
+            out->complete = 0u;
     }
-    if (uname(&system_info) == 0) set_string(out->platform_release, sizeof(out->platform_release), system_info.release);
     return PL_TOPOLOGY_OK;
 }
 #endif
 
 #if defined(_WIN32)
-static uint32_t mask_popcount(const uint64_t mask[PL_TOPOLOGY_MASK_WORDS]) {
-    uint32_t count = 0u;
-    for (size_t i = 0u; i < PL_TOPOLOGY_MASK_WORDS; ++i) {
-        uint64_t bits = mask[i];
-        while (bits != 0u) { count += (uint32_t)(bits & 1u); bits >>= 1u; }
-    }
-    return count;
+static int find_windows_cpu(pl_processor_topology_snapshot *out,
+                            WORD group, BYTE number) {
+    uint32_t i;
+    for (i = 0u; i < out->logical_processor_count; ++i)
+        if (out->logical_processors[i].group_id == (uint32_t)group &&
+            out->logical_processors[i].os_id == (uint32_t)number) return (int)i;
+    return -1;
 }
 
-static size_t find_or_add_windows_mask(pl_processor_topology_snapshot *out,
-                                       WORD group, KAFFINITY mask,
-                                       uint32_t package_id, uint32_t die_id,
-                                       uint32_t core_id, uint32_t numa_id,
-                                       int cache_record,
-                                       uint32_t cache_level, uint64_t cache_size,
-                                       uint32_t line_size, pl_topology_cache_kind cache_kind) {
-    uint64_t logical_mask[PL_TOPOLOGY_MASK_WORDS] = {0u};
-    for (unsigned bit = 0u; bit < sizeof(KAFFINITY) * 8u; ++bit) {
-        if ((mask & ((KAFFINITY)1u << bit)) != 0u) {
-            size_t index = add_cpu(out, (uint32_t)group, bit, 1);
-            pl_topology_logical_cpu *cpu;
-            if (index == SIZE_MAX) return SIZE_MAX;
-            cpu = &out->logical_cpus[index];
-            if (package_id != PL_TOPOLOGY_UNKNOWN) cpu->package_id = package_id;
-            if (die_id != PL_TOPOLOGY_UNKNOWN) cpu->die_id = die_id;
-            if (core_id != PL_TOPOLOGY_UNKNOWN) cpu->core_id = core_id;
-            if (numa_id != PL_TOPOLOGY_UNKNOWN) cpu->numa_node_id = numa_id;
-            cpu->evidence = (cpu->package_id != PL_TOPOLOGY_UNKNOWN &&
-                             cpu->die_id != PL_TOPOLOGY_UNKNOWN &&
-                             cpu->core_id != PL_TOPOLOGY_UNKNOWN &&
-                             cpu->numa_node_id != PL_TOPOLOGY_UNKNOWN)
-                                ? PL_TOPOLOGY_EVIDENCE_OBSERVED
-                                : PL_TOPOLOGY_EVIDENCE_PARTIAL;
-            set_mask_bit(logical_mask, cpu->logical_id);
-        }
-    }
-    if (numa_id != PL_TOPOLOGY_UNKNOWN) {
-        pl_topology_numa_node *node = NULL;
-        for (size_t i = 0u; i < out->numa_node_count; ++i)
-            if (out->numa_nodes[i].node_id == numa_id) node = &out->numa_nodes[i];
-        if (node == NULL) {
-            if (out->numa_node_count >= PL_TOPOLOGY_MAX_NUMA_NODES)
-                return SIZE_MAX;
-            node = &out->numa_nodes[out->numa_node_count++];
-            memset(node, 0, sizeof(*node));
-            node->node_id = numa_id;
-        }
-        if (node != NULL) {
-            for (size_t i = 0u; i < PL_TOPOLOGY_MASK_WORDS; ++i)
-                node->logical_mask[i] |= logical_mask[i];
-            node->logical_count = mask_popcount(node->logical_mask);
-            node->evidence = PL_TOPOLOGY_EVIDENCE_OBSERVED;
-        }
-    }
-    if (cache_record) {
-        pl_topology_cache *cache = NULL;
-        for (size_t i = 0u; i < out->cache_count; ++i) {
-            const pl_topology_cache *candidate = &out->caches[i];
-            if (candidate->level == cache_level && candidate->size_bytes == cache_size &&
-                candidate->line_bytes == line_size && candidate->kind == cache_kind &&
-                memcmp(candidate->sharing_mask, logical_mask, sizeof(logical_mask)) == 0) {
-                cache = &out->caches[i];
-                break;
-            }
-        }
-        if (cache == NULL && out->cache_count < PL_TOPOLOGY_MAX_CACHES) {
-            cache = &out->caches[out->cache_count];
-            memset(cache, 0, sizeof(*cache));
-            cache->cache_id = out->cache_count++;
-            cache->level = cache_level;
-            cache->size_bytes = cache_size;
-            cache->line_bytes = line_size;
-            cache->kind = cache_kind;
-            cache->evidence = (cache_size != 0u && line_size != 0u)
-                                  ? PL_TOPOLOGY_EVIDENCE_OBSERVED
-                                  : PL_TOPOLOGY_EVIDENCE_PARTIAL;
-            memcpy(cache->sharing_mask, logical_mask, sizeof(logical_mask));
-            cache->sharing_count = mask_popcount(logical_mask);
-        }
-    }
-    return 0u;
-}
-
-static pl_topology_status scan_windows(pl_processor_topology_snapshot *out) {
+static pl_topology_status collect_windows(pl_processor_topology_snapshot *out) {
+    uint32_t dense = 0u, i;
     DWORD bytes = 0u;
-    SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX *records = NULL;
-    uint32_t core_id = 0u;
-    uint32_t package_id = 0u;
-    uint32_t die_id = 0u;
-    if (!GetLogicalProcessorInformationEx(RelationAll, NULL, &bytes) &&
-        GetLastError() != ERROR_INSUFFICIENT_BUFFER) return PL_TOPOLOGY_IO_ERROR;
-    if (bytes == 0u || bytes > 16u * 1024u * 1024u) return PL_TOPOLOGY_LIMIT_EXCEEDED;
-    records = (SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX *)malloc(bytes);
-    if (records == NULL) return PL_TOPOLOGY_IO_ERROR;
+    PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX records = NULL;
+    BYTE *cursor;
+    uint32_t package_id = 0u, die_id = 0u, core_id = 0u, cache_id = 0u;
+    (void)GetLogicalProcessorInformationEx(RelationAll, NULL, &bytes);
+    if (GetLastError() != ERROR_INSUFFICIENT_BUFFER || bytes == 0u)
+        return PL_TOPOLOGY_IO_ERROR;
+    records = (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX)malloc(bytes);
+    if (records == NULL) return PL_TOPOLOGY_INTERNAL_ERROR;
     if (!GetLogicalProcessorInformationEx(RelationAll, records, &bytes)) {
         free(records);
         return PL_TOPOLOGY_IO_ERROR;
     }
-    for (DWORD offset = 0u; offset < bytes;) {
-        SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX *item =
-            (SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX *)((unsigned char *)records + offset);
-        if (item->Size == 0u || offset + item->Size > bytes) {
+    cursor = (BYTE *)records;
+    while (cursor < (BYTE *)records + bytes) {
+        PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX item =
+            (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX)cursor;
+        if (item->Size == 0u || cursor + item->Size > (BYTE *)records + bytes) {
             free(records);
-            return PL_TOPOLOGY_IO_ERROR;
+            return PL_TOPOLOGY_INTERNAL_ERROR;
         }
-        if (item->Relationship == RelationProcessorPackage) {
-            for (WORD i = 0u; i < item->Processor.GroupCount; ++i) {
-                if (find_or_add_windows_mask(out,
-                        item->Processor.GroupMask[i].Group,
-                        item->Processor.GroupMask[i].Mask,
-                        package_id, PL_TOPOLOGY_UNKNOWN, PL_TOPOLOGY_UNKNOWN,
-                        PL_TOPOLOGY_UNKNOWN, 0, 0u, 0u, 0u, PL_TOPOLOGY_CACHE_UNKNOWN) == SIZE_MAX) {
-                    free(records);
-                    return PL_TOPOLOGY_LIMIT_EXCEEDED;
+        if (item->Relationship == RelationGroup) {
+            WORD group_index;
+            for (group_index = 0u; group_index < item->Group.ActiveGroupCount; ++group_index) {
+                const PROCESSOR_GROUP_INFO *group = &item->Group.GroupInfo[group_index];
+                unsigned bit;
+                for (bit = 0u; bit < sizeof(KAFFINITY) * 8u; ++bit) {
+                    pl_topology_logical_processor *cpu;
+                    if ((group->ActiveProcessorMask & ((KAFFINITY)1u << bit)) == 0u)
+                        continue;
+                    if (dense >= PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS) {
+                        free(records);
+                        return PL_TOPOLOGY_LIMIT_EXCEEDED;
+                    }
+                    cpu = &out->logical_processors[dense];
+                    cpu->logical_id = dense;
+                    cpu->os_id = bit;
+                    cpu->group_id = group_index;
+                    cpu->online = 1u;
+                    cpu->evidence = PL_TOPOLOGY_EVIDENCE_OBSERVED;
+                    ++dense;
                 }
             }
-            ++package_id;
-        } else if (item->Relationship == RelationProcessorDie) {
-            for (WORD i = 0u; i < item->Processor.GroupCount; ++i) {
-                if (find_or_add_windows_mask(out,
-                        item->Processor.GroupMask[i].Group,
-                        item->Processor.GroupMask[i].Mask,
-                        PL_TOPOLOGY_UNKNOWN, die_id, PL_TOPOLOGY_UNKNOWN,
-                        PL_TOPOLOGY_UNKNOWN, 0, 0u, 0u, 0u, PL_TOPOLOGY_CACHE_UNKNOWN) == SIZE_MAX) {
-                    free(records);
-                    return PL_TOPOLOGY_LIMIT_EXCEEDED;
-                }
-            }
-            ++die_id;
-        } else if (item->Relationship == RelationProcessorCore) {
-            for (WORD i = 0u; i < item->Processor.GroupCount; ++i) {
-                if (find_or_add_windows_mask(out,
-                        item->Processor.GroupMask[i].Group,
-                        item->Processor.GroupMask[i].Mask,
-                        PL_TOPOLOGY_UNKNOWN, PL_TOPOLOGY_UNKNOWN, core_id,
-                        PL_TOPOLOGY_UNKNOWN, 0, 0u, 0u, 0u, PL_TOPOLOGY_CACHE_UNKNOWN) == SIZE_MAX) {
-                    free(records);
-                    return PL_TOPOLOGY_LIMIT_EXCEEDED;
-                }
-            }
-            ++core_id;
-        } else if (item->Relationship == RelationNumaNode) {
-            WORD group_count = item->NumaNode.GroupCount;
-            for (WORD i = 0u; i < group_count; ++i) {
-                const GROUP_AFFINITY *affinity = &item->NumaNode.GroupMasks[i];
-                if (find_or_add_windows_mask(out,
-                        affinity->Group, affinity->Mask,
-                        PL_TOPOLOGY_UNKNOWN, PL_TOPOLOGY_UNKNOWN,
-                        PL_TOPOLOGY_UNKNOWN, item->NumaNode.NodeNumber,
-                        0, 0u, 0u, 0u, PL_TOPOLOGY_CACHE_UNKNOWN) == SIZE_MAX) {
-                    free(records);
-                    return PL_TOPOLOGY_LIMIT_EXCEEDED;
-                }
-            }
-        } else if (item->Relationship == RelationCache) {
-            pl_topology_cache_kind kind = PL_TOPOLOGY_CACHE_UNKNOWN;
-            pl_topology_cache *cache;
-            if (item->Cache.Type == CacheData) kind = PL_TOPOLOGY_CACHE_DATA;
-            else if (item->Cache.Type == CacheInstruction) kind = PL_TOPOLOGY_CACHE_INSTRUCTION;
-            else if (item->Cache.Type == CacheUnified) kind = PL_TOPOLOGY_CACHE_UNIFIED;
-            if (out->cache_count >= PL_TOPOLOGY_MAX_CACHES) {
-                free(records);
-                return PL_TOPOLOGY_LIMIT_EXCEEDED;
-            }
-            cache = &out->caches[out->cache_count];
-            memset(cache, 0, sizeof(*cache));
-            cache->cache_id = out->cache_count++;
-            cache->level = item->Cache.Level;
-            cache->kind = kind;
-            cache->size_bytes = item->Cache.CacheSize;
-            cache->line_bytes = item->Cache.LineSize;
-            cache->evidence = (item->Cache.Level != 0u && kind != PL_TOPOLOGY_CACHE_UNKNOWN &&
-                               item->Cache.CacheSize != 0u && item->Cache.LineSize != 0u)
-                                  ? PL_TOPOLOGY_EVIDENCE_OBSERVED
-                                  : PL_TOPOLOGY_EVIDENCE_PARTIAL;
-            {
-                const GROUP_AFFINITY *affinity = &item->Cache.GroupMask;
-                if (find_or_add_windows_mask(out,
-                        affinity->Group, affinity->Mask,
-                        PL_TOPOLOGY_UNKNOWN, PL_TOPOLOGY_UNKNOWN,
-                        PL_TOPOLOGY_UNKNOWN, PL_TOPOLOGY_UNKNOWN,
-                        0, 0u, 0u, 0u, PL_TOPOLOGY_CACHE_UNKNOWN) == SIZE_MAX) {
-                    free(records);
-                    return PL_TOPOLOGY_LIMIT_EXCEEDED;
-                }
-                for (unsigned bit = 0u; bit < sizeof(KAFFINITY) * 8u; ++bit) {
+            break;
+        }
+        cursor += item->Size;
+    }
+    out->logical_processor_count = dense;
+    out->online_logical_processor_count = dense;
+    if (dense == 0u) {
+        free(records);
+        return PL_TOPOLOGY_IO_ERROR;
+    }
+    cursor = (BYTE *)records;
+    while (cursor < (BYTE *)records + bytes) {
+        PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX item =
+            (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX)cursor;
+        WORD group_index;
+        if (item->Size == 0u || cursor + item->Size > (BYTE *)records + bytes) {
+            free(records);
+            return PL_TOPOLOGY_INTERNAL_ERROR;
+        }
+        if (item->Relationship == RelationProcessorPackage ||
+            item->Relationship == RelationProcessorDie ||
+            item->Relationship == RelationProcessorCore) {
+            WORD masks = item->Processor.GroupCount;
+            uint32_t thread_id = 0u;
+            for (group_index = 0u; group_index < masks; ++group_index) {
+                const GROUP_AFFINITY *affinity = &item->Processor.GroupMask[group_index];
+                unsigned bit;
+                for (bit = 0u; bit < sizeof(KAFFINITY) * 8u; ++bit) {
                     if ((affinity->Mask & ((KAFFINITY)1u << bit)) != 0u) {
-                        size_t cpu_index = find_cpu(out, (uint32_t)affinity->Group, bit);
-                        if (cpu_index < out->logical_cpu_count)
-                            set_mask_bit(cache->sharing_mask,
-                                out->logical_cpus[cpu_index].logical_id);
+                        int logical = find_windows_cpu(out, affinity->Group, (BYTE)bit);
+                        if (logical >= 0) {
+                            if (item->Relationship == RelationProcessorPackage)
+                                out->logical_processors[logical].package_id = package_id;
+                            else if (item->Relationship == RelationProcessorDie)
+                                out->logical_processors[logical].die_id = die_id;
+                            else {
+                                out->logical_processors[logical].core_id = core_id;
+                                out->logical_processors[logical].thread_id = thread_id++;
+                            }
+                        }
                     }
                 }
             }
-            cache->sharing_count = mask_popcount(cache->sharing_mask);
+            if (item->Relationship == RelationProcessorPackage) ++package_id;
+            else if (item->Relationship == RelationProcessorDie) ++die_id;
+            else ++core_id;
+        } else if (item->Relationship == RelationNumaNode) {
+            WORD masks = item->NumaNode.GroupCount;
+            for (group_index = 0u; group_index < masks; ++group_index) {
+                const GROUP_AFFINITY *affinity = &item->NumaNode.GroupMasks[group_index];
+                unsigned bit;
+                for (bit = 0u; bit < sizeof(KAFFINITY) * 8u; ++bit) {
+                    if ((affinity->Mask & ((KAFFINITY)1u << bit)) != 0u) {
+                        int logical = find_windows_cpu(out, affinity->Group, (BYTE)bit);
+                        if (logical >= 0)
+                            out->logical_processors[logical].numa_node_id =
+                                item->NumaNode.NodeNumber;
+                    }
+                }
+            }
+            if (out->numa_node_count < PL_TOPOLOGY_MAX_NUMA_NODES) {
+                pl_topology_numa_node *node = &out->numa_nodes[out->numa_node_count++];
+                memset(node, 0, sizeof(*node));
+                node->node_id = item->NumaNode.NodeNumber;
+                node->evidence = PL_TOPOLOGY_EVIDENCE_OBSERVED;
+                for (i = 0u; i < out->logical_processor_count; ++i)
+                    if (out->logical_processors[i].numa_node_id == node->node_id)
+                        node->logical_mask[i / 64u] |= UINT64_C(1) << (i % 64u);
+            }
+        } else if (item->Relationship == RelationCache) {
+            const CACHE_RELATIONSHIP *cache = &item->Cache;
+            if (out->cache_count < PL_TOPOLOGY_MAX_CACHES) {
+                pl_topology_cache *dest = &out->caches[out->cache_count++];
+                unsigned bit;
+                memset(dest, 0, sizeof(*dest));
+                dest->cache_id = cache_id++;
+                dest->level = cache->Level;
+                dest->kind = cache->Type == CacheData ? PL_TOPOLOGY_CACHE_DATA :
+                    cache->Type == CacheInstruction ? PL_TOPOLOGY_CACHE_INSTRUCTION :
+                    cache->Type == CacheUnified ? PL_TOPOLOGY_CACHE_UNIFIED :
+                    PL_TOPOLOGY_CACHE_UNKNOWN;
+                dest->size_bytes = cache->CacheSize;
+                dest->line_bytes = cache->LineSize;
+                dest->evidence = PL_TOPOLOGY_EVIDENCE_OBSERVED;
+                for (bit = 0u; bit < sizeof(KAFFINITY) * 8u; ++bit) {
+                    if ((cache->GroupMask.Mask & ((KAFFINITY)1u << bit)) != 0u) {
+                        int logical = find_windows_cpu(out, cache->GroupMask.Group, (BYTE)bit);
+                        if (logical >= 0)
+                            dest->sharing_mask[(uint32_t)logical / 64u] |=
+                                UINT64_C(1) << ((uint32_t)logical % 64u);
+                    }
+                }
+            }
         }
-        offset += item->Size;
+        cursor += item->Size;
     }
     free(records);
-    for (size_t i = 0u; i < out->numa_node_count; ++i) {
-        ULONGLONG available = 0u;
-        if (out->numa_nodes[i].node_id <= UINT16_MAX &&
-            GetNumaAvailableMemoryNodeEx((USHORT)out->numa_nodes[i].node_id, &available)) {
-            out->numa_nodes[i].memory_available_bytes = (uint64_t)available;
-            out->numa_nodes[i].memory_available_observed = 1u;
-        }
-        out->numa_nodes[i].evidence = PL_TOPOLOGY_EVIDENCE_PARTIAL;
-    }
-    out->online_logical_cpu_count = out->logical_cpu_count;
-    return out->logical_cpu_count == 0u ? PL_TOPOLOGY_IO_ERROR : PL_TOPOLOGY_OK;
+    (void)snprintf(out->collector, sizeof(out->collector), "windows-processor-topology-api");
+    out->complete = 1u;
+    for (i = 0u; i < out->logical_processor_count; ++i)
+        if (out->logical_processors[i].package_id == PL_TOPOLOGY_UNKNOWN_ID ||
+            out->logical_processors[i].core_id == PL_TOPOLOGY_UNKNOWN_ID)
+            out->complete = 0u;
+    return PL_TOPOLOGY_OK;
 }
 #endif
 
-pl_topology_status pl_processor_topology_validate(
-    const pl_processor_topology_snapshot *snapshot) {
-    uint32_t online = 0u;
-    if (snapshot == NULL) return PL_TOPOLOGY_INVALID_ARGUMENT;
-    if (snapshot->generation == 0u || snapshot->logical_cpu_count == 0u ||
-        snapshot->logical_cpu_count > PL_TOPOLOGY_MAX_LOGICAL_CPUS ||
-        snapshot->online_logical_cpu_count > snapshot->logical_cpu_count ||
-        snapshot->cache_count > PL_TOPOLOGY_MAX_CACHES ||
-        snapshot->numa_node_count > PL_TOPOLOGY_MAX_NUMA_NODES ||
-        snapshot->completeness > PL_TOPOLOGY_UNKNOWN_STATE)
-        return PL_TOPOLOGY_LIMIT_EXCEEDED;
-
-    for (uint32_t i = 0u; i < snapshot->logical_cpu_count; ++i) {
-        const pl_topology_logical_cpu *cpu = &snapshot->logical_cpus[i];
-        if (cpu->logical_id >= PL_TOPOLOGY_MAX_LOGICAL_CPUS || cpu->online > 1u ||
-            cpu->evidence > PL_TOPOLOGY_EVIDENCE_OBSERVED)
-            return PL_TOPOLOGY_INVALID_REFERENCE;
-        if (cpu->online != 0u) ++online;
-        for (uint32_t j = i + 1u; j < snapshot->logical_cpu_count; ++j) {
-            if (cpu->logical_id == snapshot->logical_cpus[j].logical_id ||
-                (cpu->group_id == snapshot->logical_cpus[j].group_id &&
-                 cpu->os_id == snapshot->logical_cpus[j].os_id))
-                return PL_TOPOLOGY_DUPLICATE_CPU;
-        }
-        if (cpu->numa_node_id != PL_TOPOLOGY_UNKNOWN) {
-            int found = 0;
-            for (uint32_t n = 0u; n < snapshot->numa_node_count; ++n) {
-                const pl_topology_numa_node *node = &snapshot->numa_nodes[n];
-                if (node->node_id == cpu->numa_node_id &&
-                    (node->logical_mask[cpu->logical_id / 64u] &
-                     (UINT64_C(1) << (cpu->logical_id % 64u))) != 0u)
-                    found = 1;
-            }
-            if (!found) return PL_TOPOLOGY_INVALID_REFERENCE;
-        }
-    }
-    if (online != snapshot->online_logical_cpu_count)
-        return PL_TOPOLOGY_INVALID_REFERENCE;
-
-    for (uint32_t i = 0u; i < snapshot->cache_count; ++i) {
-        const pl_topology_cache *cache = &snapshot->caches[i];
-        uint32_t count = 0u;
-        if (cache->cache_id != i || cache->level == 0u || cache->level > 4u ||
-            (unsigned)cache->kind > (unsigned)PL_TOPOLOGY_CACHE_UNKNOWN ||
-            cache->evidence > PL_TOPOLOGY_EVIDENCE_OBSERVED)
-            return PL_TOPOLOGY_INVALID_MASK;
-        for (size_t word = 0u; word < PL_TOPOLOGY_MASK_WORDS; ++word) {
-            uint64_t bits = cache->sharing_mask[word];
-            while (bits != 0u) { count += (uint32_t)(bits & 1u); bits >>= 1u; }
-        }
-        if (count != cache->sharing_count ||
-            (cache->evidence == PL_TOPOLOGY_EVIDENCE_OBSERVED && count == 0u))
-            return PL_TOPOLOGY_INVALID_MASK;
-        for (uint32_t id = 0u; id < PL_TOPOLOGY_MAX_LOGICAL_CPUS; ++id) {
-            if ((cache->sharing_mask[id / 64u] & (UINT64_C(1) << (id % 64u))) != 0u) {
-                int found = 0;
-                for (uint32_t cpu = 0u; cpu < snapshot->logical_cpu_count; ++cpu)
-                    if (snapshot->logical_cpus[cpu].logical_id == id) found = 1;
-                if (!found) return PL_TOPOLOGY_INVALID_MASK;
-            }
-        }
-    }
-
-    for (uint32_t i = 0u; i < snapshot->numa_node_count; ++i) {
-        const pl_topology_numa_node *node = &snapshot->numa_nodes[i];
-        uint32_t count = 0u;
-        for (size_t word = 0u; word < PL_TOPOLOGY_MASK_WORDS; ++word) {
-            uint64_t bits = node->logical_mask[word];
-            while (bits != 0u) { count += (uint32_t)(bits & 1u); bits >>= 1u; }
-        }
-        if (count != node->logical_count ||
-            node->evidence > PL_TOPOLOGY_EVIDENCE_OBSERVED ||
-            node->memory_available_observed > 1u ||
-            node->memory_total_observed > 1u ||
-            (node->memory_total_observed != 0u &&
-             node->memory_available_observed != 0u &&
-             node->memory_available_bytes > node->memory_total_bytes))
-            return PL_TOPOLOGY_INVALID_MASK;
-        if (node->evidence == PL_TOPOLOGY_EVIDENCE_OBSERVED && count == 0u)
-            return PL_TOPOLOGY_INVALID_MASK;
-        for (uint32_t j = i + 1u; j < snapshot->numa_node_count; ++j)
-            if (node->node_id == snapshot->numa_nodes[j].node_id)
-                return PL_TOPOLOGY_INVALID_REFERENCE;
-        for (uint32_t id = 0u; id < PL_TOPOLOGY_MAX_LOGICAL_CPUS; ++id) {
-            if ((node->logical_mask[id / 64u] & (UINT64_C(1) << (id % 64u))) != 0u) {
-                int found = 0;
-                for (uint32_t cpu = 0u; cpu < snapshot->logical_cpu_count; ++cpu) {
-                    if (snapshot->logical_cpus[cpu].logical_id == id &&
-                        snapshot->logical_cpus[cpu].numa_node_id == node->node_id)
-                        found = 1;
-                }
-                if (!found) return PL_TOPOLOGY_INVALID_MASK;
-            }
-        }
-    }
-
-    for (size_t i = 0u; i < PL_TOPOLOGY_ISA_FEATURE_COUNT; ++i) {
-        const pl_topology_isa_state *isa = &snapshot->isa[i];
-        if (isa->hardware_present < -1 || isa->hardware_present > 1 ||
-            isa->os_usable < -1 || isa->os_usable > 1 || isa->evidence > 2u ||
-            (isa->os_usable == 1 && isa->hardware_present != 1))
-            return PL_TOPOLOGY_INVALID_REFERENCE;
-    }
-    return PL_TOPOLOGY_OK;
-}
-
-pl_topology_status pl_processor_topology_scan(pl_processor_topology_snapshot *out) {
+pl_topology_status pl_processor_topology_collect(
+    pl_processor_topology_snapshot *out,
+    pl_processor_snapshot *cpu_profile
+) {
+    pl_processor_snapshot local_cpu;
+    pl_topology_status status;
     if (out == NULL) return PL_TOPOLOGY_INVALID_ARGUMENT;
-    memset(out, 0, sizeof(*out));
-    for (size_t i = 0u; i < PL_TOPOLOGY_ISA_FEATURE_COUNT; ++i) {
-        out->isa[i].hardware_present = -1;
-        out->isa[i].os_usable = -1;
-    }
-    out->generation = next_generation();
+    set_unknown_topology(out);
+    if (cpu_profile == NULL) cpu_profile = &local_cpu;
+    if (pl_processor_scan(cpu_profile) != 0) return PL_TOPOLOGY_IO_ERROR;
+    copy_cpu_profile(out, cpu_profile);
+    out->generation = atomic_fetch_add_explicit(
+        &topology_generation, 1u, memory_order_relaxed);
+    if (out->generation == 0u)
+        out->generation = atomic_fetch_add_explicit(
+            &topology_generation, 1u, memory_order_relaxed);
+    set_timestamp(out->captured_at);
 #if defined(_WIN32)
-    set_string(out->provider, sizeof(out->provider), "Windows");
-    set_string(out->interface_name, sizeof(out->interface_name), "windows-processor-topology-api");
-    {
-        DWORD groups = GetActiveProcessorGroupCount();
-        for (WORD group = 0u; group < groups; ++group) {
-            DWORD active = GetActiveProcessorCount(group);
-            if (active > PL_TOPOLOGY_MAX_LOGICAL_CPUS ||
-                out->logical_cpu_count + active > PL_TOPOLOGY_MAX_LOGICAL_CPUS)
-                return PL_TOPOLOGY_LIMIT_EXCEEDED;
-            for (DWORD cpu = 0u; cpu < active; ++cpu) {
-                if (add_cpu(out, group, cpu, 1) == SIZE_MAX)
-                    return PL_TOPOLOGY_LIMIT_EXCEEDED;
-            }
-        }
-        {
-            pl_topology_status status = scan_windows(out);
-            if (status != PL_TOPOLOGY_OK) return status;
-        }
-    }
+    status = collect_windows(out);
 #elif defined(__linux__)
-    set_string(out->provider, sizeof(out->provider), "Linux");
-    set_string(out->interface_name, sizeof(out->interface_name), "linux-sysfs");
-    {
-        pl_topology_status status = scan_linux(out);
-        if (status != PL_TOPOLOGY_OK) return status;
-    }
+    status = collect_linux(out);
 #else
-    set_string(out->provider, sizeof(out->provider), "unsupported");
-    set_string(out->interface_name, sizeof(out->interface_name), "unknown");
-    return PL_TOPOLOGY_UNSUPPORTED;
+    status = PL_TOPOLOGY_UNSUPPORTED_PLATFORM;
 #endif
-    capture_time(out->captured_at);
-    set_isa_from_profile(out);
-    out->completeness = PL_TOPOLOGY_COMPLETE;
-    if (out->cache_count == 0u || out->numa_node_count == 0u)
-        out->completeness = PL_TOPOLOGY_PARTIAL;
-    for (uint32_t i = 0u; i < out->cache_count; ++i)
-        if (out->caches[i].evidence != PL_TOPOLOGY_EVIDENCE_OBSERVED)
-            out->completeness = PL_TOPOLOGY_PARTIAL;
-    for (uint32_t i = 0u; i < out->numa_node_count; ++i)
-        if (out->numa_nodes[i].evidence != PL_TOPOLOGY_EVIDENCE_OBSERVED)
-            out->completeness = PL_TOPOLOGY_PARTIAL;
-    for (uint32_t i = 0u; i < out->logical_cpu_count; ++i) {
-        const pl_topology_logical_cpu *cpu = &out->logical_cpus[i];
-        if (cpu->package_id == PL_TOPOLOGY_UNKNOWN ||
-            cpu->die_id == PL_TOPOLOGY_UNKNOWN ||
-            cpu->core_id == PL_TOPOLOGY_UNKNOWN ||
-            cpu->numa_node_id == PL_TOPOLOGY_UNKNOWN ||
-            cpu->evidence != PL_TOPOLOGY_EVIDENCE_OBSERVED) {
-            out->completeness = PL_TOPOLOGY_PARTIAL;
-            break;
-        }
-    }
-    if (pl_processor_topology_validate(out) != PL_TOPOLOGY_OK)
-        return PL_TOPOLOGY_INVALID_REFERENCE;
+    if (status != PL_TOPOLOGY_OK) return status;
+    if (out->numa_node_count == 0u || out->cache_count == 0u) out->complete = 0u;
     return PL_TOPOLOGY_OK;
 }
 
-static int write_optional_u32(FILE *output, uint32_t value) {
-    if (value == PL_TOPOLOGY_UNKNOWN) return fputs("null", output) >= 0;
-    return fprintf(output, "%" PRIu32, value) >= 0;
-}
-
-static int write_json_string(FILE *output, const char *value) {
-    if (fputc('"', output) == EOF) return 0;
-    for (const unsigned char *p = (const unsigned char *)value; *p != 0u; ++p) {
-        if (*p == '"' || *p == '\\') {
-            if (fputc('\\', output) == EOF || fputc(*p, output) == EOF) return 0;
-        } else if (*p < 0x20u) {
-            if (fprintf(output, "\\u%04x", (unsigned)*p) < 0) return 0;
-        } else if (fputc(*p, output) == EOF) return 0;
-    }
-    return fputc('"', output) != EOF;
-}
-
-static int write_optional_u64(FILE *output, uint64_t value) {
-    if (value == 0u) return fputs("null", output) >= 0;
-    return fprintf(output, "%" PRIu64, value) >= 0;
-}
-
-static int write_mask_ids(FILE *output, const pl_processor_topology_snapshot *snapshot,
-                          const uint64_t mask[PL_TOPOLOGY_MASK_WORDS]) {
-    int first = 1;
-    for (uint32_t i = 0u; i < snapshot->logical_cpu_count; ++i) {
-        uint32_t id = snapshot->logical_cpus[i].logical_id;
-        if ((mask[id / 64u] & (UINT64_C(1) << (id % 64u))) != 0u) {
-            if ((!first && fputc(',', output) == EOF) ||
-                fprintf(output, "%" PRIu32, id) < 0) return 0;
-            first = 0;
+static void json_string(FILE *output, const char *value) {
+    const unsigned char *cursor = (const unsigned char *)(value ? value : "");
+    fputc('"', output);
+    while (*cursor != '\0') {
+        switch (*cursor) {
+        case '"': fputs("\\\"", output); break;
+        case '\\': fputs("\\\\", output); break;
+        case '\n': fputs("\\n", output); break;
+        case '\r': fputs("\\r", output); break;
+        case '\t': fputs("\\t", output); break;
+        default:
+            if (*cursor < 0x20u) fprintf(output, "\\u%04x", (unsigned)*cursor);
+            else fputc((int)*cursor, output);
         }
+        ++cursor;
     }
-    return 1;
+    fputc('"', output);
 }
 
-pl_topology_status pl_processor_topology_write_json(
-    const pl_processor_topology_snapshot *snapshot, FILE *output) {
-    static const char *const feature_names[PL_TOPOLOGY_ISA_FEATURE_COUNT] = {
-        "sse2", "sse4_2", "aes", "avx", "avx2", "avx512f", "fma", "virtualization"
-    };
-    if (output == NULL || pl_processor_topology_validate(snapshot) != PL_TOPOLOGY_OK)
-        return PL_TOPOLOGY_INVALID_ARGUMENT;
-    if (fprintf(output, "{\"schema\":\"%s\",\"version\":2,\"generation\":%" PRIu32
-                 ",\"captured_at\":", PL_TOPOLOGY_SCHEMA, snapshot->generation) < 0 ||
-        !write_json_string(output, snapshot->captured_at) ||
-        fputs(",\"collector\":{\"provider\":", output) < 0 ||
-        !write_json_string(output, snapshot->provider) ||
-        fputs(",\"interface\":", output) < 0 ||
-        !write_json_string(output, snapshot->interface_name) ||
-        fputs(",\"read_only\":true,\"platform_release\":", output) < 0 ||
-        !write_json_string(output, snapshot->platform_release) ||
-        fputs("},\"completeness\":", output) < 0) return PL_TOPOLOGY_IO_ERROR;
-    if (fputs(snapshot->completeness == PL_TOPOLOGY_COMPLETE ? "\"complete\"" : "\"partial\"",
-              output) < 0 ||
-        fprintf(output, ",\"topology\":{\"logical_processor_count\":%" PRIu32
-                ",\"online_logical_processor_count\":%" PRIu32 ",\"logical_processors\":[",
-                snapshot->logical_cpu_count, snapshot->online_logical_cpu_count) < 0)
-        return PL_TOPOLOGY_IO_ERROR;
-    for (uint32_t i = 0u; i < snapshot->logical_cpu_count; ++i) {
-        const pl_topology_logical_cpu *cpu = &snapshot->logical_cpus[i];
-        if ((i != 0u && fputc(',', output) == EOF) ||
-            fprintf(output, "{\"logical_id\":%" PRIu32 ",\"os_id\":%" PRIu32
-                    ",\"group_id\":", cpu->logical_id, cpu->os_id) < 0 ||
-            !write_optional_u32(output, cpu->group_id) ||
-            fputs(",\"online\":", output) < 0 ||
-            fputs(cpu->online ? "true" : "false", output) < 0 ||
-            fputs(",\"package_id\":", output) < 0 ||
-            !write_optional_u32(output, cpu->package_id) ||
-            fputs(",\"die_id\":", output) < 0 ||
-            !write_optional_u32(output, cpu->die_id) ||
-            fputs(",\"core_id\":", output) < 0 ||
-            !write_optional_u32(output, cpu->core_id) ||
-            fputs(",\"numa_node_id\":", output) < 0 ||
-            !write_optional_u32(output, cpu->numa_node_id) ||
-            fputs(cpu->evidence == PL_TOPOLOGY_EVIDENCE_OBSERVED
-                    ? ",\"evidence\":\"observed\"}"
-                    : (cpu->evidence == PL_TOPOLOGY_EVIDENCE_PARTIAL
-                       ? ",\"evidence\":\"partially-observed\"}"
-                       : ",\"evidence\":\"unknown\"}"), output) < 0)
-            return PL_TOPOLOGY_IO_ERROR;
+const char *pl_topology_cache_kind_name(pl_topology_cache_kind kind) {
+    switch (kind) {
+    case PL_TOPOLOGY_CACHE_DATA: return "data";
+    case PL_TOPOLOGY_CACHE_INSTRUCTION: return "instruction";
+    case PL_TOPOLOGY_CACHE_UNIFIED: return "unified";
+    case PL_TOPOLOGY_CACHE_TRACE: return "trace";
+    case PL_TOPOLOGY_CACHE_UNKNOWN:
+    default: return "unknown";
     }
-    if (fputs("],\"caches\":[", output) < 0) return PL_TOPOLOGY_IO_ERROR;
-    for (uint32_t i = 0u; i < snapshot->cache_count; ++i) {
-        const pl_topology_cache *cache = &snapshot->caches[i];
-        if ((i != 0u && fputc(',', output) == EOF) ||
-            fprintf(output, "{\"cache_id\":%" PRIu32 ",\"level\":%" PRIu32
-                    ",\"kind\":\"%s\",\"size_bytes\":",
-                    cache->cache_id, cache->level,
-                    cache->kind == PL_TOPOLOGY_CACHE_DATA ? "data" :
-                    cache->kind == PL_TOPOLOGY_CACHE_INSTRUCTION ? "instruction" :
-                    cache->kind == PL_TOPOLOGY_CACHE_UNIFIED ? "unified" : "unknown") < 0)
-            return PL_TOPOLOGY_IO_ERROR;
-        if (!write_optional_u64(output, cache->size_bytes) ||
-            fputs(",\"line_bytes\":", output) < 0 ||
-            !write_optional_u32(output, cache->line_bytes) ||
-            fputs(",\"sharing_logical_ids\":[", output) < 0 ||
-            !write_mask_ids(output, snapshot, cache->sharing_mask) ||
-            fputs(cache->evidence == PL_TOPOLOGY_EVIDENCE_OBSERVED
-                    ? "],\"evidence\":\"observed\"}"
-                    : "],\"evidence\":\"partially-observed\"}", output) < 0)
-            return PL_TOPOLOGY_IO_ERROR;
+}
+
+const char *pl_topology_evidence_name(pl_topology_evidence evidence) {
+    switch (evidence) {
+    case PL_TOPOLOGY_EVIDENCE_OBSERVED: return "observed";
+    case PL_TOPOLOGY_EVIDENCE_PARTIAL: return "partially-observed";
+    case PL_TOPOLOGY_EVIDENCE_UNKNOWN:
+    default: return "unknown";
     }
-    if (fputs("],\"numa_nodes\":[", output) < 0) return PL_TOPOLOGY_IO_ERROR;
-    for (uint32_t i = 0u; i < snapshot->numa_node_count; ++i) {
-        const pl_topology_numa_node *node = &snapshot->numa_nodes[i];
-        if ((i != 0u && fputc(',', output) == EOF) ||
-            fprintf(output, "{\"node_id\":%" PRIu32 ",\"logical_ids\":[", node->node_id) < 0 ||
-            !write_mask_ids(output, snapshot, node->logical_mask) ||
-            fputs("],\"memory_total_bytes\":", output) < 0 ||
-            (node->memory_total_observed != 0u
-                ? fprintf(output, "%" PRIu64, node->memory_total_bytes) < 0
-                : fputs("null", output) < 0) ||
-            fputs(",\"memory_available_bytes\":", output) < 0 ||
-            (node->memory_available_observed != 0u
-                ? fprintf(output, "%" PRIu64, node->memory_available_bytes) < 0
-                : fputs("null", output) < 0) ||
-            fprintf(output, ",\"evidence\":\"%s\"}",
-                    node->evidence == PL_TOPOLOGY_EVIDENCE_OBSERVED ? "observed" : "partially-observed") < 0)
-            return PL_TOPOLOGY_IO_ERROR;
-    }
-    if (fputs("]},\"isa\":{\"architecture\":", output) < 0 ||
-        !write_json_string(output, snapshot->architecture[0] ? snapshot->architecture : "unknown") ||
-        fputs(",\"vendor\":", output) < 0 ||
-        (snapshot->vendor[0] ? !write_json_string(output, snapshot->vendor) : fputs("null", output) < 0) ||
-        fputs(",\"model\":", output) < 0 ||
-        (snapshot->model[0] ? !write_json_string(output, snapshot->model) : fputs("null", output) < 0) ||
-        fputs(",\"features\":{", output) < 0) return PL_TOPOLOGY_IO_ERROR;
-    for (size_t i = 0u; i < PL_TOPOLOGY_ISA_FEATURE_COUNT; ++i) {
-        const pl_topology_isa_state *feature = &snapshot->isa[i];
-        const char *hardware = feature->hardware_present < 0 ? "null" :
-                               (feature->hardware_present ? "true" : "false");
-        const char *usable = feature->os_usable < 0 ? "null" :
-                             (feature->os_usable ? "true" : "false");
-        if ((i != 0u && fputc(',', output) == EOF) ||
-            fprintf(output, "\"%s\":{\"hardware_present\":%s,\"os_usable\":%s,\"evidence\":\"%s\"}",
-                    feature_names[i], hardware, usable,
-                    feature->evidence == 2u ? "os-state" :
-                    feature->evidence == 1u ? "cpuid" : "unknown") < 0)
-            return PL_TOPOLOGY_IO_ERROR;
-    }
-    if (fputs("}},\"execution_performed\":false,\"hardware_access_performed\":false,\"processor_state_changed\":false}\n",
-              output) < 0 || ferror(output)) return PL_TOPOLOGY_IO_ERROR;
-    return PL_TOPOLOGY_OK;
 }
 
 const char *pl_topology_status_name(pl_topology_status status) {
     switch (status) {
     case PL_TOPOLOGY_OK: return "ok";
     case PL_TOPOLOGY_INVALID_ARGUMENT: return "invalid-argument";
+    case PL_TOPOLOGY_UNSUPPORTED_PLATFORM: return "unsupported-platform";
     case PL_TOPOLOGY_LIMIT_EXCEEDED: return "limit-exceeded";
-    case PL_TOPOLOGY_DUPLICATE_CPU: return "duplicate-cpu";
-    case PL_TOPOLOGY_INVALID_REFERENCE: return "invalid-reference";
-    case PL_TOPOLOGY_INVALID_MASK: return "invalid-mask";
     case PL_TOPOLOGY_IO_ERROR: return "io-error";
-    case PL_TOPOLOGY_UNSUPPORTED: return "unsupported";
+    case PL_TOPOLOGY_INTERNAL_ERROR: return "internal-error";
     }
     return "unknown";
+}
+
+pl_topology_status pl_processor_topology_write_json(
+    const pl_processor_topology_snapshot *snapshot, FILE *output
+) {
+    uint32_t i, j;
+    if (snapshot == NULL || output == NULL || snapshot->generation == 0u ||
+        snapshot->logical_processor_count == 0u ||
+        snapshot->logical_processor_count > PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS ||
+        snapshot->cache_count > PL_TOPOLOGY_MAX_CACHES ||
+        snapshot->numa_node_count > PL_TOPOLOGY_MAX_NUMA_NODES)
+        return PL_TOPOLOGY_INVALID_ARGUMENT;
+    fputs("{\"schema\":\"pytyliki.processor-topology-evidence.v2\",\"version\":2", output);
+    fprintf(output, ",\"generation\":%u,\"captured_at\":", snapshot->generation);
+    json_string(output, snapshot->captured_at);
+    fputs(",\"collector\":{\"provider\":\"Pytyliki\",\"interface\":", output);
+    json_string(output, snapshot->collector);
+    fputs(",\"read_only\":true,\"platform_release\":null}", output);
+    fprintf(output, ",\"completeness\":\"%s\",\"topology\":{"
+                    "\"logical_processor_count\":%u,\"online_logical_processor_count\":%u,\"logical_processors\":[",
+        snapshot->complete ? "complete" : "partial",
+        snapshot->logical_processor_count, snapshot->online_logical_processor_count);
+    for (i = 0u; i < snapshot->logical_processor_count; ++i) {
+        const pl_topology_logical_processor *cpu = &snapshot->logical_processors[i];
+        if (i != 0u) fputc(',', output);
+        fprintf(output, "{\"logical_id\":%u,\"os_id\":%u,\"online\":%s,"
+                        "\"package_id\":",
+                cpu->logical_id, cpu->os_id, cpu->online ? "true" : "false");
+        if (cpu->package_id == PL_TOPOLOGY_UNKNOWN_ID) fputs("null", output);
+        else fprintf(output, "%u", cpu->package_id);
+        fputs(",\"die_id\":", output);
+        if (cpu->die_id == PL_TOPOLOGY_UNKNOWN_ID) fputs("null", output);
+        else fprintf(output, "%u", cpu->die_id);
+        fputs(",\"core_id\":", output);
+        if (cpu->core_id == PL_TOPOLOGY_UNKNOWN_ID) fputs("null", output);
+        else fprintf(output, "%u", cpu->core_id);
+        fputs(",\"numa_node_id\":", output);
+        if (cpu->numa_node_id == PL_TOPOLOGY_UNKNOWN_ID) fputs("null", output);
+        else fprintf(output, "%u", cpu->numa_node_id);
+        fprintf(output, ",\"thread_id\":");
+        if (cpu->thread_id == PL_TOPOLOGY_UNKNOWN_ID) fputs("null", output);
+        else fprintf(output, "%u", cpu->thread_id);
+        fprintf(output, ",\"group_id\":");
+        if (cpu->group_id == PL_TOPOLOGY_UNKNOWN_ID) fputs("null", output);
+        else fprintf(output, "%u", cpu->group_id);
+        fputs(",\"evidence\":", output);
+        json_string(output, pl_topology_evidence_name(cpu->evidence));
+        fputc('}', output);
+    }
+    fputs("],\"caches\":[", output);
+    for (i = 0u; i < snapshot->cache_count; ++i) {
+        const pl_topology_cache *cache = &snapshot->caches[i];
+        int first = 1;
+        if (i != 0u) fputc(',', output);
+        fprintf(output, "{\"cache_id\":%u,\"level\":%u,\"kind\":",
+                cache->cache_id, cache->level);
+        json_string(output, pl_topology_cache_kind_name(cache->kind));
+        fprintf(output, ",\"size_bytes\":%" PRIu64 ",\"line_bytes\":%u,\"sharing_logical_ids\":[",
+                cache->size_bytes, cache->line_bytes);
+        for (j = 0u; j < snapshot->logical_processor_count; ++j) {
+            if ((cache->sharing_mask[j / 64u] &
+                 (UINT64_C(1) << (j % 64u))) != 0u) {
+                if (!first) fputc(',', output);
+                fprintf(output, "%u", j);
+                first = 0;
+            }
+        }
+        fputs("],\"evidence\":", output);
+        json_string(output, pl_topology_evidence_name(cache->evidence));
+        fputc('}', output);
+    }
+    fputs("],\"numa_nodes\":[", output);
+    for (i = 0u; i < snapshot->numa_node_count; ++i) {
+        const pl_topology_numa_node *node = &snapshot->numa_nodes[i];
+        int first = 1;
+        if (i != 0u) fputc(',', output);
+        fprintf(output, "{\"node_id\":%u,\"logical_ids\":[", node->node_id);
+        for (j = 0u; j < snapshot->logical_processor_count; ++j) {
+            if ((node->logical_mask[j / 64u] &
+                 (UINT64_C(1) << (j % 64u))) != 0u) {
+                if (!first) fputc(',', output);
+                fprintf(output, "%u", j);
+                first = 0;
+            }
+        }
+        fputs("],\"memory_total_bytes\":", output);
+        if (node->has_memory_total) fprintf(output, "%" PRIu64, node->memory_total_bytes);
+        else fputs("null", output);
+        fputs(",\"memory_available_bytes\":", output);
+        if (node->has_memory_available) fprintf(output, "%" PRIu64, node->memory_available_bytes);
+        else fputs("null", output);
+        fputs(",\"evidence\":", output);
+        json_string(output, pl_topology_evidence_name(node->evidence));
+        fputc('}', output);
+    }
+    fprintf(output,
+        "]},\"isa\":{\"architecture\":");
+    json_string(output, snapshot->architecture);
+    fputs(",\"vendor\":", output); json_string(output, snapshot->vendor);
+    fputs(",\"model\":", output); json_string(output, snapshot->model);
+    fputs(",\"features\":{", output);
+#define WRITE_FEATURE(name, flag) do { \
+    if (!first_feature) fputc(',', output); first_feature = 0; \
+    fprintf(output, "\"%s\":{\"hardware_present\":", name); \
+    if ((snapshot->isa_known & (flag)) == 0u) fputs("null", output); \
+    else fputs((snapshot->isa_hardware_present & (flag)) ? "true" : "false", output); \
+    fputs(",\"os_usable\":", output); \
+    if ((snapshot->isa_os_known & (flag)) == 0u) fputs("null", output); \
+    else fputs((snapshot->isa_os_usable & (flag)) ? "true" : "false", output); \
+    fputs(",\"evidence\":", output); \
+    if ((snapshot->isa_known & (flag)) == 0u) fputs("\"unknown\"", output); \
+    else fputs("\"cpuid\"", output); \
+    fputs(",\"os_evidence\":", output); \
+    if ((snapshot->isa_os_known & (flag)) == 0u) fputs("\"unknown\"}", output); \
+    else if ((flag) == PL_TOPOLOGY_ISA_AVX || (flag) == PL_TOPOLOGY_ISA_AVX2 || \
+             (flag) == PL_TOPOLOGY_ISA_AVX512F || (flag) == PL_TOPOLOGY_ISA_FMA) \
+        fputs("\"os-state\"}", output); \
+    else fputs("\"cpuid\"}", output); \
+} while (0)
+    {
+        int first_feature = 1;
+        WRITE_FEATURE("sse2", PL_TOPOLOGY_ISA_SSE2);
+        WRITE_FEATURE("sse4_2", PL_TOPOLOGY_ISA_SSE42);
+        WRITE_FEATURE("avx", PL_TOPOLOGY_ISA_AVX);
+        WRITE_FEATURE("avx2", PL_TOPOLOGY_ISA_AVX2);
+        WRITE_FEATURE("avx512f", PL_TOPOLOGY_ISA_AVX512F);
+        WRITE_FEATURE("aes", PL_TOPOLOGY_ISA_AES);
+        WRITE_FEATURE("fma", PL_TOPOLOGY_ISA_FMA);
+        WRITE_FEATURE("virtualization", PL_TOPOLOGY_ISA_VIRTUALIZE);
+    }
+#undef WRITE_FEATURE
+    fputs("}},\"execution_performed\":false,\"hardware_access_performed\":false,"
+          "\"processor_state_changed\":false}\n", output);
+    return ferror(output) ? PL_TOPOLOGY_IO_ERROR : PL_TOPOLOGY_OK;
 }

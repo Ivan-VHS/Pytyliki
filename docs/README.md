@@ -21,6 +21,7 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Pytyliki hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty hardware construct families, structural parser and safety contracts.
 - [MOS switch-level model v1](PHYSICAL_SWITCH_MODEL_V1.md) — bounded N/P MOS topology evaluation and five-state node resolution; not an analog solver.
 - [Processor Fabric v1](PROCESSOR_FABRIC_V1.md) — bounded processor hierarchy, catalogue aggregation, dependency graph validation and deterministic advisory process-pool planning.
+- [Processor Fabric v2 runtime](PROCESSOR_FABRIC_V2_INTEGRATION.md) — read-only OS topology collection, NUMA/cache-aware placement and typed hardware resource validation.
 - [Processor Fabric v2 integration](PROCESSOR_FABRIC_V2_INTEGRATION.md) — topology/ISA evidence, NUMA/cache placement, resource ownership, Hardware AST bridge and independent backend contracts.
 - [Processor Fabric v2 implementation](PROCESSOR_FABRIC_IMPLEMENTATION_V2.md) — read-only Windows/Linux topology collection, PPF graph import, NUMA/cache placement cost reports and typed hardware resource validation.
 - [Processor Placement v2 report schema](../schemas/pytyliki.processor-placement-report.v2.schema.json) — deterministic advisory assignments, component costs and explicit execution/affinity/scheduler flags.

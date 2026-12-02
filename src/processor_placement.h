@@ -1,104 +1,110 @@
 #ifndef PYTYLIKI_PROCESSOR_PLACEMENT_H
 #define PYTYLIKI_PROCESSOR_PLACEMENT_H
 
-#include "processor_topology.h"
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include "processor_topology.h"
 
-#define PL_PLACEMENT_MAX_TASKS 256u
-#define PL_PLACEMENT_REASON_NUMA_UNKNOWN       (UINT32_C(1) << 0)
-#define PL_PLACEMENT_REASON_REMOTE_NUMA       (UINT32_C(1) << 1)
+#define PL_PLACEMENT_MAX_TASKS 128u
+#define PL_PLACEMENT_MAX_LOAD_BASIS_POINTS 10000u
+#define PL_PLACEMENT_MAX_WORKERS PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS
+#define PL_PLACEMENT_REASON_NUMA_REMOTE       (UINT32_C(1) << 0)
+#define PL_PLACEMENT_REASON_NUMA_UNKNOWN      (UINT32_C(1) << 1)
 #define PL_PLACEMENT_REASON_SHARED_CORE       (UINT32_C(1) << 2)
 #define PL_PLACEMENT_REASON_SHARED_CACHE      (UINT32_C(1) << 3)
-#define PL_PLACEMENT_REASON_BANDWIDTH_UNKNOWN (UINT32_C(1) << 4)
-#define PL_PLACEMENT_REASON_BANDWIDTH_PRESSURE (UINT32_C(1) << 5)
-#define PL_PLACEMENT_REASON_CAPACITY_PRESSURE (UINT32_C(1) << 6)
-#define PL_PLACEMENT_REASON_CACHE_UNKNOWN     (UINT32_C(1) << 7)
+#define PL_PLACEMENT_REASON_BANDWIDTH_PRESSURE (UINT32_C(1) << 4)
+#define PL_PLACEMENT_REASON_CAPACITY_PRESSURE  (UINT32_C(1) << 5)
+#define PL_PLACEMENT_REASON_ISA_FILTERED       (UINT32_C(1) << 6)
+#define PL_PLACEMENT_REASON_AFFINITY_FILTERED  (UINT32_C(1) << 7)
+#define PL_PLACEMENT_REASON_OFFLINE_FILTERED   (UINT32_C(1) << 8)
+#define PL_PLACEMENT_REASON_CACHE_UNKNOWN      (UINT32_C(1) << 9)
+#define PL_PLACEMENT_REASON_CORE_UNKNOWN       (UINT32_C(1) << 10)
+#define PL_PLACEMENT_REASON_DEPENDENCY_WAIT    (UINT32_C(1) << 11)
 
-typedef enum {
-    PL_PLACEMENT_ASSIGNED = 0,
-    PL_PLACEMENT_WAITING_DEPENDENCY,
-    PL_PLACEMENT_NO_COMPATIBLE_CPU,
-    PL_PLACEMENT_CAPACITY_EXHAUSTED,
-    PL_PLACEMENT_REQUIRED_LOCALITY_UNKNOWN
-} pl_placement_state;
+typedef struct {
+    uint32_t logical_id;
+    uint32_t core_id;
+    uint32_t numa_node_id;
+    uint32_t current_load_basis_points;
+    uint32_t interrupt_load_basis_points;
+    uint32_t capacity_basis_points;
+    uint32_t isa_usable_mask;
+    uint8_t online;
+    uint32_t package_id;
+    uint32_t die_id;
+} pl_placement_worker;
 
 typedef struct {
     uint32_t task_id;
-    uint64_t affinity_mask[PL_TOPOLOGY_MASK_WORDS]; /* all zero means unrestricted */
-    uint32_t required_isa_mask;
-    uint32_t preferred_numa_node_id; /* PL_TOPOLOGY_UNKNOWN means no preference */
-    uint64_t working_set_bytes;
-    uint64_t memory_bandwidth_bytes_per_second;
+    uint32_t priority;
     uint32_t requested_load_basis_points;
-    uint8_t priority;
-    uint8_t require_local_numa;
-    uint8_t dependencies_pending;
+    uint32_t required_isa_mask;
+    uint32_t preferred_numa_node_id;
+    uint64_t working_set_bytes;
+    uint64_t bandwidth_demand_bytes_per_sec;
+    uint64_t allowed_logical_mask[PL_TOPOLOGY_MASK_WORDS];
+    uint8_t locality_required;
+    uint8_t dependencies_ready;
 } pl_placement_task;
 
 typedef struct {
-    uint32_t generation;
-    uint32_t cpu_load_basis_points[PL_TOPOLOGY_MAX_LOGICAL_CPUS];
-    uint64_t cache_working_set_bytes[PL_TOPOLOGY_MAX_CACHES];
-    uint64_t numa_bandwidth_capacity_bytes_per_second[PL_TOPOLOGY_MAX_NUMA_NODES];
-    uint64_t numa_bandwidth_used_bytes_per_second[PL_TOPOLOGY_MAX_NUMA_NODES];
-} pl_placement_pressure;
+    uint32_t node_id;
+    uint64_t bandwidth_capacity_bytes_per_sec;
+} pl_placement_numa_capacity;
 
 typedef struct {
     uint32_t task_id;
-    uint32_t logical_cpu_id;
-    pl_placement_state state;
-    uint32_t total_cost;
-    uint32_t cpu_load_cost;
-    uint32_t numa_locality_cost;
-    uint32_t cache_pressure_cost;
-    uint32_t smt_contention_cost;
-    uint32_t bandwidth_pressure_cost;
-    uint32_t capacity_cost;
-    uint32_t reason_mask;
-} pl_placement_assignment;
-
-typedef struct {
-    uint32_t generation;
-    uint32_t assigned;
-    uint32_t no_compatible_cpu;
-    uint32_t capacity_exhausted;
-    uint32_t locality_unknown;
-    uint64_t total_estimated_cost;
-    uint8_t topology_complete;
-    uint8_t pressure_input_present;
-    uint8_t execution_performed;
-    uint8_t affinity_changed;
-    uint8_t scheduling_changed;
-} pl_placement_report;
-
-typedef struct {
-    pl_placement_assignment assignments[PL_PLACEMENT_MAX_TASKS];
-    size_t assignment_count;
-    pl_placement_report report;
+    uint32_t logical_id;
+    uint64_t total_cost;
+    uint64_t load_cost;
+    uint64_t numa_cost;
+    uint64_t cache_cost;
+    uint64_t smt_cost;
+    uint64_t bandwidth_cost;
+    uint32_t reasons;
+    uint8_t assigned;
 } pl_placement_result;
+
+typedef struct {
+    const pl_placement_worker *workers;
+    size_t worker_count;
+    const pl_topology_cache *caches;
+    size_t cache_count;
+    const pl_placement_numa_capacity *numa_capacity;
+    size_t numa_capacity_count;
+    const pl_placement_task *tasks;
+    size_t task_count;
+} pl_placement_input;
 
 typedef enum {
     PL_PLACEMENT_OK = 0,
     PL_PLACEMENT_INVALID_ARGUMENT,
     PL_PLACEMENT_LIMIT_EXCEEDED,
-    PL_PLACEMENT_STALE_GENERATION,
-    PL_PLACEMENT_INVALID_TOPOLOGY
+    PL_PLACEMENT_OUTPUT_TOO_SMALL,
+    PL_PLACEMENT_INVALID_LOAD
 } pl_placement_status;
 
-/* Deterministic advisory placement. It never binds or starts a host thread. */
-pl_placement_status pl_processor_placement_plan(
+pl_placement_status pl_processor_placement_workers_from_topology(
     const pl_processor_topology_snapshot *topology,
-    const pl_placement_task *tasks, size_t task_count,
-    pl_placement_pressure *pressure, pl_placement_result *out);
-pl_placement_status pl_processor_placement_write_json(const pl_placement_result *result, FILE *output);
-const char *pl_placement_state_name(pl_placement_state state);
+    pl_placement_worker *workers,
+    size_t worker_capacity,
+    size_t *worker_count
+);
+
+/* Deterministic estimate only: no OS thread creation, affinity or memory pinning. */
+pl_placement_status pl_processor_placement_plan(
+    const pl_placement_input *input,
+    pl_placement_result *results,
+    size_t result_capacity,
+    size_t *result_count
+);
+pl_placement_status pl_processor_placement_write_json(
+    const pl_placement_result *results,
+    size_t result_count,
+    FILE *output
+);
 const char *pl_placement_status_name(pl_placement_status status);
 
-#ifdef __cplusplus
-}
-#endif
 #endif
