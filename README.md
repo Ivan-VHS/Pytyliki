@@ -153,7 +153,7 @@ The low-level hardware contract is a boundary model, not a device driver. Physic
 
 [Feature overview](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [PFL dependency core](docs/PFL_DEPENDENCY_LANGUAGE_V1.md) · [Benchmark statistics](docs/BENCHMARK_STATISTICS.md) · [Embedded C workbench](docs/EMBEDDED_C.md) · [QCS inspection](docs/QCS_NATIVE.md) · [Documentation index](docs/README.md) · [First steps](docs/ONBOARDING.md)
 
-For native integration, see [Reaper integration](docs/REAPER_INTEGRATION.md), the [report envelope](docs/REPORT_ENVELOPE.md), the [security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md), and the [low-level engineering rules](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md).
+For native integration, see [Reaper integration](docs/REAPER_INTEGRATION.md), the [Reaper native execution target v1](docs/REAPER_NATIVE_EXECUTION_TARGET_V1.md) (specified, not shipped), the [report envelope](docs/REPORT_ENVELOPE.md), the [security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md), and the [low-level engineering rules](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md).
 
 ## In plain language
 
