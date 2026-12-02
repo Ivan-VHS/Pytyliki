@@ -45,7 +45,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
   endif()
 endif()
 
-add_library(pytyliki_core src/embedded_kernel.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/system_sigil.c src/hardware_syntax.c src/mos_switch.c src/processor_fabric.c)
+add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/processor_ide.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_sources(pytyliki_core PRIVATE
   src/processor_thread_recovery.c
@@ -308,6 +308,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-system-enhancement-tests tests/test_ironclad_systems.c)
   target_link_libraries(pytyliki-system-enhancement-tests PRIVATE pytyliki_core)
   add_test(NAME system-enhancement-registry-tests COMMAND pytyliki-system-enhancement-tests)
+
+  add_executable(pytyliki-processor-ide-tests tests/test_processor_ide.c)
+  target_link_libraries(pytyliki-processor-ide-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-ide-session-tests COMMAND pytyliki-processor-ide-tests)
   add_test(NAME system-enhancement-cli-smoke COMMAND pytyliki --systems)
   set_tests_properties(system-enhancement-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "Twenty-system engineering contract catalogue")
 
