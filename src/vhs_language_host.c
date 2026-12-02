@@ -1099,6 +1099,300 @@ static pl_vlf_status execute_bubblewrap(const pl_vlf_toolchain_v1 *toolchain,
 
 #endif
 
+
+static int vlf_path_component_valid(const char *value, size_t capacity) {
+    size_t index;
+    if (!text_present(value, capacity) || strcmp(value, ".") == 0 ||
+        strcmp(value, "..") == 0) return 0;
+    for (index = 0u; value[index] != '\0'; ++index) {
+        const unsigned char ch = (unsigned char)value[index];
+        if (!(isalnum(ch) || ch == '.' || ch == '_' || ch == '-')) return 0;
+    }
+    return 1;
+}
+
+static void vlf_store_u32_be(unsigned char output[4], uint32_t value) {
+    output[0] = (unsigned char)(value >> 24u);
+    output[1] = (unsigned char)(value >> 16u);
+    output[2] = (unsigned char)(value >> 8u);
+    output[3] = (unsigned char)value;
+}
+
+static void vlf_store_header(unsigned char header[16],
+                             uint32_t manifest_size,
+                             uint32_t signature_size) {
+    static const unsigned char magic[8] = {'V','H','S','A','D','P','1',0};
+    memcpy(header, magic, sizeof(magic));
+    vlf_store_u32_be(header + 8u, manifest_size);
+    vlf_store_u32_be(header + 12u, signature_size);
+}
+
+#if defined(_WIN32)
+static int vlf_write_handle(HANDLE file, const unsigned char *bytes, size_t length) {
+    size_t offset = 0u;
+    while (offset < length) {
+        DWORD amount = (DWORD)((length - offset) > UINT32_C(65536)
+            ? UINT32_C(65536) : (uint32_t)(length - offset));
+        DWORD written = 0u;
+        if (!WriteFile(file, bytes + offset, amount, &written, NULL) ||
+            written != amount) return 0;
+        offset += (size_t)written;
+    }
+    return 1;
+}
+
+static pl_vlf_status vlf_store_adapter_manifest(
+    const pl_vlf_adapter_v1 *adapter,
+    const char *registry_directory,
+    const unsigned char *manifest, size_t manifest_size,
+    const unsigned char *signature, size_t signature_size,
+    char *installed_path, size_t installed_path_capacity
+) {
+    wchar_t *root = NULL, *wide_id = NULL, *wide_version = NULL;
+    wchar_t final_path[PL_VLF_PATH_CAP * 2u];
+    wchar_t temporary_path[PL_VLF_PATH_CAP * 2u];
+    wchar_t *separator;
+    unsigned char header[16];
+    HANDLE file = INVALID_HANDLE_VALUE;
+    pl_vlf_status status = PL_VLF_IO_ERROR;
+    unsigned attempt;
+    DWORD attributes;
+    root = utf8_to_wide(registry_directory);
+    wide_id = utf8_to_wide(adapter->id);
+    wide_version = utf8_to_wide(adapter->version);
+    if (root == NULL || wide_id == NULL || wide_version == NULL) {
+        status = PL_VLF_INVALID_ARGUMENT;
+        goto cleanup;
+    }
+    attributes = GetFileAttributesW(root);
+    if (attributes == INVALID_FILE_ATTRIBUTES ||
+        (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0u ||
+        (attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0u) {
+        status = PL_VLF_UNTRUSTED;
+        goto cleanup;
+    }
+    if (swprintf(final_path, sizeof(final_path) / sizeof(final_path[0]),
+                 L"%ls\\%ls-%ls.vlfp", root, wide_id, wide_version) < 0) {
+        status = PL_VLF_LIMIT_EXCEEDED;
+        goto cleanup;
+    }
+    if (GetFileAttributesW(final_path) != INVALID_FILE_ATTRIBUTES) {
+        status = PL_VLF_DUPLICATE;
+        goto cleanup;
+    }
+    vlf_store_header(header, (uint32_t)manifest_size, (uint32_t)signature_size);
+    for (attempt = 0u; attempt < 32u; ++attempt) {
+        if (swprintf(temporary_path, sizeof(temporary_path) / sizeof(temporary_path[0]),
+                     L"%ls.tmp.%lu.%llu.%u", final_path,
+                     (unsigned long)GetCurrentProcessId(),
+                     (unsigned long long)GetTickCount64(), attempt) < 0) {
+            status = PL_VLF_LIMIT_EXCEEDED;
+            goto cleanup;
+        }
+        file = CreateFileW(temporary_path, GENERIC_WRITE, 0u, NULL, CREATE_NEW,
+                           FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+        if (file != INVALID_HANDLE_VALUE) break;
+        if (GetLastError() != ERROR_FILE_EXISTS) {
+            status = PL_VLF_IO_ERROR;
+            goto cleanup;
+        }
+    }
+    if (file == INVALID_HANDLE_VALUE) {
+        status = PL_VLF_LIMIT_EXCEEDED;
+        goto cleanup;
+    }
+    if (!vlf_write_handle(file, header, sizeof(header)) ||
+        !vlf_write_handle(file, manifest, manifest_size) ||
+        !vlf_write_handle(file, signature, signature_size) ||
+        !FlushFileBuffers(file)) {
+        status = PL_VLF_IO_ERROR;
+        goto cleanup;
+    }
+    CloseHandle(file);
+    file = INVALID_HANDLE_VALUE;
+    if (!MoveFileExW(temporary_path, final_path, MOVEFILE_WRITE_THROUGH)) {
+        status = (GetLastError() == ERROR_ALREADY_EXISTS ||
+                  GetLastError() == ERROR_FILE_EXISTS)
+            ? PL_VLF_DUPLICATE : PL_VLF_IO_ERROR;
+        goto cleanup;
+    }
+    {
+        int required = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS,
+                                           final_path, -1, installed_path,
+                                           (int)installed_path_capacity, NULL, NULL);
+        if (required <= 0) {
+            (void)DeleteFileW(final_path);
+            status = PL_VLF_LIMIT_EXCEEDED;
+            goto cleanup;
+        }
+    }
+    status = PL_VLF_OK;
+cleanup:
+    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
+    if (status != PL_VLF_OK && temporary_path[0] != L'\0')
+        (void)DeleteFileW(temporary_path);
+    free(root);
+    free(wide_id);
+    free(wide_version);
+    return status;
+}
+#else
+static int vlf_write_fd(int file, const unsigned char *bytes, size_t length) {
+    size_t offset = 0u;
+    while (offset < length) {
+        ssize_t amount = write(file, bytes + offset, length - offset);
+        if (amount < 0) {
+            if (errno == EINTR) continue;
+            return 0;
+        }
+        if (amount == 0) return 0;
+        offset += (size_t)amount;
+    }
+    return 1;
+}
+
+static pl_vlf_status vlf_store_adapter_manifest(
+    const pl_vlf_adapter_v1 *adapter,
+    const char *registry_directory,
+    const unsigned char *manifest, size_t manifest_size,
+    const unsigned char *signature, size_t signature_size,
+    char *installed_path, size_t installed_path_capacity
+) {
+    char canonical_root[PL_VLF_PATH_CAP];
+    char final_name[PL_VLF_ID_CAP + PL_VLF_VERSION_CAP + 16u];
+    char temporary_name[PL_VLF_ID_CAP + PL_VLF_VERSION_CAP + 64u];
+    unsigned char header[16];
+    struct stat directory_info;
+    int directory_fd = -1, file_fd = -1;
+    int temporary_created = 0, installed = 0;
+    unsigned attempt;
+    pl_vlf_status status = PL_VLF_IO_ERROR;
+
+    if (realpath(registry_directory, canonical_root) == NULL ||
+        lstat(canonical_root, &directory_info) != 0 ||
+        !S_ISDIR(directory_info.st_mode) || S_ISLNK(directory_info.st_mode) ||
+        directory_info.st_uid != geteuid() ||
+        (directory_info.st_mode & 0022u) != 0u) {
+        return PL_VLF_UNTRUSTED;
+    }
+    if (snprintf(final_name, sizeof(final_name), "%s-%s.vlfp",
+                 adapter->id, adapter->version) < 0 ||
+        strlen(final_name) >= sizeof(final_name)) return PL_VLF_LIMIT_EXCEEDED;
+
+    directory_fd = open(canonical_root, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+    if (directory_fd < 0) return PL_VLF_UNTRUSTED;
+    {
+        struct stat existing;
+        if (fstatat(directory_fd, final_name, &existing, AT_SYMLINK_NOFOLLOW) == 0) {
+            status = PL_VLF_DUPLICATE;
+            goto cleanup;
+        }
+        if (errno != ENOENT) goto cleanup;
+    }
+    vlf_store_header(header, (uint32_t)manifest_size, (uint32_t)signature_size);
+    for (attempt = 0u; attempt < 32u; ++attempt) {
+        if (snprintf(temporary_name, sizeof(temporary_name), ".%s.%ld.%u.tmp",
+                     final_name, (long)getpid(), attempt) < 0 ||
+            strlen(temporary_name) >= sizeof(temporary_name)) {
+            status = PL_VLF_LIMIT_EXCEEDED;
+            goto cleanup;
+        }
+        file_fd = openat(directory_fd, temporary_name,
+                         O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW,
+                         S_IRUSR | S_IWUSR);
+        if (file_fd >= 0) {
+            temporary_created = 1;
+            break;
+        }
+        if (errno != EEXIST) goto cleanup;
+    }
+    if (file_fd < 0) {
+        status = PL_VLF_LIMIT_EXCEEDED;
+        goto cleanup;
+    }
+    if (!vlf_write_fd(file_fd, header, sizeof(header)) ||
+        !vlf_write_fd(file_fd, manifest, manifest_size) ||
+        !vlf_write_fd(file_fd, signature, signature_size) ||
+        fsync(file_fd) != 0) goto cleanup;
+    if (close(file_fd) != 0) {
+        file_fd = -1;
+        goto cleanup;
+    }
+    file_fd = -1;
+    if (linkat(directory_fd, temporary_name, directory_fd, final_name, 0) != 0) {
+        status = errno == EEXIST ? PL_VLF_DUPLICATE : PL_VLF_IO_ERROR;
+        goto cleanup;
+    }
+    installed = 1;
+    if (unlinkat(directory_fd, temporary_name, 0) != 0) goto cleanup;
+    temporary_created = 0;
+    if (fsync(directory_fd) != 0) goto cleanup;
+    if (snprintf(installed_path, installed_path_capacity, "%s/%s",
+                 canonical_root, final_name) < 0 ||
+        strlen(installed_path) >= installed_path_capacity) {
+        status = PL_VLF_LIMIT_EXCEEDED;
+        goto cleanup;
+    }
+    status = PL_VLF_OK;
+cleanup:
+    if (file_fd >= 0) close(file_fd);
+    if (temporary_created) (void)unlinkat(directory_fd, temporary_name, 0);
+    if (status != PL_VLF_OK && installed) {
+        (void)unlinkat(directory_fd, final_name, 0);
+        (void)fsync(directory_fd);
+    }
+    if (directory_fd >= 0) close(directory_fd);
+    return status;
+}
+#endif
+
+pl_vlf_status pl_vlf_adapter_install_persistent(
+    pl_vlf_registry_v1 *registry,
+    const pl_vlf_adapter_v1 *adapter,
+    const char *registry_directory,
+    const unsigned char *canonical_manifest,
+    size_t manifest_size,
+    const unsigned char *signature,
+    size_t signature_size,
+    pl_vlf_signature_verifier_fn verify_signature,
+    void *verifier_context,
+    char *installed_path,
+    size_t installed_path_capacity
+) {
+    pl_vlf_status status;
+    if (!registry_valid(registry) || adapter == NULL ||
+        !absolute_path_valid(registry_directory) ||
+        !vlf_path_component_valid(adapter->id, sizeof(adapter->id)) ||
+        !vlf_path_component_valid(adapter->version, sizeof(adapter->version)) ||
+        canonical_manifest == NULL || manifest_size == 0u ||
+        manifest_size > UINT32_C(4194304) ||
+        signature == NULL || signature_size == 0u ||
+        signature_size > PL_VLF_SIGNATURE_CAP ||
+        verify_signature == NULL || installed_path == NULL ||
+        installed_path_capacity == 0u) return PL_VLF_INVALID_ARGUMENT;
+    installed_path[0] = '\0';
+    status = vlf_store_adapter_manifest(adapter, registry_directory,
+        canonical_manifest, manifest_size, signature, signature_size,
+        installed_path, installed_path_capacity);
+    if (status != PL_VLF_OK) return status;
+    status = pl_vlf_adapter_install(registry, adapter,
+        canonical_manifest, manifest_size, signature, signature_size,
+        verify_signature, verifier_context);
+    if (status != PL_VLF_OK) {
+#if defined(_WIN32)
+        wchar_t *wide_path = utf8_to_wide(installed_path);
+        if (wide_path != NULL) {
+            (void)DeleteFileW(wide_path);
+            free(wide_path);
+        }
+#else
+        (void)unlink(installed_path);
+#endif
+        installed_path[0] = '\0';
+    }
+    return status;
+}
+
 pl_vlf_status pl_vlf_execute(const pl_vlf_registry_v1 *registry,
                              const pl_vlf_execution_request_v1 *request,
                              pl_vlf_execution_result_v1 *result) {
