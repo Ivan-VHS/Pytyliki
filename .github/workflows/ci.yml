@@ -2,10 +2,7 @@ name: C11 CI
 
 on:
   push:
-    branches: [main, "feat/**"]
-    paths-ignore:
-      - README.md
-      - docs/REPOSITORY_STATE.md
+    branches: [main, "feat/**", "integration/**"]
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:

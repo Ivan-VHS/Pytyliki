@@ -8,7 +8,7 @@ observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> i
 
 The default plan is **666,666 evidence-gated improvement iterations**. This is a configurable upper target, not a promise that the repository can produce 666,666 useful changes or that every pass will improve every metric. A cycle completes only after its ten phases have recorded the required evidence. The target can be reduced for tests and controlled runs; values above 666,666 and zero are rejected.
 
-The requested **66,666,666× improvement factor** is retained as an aspirational slogan, not a measured multiplier or a guaranteed result. Actual progress must be reported through reproducible measures such as build/test pass rate, regression count, review rework, benchmark distributions, memory use, and rollback rate. No iteration may claim improvement without before/after evidence. If a change is neutral, noisy, unsafe, or regressive, reject it and preserve the last verified state.
+The requested **66,666,666× improvement factor** is an aspirational target, not a measured multiplier or a guaranteed result. Actual progress must be reported through reproducible measures such as build/test pass rate, regression count, review rework, benchmark distributions, memory use, and rollback rate. No iteration may claim improvement without before/after evidence. If a change is neutral, noisy, unsafe, or regressive, reject it and preserve the last verified state.
 
 ## Capability catalogue
 

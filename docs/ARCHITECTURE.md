@@ -4,7 +4,7 @@
 
 Every module must inspect, measure, validate or simulate a CPU, microarchitecture, processor implementation, execution path, memory subsystem, or DSP datapath. General-purpose functionality is accepted only when it directly supports those tasks.
 
-## 1. Runtime shape
+## Product boundary
 
 1. **Core** — processor identity, platform topology, bounded baseline execution benchmark, processor-source review and structured report output.
 2. **Processor inventory** — architecture classification, vendor/family/model, selected ISA flags, OS memory inventory and logical processor topology.
@@ -13,12 +13,7 @@ Every module must inspect, measure, validate or simulate a CPU, microarchitectur
 5. **DSP datapath lab** — bounded numerical sample vectors processed by filter, compressor, saturation and gain kernels. PCM16 WAV is only an import/export test-vector envelope.
 6. **Presentation** — native Win32 GUI and cross-platform CLI, both exposing the same local processor-engineering operations.
 
-The shared library currently contains:
-- CPU profile and bounded benchmark;
-- read-only source scanner and JSON report writer;
-- deny-by-default role/action policy;
-- deterministic C11/C23 workflow reference planner;
-- clinical workflow metadata catalogue.
+## 1. Runtime shape
 
 - The presentation layer requests a processor snapshot; the core obtains OS topology and CPUID data where supported.
 - The execution lab runs bounded workloads and reports elapsed time and checksums.

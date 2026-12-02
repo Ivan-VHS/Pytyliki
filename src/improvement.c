@@ -68,7 +68,9 @@ int pl_improvement_cycle_set_target(pl_improvement_cycle *cycle, uint64_t target
 int pl_improvement_record(pl_improvement_cycle *cycle, uint32_t evidence) {
     const uint32_t known = (1u << 11) - 1u;
     uint32_t allowed;
-    if (cycle == NULL || cycle->phase >= PL_IMPROVE_COMPLETE ||
+    if (cycle == NULL || cycle->phase < PL_IMPROVE_OBSERVE || cycle->phase >= PL_IMPROVE_COMPLETE ||
+        cycle->target_iterations == 0u ||
+        cycle->target_iterations > PL_IMPROVEMENT_MAX_ITERATIONS ||
         evidence == 0u || (evidence & ~known) != 0u) return -1;
     allowed = required_evidence[cycle->phase];
     if (cycle->phase == PL_IMPROVE_INTEGRATE)
@@ -79,7 +81,8 @@ int pl_improvement_record(pl_improvement_cycle *cycle, uint32_t evidence) {
 }
 
 int pl_improvement_advance(pl_improvement_cycle *cycle) {
-    if (cycle == NULL || cycle->phase >= PL_IMPROVE_COMPLETE) return -1;
+    if (cycle == NULL || (int)cycle->phase < (int)PL_IMPROVE_OBSERVE ||
+        cycle->phase >= PL_IMPROVE_COMPLETE) return -1;
     if (cycle->target_iterations == 0u ||
         cycle->target_iterations > PL_IMPROVEMENT_MAX_ITERATIONS) return -1;
     if ((cycle->evidence & required_evidence[cycle->phase]) == 0u) return -2;
@@ -99,9 +102,8 @@ int pl_improvement_advance(pl_improvement_cycle *cycle) {
 
     cycle->phase = (pl_improvement_phase)(cycle->phase + 1);
     return 0;
-}
 
 const char *pl_improvement_phase_name(pl_improvement_phase phase) {
-    if (phase < PL_IMPROVE_OBSERVE || phase > PL_IMPROVE_COMPLETE) return "invalid";
+    if ((int)phase < (int)PL_IMPROVE_OBSERVE || phase > PL_IMPROVE_COMPLETE) return "invalid";
     return phase_names[(unsigned)phase];
 }

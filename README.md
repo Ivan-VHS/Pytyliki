@@ -20,6 +20,12 @@ The C11 API in `src/improvement.h` exposes the catalogue and an evidence-gated s
 
 The default target is **666,666 complete evidence-gated cycles**. Each cycle requires evidence for every phase and explicit human approval before integration. The state machine counts verified workflow iterations; it does not automatically execute 666,666 builds, rewrite source files, push commits, or merge pull requests. The requested **66,666,666×** factor is an aspirational goal, not a mathematical guarantee or measured benchmark. Regressions, missing evidence and failed tests stop progress. See [the engine specification](docs/recursive-processor-improvement.md).
 
+## Recursive improvement engine
+
+Run pytyliki --improvement-plan to print the 20 capability rows and the evidence-gated iteration policy.
+
+The default target is **666,666 complete cycles**. Each cycle requires evidence for every phase and explicit human approval before integration. The state machine counts verified workflow iterations; it does not automatically execute 666,666 builds, rewrite source files, push commits, or merge pull requests. The requested **66,666,666×** factor is an aspirational goal, not a mathematical guarantee or measured benchmark. Regressions, missing evidence and failed tests stop progress. See docs/recursive-processor-improvement.md.
+
 ## CLI
 
     pytyliki --profile --suite
@@ -87,8 +93,17 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP
 - Clinical entries are workflow metadata templates only. They contain no diagnostic or treatment logic and require approved source documents and qualified clinical validation before deployment.
 - Recommendations and static findings are advisory; a human remains responsible for review and approval.
 
-## Project status
+License: MIT.
 
-Version 0.5.0 expands the original CPU Lab with policy, workflow-planning, and clinical catalogue foundations. The next milestone is to add parser-backed source analysis and a real, testable intermediate representation before attempting automated source transformation.
 
-**MIT License** — see [LICENSE](LICENSE).
+## Processor improvement and verification
+
+- `--improvement-plan` prints the deterministic 20-row engineering / optimization / automation catalogue.
+- `--hw-rules` evaluates 12 implemented advisory hardware rules. The 1,000-ID catalog is reserved; unimplemented rules are never reported as executed. Missing profiler evidence remains unknown.
+- `--pipeline --target c11|c23` prints a deterministic reference transpilation workflow. It does not claim to perform transpilation.
+- `--policy-check ROLE ACTION` evaluates deny-by-default local policy. Execution of inspected code, firmware writes and CPU-control changes are always denied.
+- `--clinical-catalog` prints workflow metadata templates only; it is not a clinical instruction system.
+
+The recursive improvement cycle requires phase evidence, independent tests and human approval before integration. It cannot approve or merge its own pull requests, weaken tests or bypass branch protection.
+
+Build verification covers C11 compilation and CTest on Windows and Linux. A passing build is necessary but not a silicon-level certification; benchmark and hardware-rule results remain advisory.
