@@ -14,7 +14,7 @@ Pytyliki 是一款面向系统开发者、性能工程师和技术实验室的�
 - 运行具有明确次数、校验和与完整性结果的有界测试。
 - 在本地保存结构化证据，并明确硬件访问与结果解释的边界。
 
-[入门指南](docs/ONBOARDING.md) · [功能概览](docs/FEATURES.md) · [信任边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+[入门指南](docs/ONBOARDING.md) · [功能概览](docs/FEATURES.md) · [信任边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Reaper 原生执行目标](docs/REAPER_NATIVE_EXECUTION_TARGET_V1.md) · [流处理原生基础组件](docs/REAPER_STREAM_NATIVE_PRIMITIVES_V1.md)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
