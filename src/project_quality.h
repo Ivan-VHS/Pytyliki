@@ -19,7 +19,7 @@ typedef enum {
     PL_QUALITY_NAMING,
     PL_QUALITY_MARKETING,
     PL_QUALITY_RECOGNITION
-} ReaperQualityDimension;
+} pl_quality_dimension_v1;
 
 typedef struct {
     const char *id;
