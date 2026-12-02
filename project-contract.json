@@ -213,6 +213,19 @@
         "src/audio_dsp.h",
         "src/audio_dsp.c"
       ]
+    },
+    {
+      "id": "audio.genre-envelope-analysis.v1",
+      "status": "partial",
+      "summary": "Adds a bounded read-only C11 comparator for low/mid/high power shares, crest-factor and optional stereo-correlation envelopes using the existing offline analysis report. It does not infer genres, estimate BPM/swing or process audio.",
+      "evidence": [
+        "src/audio_genre.h",
+        "src/audio_genre.c",
+        "tests/test_audio_genre.c",
+        "docs/AUDIO_GENRE_FINGERPRINT_V1.md",
+        "src/audio_dsp.h",
+        "src/audio_dsp.c"
+      ]
     }
   ],
   "interfaces": [

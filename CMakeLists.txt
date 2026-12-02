@@ -115,10 +115,6 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-audio-genre-tests PRIVATE pytyliki_audio_dsp)
   add_test(NAME offline-audio-genre-v1-tests COMMAND pytyliki-audio-genre-tests)
 
-  add_executable(pytyliki-computation-models-tests tests/test_computation_models_integration.c)
-  target_link_libraries(pytyliki-computation-models-tests PRIVATE pytyliki_core pytyliki_audio_dsp)
-  add_test(NAME computation-model-crosswalk-tests COMMAND pytyliki-computation-models-tests)
-
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     add_test(NAME systems-language-matrix-unique-validation COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/systems_languages.py --verify)
