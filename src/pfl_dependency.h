@@ -168,6 +168,7 @@ pl_pfl_status pl_pfl_plan_layers(
 pl_pfl_status pl_pfl_watch_open(
     const pl_pfl_graph *graph, uint64_t node_id, pl_pfl_watch *watch
 );
+/* `changed` is required; `generation` is optional. The cursor advances only when changed is true. */
 pl_pfl_status pl_pfl_watch_read(
     const pl_pfl_graph *graph, pl_pfl_watch *watch,
     pl_pfl_value *value, uint64_t *generation, int *changed
