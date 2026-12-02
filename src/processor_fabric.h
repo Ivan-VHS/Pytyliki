@@ -8,6 +8,8 @@
 
 #include "processor_topology.h"
 
+#include "processor_topology.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif

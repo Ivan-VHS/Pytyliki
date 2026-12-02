@@ -45,7 +45,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
   endif()
 endif()
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/framework_catalog.c)
+add_library(pytyliki_core src/embedded_kernel.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/system_sigil.c src/hardware_syntax.c src/mos_switch.c src/processor_fabric.c src/processor_topology.c src/processor_placement.c src/hardware_resource.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
@@ -74,7 +74,7 @@ set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_audio_dsp ARCHIVE DESTINATION lib)
 install(FILES src/audio_dsp.h DESTINATION include/pytyliki)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/low_level_contract.h src/framework_catalog.h DESTINATION include/pytyliki)
+install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/system_sigil.h src/hardware_syntax.h src/mos_switch.h src/processor_fabric.h src/processor_topology.h src/processor_placement.h src/hardware_resource.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -99,9 +99,16 @@ add_executable(pytyliki-qcs src/qcs_cli.c)
 target_link_libraries(pytyliki-qcs PRIVATE pytyliki_core)
 add_executable(pytyliki-system-array src/system_array_cli.c)
 target_link_libraries(pytyliki-system-array PRIVATE pytyliki_core)
-add_executable(pytyliki-frameworks src/framework_catalog_cli.c)
-target_link_libraries(pytyliki-frameworks PRIVATE pytyliki_core)
-install(TARGETS pytyliki-frameworks RUNTIME DESTINATION bin)
+add_executable(pytyliki-hw-syntax src/hardware_syntax_cli.c)
+target_link_libraries(pytyliki-hw-syntax PRIVATE pytyliki_core)
+add_executable(pytyliki-system-sigil src/system_sigil_cli.c)
+target_link_libraries(pytyliki-system-sigil PRIVATE pytyliki_core)
+add_executable(pytyliki-fabric src/processor_fabric_cli.c)
+target_link_libraries(pytyliki-fabric PRIVATE pytyliki_core)
+add_executable(pytyliki-mos src/mos_switch_cli.c)
+target_link_libraries(pytyliki-mos PRIVATE pytyliki_core)
+add_executable(pytyliki-topology src/processor_topology_cli.c)
+target_link_libraries(pytyliki-topology PRIVATE pytyliki_core)
 
 include(CTest)
 if(BUILD_TESTING)
@@ -359,6 +366,81 @@ if(BUILD_TESTING)
   set_tests_properties(system-array-cli-normalize PROPERTIES PASS_REGULAR_EXPRESSION "system")
   add_test(NAME system-array-cli-json COMMAND pytyliki-system-array --json "{]+/* systemArray >^")
   set_tests_properties(system-array-cli-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.system-array-ast.v1")
+
+  add_executable(pytyliki-processor-fabric-tests tests/test_processor_fabric.c)
+  target_link_libraries(pytyliki-processor-fabric-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-fabric-inventory-and-planner COMMAND pytyliki-processor-fabric-tests)
+  add_test(NAME processor-fabric-catalogue-cli COMMAND pytyliki-fabric --catalogues-json)
+  set_tests_properties(processor-fabric-catalogue-cli PROPERTIES PASS_REGULAR_EXPRESSION "processor-fabric-catalogues.v1.*hardware_access_performed.*false")
+
+  add_executable(pytyliki-processor-topology-tests tests/test_processor_topology.c)
+  target_link_libraries(pytyliki-processor-topology-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-topology-read-only-collector COMMAND pytyliki-processor-topology-tests)
+  add_test(NAME processor-topology-cli-json COMMAND pytyliki-topology --json)
+  set_tests_properties(processor-topology-cli-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.processor-topology-evidence.v2.*hardware_access_performed.*false")
+
+  add_executable(pytyliki-processor-placement-tests tests/test_processor_placement.c)
+  target_link_libraries(pytyliki-processor-placement-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-placement-v2-deterministic-cost COMMAND pytyliki-processor-placement-tests)
+
+  add_executable(pytyliki-hardware-resource-tests tests/test_hardware_resource.c)
+  target_link_libraries(pytyliki-hardware-resource-tests PRIVATE pytyliki_core)
+  add_test(NAME typed-hardware-resource-ownership COMMAND pytyliki-hardware-resource-tests)
+
+  add_executable(pytyliki-system-sigil-tests tests/test_system_sigil.c)
+  target_link_libraries(pytyliki-system-sigil-tests PRIVATE pytyliki_core)
+  add_test(NAME system-sigil-registry-tests COMMAND pytyliki-system-sigil-tests)
+  add_test(NAME system-sigil-catalog COMMAND pytyliki-system-sigil --catalog-json)
+  set_tests_properties(system-sigil-catalog PROPERTIES PASS_REGULAR_EXPRESSION "logic.equal_with_validity.*operator_execution_performed.*false")
+  add_test(NAME system-sigil-cli-ast COMMAND pytyliki-system-sigil --ast-json "systemArray ^>==!")
+  set_tests_properties(system-sigil-cli-ast PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.system-sigil-ast.v1.*hardware_access_performed.*false")
+
+  add_executable(pytyliki-hardware-syntax-tests tests/test_hardware_syntax.c)
+  target_link_libraries(pytyliki-hardware-syntax-tests PRIVATE pytyliki_core)
+  add_test(NAME hardware-construct-syntax-tests COMMAND pytyliki-hardware-syntax-tests)
+  add_test(NAME hardware-construct-catalog COMMAND pytyliki-hw-syntax --catalog)
+  set_tests_properties(hardware-construct-catalog PROPERTIES PASS_REGULAR_EXPRESSION "trace_script")
+
+  set(PYTYLIKI_HARDWARE_SYNTAX_EXAMPLES
+    01_irq_dispatch
+    02_cpu_pulse
+    03_boot_guard
+    04_core_power_state
+    05_bus_alignment_rule
+    06_microcode_section
+    07_cache_react
+    08_trace_mode_matrix
+    09_fold_address_tree
+    10_quantum_wheel
+    11_apocrypha_noise_gate
+    12_register_transaction
+    13_pipeline_graph
+    14_vector_lane_shift
+    15_overlay_swap
+    16_ipc_watch
+    17_dma_ring_worker
+    18_hardware_sanity
+    19_cpu_window_layout
+    20_step_debugger
+  )
+  foreach(example IN LISTS PYTYLIKI_HARDWARE_SYNTAX_EXAMPLES)
+    add_test(
+      NAME hardware-syntax-example-${example}
+      COMMAND pytyliki-hw-syntax --check
+        ${CMAKE_CURRENT_SOURCE_DIR}/examples/hardware-constructs/${example}.syntax
+    )
+  endforeach()
+
+  add_test(
+    NAME hardware-syntax-profile-hyper-switch
+    COMMAND pytyliki-hw-syntax --check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/profiles/01_hyper_switch_reality_synthesizer.syntax
+  )
+  add_test(
+    NAME hardware-syntax-profile-epoch-4m
+    COMMAND pytyliki-hw-syntax --check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/profiles/02_epoch_4m_vacuum_lattice.syntax
+  )
 
 endif()
 

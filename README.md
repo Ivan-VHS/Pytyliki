@@ -27,7 +27,29 @@ Imported profiles and source files are treated as untrusted input. Tools are dis
 
 ## Get started
 
-**Requirements:** CMake 3.16+, a C11 compiler (MSVC, GCC or Clang) and Git. The Win32 desktop application is built on Windows; the core and CLI support Windows and Linux.
+Hardware discovery does not change CPU scheduling, affinity, voltage, frequency, firmware, drivers or device configuration. Benchmarks are local observations, not universal performance rankings.
+
+## Capabilities
+
+- **Processor inventory:** CPU topology, usable instruction-set features and memory information, including operating-system vector-state checks.
+- **Bounded measurements:** repeatable CPU, memory and matrix workloads with explicit run limits and structured results.
+- **Source inspection:** static diagnostics and QCS syntax validation; inspected source is not executed or rewritten.
+- **Hardware syntax constructs:** a C11 structural frontend catalogs and checks the framing of twenty Pytyliki construct forms. It does not yet type-check, compile, execute, synthesize RTL or access hardware.
+- **SystemArray sigil registry:** a versioned C11 metadata frontend catalogs thirteen hardware operators, their type signatures and effect contracts. It does not yet resolve overloads, evaluate plans or access hardware.
+- **MOS switch-level model:** bounded N/P MOS ideal-switch networks with explicit high, low, floating, contended and indeterminate states. This is deterministic topology simulation, not analog/SPICE modelling or physical device access.
+- **Processor Fabric v2 runtime:** read-only Windows processor-group and Linux sysfs inventory reports package/die/core/thread, NUMA and cache-sharing evidence with unknowns preserved. x86 ISA evidence separates hardware presence from OS usability. The advisory placement estimator accounts for NUMA locality, cache pressure, SMT sharing, bandwidth and load. Native validators check device identity, register maps, address ranges and DMA ownership; they do not map or access hardware.
+- **System-array syntax:** a bounded C11 frontend normalizes the documented framed aliases to `system(array)`; syntax-only, with no execution or hardware access.
+- **Numerical metrics:** C11 vector, distance, geometry and quadratic-form operations through a stable native API.
+- **Memory utilities:** typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.
+- **Native interoperability:** versioned C ABI v1 with caller-owned buffers; consumers must explicitly select a trusted library.
+- **Embedded references:** MCU profiles, memory estimates, starter generation and simulated MMIO masks. These are reference tools, not physical memory mapping, device access or firmware flashing.
+- **Toolchain inventory:** read-only discovery of available tools; discovered programs are not installed or launched.
+
+PCM16 WAV/DSP processing is not part of the current delivered Pytyliki core. See the project contract and feature documentation before depending on partial or planned capabilities.
+
+## Build and verify
+
+Requirements: CMake 3.16+, a C11 compiler (MSVC, GCC or Clang) and Git. The Win32 GUI is built on Windows. Python is optional for supplementary repository-contract tests; it is not the C11 runtime.
 
 ~~~sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
