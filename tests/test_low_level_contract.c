@@ -21,6 +21,8 @@ typedef struct {
     unsigned char mmio[256];
     unsigned fence_count;
     unsigned audit_count;
+    unsigned read_count;
+    unsigned write_count;
     uint64_t last_clock;
     pl_ll_power_state last_power;
     int reject_clock;
@@ -54,6 +56,7 @@ static int fake_read(void *context, uint64_t address, uint8_t width_bytes,
     uint64_t value = 0u;
     unsigned index;
     if (bytes == NULL || out_value == NULL) return -1;
+    ++fake->read_count;
     for (index = 0u; index < width_bytes; ++index)
         value |= (uint64_t)bytes[index] << (index * 8u);
     *out_value = value;
@@ -66,6 +69,7 @@ static int fake_write(void *context, uint64_t address, uint8_t width_bytes,
     unsigned char *bytes = select_region(fake, address, width_bytes);
     unsigned index;
     if (bytes == NULL) return -1;
+    ++fake->write_count;
     for (index = 0u; index < width_bytes; ++index)
         bytes[index] = (unsigned char)(value >> (index * 8u));
     return 0;
@@ -257,36 +261,97 @@ static void test_bus_capabilities_and_mmio_fences(void) {
     assert(fake.fence_count == 4u);
     assert(pl_ll_bus_write(&bus, UINT64_C(0x4001), 4u, 1u) == PL_LL_OUT_OF_RANGE);
 
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 128u,
-        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_OK);
-    assert(dma_region_index == 3u);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 128u,
-        PL_LL_DMA_FROM_DEVICE, 16u, &dma_region_index) == PL_LL_OK);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 128u,
-        PL_LL_DMA_BIDIRECTIONAL, 16u, &dma_region_index) == PL_LL_OK);
+    {
+        pl_ll_register_spec spec;
+        uint64_t register_value = UINT64_C(0xDEADBEEF);
+        unsigned reads_before;
+        unsigned writes_before;
 
-    dma_region_index = SIZE_MAX;
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5001), 32u,
-        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_OUT_OF_RANGE);
-    assert(dma_region_index == SIZE_MAX);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x50F0), 32u,
-        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_PERMISSION_DENIED);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x6000), 32u,
-        PL_LL_DMA_BIDIRECTIONAL, 16u, &dma_region_index) == PL_LL_PERMISSION_DENIED);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x2000), 32u,
-        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_PERMISSION_DENIED);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 0u,
-        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_INVALID_ARGUMENT);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 32u,
-        PL_LL_DMA_TO_DEVICE, 0u, &dma_region_index) == PL_LL_INVALID_ARGUMENT);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 32u,
-        (pl_ll_dma_direction)99, 16u, &dma_region_index) == PL_LL_INVALID_ARGUMENT);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0xFFFFFFF0), 64u,
-        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_OUT_OF_RANGE);
-    assert(pl_ll_dma_span_validate(NULL, UINT64_C(0x5000), 32u,
-        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_INVALID_ARGUMENT);
-    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 32u,
-        PL_LL_DMA_TO_DEVICE, 16u, NULL) == PL_LL_INVALID_ARGUMENT);
+        memset(&spec, 0, sizeof(spec));
+        spec.address = UINT64_C(0x4000);
+        spec.width_bytes = 4u;
+        spec.access = PL_LL_REGISTER_READ_WRITE;
+        spec.writable_mask = UINT64_C(0x00FFFFFF);
+        spec.reserved_mask = UINT64_C(0xFF000000);
+        assert(pl_ll_register_spec_validate(&bus, &spec) == PL_LL_OK);
+        assert(pl_ll_register_write(&bus, &spec, UINT64_C(0x00123456)) == PL_LL_OK);
+        assert(pl_ll_register_read(&bus, &spec, 0u, &register_value) == PL_LL_OK);
+        assert(register_value == UINT64_C(0x00123456));
+
+        {
+            pl_ll_bus read_cap_bus;
+            pl_ll_bus write_cap_bus;
+
+            assert(pl_ll_bus_init(&read_cap_bus, &target, &map,
+                PL_LL_CAP_MMIO_READ, &backend, NULL, NULL) == PL_LL_OK);
+            assert(pl_ll_bus_init(&write_cap_bus, &target, &map,
+                PL_LL_CAP_MMIO_WRITE, &backend, NULL, NULL) == PL_LL_OK);
+
+            assert(pl_ll_register_read(&read_cap_bus, &spec, 0u,
+                &register_value) == PL_LL_OK);
+            assert(pl_ll_register_write(&read_cap_bus, &spec, 1u) ==
+                   PL_LL_CAPABILITY_DENIED);
+            assert(pl_ll_register_spec_validate(&read_cap_bus, &spec) ==
+                   PL_LL_CAPABILITY_DENIED);
+
+            assert(pl_ll_register_write(&write_cap_bus, &spec, 2u) == PL_LL_OK);
+            assert(pl_ll_register_read(&write_cap_bus, &spec, 0u,
+                &register_value) == PL_LL_CAPABILITY_DENIED);
+            assert(pl_ll_register_spec_validate(&write_cap_bus, &spec) ==
+                   PL_LL_CAPABILITY_DENIED);
+        }
+        assert(pl_ll_register_write(&bus, &spec, UINT64_C(0x80123456)) ==
+               PL_LL_PERMISSION_DENIED);
+
+        spec.access = PL_LL_REGISTER_READ_ONLY;
+        spec.writable_mask = 0u;
+        assert(pl_ll_register_read(&bus, &spec, 0u, &register_value) == PL_LL_OK);
+        assert(pl_ll_register_write(&bus, &spec, 1u) == PL_LL_PERMISSION_DENIED);
+
+        spec.access = PL_LL_REGISTER_WRITE_ONLY;
+        spec.writable_mask = UINT64_C(0x0000000F);
+        assert(pl_ll_register_write(&bus, &spec, 7u) == PL_LL_OK);
+        reads_before = fake.read_count;
+        assert(pl_ll_register_read(&bus, &spec, 0u, &register_value) ==
+               PL_LL_PERMISSION_DENIED);
+        assert(fake.read_count == reads_before);
+
+        spec.access = PL_LL_REGISTER_WRITE_ONE_TO_CLEAR;
+        spec.writable_mask = UINT64_C(0x0000000F);
+        reads_before = fake.read_count;
+        writes_before = fake.write_count;
+        assert(pl_ll_register_write(&bus, &spec, 5u) == PL_LL_OK);
+        assert(fake.read_count == reads_before);
+        assert(fake.write_count == writes_before + 1u);
+        assert(pl_ll_register_write(&bus, &spec, UINT64_C(0x10)) ==
+               PL_LL_PERMISSION_DENIED);
+
+        spec.access = PL_LL_REGISTER_READ_CLEAR;
+        spec.writable_mask = 0u;
+        register_value = UINT64_C(0xDEADBEEF);
+        reads_before = fake.read_count;
+        assert(pl_ll_register_read(&bus, &spec, 0u, &register_value) ==
+               PL_LL_PERMISSION_DENIED);
+        assert(register_value == UINT64_C(0xDEADBEEF));
+        assert(fake.read_count == reads_before);
+        assert(pl_ll_register_read(&bus, &spec,
+            PL_LL_REGISTER_ALLOW_SIDE_EFFECTS, &register_value) == PL_LL_OK);
+        assert(fake.read_count == reads_before + 1u);
+
+        spec.access = PL_LL_REGISTER_READ_WRITE;
+        spec.writable_mask = UINT64_C(0x00FFFFFF);
+        spec.reset_value = UINT64_C(0x80000000);
+        assert(pl_ll_register_spec_validate(&bus, &spec) == PL_LL_INVALID_ARGUMENT);
+        spec.reset_value = 0u;
+        spec.reserved = 1u;
+        assert(pl_ll_register_spec_validate(&bus, &spec) == PL_LL_INVALID_ARGUMENT);
+        spec.reserved = 0u;
+        spec.width_bytes = 3u;
+        assert(pl_ll_register_spec_validate(&bus, &spec) == PL_LL_INVALID_ARGUMENT);
+        spec.width_bytes = 4u;
+        spec.address = UINT64_C(0x1000);
+        assert(pl_ll_register_spec_validate(&bus, &spec) == PL_LL_PERMISSION_DENIED);
+    }
 
     assert(pl_ll_bus_init(&read_only_bus, &target, &map,
         PL_LL_CAP_MEMORY_READ, &backend, NULL, NULL) == PL_LL_OK);

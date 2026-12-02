@@ -157,7 +157,7 @@ static void audit_result(pl_ll_bus *bus, pl_ll_audit_operation operation,
         bus->audit(bus->audit_context, operation, address, width_bytes, result);
 }
 
-static pl_ll_status bus_check(pl_ll_bus *bus, uint64_t address,
+static pl_ll_status bus_check(const pl_ll_bus *bus, uint64_t address,
                               uint8_t width_bytes, int write,
                               const pl_ll_memory_region **out_region) {
     const pl_ll_memory_region *region;
@@ -260,58 +260,129 @@ pl_ll_status pl_ll_bus_write(pl_ll_bus *bus, uint64_t address,
     return status;
 }
 
-pl_ll_status pl_ll_dma_span_validate(const pl_ll_bus *bus,
-                                     uint64_t address, uint64_t length,
-                                     pl_ll_dma_direction direction,
-                                     uint32_t alignment,
-                                     size_t *out_region_index) {
-    uint32_t required_flags = PL_LL_REGION_DMA;
-    uint64_t end;
-    const pl_ll_memory_region *region;
-    uint64_t address_limit;
-    size_t index;
+static pl_ll_status register_spec_shape_validate(
+    const pl_ll_register_spec *spec) {
+    uint64_t valid_mask;
 
-    if (bus == NULL || out_region_index == NULL ||
-        !pl_ll_target_validate(bus->target) || bus->memory_map == NULL ||
-        bus->memory_map->address_bits != bus->target->address_bits ||
-        bus->memory_map->count > PL_LL_MAX_REGIONS ||
-        !is_power_of_two_u32(alignment) || length == 0u ||
-        (direction != PL_LL_DMA_TO_DEVICE &&
-         direction != PL_LL_DMA_FROM_DEVICE &&
-         direction != PL_LL_DMA_BIDIRECTIONAL)) {
+    if (spec == NULL || !width_valid(spec->width_bytes) ||
+        spec->reserved != 0u) {
         return PL_LL_INVALID_ARGUMENT;
     }
 
-    if ((bus->capabilities & PL_LL_CAP_DMA_SUBMIT) == 0u)
-        return PL_LL_CAPABILITY_DENIED;
-
-    if ((address % alignment) != 0u || !range_end(address, length, &end))
-        return PL_LL_OUT_OF_RANGE;
-
-    if (bus->target->address_bits < 64u) {
-        address_limit = UINT64_C(1) << bus->target->address_bits;
-        if (end > address_limit) return PL_LL_OUT_OF_RANGE;
+    valid_mask = width_mask(spec->width_bytes);
+    if (((spec->writable_mask | spec->reserved_mask | spec->reset_value) &
+         ~valid_mask) != 0u ||
+        (spec->writable_mask & spec->reserved_mask) != 0u ||
+        (spec->reset_value & spec->reserved_mask) != 0u) {
+        return PL_LL_INVALID_ARGUMENT;
     }
 
-    if (direction == PL_LL_DMA_TO_DEVICE ||
-        direction == PL_LL_DMA_BIDIRECTIONAL) {
-        required_flags |= PL_LL_REGION_READ;
-    }
-    if (direction == PL_LL_DMA_FROM_DEVICE ||
-        direction == PL_LL_DMA_BIDIRECTIONAL) {
-        required_flags |= PL_LL_REGION_WRITE;
+    switch ((pl_ll_register_access)spec->access) {
+        case PL_LL_REGISTER_READ_WRITE:
+        case PL_LL_REGISTER_WRITE_ONLY:
+        case PL_LL_REGISTER_WRITE_ONE_TO_CLEAR:
+            if (spec->writable_mask == 0u) return PL_LL_INVALID_ARGUMENT;
+            break;
+        case PL_LL_REGISTER_READ_ONLY:
+        case PL_LL_REGISTER_READ_CLEAR:
+            if (spec->writable_mask != 0u) return PL_LL_INVALID_ARGUMENT;
+            break;
+        default:
+            return PL_LL_INVALID_ARGUMENT;
     }
 
-    region = pl_ll_memory_map_find(bus->memory_map, address, length,
-                                   required_flags);
-    if (region == NULL || (region->flags & PL_LL_REGION_DEVICE) != 0u)
+    return PL_LL_OK;
+}
+
+static pl_ll_status register_region_check(
+    const pl_ll_bus *bus, const pl_ll_register_spec *spec, int write,
+    const pl_ll_memory_region **out_region) {
+    const pl_ll_memory_region *region = NULL;
+    pl_ll_status status = bus_check(bus, spec->address, spec->width_bytes,
+                                    write, &region);
+
+    if (status != PL_LL_OK) return status;
+    if ((region->flags & PL_LL_REGION_DEVICE) == 0u)
+        return PL_LL_PERMISSION_DENIED;
+    if (out_region != NULL) *out_region = region;
+    return PL_LL_OK;
+}
+
+pl_ll_status pl_ll_register_spec_validate(const pl_ll_bus *bus,
+                                           const pl_ll_register_spec *spec) {
+    pl_ll_status status;
+    const pl_ll_memory_region *read_region = NULL;
+    const pl_ll_memory_region *write_region = NULL;
+    int needs_read;
+    int needs_write;
+
+    status = register_spec_shape_validate(spec);
+    if (status != PL_LL_OK) return status;
+
+    needs_read = spec->access == PL_LL_REGISTER_READ_WRITE ||
+                 spec->access == PL_LL_REGISTER_READ_ONLY ||
+                 spec->access == PL_LL_REGISTER_READ_CLEAR;
+    needs_write = spec->access == PL_LL_REGISTER_READ_WRITE ||
+                  spec->access == PL_LL_REGISTER_WRITE_ONLY ||
+                  spec->access == PL_LL_REGISTER_WRITE_ONE_TO_CLEAR;
+
+    if (needs_read) {
+        status = register_region_check(bus, spec, 0, &read_region);
+        if (status != PL_LL_OK) return status;
+    }
+    if (needs_write) {
+        status = register_region_check(bus, spec, 1, &write_region);
+        if (status != PL_LL_OK) return status;
+    }
+    if (needs_read && needs_write && read_region != write_region)
+        return PL_LL_INVALID_STATE;
+
+    return PL_LL_OK;
+}
+
+pl_ll_status pl_ll_register_read(pl_ll_bus *bus,
+                                 const pl_ll_register_spec *spec,
+                                 uint32_t flags, uint64_t *out_value) {
+    pl_ll_status status;
+
+    if (out_value == NULL ||
+        (flags & ~PL_LL_REGISTER_ALLOW_SIDE_EFFECTS) != 0u)
+        return PL_LL_INVALID_ARGUMENT;
+
+    status = register_spec_shape_validate(spec);
+    if (status != PL_LL_OK) return status;
+
+    if (spec->access == PL_LL_REGISTER_WRITE_ONLY ||
+        spec->access == PL_LL_REGISTER_WRITE_ONE_TO_CLEAR)
+        return PL_LL_PERMISSION_DENIED;
+    if (spec->access == PL_LL_REGISTER_READ_CLEAR &&
+        (flags & PL_LL_REGISTER_ALLOW_SIDE_EFFECTS) == 0u)
         return PL_LL_PERMISSION_DENIED;
 
-    index = (size_t)(region - bus->memory_map->regions);
-    if (index >= bus->memory_map->count) return PL_LL_INVALID_STATE;
+    status = register_region_check(bus, spec, 0, NULL);
+    if (status != PL_LL_OK) return status;
+    return pl_ll_bus_read(bus, spec->address, spec->width_bytes, out_value);
+}
 
-    *out_region_index = index;
-    return PL_LL_OK;
+pl_ll_status pl_ll_register_write(pl_ll_bus *bus,
+                                  const pl_ll_register_spec *spec,
+                                  uint64_t value) {
+    pl_ll_status status;
+
+    status = register_spec_shape_validate(spec);
+    if (status != PL_LL_OK) return status;
+
+    if (spec->access == PL_LL_REGISTER_READ_ONLY ||
+        spec->access == PL_LL_REGISTER_READ_CLEAR)
+        return PL_LL_PERMISSION_DENIED;
+    if ((value & ~spec->writable_mask) != 0u)
+        return PL_LL_PERMISSION_DENIED;
+
+    status = register_region_check(bus, spec, 1, NULL);
+    if (status != PL_LL_OK) return status;
+
+    /* The caller supplies the complete write value; no read-modify-write occurs. */
+    return pl_ll_bus_write(bus, spec->address, spec->width_bytes, value);
 }
 
 pl_ll_status pl_ll_bus_request_clock(pl_ll_bus *bus, uint64_t frequency_hz) {

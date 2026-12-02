@@ -143,6 +143,28 @@ typedef struct {
 } pl_ll_bus;
 
 typedef enum {
+    PL_LL_REGISTER_READ_WRITE = 1,
+    PL_LL_REGISTER_READ_ONLY,
+    PL_LL_REGISTER_WRITE_ONLY,
+    PL_LL_REGISTER_WRITE_ONE_TO_CLEAR,
+    PL_LL_REGISTER_READ_CLEAR
+} pl_ll_register_access;
+
+enum {
+    PL_LL_REGISTER_ALLOW_SIDE_EFFECTS = UINT32_C(1) << 0
+};
+
+typedef struct {
+    uint64_t address;
+    uint64_t writable_mask;
+    uint64_t reserved_mask;
+    uint64_t reset_value;
+    uint8_t width_bytes;
+    uint8_t access;
+    uint16_t reserved;
+} pl_ll_register_spec;
+
+typedef enum {
     PL_LL_IRQ_UNHANDLED = 0,
     PL_LL_IRQ_HANDLED = 1,
     PL_LL_IRQ_DEFERRED = 2
@@ -182,12 +204,14 @@ pl_ll_status pl_ll_bus_read(pl_ll_bus *bus, uint64_t address,
                             uint8_t width_bytes, uint64_t *out_value);
 pl_ll_status pl_ll_bus_write(pl_ll_bus *bus, uint64_t address,
                              uint8_t width_bytes, uint64_t value);
-/* Validate a host-memory DMA span; this does not map, pin or submit DMA. */
-pl_ll_status pl_ll_dma_span_validate(const pl_ll_bus *bus,
-                                     uint64_t address, uint64_t length,
-                                     pl_ll_dma_direction direction,
-                                     uint32_t alignment,
-                                     size_t *out_region_index);
+pl_ll_status pl_ll_register_spec_validate(const pl_ll_bus *bus,
+                                           const pl_ll_register_spec *spec);
+pl_ll_status pl_ll_register_read(pl_ll_bus *bus,
+                                 const pl_ll_register_spec *spec,
+                                 uint32_t flags, uint64_t *out_value);
+pl_ll_status pl_ll_register_write(pl_ll_bus *bus,
+                                  const pl_ll_register_spec *spec,
+                                  uint64_t value);
 pl_ll_status pl_ll_bus_request_clock(pl_ll_bus *bus, uint64_t frequency_hz);
 pl_ll_status pl_ll_bus_request_power_state(pl_ll_bus *bus,
                                            pl_ll_power_state state);
