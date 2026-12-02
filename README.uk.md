@@ -88,4 +88,54 @@ ctest --test-dir build -C Release --output-on-failure
 
 Перед внеском прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Про вразливості повідомляйте через [SECURITY.md](SECURITY.md). Pytyliki поширюється за [MIT License](LICENSE).
 
-**Принцип роботи:** локально за замовчуванням, обмежено за дизайном, з явними межами кожної апаратної операції.
+## CI, якість і безпека
+
+GitHub Actions збирає та тестує проєкт на **Ubuntu і Windows**. Окреме завдання Linux запускає тести з AddressSanitizer і UndefinedBehaviorSanitizer. Актуальний статус коміту визначають результати CMake/CTest.
+
+Pytyliki дотримується чітких меж локальних операцій:
+
+- Збір даних про процесор доступний лише для читання. Записів у firmware, BIOS/UEFI, microcode, частоти, напругу, ліміти потужності, ядро ОС, драйвери чи регістри пристроїв немає.
+- Аналізатор коду не запускає й не переписує файли, які перевіряє.
+- Бенчмарки обмежені за обсягом і залежать від обладнання, ОС, компілятора та навантаження; прискорення не обіцяється.
+- Рекомендаційні оцінки та плани не є сертифікацією обладнання або доказом автономної оптимізації.
+- Локальна обробка аудіо працює з обмеженими PCM16 WAV-буферами.
+
+## Сумісність
+
+| Параметр | Поточний статус |
+|---|---|
+| Реалізація | ISO C11 |
+| Перевірені CI-платформи | Windows і Linux |
+| Настільний інтерфейс | Нативний Win32 GUI у Windows |
+| Формати даних | JSON-звіти; PCM16 WAV |
+| Збирання й тестування | CMake + CTest |
+| Не заявляється | Підтримка macOS, гарантована продуктивність ARM64/x86_64, промисловий RTL/FPGA-синтез або автономний трансформер коду |
+
+## Документація
+
+- [Архітектура](docs/ARCHITECTURE.md)
+- [Маршрутизація APSIA 2.0](docs/APSIA_2.0.md)
+- [Механізм апаратних правил](docs/HARDWARE_RULE_ENGINE.md)
+- [Таксономія процесорів](docs/PROCESSOR_TAXONOMY.md)
+- [Політика перевірки платформ](docs/PLATFORM_VALIDATION_POLICY.md)
+- [Модель рекурсивної еволюції](docs/RECURSIVE_EVOLUTION.md)
+- [Аудит якості](docs/QUALITY_AUDIT_0.7.1.md)
+
+
+## Нативний desktop-застосунок
+
+У проєкті вже є нативний **Win32 GUI**. Пакет Windows x64 містить:
+- `pytyliki-gui.exe` — настільний інтерфейс для інвентаризації CPU, аналізу коду та інструментів PCM16/DSP.
+- `pytyliki.exe` — консольна робоча станція.
+- `pytyliki-apsia.exe` — інструмент маршрутизації APSIA.
+
+- [Релізи Windows x64](https://github.com/Ivan-VHS/Pytyliki/releases)
+- [Збирання застосунку та CI-артефакти](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+- [Останні запуски збирання](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml?query=branch%3Amain)
+
+Успішна збірка публікує `Pytyliki-windows-x64.zip`; тег `v*` створює GitHub Release. GUI доступний лише у Windows; Linux CI перевіряє переносне ядро C11 та CLI.
+
+
+## Ліцензія
+
+Проєкт поширюється за ліцензією [MIT](LICENSE).

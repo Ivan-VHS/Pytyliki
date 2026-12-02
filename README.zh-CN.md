@@ -88,4 +88,54 @@ Windows 原生工作站请参阅[入门指南](docs/ONBOARDING.md)。GUI 仅支�
 
 贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全漏洞请通过 [SECURITY.md](SECURITY.md) 报告。Pytyliki 使用 [MIT License](LICENSE)。
 
-**工作原则：** 本地优先、设计有界、每个硬件边界都明确。
+## CI、质量与安全
+
+GitHub Actions 在 **Ubuntu 和 Windows** 上构建并测试项目。独立的 Linux 任务会使用 AddressSanitizer 和 UndefinedBehaviorSanitizer 运行测试。每个提交的当前状态以 CMake/CTest 结果为准。
+
+Pytyliki 遵循明确的本地操作边界：
+
+- 处理器信息发现为只读操作；不会写入固件、BIOS/UEFI、微码、时钟、 电压、功率限制、内核、驱动或设备寄存器。
+- 源代码审查不会执行或改写被扫描文件。
+- 基准测试受到工作量限制，并取决于硬件、操作系统、编译器和工作负载；不保证性能提升。
+- 建议性评分和规划目录不等于硬件认证，也不能证明自动优化已经实现。
+- 本地音频处理使用受限的 PCM16 WAV 缓冲区。
+
+## 兼容性
+
+| 项目 | 当前范围 |
+|---|---|
+| 实现语言 | ISO C11 |
+| CI 验证平台 | Windows 和 Linux |
+| 桌面界面 | Windows 原生 Win32 GUI |
+| 数据格式 | JSON 报告；PCM16 WAV |
+| 构建与测试 | CMake + CTest |
+| 未作出的声明 | macOS 支持、保证的 ARM64/x86_64 性能、生产级 RTL/FPGA 综合或自主源代码转换 |
+
+## 文档
+
+- [系统架构](docs/ARCHITECTURE.md)
+- [APSIA 2.0 路由设计](docs/APSIA_2.0.md)
+- [硬件规则引擎](docs/HARDWARE_RULE_ENGINE.md)
+- [处理器分类](docs/PROCESSOR_TAXONOMY.md)
+- [平台验证策略](docs/PLATFORM_VALIDATION_POLICY.md)
+- [递归演进模型](docs/RECURSIVE_EVOLUTION.md)
+- [质量审计](docs/QUALITY_AUDIT_0.7.1.md)
+
+
+## 原生桌面应用
+
+项目已包含原生 **Win32 工作站 GUI**。Windows x64 软件包包含：
+- `pytyliki-gui.exe` — 处理器清单、源码检查和 PCM16/DSP 工具的桌面界面。
+- `pytyliki.exe` — 命令行工作站。
+- `pytyliki-apsia.exe` — APSIA 路由工具。
+
+- [Windows x64 Releases](https://github.com/Ivan-VHS/Pytyliki/releases)
+- [桌面构建工作流与 CI 工件](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+- [最新构建运行](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml?query=branch%3Amain)
+
+成功运行会上传 `Pytyliki-windows-x64.zip`；`v*` 标签会发布 GitHub Release。GUI 仅支持 Windows；Linux CI 继续验证可移植的 C11 核心和 CLI。
+
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。
