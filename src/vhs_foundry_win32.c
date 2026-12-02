@@ -51,8 +51,13 @@ static const foundry_language_row LANGUAGES[] = {
 };
 
 static const char *TOOLCHAINS[] = {
-    "clang.exe", "gcc.exe", "rustc.exe", "python.exe", "node.exe",
-    "go.exe", "javac.exe", "lua.exe", "pwsh.exe"
+    "clang.exe", "clang++.exe", "gcc.exe", "g++.exe", "cl.exe",
+    "rustc.exe", "python.exe", "node.exe", "go.exe", "javac.exe",
+    "java.exe", "dotnet.exe", "swiftc.exe", "lua.exe", "ruby.exe",
+    "php.exe", "gfortran.exe", "julia.exe", "ghc.exe", "ocamlc.exe",
+    "erlc.exe", "elixir.exe", "dart.exe", "scala.exe", "scalac.exe",
+    "bash.exe", "pwsh.exe", "sqlite3.exe", "wasmtime.exe", "wasmer.exe",
+    "zig.exe"
 };
 
 static HINSTANCE g_instance;
@@ -95,8 +100,17 @@ static void discover_toolchains(void) {
         pl_vlf_status status = pl_vlf_toolchain_discover(candidate, 1u, path, sizeof(path));
         wchar_t line[1024];
         if (status == PL_VLF_OK) {
-            (void)swprintf(line, sizeof(line) / sizeof(line[0]),
-                           L"[FOUND] %S\r\n       %S\r\n", TOOLCHAINS[i], path);
+            char digest[PL_VLF_DIGEST_CAP];
+            pl_vlf_status digest_status = pl_vlf_toolchain_digest(path, digest);
+            if (digest_status == PL_VLF_OK) {
+                (void)swprintf(line, sizeof(line) / sizeof(line[0]),
+                               L"[FOUND / HASHED] %S\r\n       %S\r\n       SHA-256: %S\r\n",
+                               TOOLCHAINS[i], path, digest);
+            } else {
+                (void)swprintf(line, sizeof(line) / sizeof(line[0]),
+                               L"[FOUND / UNVERIFIED] %S\r\n       %S\r\n",
+                               TOOLCHAINS[i], path);
+            }
         } else {
             (void)swprintf(line, sizeof(line) / sizeof(line[0]),
                            L"[NOT FOUND] %S\r\n", TOOLCHAINS[i]);
@@ -106,7 +120,7 @@ static void discover_toolchains(void) {
         used = wcslen(report);
     }
     SetWindowTextW(g_toolchain_report, report);
-    set_status(L"Discovery is read-only. A located executable is not a verified adapter.");
+    set_status(L"Read-only discovery and SHA-256 only. No version probe, install or execution occurs.");
 }
 
 static LRESULT CALLBACK foundry_window_proc(HWND window, UINT message,
