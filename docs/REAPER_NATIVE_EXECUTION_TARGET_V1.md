@@ -252,3 +252,10 @@ The target is ready to move from `specified` to an implemented ABI only when:
 10. independent review confirms there is no hidden fallback or duplicated language semantics.
 
 Until then, this page is a target architecture document and must remain labelled `specified`.
+
+
+## Stream processing companion contract
+
+The proposed ten-stage flow profile and its single canonical source-level graph are described in the upstream [Reaper Stream Processing v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/REAPER_STREAM_PROCESSING_V1.md). Pytyliki's stage-by-stage native boundary, numeric preconditions, memory rules and CTest/ABI acceptance gates are recorded in [Reaper Stream Native Primitives v1](REAPER_STREAM_NATIVE_PRIMITIVES_V1.md).
+
+Both documents are target specifications only. The Stream Processing syntax is not part of the current Reaper Semantic Core v1 grammar, and none of the ten stream stages is hereby declared a shipped Pytyliki runtime function. The existing C11 ABI and the current Reaper CI policy integration remain unchanged.
