@@ -1,27 +1,28 @@
 # Pytyliki Memory
 
-The memory module owns bounded typed views, checked slices, caller-configurable
-arenas, checkpoints, fixed-block pools and secure release operations.
+The module owns bounded typed views, checked slices, caller-configurable arenas,
+checkpoints, fixed-block pools and secure release operations.
 
-## Boundary
+## Contract
 
 - Public header: `<pytyliki/memory.h>`
-- Build target: `pytyliki_memory`
+- CMake target: `pytyliki_memory`
 - Implementation: `src/memory.c`
-- Verification: repository test `tests/test_memory.c` and example
-  `examples/02_memory_arena.c`
+- Verification: `tests/test_memory.c` and `examples/02_memory_arena.c`
 
-The module depends only on the C11 runtime and platform allocation primitives.
-It does not include or call the Pytyliki processor, CLI, hardware, policy,
-telemetry or runtime-transaction layers.
+The implementation depends only on the C11 runtime and platform allocation
+primitives. It does not include or call processor discovery, CLI, hardware
+policy, telemetry or transaction code.
 
 ## Compatibility
 
-The root `pytyliki_core` target links `pytyliki_memory` publicly so existing
-consumers that link the aggregate target continue to resolve the memory API.
-New consumers should link `pytyliki_memory` directly when they only need this
-contract. The memory test and arena example use the direct target to keep the
-module independently verifiable.
+`pytyliki_core` publicly links the module so existing aggregate consumers keep
+resolving the memory API. The former `src/memory.h` path remains as a thin
+compatibility include. New consumers should use the namespaced public header
+and link `pytyliki_memory` directly when no other core facilities are needed.
+
+The focused memory regression test and arena example link directly to the
+standalone target, without the aggregate core.
 
 ## Build
 

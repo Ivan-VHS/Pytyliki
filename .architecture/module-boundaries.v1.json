@@ -2,7 +2,7 @@
   "schema": "pytyliki.module-boundaries.v1",
   "version": 1,
   "repository": "Ivan-VHS/Pytyliki",
-  "status": "initial-source-split-staged-ci-pending",
+  "status": "memory-module-extracted-ci-pending",
   "modules": [
     {
       "id": "division",
@@ -26,6 +26,19 @@
         "tests/test_locale_tag.c"
       ],
       "role": "Bounded locale-tag syntax and casing normalization.",
+      "depends_on": []
+    },
+    {
+      "id": "memory",
+      "target": "pytyliki_memory",
+      "sources": [
+        "modules/memory/src/memory.c",
+        "modules/memory/include/pytyliki/memory.h"
+      ],
+      "tests": [
+        "tests/test_memory.c"
+      ],
+      "role": "Bounded typed views, checked slices, arenas, checkpoints, fixed-block pools and secure release.",
       "depends_on": []
     },
     {
@@ -58,7 +71,6 @@
         "src/trimatrix_autoforge.c",
         "src/metric_geometry.c",
         "src/compute_ops.c",
-        "src/memory.c",
         "src/metric_registry.c",
         "src/embedded.c",
         "src/systems_accel.c",
@@ -73,12 +85,7 @@
       "depends_on": [
         "division",
         "locale-tag",
-        "trace",
-        "budget",
-        "qcs",
-        "atomic-quantum",
-        "self-product",
-        "architecture-atlas"
+        "memory"
       ]
     },
     {

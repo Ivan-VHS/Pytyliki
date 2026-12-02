@@ -50,11 +50,13 @@ add_subdirectory(modules/memory)
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_trace STATIC src/trace.c)
-target_include_directories(pytyliki_trace PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-if(UNIX)
-  target_link_libraries(pytyliki_trace PUBLIC m)
-endif()
+add_subdirectory(modules/memory)
+
+function(pytyliki_add_core_module target)
+  add_library(${target} OBJECT ${ARGN})
+  target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  set_target_properties(${target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endfunction()
 
 add_library(pytyliki_budget STATIC src/budget.c)
 target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -62,11 +64,15 @@ target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sr
 add_library(pytyliki_qcs STATIC src/qcs.c)
 target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_atomic_quantum STATIC src/atomic_quantum.c)
-target_include_directories(pytyliki_atomic_quantum PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-if(UNIX)
-  target_link_libraries(pytyliki_atomic_quantum PUBLIC m)
-endif()
+pytyliki_add_core_module(pytyliki_compute_objects
+    src/compute_ops.c
+    src/metric_geometry.c
+    src/metric_registry.c
+    src/systems_accel.c
+    src/qcs.c
+    src/atomic_quantum.c
+    src/three_medium.c
+)
 
 add_library(pytyliki_self_product STATIC src/self_product.c)
 target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -76,8 +82,8 @@ target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SO
 
 add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/embedded.c src/systems_accel.c src/three_medium.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/linguistic_system.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_core PUBLIC pytyliki_division pytyliki_locale_tag pytyliki_trace pytyliki_budget pytyliki_qcs pytyliki_atomic_quantum pytyliki_self_product pytyliki_architecture_atlas)
-set_target_properties(pytyliki_core pytyliki_division pytyliki_locale_tag pytyliki_trace pytyliki_budget pytyliki_qcs pytyliki_atomic_quantum pytyliki_self_product pytyliki_architecture_atlas PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(pytyliki_core PUBLIC pytyliki_division pytyliki_locale_tag pytyliki_memory)
+set_target_properties(pytyliki_core pytyliki_division pytyliki_locale_tag pytyliki_memory PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
 # linked into the processor workstation or the general-purpose FFI by default.
@@ -103,6 +109,8 @@ if(REAPER_SOURCE_DIR)
 endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_audio_dsp ARCHIVE DESTINATION lib)
+install(TARGETS pytyliki_memory ARCHIVE DESTINATION lib)
+install(FILES modules/memory/include/pytyliki/memory.h DESTINATION include/pytyliki)
 install(FILES src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
 install(FILES src/locale_tag.h src/linguistic_system.h src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/workframe.h src/low_level_contract.h src/native_frameworks.h src/flow_contract.h src/pfl_dependency.h src/architecture_atlas.h src/benchmark_stats.h src/benchmark_regression.h DESTINATION include/pytyliki)

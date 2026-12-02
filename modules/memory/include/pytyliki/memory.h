@@ -1,8 +1,7 @@
 #ifndef PYTYLIKI_MEMORY_H
 #define PYTYLIKI_MEMORY_H
-
 #include <stddef.h>
-
+#include <stdint.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -18,14 +17,9 @@ typedef enum {
 } pl_data_type_t;
 enum { PL_VIEW_READ_ONLY=1u<<0, PL_VIEW_OWNS_DATA=1u<<1 };
 typedef struct {
-    unsigned char *storage;
-    size_t capacity;
-    size_t used;
-    size_t peak_used;
-    size_t allocation_count;
-    int owns_storage;
-} pl_arena;
-
+ void *data; size_t count; size_t elem_size; size_t stride_bytes; size_t extent_bytes;
+ pl_data_type_t type; uint32_t flags;
+} pl_view_t;
 typedef struct {
  void *user_data;
  void *(*allocate)(void *user_data,size_t size);
@@ -66,13 +60,18 @@ pl_status_t pl_arena_mark(const pl_arena_t *arena,pl_arena_mark_t *out);
 pl_status_t pl_arena_rewind(pl_arena_t *arena,pl_arena_mark_t mark,int clear_released);
 pl_status_t pl_arena_get_stats(const pl_arena_t *arena,pl_arena_stats_t *out);
 void pl_arena_reset(pl_arena_t *arena);
+/* Wipe every byte through the arena high-water mark before resetting it. */
+void pl_arena_reset_secure(pl_arena_t *arena);
+/* Wipe owned arena memory before releasing it; invalid metadata fails closed. */
+void pl_arena_destroy_secure(pl_arena_t *arena);
 void pl_arena_destroy(pl_arena_t *arena);
 pl_status_t pl_pool_init(pl_pool_t *pool,void *storage,size_t storage_bytes,void *bitmap,
                          size_t bitmap_bytes,size_t block_size,size_t alignment);
 void *pl_pool_alloc(pl_pool_t *pool);
 pl_status_t pl_pool_free(pl_pool_t *pool,void *block);
+/* Wipe a complete pool slot before returning it to the allocator. */
+pl_status_t pl_pool_free_secure(pl_pool_t *pool,void *block);
 #ifdef __cplusplus
 }
 #endif
-
 #endif

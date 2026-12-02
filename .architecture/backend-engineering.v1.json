@@ -87,12 +87,13 @@
       "id": "memory-resource-lifecycle",
       "title": "Memory ownership and resource lifetime",
       "status": "partial",
-      "assessment": "The bounded memory implementation is an independently built C11 module with a dedicated public header and a focused native regression test; the aggregate core retains a transitive compatibility link.",
+      "assessment": "The bounded memory subsystem is an independently built C11 static library with a namespaced public header and a focused native regression test; pytyliki_core preserves a public aggregate link for compatibility.",
       "evidence": [
         "modules/memory/src/memory.c",
         "modules/memory/include/pytyliki/memory.h",
         "modules/memory/CMakeLists.txt",
         "modules/memory/README.md",
+        "src/memory.h",
         "docs/MEMORY_ARENA.md"
       ],
       "verification": [
