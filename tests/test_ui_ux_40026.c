@@ -17,6 +17,11 @@ int main(void) {
     assert(pl_ui_contrast_ratio_rgb(7,7,7,255,119,119) >= 4.5);
     assert(pl_ui_contrast_ratio_rgb(7,7,7,110,218,163) >= 4.5);
     assert(pl_ui_contrast_ratio_rgb(7,7,7,121,184,255) >= 4.5);
+    /* Warm-paper Mora light profile: readable body copy and action text. */
+    assert(pl_ui_contrast_ratio_rgb(43,33,24,247,241,230) >= 7.0);
+    assert(pl_ui_contrast_ratio_rgb(109,94,78,247,241,230) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(255,255,255,128,84,0) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(255,255,255,166,61,54) >= 4.5);
     assert(pl_ui_preferred_target_px() == PL_UI_MIN_TARGET_PX);
     assert(PL_UI_SPACE_BASE_PX == 4u);
     assert(PL_UI_FOCUS_RING_PX == 2u);
