@@ -1,5 +1,7 @@
 # Pytyliki documentation
 
+- [KREMNIY DAK Native Systems Profile v1](KREMNIY_DAK_NATIVE_SYSTEMS_PROFILE_V1.md) — Address spaces, physical memory, MMIO, DMA, IRQ, CPU, scheduler and native ABI boundaries.
+
 > Documentation review: 2026-12-02 · CMake project: 0.8.0 · Core language: C11
 
 [English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md) · [Source](https://github.com/Ivan-VHS/Pytyliki) · [Issues](https://github.com/Ivan-VHS/Pytyliki/issues)
