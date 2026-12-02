@@ -8,7 +8,7 @@ From instruction-set availability to bounded matrix workloads, Pytyliki turns lo
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-## A clearer picture of the machine
+[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Documentation](docs/README.md)
 
 ## Project quality profile
 
@@ -105,7 +105,11 @@ ctest --test-dir build -C Release --output-on-failure
 
 For Visual Studio and other multi-configuration generators, executables are placed under `build/Release`. Single-configuration generators place them directly in `build`.
 
-### Sanitizer build (GCC / Clang)
+## Engineering and verification
+
+The native build contract is [CMakeLists.txt](CMakeLists.txt); it registers the C11 core, optional libraries, CLI/GUI targets and CTest suite. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the canonical build/test commands. The [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md), [ADRs](docs/adr/README.md) and [mathematical traceability index](math/README.md) define module ownership, ABI and formula-to-code evidence.
+
+## Trust model
 
 ~~~sh
 cmake -S . -B build-sanitized -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPYTYLIKI_ENABLE_SANITIZERS=ON

@@ -2,6 +2,16 @@
 
 Pytyliki is a C11 processor-systems and DSP workstation. Keep changes measurable, bounded and honest about which facts are detected, simulated, planned or described.
 
+## Source of truth
+
+- Native libraries, executables and CTest registration: `CMakeLists.txt`.
+- Public C interface and ABI: versioned headers and ABI tests.
+- Product scope, safety and quick start: `README.md` and focused contracts.
+- Component ownership: `docs/ARCHITECTURE.md` and [ADRs](docs/adr/README.md).
+- Mathematical contracts: [math index](math/README.md).
+
+See [engineering governance v1](docs/ENGINEERING_GOVERNANCE_V1.md). Update the owner file first and synchronize documentation and CI in the same PR; do not duplicate toolchain versions in separate guides.
+
 ## Before opening a pull request
 
 1. File an issue for a defect or substantial design change. Include the observed behaviour, host platform and a minimal reproduction.
@@ -20,6 +30,10 @@ python scripts/validate_errors.py
 ```
 
 For memory-safety-sensitive changes, also use the repository sanitizer configuration where supported.
+
+## Architecture decisions and mathematical traceability
+
+Add or update an ADR when changing module ownership, platform capability, ABI, memory/resource contracts or a federation boundary. Use `@math-ref MATH-PYTYLIKI-<DOMAIN>-<NNN>` only for non-trivial algorithms; link assumptions, domains, units, precision, bounds, implementation and tests. Property-style fixtures are finite executable checks, not universal proofs or hardware qualification.
 
 ## Pull request expectations
 
