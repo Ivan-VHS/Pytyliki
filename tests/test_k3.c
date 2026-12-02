@@ -41,6 +41,8 @@ static void test_strict_grammar(void)
     assert(pl_k3_parse("k5", &value) == PL_K3_SYNTAX);
     assert(pl_k3_parse("-0", &value) == PL_K3_SYNTAX);
     assert(pl_k3_parse("1000", &value) == PL_K3_SYNTAX);
+    assert(pl_k3_parse("9k223k372k36k854k775k808", &value) == PL_K3_OVERFLOW);
+    assert(pl_k3_parse("-9k223k372k36k854k775k809", &value) == PL_K3_OVERFLOW);
     assert(pl_k3_parse("", &value) == PL_K3_SYNTAX);
     assert(pl_k3_parse(NULL, &value) == PL_K3_INVALID_ARGUMENT);
     assert(pl_k3_parse("1", NULL) == PL_K3_INVALID_ARGUMENT);
