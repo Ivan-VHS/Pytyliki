@@ -27,7 +27,7 @@ These projects share selected engineering conventions, not a single runtime or i
 - [Reaper documentation map](https://github.com/Ivan-VHS/Reaper/blob/main/docs/INFORMATION_ARCHITECTURE.md) — language, compiler and runtime contracts.
 - [OPlague documentation map](https://github.com/Ivan-VHS/OPlague/blob/main/docs/INFORMATION_ARCHITECTURE.md) — device and driver inspection contracts.
 - [VentuSample documentation map](https://github.com/Ivan-VHS/VentuSample/blob/main/docs/INFORMATION_ARCHITECTURE.md) — audio and DSP contracts.
-- [DAK documentation map](https://github.com/Ivan-VHS/DAK/blob/main/docs/INFORMATION_ARCHITECTURE.md) — repository entry-point map.
+- [DuckOS documentation map](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/INFORMATION_ARCHITECTURE.md) — repository entry-point map.
 
 ## Full document catalog
 
@@ -40,7 +40,7 @@ The catalog gives each Markdown document a direct inbound path in addition to it
 - [ARCHITECTURE](ARCHITECTURE.md)
 - [Clinical Safety Architecture](clinical-safety-architecture.md)
 - [COMPUTE KERNEL](COMPUTE_KERNEL.md)
-- [ENGINEERING CONSTITUTION PROFILE](ENGINEERING_CONSTITUTION_PROFILE.md)
+- [CONSTITUTION 666 PROFILE](CONSTITUTION_666_PROFILE.md)
 - [DISTRIBUTED SYSTEMS ENGINEERING STANDARD](DISTRIBUTED_SYSTEMS_ENGINEERING_STANDARD.md)
 - [DIVISION ENGINE](DIVISION_ENGINE.md)
 - [MEMORY ARENA](MEMORY_ARENA.md)
@@ -61,9 +61,7 @@ The catalog gives each Markdown document a direct inbound path in addition to it
 - [MICROBUDGET PLANNER](MICROBUDGET_PLANNER.md)
 - [ORTHOGONAL METRIC ENGINE](ORTHOGONAL_METRIC_ENGINE.md)
 - [PROGRAM CATALOG 1000](PROGRAM_CATALOG_1000.md)
-- [PFL DEPENDENCY LANGUAGE V1](PFL_DEPENDENCY_LANGUAGE_V1.md)
 - [QCS NATIVE](QCS_NATIVE.md)
-- [PROGRAMMING MECHANISMS VOCABULARY V1](PROGRAMMING_MECHANISMS_V1.md)
 - [RESOURCE ALLOCATION 500 UAH](RESOURCE_ALLOCATION_500_UAH.md)
 - [TRACE MEASUREMENT PROVENANCE](TRACE_MEASUREMENT_PROVENANCE.md)
 
@@ -82,7 +80,6 @@ The catalog gives each Markdown document a direct inbound path in addition to it
 - [QUALITY COMMERCIAL STANDARD](QUALITY_COMMERCIAL_STANDARD.md)
 - [QUALITY REMEDIATION STANDARD](QUALITY_REMEDIATION_STANDARD.md)
 - [QUALITY REPEATABILITY NATIVE](QUALITY_REPEATABILITY_NATIVE.md)
-- [ROADMAP GOVERNANCE AND CI SCALE](ROADMAP_GOVERNANCE_AND_CI_SCALE.md)
 - [REPORT ENVELOPE](REPORT_ENVELOPE.md)
 
 ### UI, motion and visual documentation
@@ -108,7 +105,7 @@ The catalog gives each Markdown document a direct inbound path in addition to it
 
 - [CONTRIBUTING](../CONTRIBUTING.md)
 - [ATOMIC QUANTUM 133](ATOMIC_QUANTUM_133.md)
-- [DAKSTORY](DAKSTORY.md)
+- [DUCKSTORY](DUCKSTORY.md)
 - [FEATURES](FEATURES.md)
 - [HUMAN FIRST GOVERNANCE](HUMAN_FIRST_GOVERNANCE.md)
 - [MARKET DEVELOPMENT STANDARD](MARKET_DEVELOPMENT_STANDARD.md)

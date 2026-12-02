@@ -208,3 +208,16 @@ CI 日志可在对应的 GitHub Actions Workflow 中查看。README 和测试套
 | 56–66 · 运维与支持 | 链接真实 Workflow/Release，说明桌面压缩包回退、故障排查、已知限制、贡献方式与许可证 |
 
 **本项目没有公开的 Web Stand URL。** 桌面截图和 GitHub Actions Artifact 并不是交互式 Web Stand。
+
+## 统一报告封装格式
+
+可以将 JSON 输出包装为通用的 ivan-vhs.report.v1 元数据格式，而不改变工具自身的数据：
+
+    python tools/report_envelope.py --tool TOOL_NAME --version VERSION < result.json
+
+请参阅 docs/REPORT_ENVELOPE.md 和 schemas/ivan-vhs.report.v1.schema.json。该封装记录结果来源和限制；它不是密码学签名，也不代表兼容性认证。
+
+
+## 文档导航图
+
+请从[文档索引](docs/README.md)进入，并使用[信息架构图](docs/INFORMATION_ARCHITECTURE.md)查看主题集群、相关页面及跨仓库边界。主题入口链接到详细契约；实现状态仍以对应的源代码、测试和 Schema 为准。
