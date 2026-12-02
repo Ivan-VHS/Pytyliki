@@ -1,68 +1,53 @@
-# RFC-NNNN: <short title>
+# RFC-XXXX: <concise title>
 
-- **Status:** Draft | Proposed | Accepted | Rejected | Superseded
-- **Author:** <GitHub handle>
+- **Status:** Draft | Proposed | Accepted | Rejected | Deferred | Superseded
+- **Owner:** <maintainer or domain>
 - **Created:** YYYY-MM-DD
 - **Target release:** <SemVer or none>
-- **Affected contracts:** .ptl grammar / KREMNIY profile / C ABI / layout ABI / ELF profile
-- **Supersedes:** <RFC IDs or none>
+- **Target profile:** <triple/profile ID and version>
+- **ABI/object format:** <exact ABI and format>
+- **Affected contracts:** <IDs and versions>
 
-## Summary
+## Summary and motivation
 
-Describe the proposed behavior and the hardware/toolchain contract it changes.
+Describe the hardware, binary-layout or toolchain problem and the evidence requiring a change.
 
-## Motivation and evidence
+## Scope and ownership
 
-Link source, failing fixtures, hardware manuals, ABI specifications or measured behavior. Separate observed evidence from assumptions.
-
-## Scope and non-goals
-
-### In scope
-- <precise syntax, layout, memory, target or object behavior>
-
-### Out of scope
-- <unimplemented or separately owned behavior>
+Identify the Pytyliki component and, when relevant, the KREMNIY profile surface. State what remains Reaper policy, DAK kernel authority or Repository OS lifecycle responsibility.
 
 ## Normative semantics
 
-Define tokens, EBNF, scalar widths, address domains, memory ordering, field layout, alignment, bit ranges, calling convention, emitted sections/relocations and diagnostics. Specify overflow and invalid-state behavior.
+Specify exact token/EBNF changes only when a source frontend exists. For layout changes, define scalar widths, size, natural/effective alignment, array stride, struct member order, packing, explicit offsets, union behavior, tail padding, bit-field status and overflow rules.
 
-## Target and privilege boundary
+## Target and ABI
 
-| Concern | Owner | Requirement |
-|---|---|---|
-| Policy and lifecycle plan | Reaper | <contract> |
-| Layout and bounded validation | Pytyliki | <contract> |
-| Physical/MMIO/DMA/IRQ execution | DAK | <trusted adapter requirement> |
+Pin architecture, data model, endianness, calling convention, object format, freestanding/hosted model, allocator policy, red-zone/stack rules and target-specific exceptions. Never conflate SYSV64 with DAK DABI64.
 
-Explain how phys, virt, mmio, port and dma remain distinct. State whether the proposal is valid in freestanding and no_alloc contexts.
+## Address and hardware domains
 
-## Compatibility and versioning
+Define `phys`, `virt`, `mmio`, `port` and `dma` semantics, extent, permissions, ordering, mapping evidence, capability requirements and trusted adapter boundary. No declaration may create hardware authority.
 
-Version .ptl language, KREMNIY profile, layout descriptor ABI, C ABI and ELF target profile independently. Describe source migrations and fail-closed behavior.
+## Diagnostics and error behavior
 
-## Safety, boundedness and determinism
+List stable error IDs, invalid inputs, ordering/precedence and any source-span requirements.
 
-Document buffer bounds, allocation behavior, interrupt constraints, side effects, device/network access and determinism.
+## Safety and resource constraints
 
-## Conformance plan
+State allocation behavior, fixed capacities, integer bounds, interrupt-context restrictions, volatile/atomic/fence rules and failure containment.
 
-List valid source fixtures and expected layout values; invalid source fixtures and exact error codes; sizeof/alignof/offsetof/static_assert cases; overlap/misalignment/packing/over-alignment/bitfield cases; target ABI assertions; object sections/symbols/relocations/byte hashes/readelf/objdump checks; cross-repository Reaper/DAK tests.
+## Compatibility and migration
 
-## Implementation evidence
+Explain ABI/schema/source compatibility, versioning decision, target-profile impact, migration sequence and deprecation.
 
-List source/test paths, compiler flags, CI workflow, toolchain identity and artifact hashes. State what remains specification-only or experimental.
+## Conformance evidence
 
-## Alternatives considered
+List positive and negative test fixtures, exact status codes, static assertions, compiler-reference comparisons, ELF/object inspection, repeat-build hashes and CI jobs. Distinguish external reference-compiler evidence from a native Pytyliki emitter.
 
-Explain alternatives and trade-offs.
+## Implementation plan and rollback
 
-## Acceptance checklist
+Identify code/header/docs/build changes and how the change can be reverted safely.
 
-- [ ] Spec and machine-readable contract updated
-- [ ] Frontend and native implementation agree
-- [ ] Positive and negative fixtures assert exact results
-- [ ] no_alloc / IRQ / hardware boundaries reviewed
-- [ ] ABI and ELF output checked independently
-- [ ] Reaper and DAK integration reviewed
-- [ ] CI evidence and release notes attached
+## Open questions
+
+- <question, owner and evidence needed>

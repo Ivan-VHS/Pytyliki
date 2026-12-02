@@ -45,7 +45,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
   endif()
 endif()
 
-add_library(pytyliki_core src/layout_contract.c src/kremniy_frontend.c src/kremniy_elf64.c src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c)
+add_library(pytyliki_core src/abi_layout.c src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/locale_tag.c src/linguistic_system.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
@@ -74,7 +74,7 @@ set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_audio_dsp ARCHIVE DESTINATION lib)
 install(FILES src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/workframe.h src/low_level_contract.h src/layout_contract.h src/kremniy_frontend.h src/kremniy_elf64.h src/native_frameworks.h src/flow_contract.h src/pfl_dependency.h src/benchmark_stats.h src/benchmark_regression.h DESTINATION include/pytyliki)
+install(FILES src/locale_tag.h src/linguistic_system.h src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/workframe.h src/low_level_contract.h src/abi_layout.h src/native_frameworks.h src/flow_contract.h src/pfl_dependency.h src/benchmark_stats.h src/benchmark_regression.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -359,6 +359,14 @@ if(BUILD_TESTING)
   add_executable(pytyliki-low-level-contract-tests tests/test_low_level_contract.c)
   target_link_libraries(pytyliki-low-level-contract-tests PRIVATE pytyliki_core)
   add_test(NAME low-level-hardware-contract-tests COMMAND pytyliki-low-level-contract-tests)
+
+  add_executable(pytyliki-abi-layout-tests tests/test_abi_layout.c)
+  target_link_libraries(pytyliki-abi-layout-tests PRIVATE pytyliki_core)
+  add_test(NAME abi-layout-v1-tests COMMAND pytyliki-abi-layout-tests)
+
+  add_executable(pytyliki-native-frameworks-tests tests/test_native_frameworks.c)
+  target_link_libraries(pytyliki-native-frameworks-tests PRIVATE pytyliki_core)
+  add_test(NAME native-hardware-frameworks-v1-tests COMMAND pytyliki-native-frameworks-tests)
 
   add_executable(pytyliki-flow-contract-tests tests/test_flow_contract.c)
   target_link_libraries(pytyliki-flow-contract-tests PRIVATE pytyliki_core)

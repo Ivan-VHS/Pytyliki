@@ -18,6 +18,16 @@ The language-specific project README is the entry point for product scope, safet
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
 - [NTSR / КНФ-20 scientific corpus review](https://github.com/Ivan-VHS/DAK/blob/main/docs/SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) — provenance, terminology, dimensional consistency, reproducibility and semantic compaction for hardware, diagnostics and measurable claims (dependency: DAK #282).
 
+## ABI, target and KREMNIY conformance
+
+- [Pytyliki Spec v1.0](SPEC-PYTYLIKI-v1.0.md) — target, ABI, layout, address-domain and memory rules.
+- [KREMNIY v1](KREMNIY-v1.md) — hardware-first profile boundary and maturity.
+- [ABI layout schema](../spec/abi-layout.v1.schema.json) — machine-readable layout descriptor.
+- [x86_64 SYSV64 freestanding/no_alloc profile](../spec/targets/x86_64-sysv64-freestanding-noalloc.v1.json) — exact target metadata.
+- [ABI layout conformance manifest](../spec/conformance/abi-layout/manifest.v1.json) — 12 positive/negative cases and C-test traceability.
+- [RFC template](RFC_TEMPLATE.md) — ABI, target, hardware-domain and evidence requirements.
+- [Changelog](../CHANGELOG.md) — candidate and published release history.
+
 ## Core technical references
 
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.

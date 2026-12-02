@@ -1,18 +1,13 @@
 # Changelog
 
-All notable changes to Pytyliki and KREMNIY are documented here.
+All notable changes are recorded here. Versions follow Semantic Versioning.
 
-## [Unreleased]
+## Unreleased — ABI/Layout and KREMNIY v1.0 candidate
 
-### Added
-- Normative `pytyliki.ptl/v1` / `pytyliki.kremniy/v1` profile for the `x86_64-sysv64-lp64` freestanding target.
-- Caller-owned, no-allocation C11 layout validator for scalar/array/struct/union layouts, packed and over-aligned types, field offsets, bit ranges, overflow and overlap checks.
-- Bounded C11 `.ptl` frontend subset for type/layout contracts, `phys`/`virt`/`mmio`/`port`/`dma` region declarations, IRQ metadata and memory-order barriers.
-- Deterministic fixed-probe ELF64 ET_REL writer with `.text`, `.symtab`, `.strtab` and `.shstrtab`, plus `readelf`/`objdump` and repeatability checks.
-- Positive/negative source and native conformance fixtures, CTest targets, dedicated GitHub Actions workflow and RFC template.
+- Added the bounded C11 `pytyliki.abi-layout/v1` reference implementation for scalar, array, struct and union layout.
+- Added explicit offsets, packing, aggregate alignment, tail padding, checked arithmetic, stable `KREM-ABI-*` diagnostics and caller-owned output storage.
+- Added the x86_64 LP64/little-endian/SYSV64/ELF64/freestanding/no_alloc target profile and compile-time layout fixtures.
+- Added positive/negative layout cases, CTest integration, low-level MMIO/fence/IRQ regressions, and deterministic ELF64/no-undefined-symbol checks.
+- Defined KREMNIY as the hardware-first Pytyliki profile; source-level `.ptl` lowering, bit-fields and a native ELF writer/linker remain experimental or unimplemented.
 
-### Compatibility and maturity
-- Existing Pytyliki C ABI, low-level flow contracts and privileged DAK hardware boundary remain separate.
-- The `.ptl` frontend is a bounded implemented subset, not full language v1 conformance; AST/SourceMap, module/import semantics, transitive effect analysis and Reaper adapter remain open.
-- The ELF64 writer emits a fixed bootstrap probe; it is not yet a `.ptl` source-to-object backend and emits no relocations.
-- This work is not yet a `Spec-Compliant v1.0` release. No `v1.0.0` tag has been created.
+This section describes an open pull-request candidate. It is not a published release or a claim of full Pytyliki language/compiler conformance.
