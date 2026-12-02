@@ -97,6 +97,213 @@ static int absolute_path_valid(const char *path) {
     return 1;
 }
 
+
+typedef struct {
+    uint32_t state[8];
+    uint64_t bit_count;
+    unsigned char block[64];
+    size_t block_length;
+} pl_vlf_sha256;
+
+static const uint32_t PL_VLF_SHA256_K[64] = {
+    0x428a2f98u,0x71374491u,0xb5c0fbcfu,0xe9b5dba5u,
+    0x3956c25bu,0x59f111f1u,0x923f82a4u,0xab1c5ed5u,
+    0xd807aa98u,0x12835b01u,0x243185beu,0x550c7dc3u,
+    0x72be5d74u,0x80deb1feu,0x9bdc06a7u,0xc19bf174u,
+    0xe49b69c1u,0xefbe4786u,0x0fc19dc6u,0x240ca1ccu,
+    0x2de92c6fu,0x4a7484aau,0x5cb0a9dcu,0x76f988dau,
+    0x983e5152u,0xa831c66du,0xb00327c8u,0xbf597fc7u,
+    0xc6e00bf3u,0xd5a79147u,0x06ca6351u,0x14292967u,
+    0x27b70a85u,0x2e1b2138u,0x4d2c6dfcu,0x53380d13u,
+    0x650a7354u,0x766a0abbu,0x81c2c92eu,0x92722c85u,
+    0xa2bfe8a1u,0xa81a664bu,0xc24b8b70u,0xc76c51a3u,
+    0xd192e819u,0xd6990624u,0xf40e3585u,0x106aa070u,
+    0x19a4c116u,0x1e376c08u,0x2748774cu,0x34b0bcb5u,
+    0x391c0cb3u,0x4ed8aa4au,0x5b9cca4fu,0x682e6ff3u,
+    0x748f82eeu,0x78a5636fu,0x84c87814u,0x8cc70208u,
+    0x90befffau,0xa4506cebu,0xbef9a3f7u,0xc67178f2u
+};
+
+static uint32_t pl_vlf_rotr32(uint32_t value, unsigned amount) {
+    return (value >> amount) | (value << (32u - amount));
+}
+
+static void pl_vlf_sha256_transform(pl_vlf_sha256 *context,
+                                    const unsigned char block[64]) {
+    uint32_t words[64];
+    uint32_t a,b,c,d,e,f,g,h;
+    size_t index;
+    for (index = 0u; index < 16u; ++index) {
+        const size_t offset = index * 4u;
+        words[index] = ((uint32_t)block[offset] << 24u) |
+                       ((uint32_t)block[offset + 1u] << 16u) |
+                       ((uint32_t)block[offset + 2u] << 8u) |
+                       (uint32_t)block[offset + 3u];
+    }
+    for (index = 16u; index < 64u; ++index) {
+        const uint32_t x = words[index - 15u];
+        const uint32_t y = words[index - 2u];
+        const uint32_t sigma0 = pl_vlf_rotr32(x, 7u) ^ pl_vlf_rotr32(x, 18u) ^ (x >> 3u);
+        const uint32_t sigma1 = pl_vlf_rotr32(y, 17u) ^ pl_vlf_rotr32(y, 19u) ^ (y >> 10u);
+        words[index] = words[index - 16u] + sigma0 + words[index - 7u] + sigma1;
+    }
+    a=context->state[0]; b=context->state[1]; c=context->state[2]; d=context->state[3];
+    e=context->state[4]; f=context->state[5]; g=context->state[6]; h=context->state[7];
+    for (index = 0u; index < 64u; ++index) {
+        const uint32_t sum1 = pl_vlf_rotr32(e, 6u) ^ pl_vlf_rotr32(e, 11u) ^ pl_vlf_rotr32(e, 25u);
+        const uint32_t choose = (e & f) ^ (~e & g);
+        const uint32_t temp1 = h + sum1 + choose + PL_VLF_SHA256_K[index] + words[index];
+        const uint32_t sum0 = pl_vlf_rotr32(a, 2u) ^ pl_vlf_rotr32(a, 13u) ^ pl_vlf_rotr32(a, 22u);
+        const uint32_t majority = (a & b) ^ (a & c) ^ (b & c);
+        const uint32_t temp2 = sum0 + majority;
+        h=g; g=f; f=e; e=d+temp1; d=c; c=b; b=a; a=temp1+temp2;
+    }
+    context->state[0]+=a; context->state[1]+=b; context->state[2]+=c; context->state[3]+=d;
+    context->state[4]+=e; context->state[5]+=f; context->state[6]+=g; context->state[7]+=h;
+}
+
+static void pl_vlf_sha256_init(pl_vlf_sha256 *context) {
+    static const uint32_t initial[8] = {
+        0x6a09e667u,0xbb67ae85u,0x3c6ef372u,0xa54ff53au,
+        0x510e527fu,0x9b05688cu,0x1f83d9abu,0x5be0cd19u
+    };
+    memcpy(context->state, initial, sizeof(initial));
+    context->bit_count = 0u;
+    context->block_length = 0u;
+}
+
+static void pl_vlf_sha256_update(pl_vlf_sha256 *context,
+                                 const unsigned char *bytes, size_t length) {
+    size_t index = 0u;
+    while (index < length) {
+        const size_t available = 64u - context->block_length;
+        const size_t remaining = length - index;
+        const size_t amount = remaining < available ? remaining : available;
+        memcpy(context->block + context->block_length, bytes + index, amount);
+        context->block_length += amount;
+        index += amount;
+        if (context->block_length == 64u) {
+            pl_vlf_sha256_transform(context, context->block);
+            context->bit_count += UINT64_C(512);
+            context->block_length = 0u;
+        }
+    }
+}
+
+static void pl_vlf_sha256_final(pl_vlf_sha256 *context,
+                                unsigned char digest[32]) {
+    size_t index = context->block_length;
+    context->block[index++] = 0x80u;
+    if (index > 56u) {
+        while (index < 64u) context->block[index++] = 0u;
+        pl_vlf_sha256_transform(context, context->block);
+        index = 0u;
+    }
+    while (index < 56u) context->block[index++] = 0u;
+    context->bit_count += (uint64_t)context->block_length * UINT64_C(8);
+    for (index = 0u; index < 8u; ++index) {
+        context->block[63u - index] = (unsigned char)(context->bit_count >> (index * 8u));
+    }
+    pl_vlf_sha256_transform(context, context->block);
+    for (index = 0u; index < 8u; ++index) {
+        digest[index * 4u] = (unsigned char)(context->state[index] >> 24u);
+        digest[index * 4u + 1u] = (unsigned char)(context->state[index] >> 16u);
+        digest[index * 4u + 2u] = (unsigned char)(context->state[index] >> 8u);
+        digest[index * 4u + 3u] = (unsigned char)context->state[index];
+    }
+}
+
+static int pl_vlf_file_sha256(const char *absolute_path,
+                              unsigned char digest[32]) {
+    pl_vlf_sha256 context;
+    unsigned char buffer[16384];
+    uint64_t total_bytes = 0u;
+    int success = 0;
+    if (absolute_path == NULL || digest == NULL) return 0;
+    pl_vlf_sha256_init(&context);
+#if defined(_WIN32)
+    {
+        wchar_t wide_path[PL_VLF_PATH_CAP];
+        int wide_length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
+                                               absolute_path, -1, wide_path,
+                                               (int)(sizeof(wide_path) / sizeof(wide_path[0])));
+        HANDLE file;
+        BY_HANDLE_FILE_INFORMATION information;
+        if (wide_length <= 0) return 0;
+        file = CreateFileW(wide_path, GENERIC_READ, FILE_SHARE_READ, NULL,
+                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT,
+                           NULL);
+        if (file == INVALID_HANDLE_VALUE) return 0;
+        if (!GetFileInformationByHandle(file, &information) ||
+            (information.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) != 0u ||
+            information.nFileSizeHigh > 0u ||
+            information.nFileSizeLow > UINT32_C(1073741824)) {
+            CloseHandle(file);
+            return 0;
+        }
+        for (;;) {
+            DWORD read_count = 0u;
+            if (!ReadFile(file, buffer, (DWORD)sizeof(buffer), &read_count, NULL)) {
+                CloseHandle(file);
+                return 0;
+            }
+            if (read_count == 0u) break;
+            total_bytes += (uint64_t)read_count;
+            if (total_bytes > UINT64_C(1073741824)) {
+                CloseHandle(file);
+                return 0;
+            }
+            pl_vlf_sha256_update(&context, buffer, (size_t)read_count);
+        }
+        CloseHandle(file);
+        success = 1;
+    }
+#else
+    {
+        int file_descriptor = open(absolute_path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+        struct stat information;
+        if (file_descriptor < 0) return 0;
+        if (fstat(file_descriptor, &information) != 0 ||
+            !S_ISREG(information.st_mode) ||
+            information.st_size < 0 ||
+            (uint64_t)information.st_size > UINT64_C(1073741824)) {
+            close(file_descriptor);
+            return 0;
+        }
+        for (;;) {
+            ssize_t read_count = read(file_descriptor, buffer, sizeof(buffer));
+            if (read_count < 0) {
+                if (errno == EINTR) continue;
+                close(file_descriptor);
+                return 0;
+            }
+            if (read_count == 0) break;
+            total_bytes += (uint64_t)read_count;
+            if (total_bytes > UINT64_C(1073741824)) {
+                close(file_descriptor);
+                return 0;
+            }
+            pl_vlf_sha256_update(&context, buffer, (size_t)read_count);
+        }
+        close(file_descriptor);
+        success = 1;
+    }
+#endif
+    if (success) pl_vlf_sha256_final(&context, digest);
+    return success;
+}
+
+static void pl_vlf_digest_to_hex(const unsigned char digest[32],
+                                 char output[PL_VLF_DIGEST_CAP]) {
+    static const char hex[] = "0123456789abcdef";
+    size_t index;
+    for (index = 0u; index < 32u; ++index) {
+        output[index * 2u] = hex[digest[index] >> 4u];
+        output[index * 2u + 1u] = hex[digest[index] & 0x0fu];
+    }
+    output[64] = '\0';
+}
+
 static int language_index(const pl_vlf_registry_v1 *registry, const char *id) {
     uint32_t i;
     for (i = 0u; i < registry->language_count; ++i)
@@ -156,6 +363,16 @@ pl_vlf_status pl_vlf_language_register(pl_vlf_registry_v1 *registry,
     return PL_VLF_OK;
 }
 
+pl_vlf_status pl_vlf_toolchain_digest(const char *absolute_path,
+                                      char out_digest[PL_VLF_DIGEST_CAP]) {
+    unsigned char digest[32];
+    if (!absolute_path_valid(absolute_path) || out_digest == NULL)
+        return PL_VLF_INVALID_ARGUMENT;
+    if (!pl_vlf_file_sha256(absolute_path, digest)) return PL_VLF_NOT_FOUND;
+    pl_vlf_digest_to_hex(digest, out_digest);
+    return PL_VLF_OK;
+}
+
 pl_vlf_status pl_vlf_toolchain_register(pl_vlf_registry_v1 *registry,
                                         const pl_vlf_toolchain_v1 *toolchain) {
     if (!registry_valid(registry) || toolchain == NULL) return PL_VLF_INVALID_ARGUMENT;
@@ -168,6 +385,11 @@ pl_vlf_status pl_vlf_toolchain_register(pl_vlf_registry_v1 *registry,
     if (toolchain_index(registry, toolchain->id) >= 0) return PL_VLF_DUPLICATE;
     if (registry->toolchain_count >= PL_VLF_MAX_TOOLCHAINS) return PL_VLF_LIMIT_EXCEEDED;
     if (toolchain->available != 1u) return PL_VLF_NOT_FOUND;
+    {
+        char actual_digest[PL_VLF_DIGEST_CAP];
+        if (pl_vlf_toolchain_digest(toolchain->absolute_path, actual_digest) != PL_VLF_OK ||
+            strcmp(actual_digest, toolchain->executable_digest) != 0) return PL_VLF_UNTRUSTED;
+    }
     registry->toolchains[registry->toolchain_count++] = *toolchain;
     return PL_VLF_OK;
 }
@@ -353,6 +575,11 @@ pl_vlf_status pl_vlf_execution_admit(const pl_vlf_registry_v1 *registry,
     }
     status = pl_vlf_adapter_resolve(registry, request->adapter_id, &adapter, &toolchain);
     if (status != PL_VLF_OK) return status;
+    {
+        char actual_digest[PL_VLF_DIGEST_CAP];
+        if (pl_vlf_toolchain_digest(toolchain.absolute_path, actual_digest) != PL_VLF_OK ||
+            strcmp(actual_digest, toolchain.executable_digest) != 0) return PL_VLF_UNTRUSTED;
+    }
     if ((request->requested_effects & ~adapter.declared_effects) != 0u ||
         (adapter.required_capabilities & ~request->granted_capabilities) != 0u ||
         (request->granted_capabilities & PL_VLF_CAP_PROCESS_SPAWN) == 0u) {
