@@ -107,6 +107,68 @@ static void request_dpi_awareness(void) {
     }
     SetProcessDPIAware();
 }
+
+static int apply_native_backdrop(HWND window) {
+    HMODULE dwmapi = LoadLibraryA("dwmapi.dll");
+    if (!dwmapi) return 0;
+
+    typedef HRESULT (WINAPI *dwm_set_window_attribute_fn)(
+        HWND, DWORD, LPCVOID, DWORD
+    );
+    dwm_set_window_attribute_fn set_attribute =
+        (dwm_set_window_attribute_fn)GetProcAddress(dwmapi, "DwmSetWindowAttribute");
+    if (!set_attribute) {
+        FreeLibrary(dwmapi);
+        return 0;
+    }
+
+    const DWORD backdrop_type = MORA_GLASS_BACKDROP_MAIN_WINDOW;
+    const HRESULT result = set_attribute(
+        window, MORA_GLASS_BACKDROP_ATTRIBUTE, &backdrop_type, sizeof(backdrop_type)
+    );
+    FreeLibrary(dwmapi);
+    return result >= 0;
+}
+static void apply_theme_mode(int mode) {
+    g_mora_theme = mode == 2;
+    g_dark_mode = mode == 1;
+}
+static void load_theme_settings(void) {
+    HKEY key;
+    DWORD value = 2, size = sizeof(value), type = REG_DWORD;
+    if (RegOpenKeyExA(HKEY_CURRENT_USER,
+        "Software\\Ivan-VHS\\Pytyliki\\UI", 0, KEY_QUERY_VALUE, &key) == ERROR_SUCCESS) {
+        if (RegQueryValueExA(key, "ThemeMode", NULL, &type, (LPBYTE)&value, &size) == ERROR_SUCCESS
+            && type == REG_DWORD && value <= 2) {
+            apply_theme_mode((int)value);
+        }
+        RegCloseKey(key);
+    }
+
+    char theme[16] = {0};
+    DWORD length = GetEnvironmentVariableA("MORA_THEME_MODE", theme, (DWORD)sizeof(theme));
+    if (length == 0 || length >= sizeof(theme)) return;
+    if (lstrcmpiA(theme, "mora") == 0 || lstrcmpiA(theme, "amber") == 0)
+        apply_theme_mode(2);
+    else if (lstrcmpiA(theme, "dark") == 0)
+        apply_theme_mode(1);
+    else if (lstrcmpiA(theme, "light") == 0)
+        apply_theme_mode(0);
+}
+static void save_theme_settings(void) {
+    HKEY key;
+    DWORD disposition = 0;
+    if (RegCreateKeyExA(HKEY_CURRENT_USER,
+        "Software\\Ivan-VHS\\Pytyliki\\UI", 0, NULL, 0,
+        KEY_SET_VALUE, NULL, &key, &disposition) != ERROR_SUCCESS) return;
+    const DWORD value = g_mora_theme ? 2u : g_dark_mode ? 1u : 0u;
+    RegSetValueExA(key, "ThemeMode", 0, REG_DWORD, (const BYTE*)&value, sizeof(value));
+    RegCloseKey(key);
+}
+static const char *theme_button_label(void) {
+    return g_mora_theme ? "DARK THEME" : g_dark_mode ? "LIGHT THEME" : "MORA AMBER";
+}
+
 static void rebuild_brushes(void) {
     if (g_page_brush) DeleteObject(g_page_brush);
     if (g_input_brush) DeleteObject(g_input_brush);
@@ -560,6 +622,7 @@ int WINAPI WinMain(HINSTANCE h,HINSTANCE prev,LPSTR cmd,int show) {
     if(!RegisterClassA(&motion_wc)) return 1;
     HWND w=CreateWindowA(wc.lpszClassName,"Pytyliki - Processor Systems Workstation",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
         CW_USEDEFAULT,CW_USEDEFAULT,1180,840,NULL,NULL,h,NULL); if(!w)return 1;
+    (void)apply_native_backdrop(w);
     load_motion_settings();
     BOOL animations_enabled=(g_motion_mode == 2 || g_eco_visuals) ? FALSE : TRUE;
     char reduced_motion[8]={0};
