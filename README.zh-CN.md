@@ -34,6 +34,7 @@
 - **原生互操作：** 版本化 C ABI v1，使用由调用方拥有的缓冲区；消费者必须显式指定可信库。
 - **嵌入式参考工具：** MCU 配置、内存估算、起始代码生成和模拟 MMIO 掩码。这些是参考工具，不提供物理内存映射、真实设备访问或固件烧录。
 - **工具链盘点：** 只读发现可用工具；不会安装或启动发现到的程序。
+- **处理器语言工作台：** 66 个唯一的汇编器、系统语言、VM/IR 和 HDL 配置；有界结构检查、目标兼容性校验以及不执行工具的参数计划。
 
 - **Reaper 机器人核心：**提供十三组确定性操作，涵盖传感器处理、几何、运动学、轨迹、执行器限幅、PID 控制、多轴同步、安全监督、数据帧编解码和仿真。寄存器组仅为进程内模拟器，不访问物理 MMIO。
 
@@ -93,7 +94,8 @@ GCC/Clang 构建可通过 `-DPYTYLIKI_ENABLE_SANITIZERS=ON` 启用 AddressSaniti
 
 - [功能概览](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md)
 - [基准统计](docs/BENCHMARK_STATISTICS.md) · [Embedded C 参考工作台](docs/EMBEDDED_C.md)
-- [QCS 原生检查](docs/QCS_NATIVE.md) · [文档索引](docs/README.md) · [Reaper 机器人技术](docs/REAPER_ROBOTICS.md)
+- [处理器语言工作台](docs/PROCESSOR_LANGUAGE_WORKBENCH.md) — 66 个唯一配置、静态检查和不执行工具的构建计划。
+- [QCS 原生检查](docs/QCS_NATIVE.md) · [文档索引](docs/README.md)
 - [发布流程](docs/RELEASE.md) · [报告封装格式](docs/REPORT_ENVELOPE.md)
 - [Reaper 集成](docs/REAPER_INTEGRATION.md) · [生态共享标准](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md)
 

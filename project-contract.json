@@ -4,7 +4,7 @@
     "id": "pytyliki",
     "name": "Pytyliki",
     "repository": "Ivan-VHS/Pytyliki",
-    "summary": "C11 processor-systems workstation with read-only discovery, bounded measurements, source diagnostics, numerical metrics, versioned native interoperability, and bounded system-array and hardware-construct structural syntax frontends.",
+    "summary": "C11 processor-systems workstation with read-only discovery, bounded measurements, a 66-profile native processor-language workbench, source diagnostics, numerical metrics, system-array syntax, and versioned native interoperability.",
     "documentation": "docs/UNIFIED_PROJECT_CONTRACT.md"
   },
   "implementation": {
@@ -130,16 +130,15 @@
       ]
     },
     {
-      "id": "syntax.hardware-constructs",
-      "status": "partial",
-      "summary": "Native C11 structural parser and catalogue cover twenty hardware-oriented construct forms, with bounded delimiter/string/comment validation and AST metadata; statement grammar, type/effect analysis, lowering, code generation, simulation, RTL synthesis and hardware execution are not implemented.",
+      "id": "languages.processor-workbench",
+      "status": "implemented",
+      "summary": "Native C11 registry of 66 unique assembly, systems-language, bytecode, IR and HDL profiles with detection, bounded structural inspection, target-mask checks and inert toolchain argument plans.",
       "evidence": [
-        "src/hardware_syntax.h",
-        "src/hardware_syntax.c",
-        "src/hardware_syntax_cli.c",
-        "tests/test_hardware_syntax.c",
-        "docs/PYTYLIKI_HARDWARE_SYNTAX.md",
-        "examples/hardware-constructs"
+        "src/processor_languages.h",
+        "src/processor_languages.c",
+        "src/processor_languages_cli.c",
+        "tests/test_processor_languages.c",
+        "docs/PROCESSOR_LANGUAGE_WORKBENCH.md"
       ]
     }
   ],
@@ -242,6 +241,6 @@
     "Explicit adapter layer for trusted external native consumers.",
     "Bounded saturating matrix self-product for repeated vertical architecture analysis.",
     "Versioned system-array syntax AST for future typed array declarations and Reaper hardware-dialect integration.",
-    "Twenty versioned hardware construct families with structural AST nodes, ready for future grammar, type/effect checking, Hardware IR and Reaper adapter work."
+    "Versioned profile records and bounded native language analysis/build-plan adapters; external tool execution remains a separate opt-in future integration."
   ]
 }

@@ -16,6 +16,7 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
 - [Neural Framework Suite](NEURO_SUITE.md) — six C11 model/contract frameworks and their explicit limits.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
+- [Processor Language Workbench](PROCESSOR_LANGUAGE_WORKBENCH.md) — exactly 66 unique assembly, systems-language, VM, IR and HDL profiles.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
 - [Pytyliki hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty hardware construct families and structural parser boundaries.
 - [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.
