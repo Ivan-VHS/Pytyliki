@@ -2,10 +2,11 @@
 
 | Area | Scope | Boundary |
 |---|---|---|
-| CPU | identity, topology, memory, ISA/XCR0 | read-only discovery |
-| PTFR | worker-fault cadence and bounded recovery plans | application-owned tasks only |
-| Platform evidence | Windows WHEA log pull, Linux EDAC counter snapshots, SHA-256 ledger | no driver; unknown CPU attribution remains unknown |
-| Worker affinity | reversible affinity lease for the calling thread | target must already be allowed by the OS |
+| CPU | identity, topology, memory, ISA/XCR0 | read-only |
+| PTFR | periodic fault correlation, CSV import, bounded recovery plans | task recovery stays within application-owned workers |
+| RAS providers | WHEA-Logger events and Linux EDAC CE/UE counter deltas | read-only; system-wide evidence, no inferred worker attribution |
+| RAS evidence journal | 128-entry bounded ring, deduplication, atomic snapshot checkpoint | caller-selected local file; CRC integrity, no hardware writes |
+| Thread placement | reversible current-thread affinity / CPU Set selection | explicit consent; no global CPU offlining |
 | Benchmarks | CPU, memory, matrices, partitioning | bounded local tests |
 | Source review | static diagnostics | no compile/run/rewrite |
 | DSP | PCM16 WAV, filter, compression, saturation | local buffers |

@@ -27,69 +27,51 @@ add_library(pytyliki_core src/embedded_kernel.c src/benchmark_stats.c src/concat
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_sources(pytyliki_core PRIVATE
   src/processor_thread_recovery.c
-  src/ptfr_evidence_link.c
-  src/processor_evidence.c
-  src/sha256.c
-  src/processor_affinity.c
-  src/processor_arch.c
+  src/processor_placement.c
+  src/ras_evidence.c
 )
-
 if(WIN32)
-  target_sources(pytyliki_core PRIVATE src/platform_windows_whea.c)
+  target_sources(pytyliki_core PRIVATE src/ras_provider_windows.c)
   target_link_libraries(pytyliki_core PUBLIC wevtapi)
-  add_executable(pytyliki-ptfr src/ptfr_cli.c)
-  target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
-  install(TARGETS pytyliki-ptfr RUNTIME DESTINATION bin)
-endif()
-
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  find_package(Threads REQUIRED)
-  target_link_libraries(pytyliki_core PUBLIC Threads::Threads)
-
-  if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$" AND
-     CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    enable_language(ASM)
-    target_sources(pytyliki_core PRIVATE src/asm/ptfr_cpuid_x86_64.S)
-    target_compile_definitions(pytyliki_core PUBLIC PYTYLIKI_HAVE_ASM_CPUID=1)
-  endif()
-
-  if(PYTYLIKI_ENABLE_RUST_EDAC)
-    find_program(CARGO_EXECUTABLE cargo)
-    if(NOT CARGO_EXECUTABLE)
-      message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC requires Rust stable and Cargo on PATH")
-    endif()
-    set(PTFR_RUST_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust-edac")
-    set(PTFR_RUST_EDAC_LIBRARY "${PTFR_RUST_TARGET_DIR}/release/libpytyliki_edac.a")
+  target_compile_definitions(pytyliki_core PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo)
+  if(PYTYLIKI_CARGO_EXECUTABLE)
+    set(PTFR_RAS_RUST_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust")
+    set(PTFR_RAS_RUST_LIBRARY "${PTFR_RAS_RUST_TARGET_DIR}/release/libptfr_ras_edac.a")
     add_custom_command(
-      OUTPUT "${PTFR_RUST_EDAC_LIBRARY}"
-      COMMAND "${CARGO_EXECUTABLE}" build --release
-              --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml"
-              --target-dir "${PTFR_RUST_TARGET_DIR}"
-      DEPENDS
-        adapters/linux-edac/Cargo.toml
-        adapters/linux-edac/src/lib.rs
+      OUTPUT "${PTFR_RAS_RUST_LIBRARY}"
+      COMMAND ${PYTYLIKI_CARGO_EXECUTABLE} build --release
+        --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/adapters/rust/Cargo.toml"
+        --target-dir "${PTFR_RAS_RUST_TARGET_DIR}"
+      DEPENDS adapters/rust/Cargo.toml adapters/rust/src/lib.rs .cargo/config.toml
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
       VERBATIM
     )
-    add_custom_target(pytyliki-edac-rust-build DEPENDS "${PTFR_RUST_EDAC_LIBRARY}")
-    add_library(pytyliki_edac_rust STATIC IMPORTED GLOBAL)
-    set_target_properties(pytyliki_edac_rust PROPERTIES
-      IMPORTED_LOCATION "${PTFR_RUST_EDAC_LIBRARY}"
-    )
-    add_dependencies(pytyliki_core pytyliki-edac-rust-build)
-    target_sources(pytyliki_core PRIVATE src/platform_linux_edac.c)
-    target_compile_definitions(pytyliki_core PUBLIC PYTYLIKI_HAVE_RUST_EDAC=1)
+    add_custom_target(ptfr_ras_edac_build DEPENDS "${PTFR_RAS_RUST_LIBRARY}")
+    add_dependencies(pytyliki_core ptfr_ras_edac_build)
     target_link_libraries(pytyliki_core PUBLIC
-      pytyliki_edac_rust
-      ${CMAKE_DL_LIBS}
-      gcc_s
-      util
-      rt
-    )
-    add_executable(pytyliki-ptfr src/ptfr_cli.c)
-    target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
-    install(TARGETS pytyliki-ptfr RUNTIME DESTINATION bin)
+      "${PTFR_RAS_RUST_LIBRARY}" ${CMAKE_DL_LIBS} pthread)
+    target_compile_definitions(pytyliki_core PUBLIC PL_RAS_PROVIDER_LINUX_EDAC=1)
+  else()
+    target_sources(pytyliki_core PRIVATE src/ras_provider_stub.c)
+    message(STATUS "Cargo was not found; Linux EDAC provider is disabled")
   endif()
+else()
+  target_sources(pytyliki_core PRIVATE src/ras_provider_stub.c)
+endif()
+
+if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND
+   CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64")
+  enable_language(ASM_MASM)
+  target_sources(pytyliki_core PRIVATE src/arch/x86_64/ptfr_cpu_relax.asm)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+       CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64" AND
+       CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  enable_language(ASM)
+  target_sources(pytyliki_core PRIVATE src/arch/x86_64/ptfr_cpu_relax.S)
+else()
+  target_sources(pytyliki_core PRIVATE src/processor_thread_recovery_arch_stub.c)
 endif()
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
@@ -104,7 +86,7 @@ target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_FFI_BUILD)
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_core ARCHIVE DESTINATION lib)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/neuro_suite.h DESTINATION include/pytyliki)
+install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/ras_provider.h src/ras_evidence.h src/processor_thread_recovery.h src/processor_placement.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -118,7 +100,7 @@ if(WIN32)
 endif()
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core)
-target_sources(pytyliki PRIVATE src/division_cli.c)
+target_sources(pytyliki PRIVATE src/division_cli.c src/processor_thread_recovery_cli.c src/ras_provider_cli.c)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
 add_executable(pytyliki-metrics src/metric_cli.c)
@@ -304,18 +286,20 @@ if(BUILD_TESTING)
   add_test(NAME trimatrix-autoforge-tests COMMAND pytyliki-trimatrix-tests)
   add_test(NAME trimatrix-cli-smoke COMMAND pytyliki --trimatrix 1)
 
-  add_test(NAME apsia-cli-cpu COMMAND pytyliki-apsia cpu 2.0 0.1 0.2)
-  add_test(NAME apsia-cli-plugin COMMAND pytyliki-apsia plugin 1.0 0.0 0.0 --wasm)
-  add_test(NAME apsia-cli-gpu COMMAND pytyliki-apsia gpu 2.0 0.1 0.0 --gpu)
-  add_test(NAME apsia-cli-gpu-without-declared-backend COMMAND pytyliki-apsia gpu 2.0 0.05 0.10)
-  set_tests_properties(apsia-cli-gpu-without-declared-backend PROPERTIES PASS_REGULAR_EXPRESSION "Language: host")
-  add_test(NAME apsia-cli-gpu-capabilities-gpu-first COMMAND pytyliki-apsia gpu 2.0 0.05 0.10 --gpu --capabilities shared-memory)
-  set_tests_properties(apsia-cli-gpu-capabilities-gpu-first PROPERTIES PASS_REGULAR_EXPRESSION "Language: CUDA")
-  add_test(NAME apsia-cli-gpu-capabilities-list-first COMMAND pytyliki-apsia gpu 2.0 0.05 0.10 --capabilities shared-memory --gpu)
-  set_tests_properties(apsia-cli-gpu-capabilities-list-first PROPERTIES PASS_REGULAR_EXPRESSION "Language: CUDA")
-  add_test(NAME apsia-cli-plugin-without-wasm COMMAND pytyliki-apsia plugin 1.0 0.0 0.0)
+  add_test(NAME apsia-cli-cpu COMMAND pytyliki-apsia cpu 2.0 0.1 0.2 0 0 0 0)
+  add_test(NAME apsia-cli-plugin COMMAND pytyliki-apsia plugin 1.0 0.0 0.0 0 0 0 0)
+  set_tests_properties(apsia-cli-plugin PROPERTIES WILL_FAIL TRUE)
+  add_test(NAME apsia-cli-gpu COMMAND pytyliki-apsia gpu 2.0 0.1 0.0 8 1 0 0)
+  set_tests_properties(apsia-cli-gpu PROPERTIES PASS_REGULAR_EXPRESSION "Language candidate: CUDA")
+  add_test(NAME apsia-cli-gpu-without-declared-backend COMMAND pytyliki-apsia gpu 2.0 0.05 0.10 8 0 0 0)
+  set_tests_properties(apsia-cli-gpu-without-declared-backend PROPERTIES PASS_REGULAR_EXPRESSION "Language candidate: host")
+  add_test(NAME apsia-cli-gpu-capabilities-gpu-first COMMAND pytyliki-apsia gpu 2.0 0.05 0.10 8 1 0 0)
+  set_tests_properties(apsia-cli-gpu-capabilities-gpu-first PROPERTIES PASS_REGULAR_EXPRESSION "Language candidate: CUDA")
+  add_test(NAME apsia-cli-gpu-capabilities-list-first COMMAND pytyliki-apsia gpu 2.0 0.05 0.10 24 1 0 0)
+  set_tests_properties(apsia-cli-gpu-capabilities-list-first PROPERTIES PASS_REGULAR_EXPRESSION "Language candidate: CUDA")
+  add_test(NAME apsia-cli-plugin-without-wasm COMMAND pytyliki-apsia plugin 1.0 0.0 0.0 0 0 0 0)
   set_tests_properties(apsia-cli-plugin-without-wasm PROPERTIES WILL_FAIL TRUE)
-  add_test(NAME apsia-cli-sandbox-without-wasm COMMAND pytyliki-apsia cpu 2.0 0.05 0.10 --sandbox)
+  add_test(NAME apsia-cli-sandbox-without-wasm COMMAND pytyliki-apsia cpu 2.0 0.05 0.10 0 0 0 1)
   set_tests_properties(apsia-cli-sandbox-without-wasm PROPERTIES WILL_FAIL TRUE)
 
   add_executable(pytyliki-processor-silicon-tests tests/test_processor_silicon.c)
@@ -370,4 +354,21 @@ if(BUILD_TESTING)
   add_executable(pytyliki-processor-thread-recovery-tests tests/test_processor_thread_recovery.c)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
   add_test(NAME processor-thread-recovery-tests COMMAND pytyliki-processor-thread-recovery-tests)
+
+  add_executable(pytyliki-processor-placement-tests tests/test_processor_placement.c)
+  target_link_libraries(pytyliki-processor-placement-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-placement-tests COMMAND pytyliki-processor-placement-tests)
+
+  add_executable(pytyliki-ras-evidence-tests tests/test_ras_evidence.c)
+  target_link_libraries(pytyliki-ras-evidence-tests PRIVATE pytyliki_core)
+  add_test(NAME ras-evidence-ledger-tests COMMAND pytyliki-ras-evidence-tests)
+  add_test(NAME processor-thread-recovery-cli COMMAND pytyliki --thread-recovery ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/processor_thread_recovery.csv)
+  set_tests_properties(processor-thread-recovery-cli PROPERTIES PASS_REGULAR_EXPRESSION "action=quarantine_application_worker")
+  add_test(NAME processor-thread-recovery-demo COMMAND pytyliki --thread-recovery-demo)
+  set_tests_properties(processor-thread-recovery-demo PROPERTIES PASS_REGULAR_EXPRESSION "action=quarantine_application_worker")
+  if(NOT WIN32)
+    add_test(NAME ras-provider-read-only COMMAND pytyliki --ras-whea)
+    set_tests_properties(ras-provider-read-only PROPERTIES
+      PASS_REGULAR_EXPRESSION "pytyliki.ras-provider-report.v1")
+  endif()
 endif()

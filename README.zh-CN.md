@@ -19,13 +19,12 @@
 
 - CPU 拓扑、ISA 与内存信息；受限 CPU/内存测量及工作负载分区示例。
 - 面向应用自主管理工作线程的周期性故障分析与受限恢复计划。
-- Windows WHEA 与 Linux EDAC 只读证据适配器，以及 SHA-256 证据链。
-- 当前 worker 的可恢复 affinity 租约，以及 Swift/TypeScript 证据消费者。
+- 只读 WHEA/ETW 与 Linux EDAC 遥测、可检查点恢复的 RAS 证据日志，以及可逆的当前线程放置。
 - 性能分析数据导入、分析、折叠堆栈和 SVG 火焰图。
 - 源码诊断、QCS 语法检查以及 MCU FLASH/SRAM 参考估算。
 - 版本化 C ABI，以及包含来源和限制信息的结构化报告。
 
-详细资料：[功能](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [基准统计](docs/BENCHMARK_STATISTICS.md) · [Embedded C](docs/EMBEDDED_C.md) · [QCS](docs/QCS_NATIVE.md) · [处理器线程故障恢复](docs/PROCESSOR_THREAD_RECOVERY.md) · [平台适配器](docs/PLATFORM_ADAPTERS.md)。
+详细资料：[功能](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [基准统计](docs/BENCHMARK_STATISTICS.md) · [Embedded C](docs/EMBEDDED_C.md) · [QCS](docs/QCS_NATIVE.md) · [处理器线程故障恢复](docs/PROCESSOR_THREAD_RECOVERY.md) · [PTFR 平台适配器](docs/PTFR_PLATFORM_ADAPTERS.md)。
 
 - **Reaper 机器人核心：**提供十三组确定性操作，涵盖传感器处理、几何、运动学、轨迹、执行器限幅、PID 控制、多轴同步、安全监督、数据帧编解码和仿真。寄存器组仅为进程内模拟器，不访问物理 MMIO。
 
@@ -54,7 +53,19 @@ Linux 下可先运行：
 ./build/pytyliki-metrics --demo
 ~~~
 
-在 Windows 上，请使用所选 CMake 配置目录中的对应可执行文件，例如 `build/Release/pytyliki.exe`。
+
+Windows 事件日志查看与有界故障历史分析：
+
+```sh
+./build/pytyliki --thread-recovery tests/fixtures/processor_thread_recovery.csv
+./build/pytyliki --thread-recovery-demo
+# 仅 Windows：只读读取 WHEA 元数据
+./build/pytyliki --ras-whea
+```
+
+PTFR 仅为应用程序管理的 worker 提供建议性恢复决策。WHEA 记录仍属于系统级证据；不会自动推断错误严重性或 worker 归属。
+
+## 规格与集成
 
 GCC/Clang 构建可通过 `-DPYTYLIKI_ENABLE_SANITIZERS=ON` 启用 AddressSanitizer 和 UndefinedBehaviorSanitizer。
 

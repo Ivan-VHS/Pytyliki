@@ -18,9 +18,9 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
-- [Processor engineering report v1](PROCESSOR_ENGINEERING_REPORT.md) — machine-readable read-only CPU/ISA profile and bounded benchmark evidence for Reaper and other consumers.
-- [Processor engineering report v1](PROCESSOR_ENGINEERING_REPORT.md) — machine-readable read-only CPU/ISA profile and bounded benchmark evidence for Reaper and other consumers.
-- [Reaper integration](REAPER_INTEGRATION.md) — opt-in policy and C ABI boundaries.
+- [Reaper integration](REAPER_INTEGRATION.md) — opt-in policy and ABI boundaries.
+- [Processor Thread Fault Recovery](PROCESSOR_THREAD_RECOVERY.md) — periodic fault correlation and bounded application-level recovery planning.
+- [PTFR platform adapters](PTFR_PLATFORM_ADAPTERS.md) — WHEA/ETW, Linux EDAC, the persistent RAS evidence journal, reversible thread placement and polyglot report adapters.
 
 ## Browse by topic
 

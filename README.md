@@ -21,13 +21,12 @@ Hardware discovery does not change CPU scheduling, affinity, voltage, frequency,
 
 - CPU topology, ISA and memory inventory; bounded CPU/memory measurements and workload-partition examples.
 - Periodic thread-fault analysis and bounded recovery plans for application-managed workers.
-- Read-only Windows WHEA and Linux EDAC evidence adapters with a SHA-256 audit chain.
-- Optional current-worker affinity leases and Swift/TypeScript evidence consumers.
+- Read-only WHEA/ETW and Linux EDAC telemetry, a checkpointed RAS evidence journal and reversible current-thread placement.
 - Profile import and analysis, folded stacks and SVG flamegraphs.
 - Source diagnostics, QCS syntax inspection and embedded-MCU FLASH/SRAM reference estimates.
 - Versioned C ABI and structured reports with provenance and explicit limitations.
 
-See [Features](docs/FEATURES.md), [Architecture](docs/ARCHITECTURE.md), [Benchmark statistics](docs/BENCHMARK_STATISTICS.md), [Embedded C](docs/EMBEDDED_C.md) and [QCS](docs/QCS_NATIVE.md), [Processor Thread Fault Recovery](docs/PROCESSOR_THREAD_RECOVERY.md) and [Platform Adapters](docs/PLATFORM_ADAPTERS.md).
+See [Features](docs/FEATURES.md), [Architecture](docs/ARCHITECTURE.md), [Benchmark statistics](docs/BENCHMARK_STATISTICS.md), [Embedded C](docs/EMBEDDED_C.md) and [QCS](docs/QCS_NATIVE.md), [Processor Thread Fault Recovery](docs/PROCESSOR_THREAD_RECOVERY.md) and [PTFR platform adapters](docs/PTFR_PLATFORM_ADAPTERS.md).
 
 - **Reaper Robotics:** thirteen deterministic operation groups for sensor processing, geometry, kinematics, trajectories, actuator limits, PID control, axis synchronization, safety supervision, packet framing and simulation. Its register bank is an in-memory simulator and never accesses physical MMIO.
 
@@ -56,7 +55,19 @@ Useful first runs on Linux:
 ./build/pytyliki-metrics --demo
 ~~~
 
-On Windows, use the corresponding executable under the selected CMake configuration directory, for example `build/Release/pytyliki.exe`.
+
+Windows-only event-log inspection and bounded fault-history analysis:
+
+```sh
+./build/pytyliki --thread-recovery tests/fixtures/processor_thread_recovery.csv
+./build/pytyliki --thread-recovery-demo
+# Windows only: read WHEA Event Log metadata (read-only)
+./build/pytyliki --ras-whea
+```
+
+PTFR emits advisory recovery decisions for application-managed workers. WHEA records remain system-level evidence; severity and worker attribution are not inferred.
+
+## Specifications and integration
 
 For GCC/Clang builds, AddressSanitizer and UndefinedBehaviorSanitizer can be enabled with `-DPYTYLIKI_ENABLE_SANITIZERS=ON`.
 

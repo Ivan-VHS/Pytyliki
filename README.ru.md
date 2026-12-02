@@ -19,13 +19,12 @@
 
 - Топология CPU, ISA и память; ограниченные измерения CPU/памяти и примеры распределения нагрузки.
 - Анализ периодичности сбоев потоков и ограниченные планы восстановления для потоков под управлением приложения.
-- Read-only адаптеры Windows WHEA и Linux EDAC с SHA-256 журналом доказательств.
-- Обратимая affinity-аренда текущего worker и Swift/TypeScript потребители отчётов.
+- Чтение WHEA/ETW и Linux EDAC, журнал доказательств RAS с контрольными снимками и обратимое размещение текущего потока.
 - Импорт и анализ профилей, folded stacks и SVG flamegraphs.
 - Диагностика исходников, синтаксический анализ QCS и справочные оценки FLASH/SRAM для MCU.
 - Версионированный C ABI и структурированные отчёты с происхождением данных и ограничениями.
 
-Подробнее: [Возможности](docs/FEATURES.md) · [Архитектура](docs/ARCHITECTURE.md) · [Статистика бенчмарков](docs/BENCHMARK_STATISTICS.md) · [Embedded C](docs/EMBEDDED_C.md) · [QCS](docs/QCS_NATIVE.md) · [Восстановление процессорных потоков](docs/PROCESSOR_THREAD_RECOVERY.md) · [Платформенные адаптеры](docs/PLATFORM_ADAPTERS.md).
+Подробнее: [Возможности](docs/FEATURES.md) · [Архитектура](docs/ARCHITECTURE.md) · [Статистика бенчмарков](docs/BENCHMARK_STATISTICS.md) · [Embedded C](docs/EMBEDDED_C.md) · [QCS](docs/QCS_NATIVE.md) · [Восстановление процессорных потоков](docs/PROCESSOR_THREAD_RECOVERY.md) · [Платформенные адаптеры PTFR](docs/PTFR_PLATFORM_ADAPTERS.md).
 
 - **Робототехника Reaper:** тринадцать детерминированных групп операций для датчиков, геометрии, кинематики, траекторий, ограничений приводов, PID, синхронизации осей, контроля безопасности, кадров протокола и симуляции. Регистровый банк остаётся внутрипроцессным симулятором и не обращается к физическому MMIO.
 
@@ -54,7 +53,19 @@ ctest --test-dir build -C Release --output-on-failure
 ./build/pytyliki-metrics --demo
 ~~~
 
-В Windows используйте соответствующий исполняемый файл в каталоге выбранной конфигурации CMake, например `build/Release/pytyliki.exe`.
+
+Просмотр журнала событий Windows и ограниченный анализ истории сбоев:
+
+```sh
+./build/pytyliki --thread-recovery tests/fixtures/processor_thread_recovery.csv
+./build/pytyliki --thread-recovery-demo
+# Только Windows: чтение метаданных WHEA (только чтение)
+./build/pytyliki --ras-whea
+```
+
+PTFR формирует рекомендации для потоков, которыми управляет само приложение. Записи WHEA остаются системными свидетельствами: тяжесть ошибки и её связь с worker автоматически не выводятся.
+
+## Спецификации и интеграция
 
 Для GCC/Clang можно включить AddressSanitizer и UndefinedBehaviorSanitizer параметром `-DPYTYLIKI_ENABLE_SANITIZERS=ON`.
 

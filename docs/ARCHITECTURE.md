@@ -4,12 +4,10 @@
 |---|---|
 | CLI / Win32 GUI | arguments, interaction, reports |
 | C11 core | CPU probes, bounded tests, parser and metrics |
-| PTFR | worker-fault cadence analysis and bounded recovery decisions |
-| Platform adapters | WHEA event-log pull and optional Rust EDAC sysfs snapshots |
-| Evidence ledger | event SHA-256, append-only chain, JSONL export |
-| Language consumers | Reaper contract, x86-64 CPUID helper, Swift reader, TypeScript verifier |
-| Affinity lease | reversible current-thread placement within the existing OS-allowed set |
-| Safety layer | read-only hardware defaults, checked arithmetic and explicit privilege boundaries |
+| Safety layer | read-only defaults, checked arithmetic and safety boundaries |
+| PTFR | bounded fault-event cadence analysis and recovery decisions | caller-owned state; no kernel or hardware writes |
+| RAS adapters | WHEA/ETW and EDAC ingestion plus evidence checkpointing | operating-system published data only |
+| Placement adapter | current application-thread placement with restore snapshot | explicit opt-in; no processor hotplug |
 | TRACE | context-bound measurement records |
 | Tests | unit, regression and platform checks |
 

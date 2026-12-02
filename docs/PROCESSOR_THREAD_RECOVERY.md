@@ -10,15 +10,11 @@ PTFR does not repair a CPU core, cache cell, transistor, die, package, via or co
 
 | Component | Implementation | Boundary |
 |---|---|---|
-| Worker-fault monitor | \`src/processor_thread_recovery.c\` and \`.h\` | Fixed 16-stream table; 8 retained inter-arrival intervals |
-| Cadence analysis | Median interval and maximum absolute deviation in ppm | Bounded recent window; not a lifetime predictor |
-| Recovery planner | Retry, redistribute, quarantine application worker, checkpoint-and-stop, safe-stop | Plans only; task-safety flags are mandatory |
-| WHEA adapter | \`src/platform_windows_whea.c\` | Pulls WHEA Logger records from the Windows System event log; no source-control operations |
-| EDAC adapter | \`adapters/linux-edac\` and \`src/platform_linux_edac.c\` | Reads cumulative EDAC sysfs counter snapshots; no writes or module loading |
-| Evidence ledger | \`src/processor_evidence.c\`, \`src/sha256.c\` | Fixed 256-entry append-only SHA-256 chain per capture |
-| Evidence bridge | \`src/ptfr_evidence_link.c\` | Requires verified CPU/worker mapping and bounded monotonic clock mapping |
-| Reaper policy | \`automation/reaper/processor_thread_recovery.rpr\` | \`RULE\`, \`ROOT\`, \`BOOT\`, \`START\`, \`SERVICES\`, \`SCENARIO\` |
-| Cross-language consumers | Rust, Swift, TypeScript, x86-64 Assembly | Platform collector, evidence summary/verifier and read-only CPUID helper |
+| Event monitor | `src/processor_thread_recovery.c` and `.h` | Fixed 16-stream table; 8 retained inter-arrival intervals per stream |\n| Windows RAS input | `src/ras_provider_windows.c` | Read-only WHEA Event Log snapshot; preserves record ID, timestamp, event ID and level; does not guess severity or worker attribution |\n| Non-Windows RAS input | `src/ras_provider_stub.c` | Explicit unsupported result until a platform provider is implemented |
+| Cadence analysis | Median interval and maximum absolute deviation in parts per million | Requires a configurable minimum number of intervals; not a lifetime predictor |
+| Recovery planner | Retry, redistribute, quarantine application worker, checkpoint-and-stop, safe-stop | Produces a plan; never applies host or kernel changes |
+| Reaper policy | `automation/reaper/processor_thread_recovery.rpr` | Executable policy fixture for `RULE`, `ROOT`, `BOOT`, `START`, `SERVICES`, `SCENARIO` |
+| Verification | `tests/test_processor_thread_recovery.c` and Reaper CI | Deterministic fixtures; not a live hardware probe |
 
 ## Worker event identity and cadence
 
@@ -58,45 +54,29 @@ The Reaper source defines uppercase typed policy functions:
 
 The fixture values are synthetic. A Reaper VM pass validates policy behavior; it does not prove a live sensor or driver is present.
 
-The shared Reaper module \`stdlib/platform_evidence.rpr\` validates \`pytyliki.platform-evidence.v1\` records. Reaper checks envelope shape and sequence continuity. The TypeScript verifier recalculates SHA-256 digests.
+## Command-line use
 
-## Platform evidence adapters
+The native CLI exposes the same bounded planner for caller-exported evidence:
 
-The Windows adapter queries \`Microsoft-Windows-WHEA-Logger\` records from the System event log using the Windows Event Log API. WHEA publishes hardware error notifications through ETW and stores the events in the system log. The adapter is a bounded pull reader (up to 128 records per call), not a long-running ETW session. It retains event ID, event record ID, event time, event level and a SHA-256 digest of the rendered event XML.
+```sh
+pytyliki --thread-recovery path/to/processor-faults.csv
+pytyliki --thread-recovery-demo
+```
 
-The adapter does not yet decode all CPER processor sections. Therefore CPU attribution and corrected/uncorrected fault classification remain unknown unless separately validated; the Windows event level is not used as a hardware-fault classification.
+The CSV reader is deliberately offline and read-only. It accepts at most 4,096 records and 16 independent event series. Each row has six unquoted decimal/text fields:
 
-The Linux Rust adapter reads \`ce_count\`, \`ue_count\`, DIMM and EDAC-device counters from the caller-selected \`/sys/devices/system/edac\` root. It emits bounded cumulative counter snapshots, not one record per physical error. The collector does not load modules, enable tracepoints or write sysfs. A memory-controller/DIMM counter is not attributed to a CPU or application thread.
+```text
+worker_id,timestamp_ns,cpu_id,fault_code,fault_kind,task_flags
+7,1000000000,2,65,corrected_hardware,4
+```
 
-The fixed-capacity C ledger appends normalized source records, assigns contiguous sequence numbers, computes event SHA-256 digests and links them with a chain digest. It exports JSONL. The chain is tamper-evident but not digitally signed and does not establish the authenticity of the kernel, firmware or device.
+Supported fault kinds are `transient`, `corrected_hardware`, `uncorrected_hardware`, `watchdog` and `fatal`. The final bitmask is the OR of `IDEMPOTENT=1`, `CHECKPOINTED=2` and `MANAGED_POOL=4`. Timestamps must be monotonic within each worker/fault/kind series. The CLI rejects malformed rows, zero identifiers, overflow, inconsistent task flags and out-of-order timestamps.
 
-The evidence-to-PTFR bridge accepts a platform record only when its CPU ID is known and matches a caller-supplied worker CPU ID, the caller explicitly marks attribution as verified, the platform event has a decoded corrected/uncorrected/fatal classification, and a caller-supplied monotonic clock mapping is within the configured uncertainty. A successful join creates a second hash-chained link record and feeds a normalized fault into the PTFR monitor.
+The demo and checked-in CSV fixture are synthetic conformance inputs. An imported CSV does not become a hardware event merely because it uses a hardware fault-kind label; retain the exporting provider, original record identifier, machine identity, clock domain and attribution quality in the upstream evidence system. The current CLI reports the recovery plan only and cannot apply it to the host scheduler. `--ras-whea` is an independent read-only event-log viewer; it does not silently merge host records into worker attribution or feed the PTFR planner.
 
-Current WHEA records have unknown CPU and fault class; current EDAC records are cumulative counter snapshots with no CPU ID. Therefore the bridge deliberately rejects current adapter records as worker faults. The evidence is still retained and exported. This prevents time proximity or a controller-level counter from being misrepresented as proof about one thread or core.
+## Platform integration
 
-## Application worker affinity
-
-The explicit affinity lease changes only the calling application thread. The target logical processor must already be in the thread's allowed processor set. The previous mask is saved and can be restored from the same thread. Windows uses group-aware thread affinity APIs; Linux uses pthread affinity APIs.
-
-This is OS-mediated placement for a Pytyliki worker, not physical core hotplug or hardware control. It does not change system-wide scheduling policy, other processes, firmware, frequency, voltage, interrupts or processor registers. It is opt-in; pinning can reduce scheduler freedom and performance.
-
-## Silicon and copper interconnect research
-
-Copper interconnects can degrade through electromigration and stress-driven void/hillock formation. Software can retain evidence, trend counters and reduce application exposure, but it cannot reverse material damage at the transistor, via or interconnect level. Lifetime models require process-specific current density, temperature, geometry, microstructure and foundry calibration. Physical validation belongs to foundry-qualified EDA/TCAD, timing, IR-drop, thermal and reliability flows.
-
-## Language and toolchain ownership
-
-| Technology | PTFR role | Status |
-|---|---|---|
-| Reaper | Typed policy operands and platform-evidence schema validator | Reaper source and VM conformance fixture |
-| C11 | Event ingestion, fixed-capacity evidence ledger, verified PTFR bridge, recovery plans, affinity lease API | Native implementation |
-| x86-64 Assembly | CPUID leaf 1 signature and low 8-bit initial APIC ID | Read-only helper; not a unique core identifier |
-| Rust | Linux EDAC sysfs adapter | Optional static library with C ABI |
-| Swift | Evidence JSONL reader and summary CLI | Implemented consumer; digest shape only |
-| TypeScript | Evidence schema and SHA-256 chain verifier | Implemented cryptographic verification |
-| Privileged driver | Vendor/platform-specific kernel service | Not implemented; no generic MSR/MMIO/CPU-hotplug write interface |
-
-A custom driver is not needed for the user-mode WHEA event-log or EDAC sysfs read paths. A future kernel adapter needs a specific vendor/OS scope, signed driver package, narrow IOCTL ABI, threat model, rollback, hardware test rig and separate review. It must not expose arbitrary register or physical-memory writes.
+See [PTFR platform adapters and evidence journal](PTFR_PLATFORM_ADAPTERS.md) for the current Windows WHEA-Logger, Linux EDAC, persisted RAS journal, reversible application-thread placement, Assembly, Rust, Swift and TypeScript status. The platform providers remain read-only. System-wide hardware events are never assigned to a PTFR worker without separate evidence.
 
 ## Validation
 
