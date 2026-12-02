@@ -18,6 +18,15 @@
 #include <stdio.h>
 #include <string.h>
 
+static int test_copy_text(char *destination, size_t capacity, const char *source) {
+    size_t length;
+    if (destination == NULL || source == NULL || capacity == 0u) return 0;
+    length = strlen(source);
+    if (length >= capacity) return 0;
+    memcpy(destination, source, length + 1u);
+    return 1;
+}
+
 static int verify_signature(const unsigned char *manifest, size_t manifest_size,
                             const unsigned char *signature, size_t signature_size,
                             const char *expected_digest, void *context) {
@@ -34,10 +43,10 @@ static void set_language(pl_vlf_language_v1 *language) {
     memset(language, 0, sizeof(*language));
     language->struct_size = (uint32_t)sizeof(*language);
     language->abi_version = PL_VLF_ABI_VERSION;
-    (void)strcpy(language->id, "python");
-    (void)strcpy(language->display_name, "Python");
+    assert(test_copy_text(language->id, sizeof(language->id), "python"));
+    assert(test_copy_text(language->display_name, sizeof(language->display_name), "Python"));
     language->extension_count = 1u;
-    (void)strcpy(language->extensions[0], ".py");
+    assert(test_copy_text(language->extensions[0], sizeof(language->extensions[0]), ".py"));
     language->max_source_bytes = UINT64_C(1048576);
 }
 
@@ -50,11 +59,11 @@ static void set_toolchain(pl_vlf_toolchain_v1 *toolchain) {
     memset(toolchain, 0, sizeof(*toolchain));
     toolchain->struct_size = (uint32_t)sizeof(*toolchain);
     toolchain->abi_version = PL_VLF_ABI_VERSION;
-    (void)strcpy(toolchain->id, "python.default");
+    assert(test_copy_text(toolchain->id, sizeof(toolchain->id), "python.default"));
     assert(pl_vlf_toolchain_discover(candidates, 1u,
                                      toolchain->absolute_path,
                                      sizeof(toolchain->absolute_path)) == PL_VLF_OK);
-    (void)strcpy(toolchain->version, "host-discovered-unprobed");
+    assert(test_copy_text(toolchain->version, sizeof(toolchain->version), "host-discovered-unprobed"));
     assert(pl_vlf_toolchain_digest(toolchain->absolute_path,
                                    toolchain->executable_digest) == PL_VLF_OK);
     toolchain->available = 1u;
@@ -64,10 +73,10 @@ static void set_adapter(pl_vlf_adapter_v1 *adapter) {
     memset(adapter, 0, sizeof(*adapter));
     adapter->struct_size = (uint32_t)sizeof(*adapter);
     adapter->abi_version = PL_VLF_ABI_VERSION;
-    (void)strcpy(adapter->id, "python.interpreter.v1");
-    (void)strcpy(adapter->language_id, "python");
-    (void)strcpy(adapter->version, "1.0.0");
-    (void)strcpy(adapter->toolchain_id, "python.default");
+    assert(test_copy_text(adapter->id, sizeof(adapter->id), "python.interpreter.v1"));
+    assert(test_copy_text(adapter->language_id, sizeof(adapter->language_id), "python"));
+    assert(test_copy_text(adapter->version, sizeof(adapter->version), "1.0.0"));
+    assert(test_copy_text(adapter->toolchain_id, sizeof(adapter->toolchain_id), "python.default"));
     (void)strcpy(adapter->manifest_digest,
                  "d8b92a12595e6175addc7ab7c904c22b75a2f5bc56c9a1022e787c18da394468");
     adapter->frontend_kind = PL_VLF_FRONTEND_INTERPRETER;
@@ -172,7 +181,7 @@ static void test_execution_admission_is_fail_closed(void) {
     memset(&request, 0, sizeof(request));
     request.struct_size = (uint32_t)sizeof(request);
     request.abi_version = PL_VLF_ABI_VERSION;
-    (void)strcpy(request.adapter_id, adapter.id);
+    assert(test_copy_text(request.adapter_id, sizeof(request.adapter_id), adapter.id));
 #if defined(_WIN32)
     request.sandbox_directory = "C:\\VLF\\session";
 #else
@@ -258,7 +267,7 @@ static void test_persistent_adapter_install_is_atomic_and_versioned(void) {
                    temporary_root, (unsigned long)GetCurrentProcessId());
     assert(CreateDirectoryA(root, NULL));
 #else
-    (void)strcpy(root, "/tmp/vlf-adapter-store-XXXXXX");
+    assert(test_copy_text(root, sizeof(root), "/tmp/vlf-adapter-store-XXXXXX"));
     assert(mkdtemp(root) != NULL);
 #endif
 
@@ -274,7 +283,7 @@ static void test_persistent_adapter_install_is_atomic_and_versioned(void) {
         signature, sizeof(signature) - 1u, verify_signature, NULL,
         installed_path, sizeof(installed_path)) == PL_VLF_OK);
     assert(installed_path[0] != '\0');
-    (void)strcpy(first_installed_path, installed_path);
+    assert(test_copy_text(first_installed_path, sizeof(first_installed_path), installed_path));
     assert(registry.adapter_count == 1u);
 #if defined(_WIN32)
     assert(GetFileAttributesA(installed_path) != INVALID_FILE_ATTRIBUTES);
@@ -319,7 +328,7 @@ static void test_sha256_known_answer(void) {
     CloseHandle(file);
 #else
     int file;
-    (void)strcpy(path, "/tmp/vlf-sha256-XXXXXX");
+    assert(test_copy_text(path, sizeof(path), "/tmp/vlf-sha256-XXXXXX"));
     file = mkstemp(path);
     assert(file >= 0);
     assert(write(file, content, sizeof(content)) == (ssize_t)sizeof(content));
@@ -345,9 +354,11 @@ static void test_toolchain_discovery_and_status_names(void) {
     char path[PL_VLF_PATH_CAP];
     assert(pl_vlf_toolchain_discover(candidates, 1u, path, sizeof(path)) == PL_VLF_OK);
     assert(path[0] != '\0');
-    assert(pl_vlf_toolchain_digest(toolchain->absolute_path,
-                                   toolchain->executable_digest) == PL_VLF_OK);
-    assert(strlen(toolchain->executable_digest) == 64u);
+    {
+        char fingerprint[PL_VLF_DIGEST_CAP];
+        assert(pl_vlf_toolchain_digest(path, fingerprint) == PL_VLF_OK);
+        assert(strlen(fingerprint) == 64u);
+    }
 
     assert(strcmp(pl_vlf_status_name(PL_VLF_SANDBOX_UNAVAILABLE),
                   "sandbox_unavailable") == 0);
