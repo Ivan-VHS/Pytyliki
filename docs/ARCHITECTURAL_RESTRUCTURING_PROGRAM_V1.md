@@ -1,6 +1,6 @@
 # Pytyliki Architectural Restructuring Program v1
 
-**Status:** design baseline; implementation not yet claimed  
+**Status:** initial leaf-library extraction staged in PR; broader decomposition remains staged (CI pending).  
 **Review basis:** C11 source tree, CMake layout, ABI and architecture documentation inspected on 2026-12-02
 
 ## Mission
