@@ -14,7 +14,8 @@
     "Repository Security Assurance",
     "Repository completeness gate",
     "CodeQL Security Analysis",
-    "Beelzebul repository guard"
+    "Beelzebul repository guard",
+    "Workflow Static Analysis"
   ],
   "require_copilot_review": true
 }
