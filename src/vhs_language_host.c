@@ -28,7 +28,8 @@
 #endif
 
 #define VLF_KNOWN_CAPABILITIES (PL_VLF_CAP_PROCESS_SPAWN | PL_VLF_CAP_PROCESS_CANCEL | \
-                                PL_VLF_CAP_WORKSPACE_READ | PL_VLF_CAP_WORKSPACE_WRITE)
+                                PL_VLF_CAP_WORKSPACE_READ | PL_VLF_CAP_WORKSPACE_WRITE | \
+                                PL_VLF_CAP_CHILD_PROCESS_SPAWN)
 #define VLF_KNOWN_EFFECTS (PL_VLF_EFFECT_FILE_READ | PL_VLF_EFFECT_FILE_WRITE | \
                            PL_VLF_EFFECT_PROCESS | PL_VLF_EFFECT_NETWORK | \
                            PL_VLF_EFFECT_CLOCK | PL_VLF_EFFECT_DEVICE | PL_VLF_EFFECT_UNSAFE)
@@ -901,7 +902,8 @@ static pl_vlf_status execute_appcontainer(const pl_vlf_toolchain_v1 *toolchain,
         JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE |
         JOB_OBJECT_LIMIT_PROCESS_MEMORY |
         JOB_OBJECT_LIMIT_ACTIVE_PROCESS;
-    limits.BasicLimitInformation.ActiveProcessLimit = 8u;
+    limits.BasicLimitInformation.ActiveProcessLimit =
+        (request->granted_capabilities & PL_VLF_CAP_CHILD_PROCESS_SPAWN) != 0u ? 8u : 1u;
     limits.ProcessMemoryLimit = (SIZE_T)request->memory_limit_bytes;
     if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation,
                                  &limits, sizeof(limits))) {
@@ -979,9 +981,13 @@ static void set_child_limits(const pl_vlf_execution_request_v1 *request) {
     (void)setrlimit(RLIMIT_CPU, &limit);
 
 #ifdef RLIMIT_NPROC
-    limit.rlim_cur = 16;
-    limit.rlim_max = 16;
-    (void)setrlimit(RLIMIT_NPROC, &limit);
+    {
+        const rlim_t process_limit =
+            (request->granted_capabilities & PL_VLF_CAP_CHILD_PROCESS_SPAWN) != 0u ? 16u : 1u;
+        limit.rlim_cur = process_limit;
+        limit.rlim_max = process_limit;
+        (void)setrlimit(RLIMIT_NPROC, &limit);
+    }
 #endif
     limit.rlim_cur = 32;
     limit.rlim_max = 32;
