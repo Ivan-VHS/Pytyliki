@@ -152,15 +152,44 @@ pl_status_t pl_pool_init(pl_pool_t *p,void *storage,size_t storage_bytes,void *b
  if(!align_up_size(block_size,alignment,&stride))return PL_STATUS_OVERFLOW;
  blocks=storage_bytes/stride;if(blocks==0u)return PL_STATUS_OUT_OF_RANGE;
  need=blocks/8u+(blocks%8u!=0u?1u:0u);if(bitmap_bytes<need)return PL_STATUS_OUT_OF_RANGE;
+ /*
+  * The bitmap is mutable allocator metadata. If it overlaps the pool's data
+  * region, initialization or later allocation can silently corrupt payloads.
+  * Check integer address ranges before touching either caller-owned region.
+  */
+ {
+  uintptr_t storage_begin=(uintptr_t)storage,bitmap_begin=(uintptr_t)bitmap;
+  uintptr_t storage_end,bitmap_end;
+  if(storage_bytes>(size_t)(UINTPTR_MAX-storage_begin) ||
+     need>(size_t)(UINTPTR_MAX-bitmap_begin))return PL_STATUS_OVERFLOW;
+  storage_end=storage_begin+(uintptr_t)storage_bytes;
+  bitmap_end=bitmap_begin+(uintptr_t)need;
+  if(storage_begin<bitmap_end && bitmap_begin<storage_end)
+   return PL_STATUS_INVALID_ARGUMENT;
+ }
  memset(p,0,sizeof(*p));memset(bitmap,0,need);p->storage=(unsigned char *)storage;
  p->bitmap=(unsigned char *)bitmap;p->storage_bytes=storage_bytes;p->bitmap_bytes=bitmap_bytes;
  p->block_size=block_size;p->stride_bytes=stride;p->block_count=blocks;return PL_STATUS_OK;
 }
 void *pl_pool_alloc(pl_pool_t *p){
  if(p==NULL||p->storage==NULL||p->bitmap==NULL)return NULL;
- for(size_t i=0u;i<p->block_count;i++){
-  unsigned char mask=(unsigned char)(1u<<(i&7u));
-  if((p->bitmap[i>>3u]&mask)==0u){p->bitmap[i>>3u]=(unsigned char)(p->bitmap[i>>3u]|mask);++p->in_use;return p->storage+i*p->stride_bytes;}
+ /* Never let inconsistent public counters wrap or exceed the pool capacity. */
+ if(p->in_use>=p->block_count)return NULL;
+ bitmap_bytes=p->block_count/8u+(p->block_count%8u!=0u?1u:0u);
+ for(size_t byte=0u;byte<bitmap_bytes;byte++){
+  unsigned char occupied=p->bitmap[byte];
+  size_t first=byte*8u,remaining=p->block_count-first;
+  size_t bits=remaining<8u?remaining:8u;
+  if(occupied==0xFFu)continue;
+  for(size_t bit=0u;bit<bits;bit++){
+   unsigned char mask=(unsigned char)(1u<<bit);
+   if((occupied&mask)==0u){
+    size_t index=first+bit;
+    p->bitmap[byte]=(unsigned char)(occupied|mask);
+    ++p->in_use;
+    return p->storage+index*p->stride_bytes;
+   }
+  }
  }
  return NULL;
 }
@@ -171,5 +200,6 @@ pl_status_t pl_pool_free(pl_pool_t *p,void *block){
  delta=address-base;if(delta>=p->storage_bytes||delta%p->stride_bytes!=0u)return PL_STATUS_OUT_OF_RANGE;
  index=(size_t)(delta/p->stride_bytes);if(index>=p->block_count)return PL_STATUS_OUT_OF_RANGE;
  mask=(unsigned char)(1u<<(index&7u));if((p->bitmap[index>>3u]&mask)==0u)return PL_STATUS_INVALID_ARGUMENT;
+ if(p->in_use==0u)return PL_STATUS_INVALID_ARGUMENT;
  p->bitmap[index>>3u]=(unsigned char)(p->bitmap[index>>3u]&(unsigned char)~mask);--p->in_use;return PL_STATUS_OK;
 }
