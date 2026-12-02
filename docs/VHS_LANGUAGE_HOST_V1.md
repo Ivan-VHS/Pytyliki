@@ -46,9 +46,11 @@ Pointer-bearing calls require structure size, ABI version, explicit ownership an
 
 ## Initial vertical slice
 
+The initial native verifier is available through `pl_vlf_ir_verify` and uses the bounded C11 VHS-IR v1 profile; it rejects unsupported constructs rather than interpreting them.
+
 The first production slice should be **Reaper source → Reaper typed IR → verifier → one local execution backend**. Add one foreign language only after the host can enforce isolation and capture reproducible evidence. A foreign adapter must not be advertised as verified merely because its compiler is installed.
 
-Pytyliki currently supplies bounded native systems capabilities but does not yet provide this complete language-host supervisor. This document is an implementation contract, not an execution claim.
+Pytyliki currently supplies bounded native systems capabilities but does not yet provide a production-qualified language-host supervisor. This document is an implementation contract, not a claim that every registered language is executable.
 
 ## Current C11 implementation slice
 
@@ -58,9 +60,9 @@ The `src/vhs_language_host.h` / `src/vhs_language_host.c` implementation provide
 - Windows execution uses an AppContainer without network capabilities, a restricted environment, a Job Object and a temporary workspace ACL that is restored during cleanup.
 - Missing sandbox prerequisites deny launch. There is no unsandboxed fallback.
 - The trusted host supplies the signature-verification callback. The host code does not ship its own Ed25519 keyring.
-- The registry is currently in-memory. Persistent adapter storage/recovery, compiler version probes, output capture, durable evidence, process cancellation handles and instruction-level step metering remain pending.
+- The registry is currently in-memory. Atomic `.vlfp` manifest/signature persistence is present, but registry loading/recovery after restart, compiler version probes, output capture, durable evidence, process cancellation handles and instruction-level step metering remain pending.
 - Runtime extra-path mounts are disabled in v1. This avoids exposing arbitrary host files through caller-supplied read-only mounts.
 
-The native GUI target `vhs-foundry` is an initial read-only Windows shell. It lists language identities and discovers/fingerprints candidate toolchains. It does not yet import source trees, install adapters, launch jobs or display durable execution evidence.
+The native GUI target `vhs-foundry` is an initial read-only Windows shell. It lists language identities, discovers/fingerprints candidate toolchains and opens source files for bounded inspection/preview (1 MiB maximum, no execution). It does not yet import complete workspace trees, install adapters, launch jobs or display durable execution evidence.
 
 These limits are intentional and are not production sandbox qualification. See [Foundry implementation status](https://github.com/Ivan-VHS/Reaper/blob/main/docs/VHS_FOUNDRY_IMPLEMENTATION_STATUS_V1.md) for the integrated status and acceptance gates.
