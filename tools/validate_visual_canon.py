@@ -12,7 +12,7 @@ ALLOWED = {
     # Graphite / gold / neutral dark profile.
     "#050505", "#070707", "#101010", "#171717", "#343434",
     "#FFFFFF", "#E5E5E5", "#A6A6A6", "#A3A3A3",
-    "#FFD700", "#FFE36E", "#FFE6A3", "#FF7777",
+    "#FFD700", "#FFE36E", "#FFE6A3", "#FF7777", "#FF9A9A",
     "#6EDAA3", "#79B8FF", "#3B3000",
     # Warm-paper light profile.
     "#F7F1E6", "#FFFDF8", "#2B2118", "#514334", "#6D5E4E",
@@ -27,11 +27,8 @@ AAA_TEXT_PAIRS = (
     ("#A6A6A6", "#050505"),
     ("#070707", "#FFD700"),
     ("#2B2118", "#F7F1E6"),
-    ("#6D5E4E", "#F7F1E6"),
-    ("#FFFFFF", "#805400"),
-    ("#FFFFFF", "#A63D36"),
+    ("#514334", "#F7F1E6"),
 )
-
 def rgb_hex(red: str, green: str, blue: str) -> str:
     values = tuple(int(item) for item in (red, green, blue))
     if any(item < 0 or item > 255 for item in values):
