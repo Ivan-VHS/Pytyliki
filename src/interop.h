@@ -12,18 +12,115 @@
 #else
 #  define PYTYLIKI_FFI_API __attribute__((visibility("default")))
 #endif
+
 #if defined(_MSC_VER)
 #  define PYTYLIKI_FFI_CALL __cdecl
+#elif defined(_WIN32) && (defined(__i386__) || defined(__i386))
+#  define PYTYLIKI_FFI_CALL __attribute__((cdecl))
 #else
 #  define PYTYLIKI_FFI_CALL
 #endif
+
+#if defined(_MSC_VER)
+#  define PYTYLIKI_ABI_ALIGN8 __declspec(align(8))
+#elif defined(__GNUC__) || defined(__clang__)
+#  define PYTYLIKI_ABI_ALIGN8 __attribute__((aligned(8)))
+#else
+#  define PYTYLIKI_ABI_ALIGN8
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 #define PYTYLIKI_ABI_VERSION 1u
-enum { PYTYLIKI_ABI_OK = 0, PYTYLIKI_ABI_INVALID_ARGUMENT = -1, PYTYLIKI_ABI_UNSUPPORTED_ABI = -2, PYTYLIKI_ABI_NATIVE_ERROR = -3,
-       PYTYLIKI_ABI_STALE_GENERATION = -4, PYTYLIKI_ABI_ACCESS_DENIED = -5,
-       PYTYLIKI_ABI_INVALID_STATE = -6 };
+enum {
+    PYTYLIKI_ABI_OK = 0,
+    PYTYLIKI_ABI_INVALID_ARGUMENT = -1,
+    PYTYLIKI_ABI_UNSUPPORTED_ABI = -2,
+    PYTYLIKI_ABI_BUFFER_TOO_SMALL = -3,
+    PYTYLIKI_ABI_NOT_FOUND = -4,
+    PYTYLIKI_ABI_LIMIT_EXCEEDED = -5,
+    PYTYLIKI_ABI_NON_FINITE_INPUT = -6,
+    PYTYLIKI_ABI_NUMERIC_OVERFLOW = -7
+};
+
+#define PYTYLIKI_DIAGNOSTICS_ABI_VERSION 1u
+#define PYTYLIKI_DIAGNOSTIC_MESSAGE_CAP 96u
+#define PYTYLIKI_DIAGNOSTIC_V1_SIZE UINT32_C(144)
+#define PYTYLIKI_DIAGNOSTIC_NO_SOURCE UINT64_MAX
+
+typedef enum {
+    PYTYLIKI_DIAG_OK = 0,
+    PYTYLIKI_DIAG_INVALID_ARGUMENT = 1001,
+    PYTYLIKI_DIAG_BUFFER_TOO_SMALL = 1002,
+    PYTYLIKI_DIAG_UNSUPPORTED_ABI = 1003,
+    PYTYLIKI_DIAG_LIMIT_EXCEEDED = 1004,
+    PYTYLIKI_DIAG_NON_FINITE_INPUT = 1005,
+    PYTYLIKI_DIAG_NUMERIC_OVERFLOW = 1006
+} pytyliki_diagnostic_code_v1;
+
+typedef enum {
+    PYTYLIKI_DIAG_SEVERITY_INFO = 1,
+    PYTYLIKI_DIAG_SEVERITY_WARNING = 2,
+    PYTYLIKI_DIAG_SEVERITY_ERROR = 3,
+    PYTYLIKI_DIAG_SEVERITY_FATAL = 4
+} pytyliki_diagnostic_severity_v1;
+
+/*
+ * Caller-owned output record. All fields are fixed-width. The caller provides
+ * at least struct_size writable bytes; the callee writes only the known v1
+ * prefix and never retains the pointer. message_size includes its NUL byte.
+ */
+typedef struct PYTYLIKI_ABI_ALIGN8 {
+    uint32_t struct_size;
+    uint32_t abi_version;
+    int32_t code;
+    uint32_t severity;
+    uint64_t source_offset;
+    uint64_t source_length;
+    uint64_t detail;
+    uint32_t message_size;
+    uint32_t reserved;
+    char message[PYTYLIKI_DIAGNOSTIC_MESSAGE_CAP];
+} pytyliki_diagnostic_v1;
+
+#if defined(__cplusplus)
+#  define PYTYLIKI_ABI_STATIC_ASSERT(condition, message) static_assert((condition), message)
+#  define PYTYLIKI_ABI_ALIGNOF(type) alignof(type)
+#elif defined(_MSC_VER)
+#  define PYTYLIKI_ABI_STATIC_ASSERT(condition, message) _Static_assert((condition), message)
+#  define PYTYLIKI_ABI_ALIGNOF(type) __alignof(type)
+#else
+#  define PYTYLIKI_ABI_STATIC_ASSERT(condition, message) _Static_assert((condition), message)
+#  define PYTYLIKI_ABI_ALIGNOF(type) _Alignof(type)
+#endif
+
+PYTYLIKI_ABI_STATIC_ASSERT(sizeof(pytyliki_diagnostic_v1) == PYTYLIKI_DIAGNOSTIC_V1_SIZE,
+                           "pytyliki_diagnostic_v1 size changed");
+PYTYLIKI_ABI_STATIC_ASSERT(PYTYLIKI_ABI_ALIGNOF(pytyliki_diagnostic_v1) == 8u,
+                           "pytyliki_diagnostic_v1 alignment changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, struct_size) == 0u,
+                           "pytyliki_diagnostic_v1.struct_size offset changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, abi_version) == 4u,
+                           "pytyliki_diagnostic_v1.abi_version offset changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, code) == 8u,
+                           "pytyliki_diagnostic_v1.code offset changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, severity) == 12u,
+                           "pytyliki_diagnostic_v1.severity offset changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, source_offset) == 16u,
+                           "pytyliki_diagnostic_v1.source_offset offset changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, source_length) == 24u,
+                           "pytyliki_diagnostic_v1.source_length offset changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, detail) == 32u,
+                           "pytyliki_diagnostic_v1.detail offset changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, message_size) == 40u,
+                           "pytyliki_diagnostic_v1.message_size offset changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, reserved) == 44u,
+                           "pytyliki_diagnostic_v1.reserved offset changed");
+PYTYLIKI_ABI_STATIC_ASSERT(offsetof(pytyliki_diagnostic_v1, message) == 48u,
+                           "pytyliki_diagnostic_v1.message offset changed");
+#undef PYTYLIKI_ABI_STATIC_ASSERT
+#undef PYTYLIKI_ABI_ALIGNOF
 
 #define PYTYLIKI_EMBEDDED_PROFILE_ID_CAP 40u
 #define PYTYLIKI_EMBEDDED_ARCH_CAP 24u
@@ -163,11 +260,13 @@ PYTYLIKI_FFI_API int32_t pytyliki_rfs01_core_restore_v1(
 
 /* Contiguous float64 buffers, fixed-width uint64 counts, synchronous calls.
  * Implementations never retain caller pointers or allocate caller-owned data. */
-PYTYLIKI_FFI_API uint32_t pytyliki_abi_version(void);
+PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_abi_version(void);
 PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_diagnostics_abi_version(void);
-PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_describe(
-    int32_t diagnostic_code, uint32_t requested_abi_version, uint32_t out_size,
-    pytyliki_diagnostic_v1 *out);
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_init(
+    uint32_t out_size, pytyliki_diagnostic_v1 *out);
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
+    const double *left, const double *right, uint64_t count, double *out,
+    uint32_t diagnostic_buffer_size, pytyliki_diagnostic_v1 *diagnostic);
 PYTYLIKI_FFI_API int32_t pytyliki_v1_dot_f64(const double *, const double *, uint64_t, double *);
 PYTYLIKI_FFI_API int32_t pytyliki_v1_norm_f64(const double *, uint64_t, double *);
 PYTYLIKI_FFI_API int32_t pytyliki_v1_distance_f64(const double *, const double *, uint64_t, double *);
