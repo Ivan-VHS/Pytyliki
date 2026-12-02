@@ -25,6 +25,7 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Engineering gates](ENGINEERING.md) — build, quality and safety checks.
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
+- [Audio genre-envelope analysis v1](AUDIO_GENRE_FINGERPRINT_V1.md) — read-only matching of spectral, crest and stereo envelopes.
 - [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — bounded read-only audio metrics and companion-library contract.
 - [Reaper computation models backend v1](REAPER_COMPUTATION_MODELS_BACKEND_V1.md) — native C11 ownership, capability boundaries, fifteen-model crosswalk and integration-test maturity.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.

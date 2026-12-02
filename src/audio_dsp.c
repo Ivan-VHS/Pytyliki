@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 #include <math.h>
+#include <stddef.h>
 
 #define PYTYLIKI_AUDIO_PI 3.14159265358979323846264338327950288
 #define PYTYLIKI_AUDIO_EPSILON 1.0e-18

@@ -200,6 +200,19 @@
         "docs/AUDIO_LOUDNESS_V1.md",
         "schemas/pytyliki.audio-loudness.v1.schema.json"
       ]
+    },
+    {
+      "id": "audio.genre-envelope-analysis.v1",
+      "status": "partial",
+      "summary": "Adds a bounded read-only C11 comparator for low/mid/high power shares, crest-factor and optional stereo-correlation envelopes using the existing offline analysis report. It does not infer genres, estimate BPM/swing or process audio.",
+      "evidence": [
+        "src/audio_genre.h",
+        "src/audio_genre.c",
+        "tests/test_audio_genre.c",
+        "docs/AUDIO_GENRE_FINGERPRINT_V1.md",
+        "src/audio_dsp.h",
+        "src/audio_dsp.c"
+      ]
     }
   ],
   "interfaces": [
@@ -236,15 +249,13 @@
       ]
     },
     {
-      "id": "pytyliki.audio-loudness.v1",
-      "format": "Versioned JSON report with integer milli-LUFS and explicit window validity/gating counts",
+      "id": "pytyliki.audio-genre-envelope.v1",
+      "format": "Versioned C11 profile and analysis-report comparator",
       "direction": "provides",
-      "status": "implemented",
+      "status": "partial",
       "evidence": [
-        "src/audio_dsp.h",
-        "src/audio_loudness.c",
-        "schemas/pytyliki.audio-loudness.v1.schema.json",
-        "docs/AUDIO_LOUDNESS_V1.md"
+        "src/audio_genre.h",
+        "docs/AUDIO_GENRE_FINGERPRINT_V1.md"
       ]
     }
   ],
@@ -320,7 +331,6 @@
     "Versioned system-array syntax AST for future typed array declarations and Reaper hardware-dialect integration.",
     "Versioned target and memory-region descriptors plus capability-gated bus/IRQ adapter contracts for future x86-64, ARM, RISC-V and MCU backends.",
     "Machine-readable mapping of 100 low-level principles to implemented, partial, target-specific, not-physical and planned engineering requirements.",
-    "GORN heterogeneous mathematical-language registry with explicit grammar, notation, paradigm and semantic-profile identities.",
-    "GORN caller-owned canonical IR and explicitly registered C11 parser-adapter callbacks; domain engines and proof checking remain future phases."
+    "Explicit genre-envelope comparison over caller-supplied offline audio analysis reports; no automatic genre recognition or audio mutation."
   ]
 }
