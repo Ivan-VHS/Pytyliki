@@ -3,7 +3,8 @@
 | Layer | Responsibility |
 |---|---|
 | CLI / Win32 GUI | arguments, interaction, reports |
-| C11 core | CPU probes, bounded tests, parser, processor-language registry and metrics |
+| C11 core | CPU probes, bounded tests, parser and metrics |
+| GORN C11 framework | heterogeneous mathematical dialect profiles, explicit parser adapters and canonical IR | bounded, local and separate from QCS; domain engines are phased work |
 | Safety layer | read-only defaults, checked arithmetic and safety boundaries |
 | PTFR | bounded fault-event cadence analysis and recovery decisions | caller-owned state; no kernel or hardware writes |
 | RAS adapters | WHEA/ETW and EDAC ingestion plus evidence checkpointing | operating-system published data only |

@@ -27,7 +27,8 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Iron Core](IRON_CORE.md) — structural grammar and hardware evidence gates.
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
-- [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.\n- [Syntax stress corpus](SYNTAX_STRESS_CORPUS.md) — proposal for classifying difficult, foreign, malformed and hypothetical syntax without broadening the native grammar.
+- [GORN mathematical-language framework](GORN_FRAMEWORK.md) — heterogeneous grammars, dialect registry, parser-adapter boundary, canonical IR and maturity limits.
+- [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Mathematical research workbench v1](MATHEMATICAL_RESEARCH_WORKBENCH_V1.md) — 51 bounded C11 kernels for 17 open mathematical problem areas; experimental evidence only.
 - [Reaper integration](REAPER_INTEGRATION.md)

@@ -19,7 +19,7 @@
 | Processor Fabric | typed processor graph, catalogue aggregation and advisory plans | deterministic; no processes spawned or hardware state changed |
 | Low-level hardware contract | target descriptor, bounded memory map, capability-gated RAM/MMIO backend, IRQ registry | fake backend only; no physical backend shipped |
 | QCS | lexer, parser, AST | syntax-only |
-| Processor languages | 66 unique assembly, systems, VM/IR and HDL profiles; detect, bounded inspection, target checks and argv planning | static; no tool execution |
+| GORN | heterogeneous dialect registry, explicit parser-adapter API, bounded canonical IR | framework foundation; mathematical parsers and proof engine not yet implemented |
 | ABI | versioned C ABI v1 | explicit load |
 | Neural models | dense feed-forward inference, contract checks, opt-in SGD, batch execution | fixed C11 bounds; no GPU, network transport or distributed training |
 

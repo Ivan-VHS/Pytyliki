@@ -4,7 +4,7 @@
     "id": "pytyliki",
     "name": "Pytyliki",
     "repository": "Ivan-VHS/Pytyliki",
-    "summary": "C11 processor-systems workstation with read-only discovery, bounded measurements, source diagnostics, native interoperability, hardware-language frontends, switch-level modeling and Processor Fabric graph aggregation/planning. Adds a typed processor engineering and physical-model domain with DMA ownership, processor pipelines, lifecycle contracts and unit-aware examples.",
+    "summary": "C11 processor-systems workstation with read-only discovery, bounded measurements, source diagnostics, numerical metrics, a heterogeneous mathematical-language framework (GORN), versioned native interoperability, and target-described low-level hardware contracts.",
     "documentation": "docs/UNIFIED_PROJECT_CONTRACT.md"
   },
   "implementation": {
@@ -142,70 +142,15 @@
       ]
     },
     {
-      "id": "syntax.hardware-constructs",
+      "id": "language.gorn-framework",
       "status": "partial",
-      "summary": "Native C11 structural parser and catalogue cover twenty-one hardware-oriented construct forms, including typed physical models. Semantic analysis, lowering, code generation, simulation, RTL synthesis and hardware execution are not implemented.",
+      "summary": "GORN 0.1 provides a bounded C11 registry of heterogeneous mathematical-language profiles, opt-in in-process parser adapters, source-aware canonical IR and a CLI inventory; domain grammars, mathematical semantics, symbolic engines and proof kernel are not yet implemented.",
       "evidence": [
-        "src/hardware_syntax.h",
-        "src/hardware_syntax.c",
-        "src/hardware_syntax_cli.c",
-        "tests/test_hardware_syntax.c",
-        "docs/PYTYLIKI_HARDWARE_SYNTAX.md",
-        "examples/hardware-constructs/01_irq_dispatch.syntax",
-        "schemas/pytyliki.hardware-construct-ast.v1.schema.json",
-        "examples/hardware-constructs/21_physical_model.syntax",
-        "docs/PYTYLIKI_PROCESSOR_DOMAIN.md"
-      ]
-    },
-    {
-      "id": "syntax.system-sigil-operators",
-      "status": "partial",
-      "summary": "C11 metadata registry maps the thirteen SystemArray suffix tokens to stable semantic IDs, type/array-plan signatures, effect classes and safety contracts; parsing and JSON metadata are implemented, while expression parsing, type-directed overload resolution, capability/effect checking, plan evaluation, IR lowering and hardware access are not implemented.",
-      "evidence": [
-        "src/system_sigil.h",
-        "src/system_sigil.c",
-        "src/system_sigil_cli.c",
-        "tests/test_system_sigil.c",
-        "docs/SYSTEM_SIGIL_OPERATORS.md"
-      ]
-    },
-    {
-      "id": "syntax.physical-model-construct",
-      "status": "partial",
-      "summary": "The physical_model construct is recognized by the structural frontend. A separate semantic compiler provides dimension-aware checks for its supported numeric quantity subset; the full physical-model grammar and scientific executor remain unimplemented.",
-      "evidence": [
-        "src/hardware_syntax.h",
-        "src/hardware_syntax.c",
-        "tests/test_hardware_syntax.c",
-        "src/semantic_hardware.c",
-        "tests/test_semantic_hardware.c",
-        "docs/SEMANTIC_HARDWARE_COMPILER.md"
-      ]
-    },
-    {
-      "id": "compiler.semantic-hardware-v1",
-      "status": "partial",
-      "summary": "Processor Fabric ABI v2 is a bounded C11 inventory and process graph with topology evidence import, processor-group/NUMA/cache-sharing relations, typed resource references, deterministic base planning and NUMA/cache/SMT/bandwidth advisory placement. Four-word affinity masks preserve sparse logical CPU IDs up to 255. No task launches, OS scheduling changes or physical hardware effects are performed.",
-      "evidence": [
-        "src/processor_fabric.h",
-        "src/processor_fabric.c",
-        "tests/test_processor_fabric.c",
-        "docs/PROCESSOR_FABRIC_V1.md",
-        "schemas/pytyliki.processor-fabric-report.v1.schema.json",
-        "schemas/pytyliki.processor-fabric-catalogues.v1.schema.json",
-        "src/processor_fabric_cli.c"
-      ]
-    },
-    {
-      "id": "processor.physical-model-domain",
-      "status": "partial",
-      "summary": "Typed processor lifecycle, pipeline, DMA ownership, physical decay and detector-stream examples are structurally parsed; no physical equipment is controlled.",
-      "evidence": [
-        "docs/PYTYLIKI_PROCESSOR_DOMAIN.md",
-        "examples/processor-domain/01_target_contract.syntax",
-        "examples/processor-domain/04_dma_ownership.syntax",
-        "examples/processor-domain/05_physical_decay.syntax",
-        "examples/processor-domain/06_detector_stream.syntax"
+        "src/gorn.h",
+        "src/gorn.c",
+        "src/gorn_cli.c",
+        "tests/test_gorn.c",
+        "docs/GORN_FRAMEWORK.md"
       ]
     }
   ],
@@ -243,14 +188,14 @@
       ]
     },
     {
-      "id": "pytyliki.mos-switch-model.v1",
-      "format": "Native C11 caller-owned MOS switch topology and state-resolution API",
+      "id": "pytyliki.gorn.c-api.v0",
+      "format": "In-process C11 dialect registry, parser-adapter callback boundary and bounded canonical IR",
       "direction": "provides",
-      "status": "implemented",
+      "status": "partial",
       "evidence": [
-        "src/mos_switch.h",
-        "src/mos_switch.c",
-        "tests/test_mos_switch.c"
+        "src/gorn.h",
+        "src/gorn.c",
+        "tests/test_gorn.c"
       ]
     }
   ],
@@ -313,10 +258,9 @@
     "The low-level hardware contract has no default physical backend; device access requires explicit capabilities, a declared region and trusted target callbacks.",
     "MMIO reads/writes require device-region permissions and backend fences; a post-write fence failure means completion may be uncertain.",
     "Clock and power-state operations are bounded platform requests, not raw voltage or pin writes; physical target adapters need board-specific qualification.",
-    "The hardware construct frontend performs structural syntax checks only; it does not compile or execute declarations, access processor registers, map memory, control clocks/voltage, submit DMA, patch code or synthesize hardware.",
-    "SystemArray sigil registry is metadata-only; no sigil executes, reads/writes memory, accesses a device, changes registers or grants capabilities.",
-    "The MOS switch-level model is a deterministic ideal-switch simulation only; it does not model analog current/voltage dynamics or access physical hardware.",
-    "Processor Fabric plans are advisory only: they do not spawn processes, modify host scheduling or affinity, write registers, map MMIO/DMA, change firmware, clocks or device state."
+    "GORN built-in dialect entries are metadata profiles, not completed parsers or mathematical engines; only explicitly registered in-process parser callbacks are callable.",
+    "The GORN callback API passes source text, dialect identity, bounded IR storage and diagnostics; parser callbacks are trusted native code in the host process and are not sandboxed.",
+    "Do not register untrusted GORN parser callbacks; callback code runs with the privileges of the hosting process."
   ],
   "extension_points": [
     "Versioned public C ABI and caller-owned buffer interfaces.",
@@ -327,10 +271,7 @@
     "Versioned system-array syntax AST for future typed array declarations and Reaper hardware-dialect integration.",
     "Versioned target and memory-region descriptors plus capability-gated bus/IRQ adapter contracts for future x86-64, ARM, RISC-V and MCU backends.",
     "Machine-readable mapping of 100 low-level principles to implemented, partial, target-specific, not-physical and planned engineering requirements.",
-    "Twenty versioned hardware construct families with structural AST nodes, ready for future grammar, type/effect checking, Hardware IR and Reaper adapter work.",
-    "Reference-only compound Hyper-Switch audio/system and Epoch 4M vacuum-lattice profile specimens; future token grammar, type/effect checks and target contracts remain unimplemented.",
-    "Versioned metadata registry for reserved SystemArray sigils; future semantic resolution must preserve source spans and lower to Reaper canonical typed IR.",
-    "Versioned MOS switch-level topology model with bounded reachability, ready for separately validated logic, sequential, timing and electrical-model layers.",
-    "Versioned Processor Fabric graph for CPU hierarchy, register/ISA/address-space resources, process pools, typed dependencies and deterministic advisory worker plans."
+    "GORN heterogeneous mathematical-language registry with explicit grammar, notation, paradigm and semantic-profile identities.",
+    "GORN caller-owned canonical IR and explicitly registered C11 parser-adapter callbacks; domain engines and proof checking remain future phases."
   ]
 }

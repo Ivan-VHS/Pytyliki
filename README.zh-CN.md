@@ -39,6 +39,7 @@
 - **Processor Fabric v2 运行层：** 通过 Windows processor groups 和 Linux sysfs 只读采集 package/die/core/thread、NUMA 与 cache-sharing 信息，并保留未知值。x86 ISA 证据区分硬件支持与操作系统可用性。建议式放置估算考虑 NUMA locality、cache pressure、SMT、带宽和负载。原生验证器检查设备身份、寄存器映射、地址范围和 DMA ownership，不映射或访问物理硬件。
 - **System-array 语法前端：**有界 C11 解析器将已记录的框定别名规范化为 `system(array)`；仅做语法验证，不执行源码，也不访问硬件。
 - **数值指标：** 通过稳定的原生 API 提供 C11 向量、距离、几何及二次型运算。
+- **GORN 数学语言框架：** 提供异构数学方言目录、显式 C11 解析器适配接口和有界规范 IR。内置配置目前不是完整的数学解析器或证明内核。
 - **内存工具：** 类型化视图、切片溢出检查、有界 arena、回退检查点和固定块池。
 - **原生互操作：** 版本化 C ABI v1，使用由调用方拥有的缓冲区；消费者必须显式指定可信库。
 - **嵌入式参考工具：** MCU 配置、内存估算、起始代码生成和模拟 MMIO 掩码。这些是参考工具，不提供物理内存映射、真实设备访问或固件烧录。
@@ -101,9 +102,11 @@ GCC/Clang 构建可通过 `-DPYTYLIKI_ENABLE_SANITIZERS=ON` 启用 AddressSaniti
 
 这些集成不会授予硬件权限，也不会扩大工作站只读硬件发现的范围。
 
+
 ## 文档
 
 - [功能概览](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md)
+- [GORN 框架](docs/GORN_FRAMEWORK.md) — 异构数学语言及其实现成熟度边界。
 - [基准统计](docs/BENCHMARK_STATISTICS.md) · [Embedded C 参考工作台](docs/EMBEDDED_C.md)
 - [处理器语言工作台](docs/PROCESSOR_LANGUAGE_WORKBENCH.md) — 66 个唯一配置、静态检查和不执行工具的构建计划。
 - [QCS 原生检查](docs/QCS_NATIVE.md) · [文档索引](docs/README.md)

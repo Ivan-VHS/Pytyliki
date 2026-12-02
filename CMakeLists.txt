@@ -45,7 +45,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
   endif()
 endif()
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/nijra.c)
+add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/gorn.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_sources(pytyliki_core PRIVATE
   src/processor_thread_recovery.c
@@ -112,7 +112,7 @@ endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_core ARCHIVE DESTINATION lib)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/low_level_contract.h src/nijra.h DESTINATION include/pytyliki)
+install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/low_level_contract.h src/gorn.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -137,8 +137,8 @@ add_executable(pytyliki-qcs src/qcs_cli.c)
 target_link_libraries(pytyliki-qcs PRIVATE pytyliki_core)
 add_executable(pytyliki-system-array src/system_array_cli.c)
 target_link_libraries(pytyliki-system-array PRIVATE pytyliki_core)
-add_executable(pytyliki-nijra src/nijra_cli.c)
-target_link_libraries(pytyliki-nijra PRIVATE pytyliki_core)
+add_executable(pytyliki-gorn src/gorn_cli.c)
+target_link_libraries(pytyliki-gorn PRIVATE pytyliki_core)
 
 include(CTest)
 if(BUILD_TESTING)
@@ -375,25 +375,15 @@ if(BUILD_TESTING)
   add_test(NAME qcs-cli-smoke COMMAND pytyliki-qcs check ${CMAKE_CURRENT_SOURCE_DIR}/examples/qcs_irq.qcs)
   set_tests_properties(qcs-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "QCS valid")
 
-  add_executable(pytyliki-hardware-syntax-tests tests/test_hardware_syntax.c)
-  target_link_libraries(pytyliki-hardware-syntax-tests PRIVATE pytyliki_core)
-  add_test(NAME hardware-syntax-catalog-tests COMMAND pytyliki-hardware-syntax-tests)
-  add_test(NAME hardware-syntax-catalog-json COMMAND pytyliki-hw-syntax --catalog --json)
-  set_tests_properties(hardware-syntax-catalog-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.hardware-construct-ast.v1")
-  add_test(NAME hardware-syntax-physical-model-example COMMAND pytyliki-hw-syntax --check ${CMAKE_CURRENT_SOURCE_DIR}/examples/hardware-constructs/21_physical_model.syntax)
-  set(PYTYLIKI_PROCESSOR_DOMAIN_EXAMPLES
-    01_target_contract
-    02_processor_pipeline
-    03_processor_lifecycle
-    04_dma_ownership
-    05_physical_decay
-    06_detector_stream
-    07_decay_function
-  )
-  foreach(example IN LISTS PYTYLIKI_PROCESSOR_DOMAIN_EXAMPLES)
-    add_test(NAME processor-domain-example-${example}
-      COMMAND pytyliki-hw-syntax --check ${CMAKE_CURRENT_SOURCE_DIR}/examples/processor-domain/${example}.syntax)
-  endforeach()
+  add_executable(pytyliki-gorn-tests tests/test_gorn.c)
+  target_link_libraries(pytyliki-gorn-tests PRIVATE pytyliki_core)
+  add_test(NAME gorn-framework-tests COMMAND pytyliki-gorn-tests)
+  add_test(NAME gorn-profile-cli-smoke COMMAND pytyliki-gorn profiles)
+  set_tests_properties(gorn-profile-cli-smoke PROPERTIES
+    PASS_REGULAR_EXPRESSION "GORN heterogeneous language profiles")
+  add_test(NAME gorn-self-check-cli-smoke COMMAND pytyliki-gorn self-check)
+  set_tests_properties(gorn-self-check-cli-smoke PROPERTIES
+    PASS_REGULAR_EXPRESSION "GORN registry self-check passed")
 
   add_executable(pytyliki-system-array-tests tests/test_system_array.c)
   target_link_libraries(pytyliki-system-array-tests PRIVATE pytyliki_core)
