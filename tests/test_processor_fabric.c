@@ -57,7 +57,7 @@ static void make_fixture(
                          PL_PROCESSOR_FABRIC_READY);
     nodes[6].domain_mask = HOST_DOMAIN;
     nodes[6].feature_mask = UINT64_C(0x03);
-    nodes[6].affinity_mask = UINT64_C(0x03);
+    nodes[6].affinity_mask[0] = UINT64_C(0x03);
     nodes[6].requested_load_basis_points = 3000u;
     nodes[6].priority = 9u;
 
@@ -65,7 +65,7 @@ static void make_fixture(
                          PL_PROCESSOR_FABRIC_READY);
     nodes[7].domain_mask = HOST_DOMAIN;
     nodes[7].feature_mask = UINT64_C(0x08);
-    nodes[7].affinity_mask = UINT64_C(0x01);
+    nodes[7].affinity_mask[0] = UINT64_C(0x01);
     nodes[7].requested_load_basis_points = 2000u;
     nodes[7].priority = 5u;
 
@@ -261,7 +261,7 @@ static void test_report_is_versioned_and_non_executing(void) {
                                            json, sizeof(json), &written) ==
            PL_PROCESSOR_FABRIC_OK);
     assert(written == strlen(json));
-    assert(strstr(json, "pytyliki.processor-fabric-report.v1") != NULL);
+    assert(strstr(json, "pytyliki.processor-fabric-report.v2") != NULL);
     assert(strstr(json, "\"cpu_suite_modules\":78") != NULL);
     assert(strstr(json, "\"hardware_access_performed\":false") != NULL);
     assert(strstr(json, "\"processor_control_changed\":false") != NULL);
@@ -276,6 +276,6 @@ int main(void) {
     test_capacity_and_feature_constraints();
     test_small_output_buffer_is_rejected();
     test_report_is_versioned_and_non_executing();
-    puts("Pytyliki Processor Fabric v1 tests passed");
+    puts("Pytyliki Processor Fabric ABI v2 tests passed");
     return 0;
 }

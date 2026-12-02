@@ -45,7 +45,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
   endif()
 endif()
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/research_math.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c)
+add_library(pytyliki_core src/embedded_kernel.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/system_sigil.c src/hardware_syntax.c src/mos_switch.c src/processor_fabric.c src/processor_topology.c src/hardware_resources.c src/processor_placement.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_sources(pytyliki_core PRIVATE
   src/processor_thread_recovery.c
@@ -112,7 +112,7 @@ endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_core ARCHIVE DESTINATION lib)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/low_level_contract.h src/research_math.h DESTINATION include/pytyliki)
+install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/system_sigil.h src/hardware_syntax.h src/mos_switch.h src/processor_fabric.h src/processor_topology.h src/hardware_resources.h src/processor_placement.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -540,4 +540,40 @@ if(BUILD_TESTING)
   set_tests_properties(mos-inverter-high-smoke PROPERTIES PASS_REGULAR_EXPRESSION "output=low")
   add_test(NAME mos-inverter-unknown-smoke COMMAND pytyliki-mos --inverter unknown)
   set_tests_properties(mos-inverter-unknown-smoke PROPERTIES PASS_REGULAR_EXPRESSION "output=indeterminate")
+endif()
+
+# Read-only processor topology and typed hardware resource contracts.
+add_executable(pytyliki-topology src/processor_topology_cli.c)
+target_link_libraries(pytyliki-topology PRIVATE pytyliki_core)
+if(BUILD_TESTING)
+  add_executable(pytyliki-topology-tests tests/test_processor_topology.c)
+  target_link_libraries(pytyliki-topology-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-topology-read-only-collector COMMAND pytyliki-topology-tests)
+  add_executable(pytyliki-hardware-resource-tests tests/test_hardware_resources.c)
+  target_link_libraries(pytyliki-hardware-resource-tests PRIVATE pytyliki_core)
+  add_test(NAME hardware-resource-range-and-ownership COMMAND pytyliki-hardware-resource-tests)
+  add_test(NAME processor-topology-json-smoke COMMAND pytyliki-topology --json)
+  set_tests_properties(processor-topology-json-smoke PROPERTIES PASS_REGULAR_EXPRESSION "processor-topology-evidence.v2.*hardware_access_performed")
+endif()
+
+if(BUILD_TESTING)
+  add_executable(pytyliki-processor-placement-tests tests/test_processor_placement.c)
+  target_link_libraries(pytyliki-processor-placement-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-placement-numa-cache-contention COMMAND pytyliki-processor-placement-tests)
+endif()
+
+if(BUILD_TESTING)
+  add_executable(pytyliki-processor-fabric-topology-tests tests/test_processor_fabric_topology.c)
+  target_link_libraries(pytyliki-processor-fabric-topology-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-fabric-topology-evidence-bridge COMMAND pytyliki-processor-fabric-topology-tests)
+endif()
+
+add_executable(pytyliki-placement src/processor_placement_cli.c)
+target_link_libraries(pytyliki-placement PRIVATE pytyliki_core)
+
+if(BUILD_TESTING)
+  add_test(NAME processor-placement-report-cli COMMAND pytyliki-placement
+    --task 1,1,unknown,100,1024,0,0,0,0,0,0,0)
+  set_tests_properties(processor-placement-report-cli PROPERTIES
+    PASS_REGULAR_EXPRESSION "processor-placement-report.v2.*execution_performed")
 endif()

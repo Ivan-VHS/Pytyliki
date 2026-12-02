@@ -3,15 +3,17 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "processor_topology.h"
+#include "processor_placement.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define PL_PROCESSOR_FABRIC_ABI_MAJOR 1u
+#define PL_PROCESSOR_FABRIC_ABI_MAJOR 2u
 #define PL_PROCESSOR_FABRIC_MAX_NODES 256u
 #define PL_PROCESSOR_FABRIC_MAX_EDGES 512u
-#define PL_PROCESSOR_FABRIC_SCHEMA "pytyliki.processor-fabric-report.v1"
+#define PL_PROCESSOR_FABRIC_SCHEMA "pytyliki.processor-fabric-report.v2"
 #define PL_PROCESSOR_FABRIC_CATALOG_COUNT 5u
 #define PL_PROCESSOR_FABRIC_BASIS_POINTS 10000u
 
@@ -56,6 +58,9 @@ typedef enum {
     PL_PROCESSOR_FABRIC_PROCESS_POOL,
     PL_PROCESSOR_FABRIC_PROCESS,
     PL_PROCESSOR_FABRIC_ARTIFACT,
+    PL_PROCESSOR_FABRIC_PROCESSOR_GROUP,
+    PL_PROCESSOR_FABRIC_NUMA_NODE,
+    PL_PROCESSOR_FABRIC_CACHE,
     PL_PROCESSOR_FABRIC_NODE_KIND_COUNT
 } pl_processor_fabric_node_kind;
 
@@ -77,6 +82,7 @@ typedef enum {
     PL_PROCESSOR_FABRIC_MAPS_TO,
     PL_PROCESSOR_FABRIC_USES,
     PL_PROCESSOR_FABRIC_PRODUCES,
+    PL_PROCESSOR_FABRIC_SHARES_CACHE,
     PL_PROCESSOR_FABRIC_EDGE_KIND_COUNT
 } pl_processor_fabric_edge_kind;
 
@@ -95,11 +101,18 @@ typedef struct {
     pl_processor_fabric_node_state state;
     uint32_t domain_mask;
     uint64_t feature_mask;
-    uint64_t affinity_mask;
+    uint64_t affinity_mask[PL_TOPOLOGY_MASK_WORDS];
     uint32_t logical_id;
+    uint32_t hardware_local_id;
     uint32_t capacity_basis_points;
     uint32_t reserved_basis_points;
     uint32_t requested_load_basis_points;
+    uint64_t resource_capacity_bytes;
+    uint64_t resource_available_bytes;
+    uint32_t resource_level;
+    uint32_t resource_type;
+    uint32_t resource_granularity_bytes;
+    uint32_t resource_association_count;
     uint8_t priority;
 } pl_processor_fabric_node;
 
@@ -195,6 +208,24 @@ pl_processor_fabric_status pl_processor_fabric_plan(
 /* Counts the existing static catalogues without copying or executing them. */
 pl_processor_fabric_status pl_processor_fabric_collect_catalogues(
     pl_processor_fabric_catalogues *out);
+
+/* Build a bounded PPF topology graph from one read-only OS evidence snapshot. */
+pl_processor_fabric_status pl_processor_fabric_from_topology(
+    const pl_processor_topology_snapshot *topology,
+    pl_processor_fabric_node *nodes, size_t node_capacity, size_t *node_count,
+    pl_processor_fabric_edge *edges, size_t edge_capacity, size_t *edge_count,
+    pl_processor_fabric_error *error);
+
+/* NUMA/cache-aware advisory placement for READY process nodes in this graph. */
+pl_processor_fabric_status pl_processor_fabric_place_v2(
+    const pl_processor_fabric_model *model,
+    const pl_processor_topology_snapshot *topology,
+    const pl_placement_task *tasks, size_t task_count,
+    pl_placement_pressure *pressure,
+    pl_placement_result *out,
+    pl_processor_fabric_workspace *workspace,
+    pl_processor_fabric_summary *summary,
+    pl_processor_fabric_error *error);
 
 /* Serialize a validated summary and plan to a caller-owned JSON buffer. */
 pl_processor_fabric_status pl_processor_fabric_report_json(

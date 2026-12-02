@@ -1,264 +1,328 @@
-#define _GNU_SOURCE
 #include "processor_placement.h"
-#include <stddef.h>
+
+#include <inttypes.h>
 #include <string.h>
-#if defined(_WIN32)
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <processthreadsapi.h>
-#include <stdlib.h>
-#elif defined(__linux__)
-#include <errno.h>
-#include <sched.h>
-#include <stdlib.h>
-#include <unistd.h>
-#else
-#endif
 
-#if defined(_WIN32)
-static int cpu_set_exists_and_available(ULONG cpu_set_id) {
-    DWORD bytes = 0u;
-    SYSTEM_CPU_SET_INFORMATION *items;
-    DWORD offset = 0u;
-    int found = 0;
-    if (GetSystemCpuSetInformation(NULL, 0u, &bytes, GetCurrentProcess(), 0u) ||
-        GetLastError() != ERROR_INSUFFICIENT_BUFFER || bytes == 0u) {
-        return 0;
-    }
-    items = (SYSTEM_CPU_SET_INFORMATION *)malloc(bytes);
-    if (items == NULL) return 0;
-    if (!GetSystemCpuSetInformation(items, bytes, &bytes, GetCurrentProcess(), 0u)) {
-        free(items);
-        return 0;
-    }
-    while (offset + sizeof(SYSTEM_CPU_SET_INFORMATION) <= bytes) {
-        SYSTEM_CPU_SET_INFORMATION *item =
-            (SYSTEM_CPU_SET_INFORMATION *)((unsigned char *)items + offset);
-        if (item->Size == 0u || offset + item->Size > bytes) break;
-        if (item->Type == CpuSetInformation &&
-            item->CpuSet.Id == cpu_set_id) {
-            found = !item->CpuSet.RealTime &&
-                (!item->CpuSet.Allocated || item->CpuSet.AllocatedToTargetProcess);
-            break;
-        }
-        offset += item->Size;
-    }
-    free(items);
-    return found;
+static int feature_usable(const pl_processor_topology_snapshot *topology,uint32_t bit) {
+    return bit<PL_TOPOLOGY_ISA_FEATURE_COUNT &&
+           topology->isa[bit].os_usable==1;
 }
-int pl_cpu_placement_first_allowed(uint32_t *processor_id) {
-    DWORD bytes = 0u;
-    SYSTEM_CPU_SET_INFORMATION *items;
-    DWORD offset = 0u;
-    if (processor_id == NULL) return PL_CPU_PLACEMENT_INVALID_ARGUMENT;
-    if (GetSystemCpuSetInformation(NULL, 0u, &bytes, GetCurrentProcess(), 0u) ||
-        GetLastError() != ERROR_INSUFFICIENT_BUFFER || bytes == 0u) {
-        return PL_CPU_PLACEMENT_OS_ERROR;
-    }
-    items = (SYSTEM_CPU_SET_INFORMATION *)malloc(bytes);
-    if (items == NULL) return PL_CPU_PLACEMENT_OS_ERROR;
-    if (!GetSystemCpuSetInformation(items, bytes, &bytes, GetCurrentProcess(), 0u)) {
-        free(items);
-        return PL_CPU_PLACEMENT_OS_ERROR;
-    }
-    while (offset + sizeof(SYSTEM_CPU_SET_INFORMATION) <= bytes) {
-        SYSTEM_CPU_SET_INFORMATION *item =
-            (SYSTEM_CPU_SET_INFORMATION *)((unsigned char *)items + offset);
-        if (item->Size == 0u || offset + item->Size > bytes) break;
-        if (item->Type == CpuSetInformation &&
-            !item->CpuSet.RealTime &&
-            (!item->CpuSet.Allocated || item->CpuSet.AllocatedToTargetProcess)) {
-            *processor_id = item->CpuSet.Id;
-            free(items);
-            return PL_CPU_PLACEMENT_OK;
-        }
-        offset += item->Size;
-    }
-    free(items);
-    return PL_CPU_PLACEMENT_NOT_AVAILABLE;
+static int cpu_has_features(const pl_processor_topology_snapshot *topology,uint32_t required) {
+    for(uint32_t bit=0u;bit<PL_TOPOLOGY_ISA_FEATURE_COUNT;++bit)
+        if((required&(UINT32_C(1)<<bit))!=0u && !feature_usable(topology,bit)) return 0;
+    return (required>>PL_TOPOLOGY_ISA_FEATURE_COUNT)==0u;
 }
-int pl_cpu_placement_apply_current_thread(uint32_t processor_id, int consent,
-                                          pl_cpu_placement_snapshot *previous) {
-    ULONG returned = 0u;
-    HANDLE thread = GetCurrentThread();
-    if (previous == NULL) return PL_CPU_PLACEMENT_INVALID_ARGUMENT;
-    memset(previous, 0, sizeof(*previous));
-    if (consent != 1) return PL_CPU_PLACEMENT_CONSENT_REQUIRED;
-    if (!cpu_set_exists_and_available((ULONG)processor_id))
-        return PL_CPU_PLACEMENT_NOT_AVAILABLE;
-    if (!GetThreadSelectedCpuSets(thread, NULL, 0u, &returned)) {
-        DWORD error = GetLastError();
-        if (error != ERROR_INSUFFICIENT_BUFFER && error != ERROR_BAD_LENGTH)
-            return PL_CPU_PLACEMENT_OS_ERROR;
-    }
-    if (returned > PL_CPU_PLACEMENT_MAX_CPUSETS)
-        return PL_CPU_PLACEMENT_CAPACITY;
-    if (returned != 0u) {
-        if (!GetThreadSelectedCpuSets(thread, previous->selected_cpu_set_ids,
-                                      PL_CPU_PLACEMENT_MAX_CPUSETS, &returned))
-            return PL_CPU_PLACEMENT_OS_ERROR;
-        previous->selected_count = (uint32_t)returned;
-    }
-    previous->backend = PL_CPU_PLACEMENT_BACKEND_WINDOWS_CPU_SET;
-    previous->valid = 1u;
-    if (!SetThreadSelectedCpuSets(thread, (const ULONG *)&processor_id, 1u)) {
-        memset(previous, 0, sizeof(*previous));
-        return GetLastError() == ERROR_ACCESS_DENIED
-            ? PL_CPU_PLACEMENT_PERMISSION_DENIED : PL_CPU_PLACEMENT_OS_ERROR;
-    }
-    return PL_CPU_PLACEMENT_OK;
+static int cpu_allowed(const pl_placement_task *task,uint32_t logical_id) {
+    int unrestricted=1;
+    for(size_t i=0u;i<PL_TOPOLOGY_MASK_WORDS;++i)
+        if(task->affinity_mask[i]!=0u) unrestricted=0;
+    if(unrestricted) return 1;
+    return (task->affinity_mask[logical_id/64u]&(UINT64_C(1)<<(logical_id%64u)))!=0u;
 }
-int pl_cpu_placement_restore_current_thread(
-    const pl_cpu_placement_snapshot *previous) {
-    if (previous == NULL || previous->valid != 1u ||
-        previous->backend != PL_CPU_PLACEMENT_BACKEND_WINDOWS_CPU_SET ||
-        previous->selected_count > PL_CPU_PLACEMENT_MAX_CPUSETS)
-        return PL_CPU_PLACEMENT_SNAPSHOT_INVALID;
-    if (!SetThreadSelectedCpuSets(GetCurrentThread(),
-            previous->selected_count != 0u ? previous->selected_cpu_set_ids : NULL,
-            previous->selected_count))
-        return GetLastError() == ERROR_ACCESS_DENIED
-            ? PL_CPU_PLACEMENT_PERMISSION_DENIED : PL_CPU_PLACEMENT_OS_ERROR;
-    return PL_CPU_PLACEMENT_OK;
+static uint32_t clamp_cost(uint64_t value) {
+    return value>10000u?10000u:(uint32_t)value;
 }
-#elif defined(__linux__)
-static size_t affinity_set_bytes(void) {
-    return CPU_ALLOC_SIZE(PL_CPU_PLACEMENT_MAX_LOGICAL);
+static uint64_t saturating_add(uint64_t a,uint64_t b) {
+    return a>UINT64_MAX-b?UINT64_MAX:a+b;
 }
-static cpu_set_t *affinity_set_new(void) {
-    cpu_set_t *set = CPU_ALLOC(PL_CPU_PLACEMENT_MAX_LOGICAL);
-    if (set != NULL) CPU_ZERO_S(affinity_set_bytes(), set);
-    return set;
-}
-int pl_cpu_placement_first_allowed(uint32_t *processor_id) {
-    cpu_set_t *set;
-    size_t bytes = affinity_set_bytes();
-    if (processor_id == NULL) return PL_CPU_PLACEMENT_INVALID_ARGUMENT;
-    set = affinity_set_new();
-    if (set == NULL) return PL_CPU_PLACEMENT_OS_ERROR;
-    if (sched_getaffinity(0, bytes, set) != 0) {
-        int error = errno;
-        CPU_FREE(set);
-        return error == EPERM || error == EACCES
-            ? PL_CPU_PLACEMENT_PERMISSION_DENIED : PL_CPU_PLACEMENT_OS_ERROR;
-    }
-    for (uint32_t cpu = 0u; cpu < PL_CPU_PLACEMENT_MAX_LOGICAL; ++cpu) {
-        if (CPU_ISSET_S(cpu, bytes, set)) {
-            *processor_id = cpu;
-            CPU_FREE(set);
-            return PL_CPU_PLACEMENT_OK;
+static uint32_t ratio_cost(uint64_t used,uint64_t requested,uint64_t capacity) {
+    uint64_t remainder=saturating_add(used,requested);
+    uint32_t scaled=0u;
+    if(capacity==0u) return 5000u;
+    if(remainder>=capacity) return 10000u;
+    for(unsigned bit=0u;bit<14u;++bit) {
+        scaled <<= 1u;
+        if(remainder>=capacity-remainder) {
+            remainder-=capacity-remainder;
+            scaled|=1u;
+        } else {
+            remainder+=remainder;
         }
     }
-    CPU_FREE(set);
-    return PL_CPU_PLACEMENT_NOT_AVAILABLE;
+    return (scaled*10000u)/16384u;
 }
-int pl_cpu_placement_apply_current_thread(uint32_t processor_id, int consent,
-                                          pl_cpu_placement_snapshot *previous) {
-    cpu_set_t *old_set;
-    cpu_set_t *new_set;
-    const size_t bytes = affinity_set_bytes();
-    if (previous == NULL || processor_id >= PL_CPU_PLACEMENT_MAX_LOGICAL)
-        return PL_CPU_PLACEMENT_INVALID_ARGUMENT;
-    memset(previous, 0, sizeof(*previous));
-    if (consent != 1) return PL_CPU_PLACEMENT_CONSENT_REQUIRED;
-    old_set = affinity_set_new();
-    new_set = affinity_set_new();
-    if (old_set == NULL || new_set == NULL) {
-        if (old_set != NULL) CPU_FREE(old_set);
-        if (new_set != NULL) CPU_FREE(new_set);
-        return PL_CPU_PLACEMENT_OS_ERROR;
-    }
-    if (sched_getaffinity(0, bytes, old_set) != 0) {
-        int error = errno;
-        CPU_FREE(old_set);
-        CPU_FREE(new_set);
-        return error == EPERM || error == EACCES
-            ? PL_CPU_PLACEMENT_PERMISSION_DENIED : PL_CPU_PLACEMENT_OS_ERROR;
-    }
-    if (!CPU_ISSET_S(processor_id, bytes, old_set)) {
-        CPU_FREE(old_set);
-        CPU_FREE(new_set);
-        return PL_CPU_PLACEMENT_NOT_AVAILABLE;
-    }
-    for (uint32_t cpu = 0u; cpu < PL_CPU_PLACEMENT_MAX_LOGICAL; ++cpu) {
-        if (CPU_ISSET_S(cpu, bytes, old_set))
-            previous->previous_affinity[cpu / 64u] |= UINT64_C(1) << (cpu % 64u);
-    }
-    previous->backend = PL_CPU_PLACEMENT_BACKEND_LINUX_SCHED;
-    previous->valid = 1u;
-    CPU_SET_S(processor_id, bytes, new_set);
-    if (sched_setaffinity(0, bytes, new_set) != 0) {
-        int error = errno;
-        memset(previous, 0, sizeof(*previous));
-        CPU_FREE(old_set);
-        CPU_FREE(new_set);
-        return error == EPERM || error == EACCES
-            ? PL_CPU_PLACEMENT_PERMISSION_DENIED : PL_CPU_PLACEMENT_OS_ERROR;
-    }
-    CPU_FREE(old_set);
-    CPU_FREE(new_set);
-    return PL_CPU_PLACEMENT_OK;
+static size_t find_numa(const pl_processor_topology_snapshot *topology,uint32_t id) {
+    for(size_t i=0u;i<topology->numa_node_count;++i)
+        if(topology->numa_nodes[i].node_id==id) return i;
+    return topology->numa_node_count;
 }
-int pl_cpu_placement_restore_current_thread(
-    const pl_cpu_placement_snapshot *previous) {
-    cpu_set_t *old_set;
-    const size_t bytes = affinity_set_bytes();
-    if (previous == NULL || previous->valid != 1u ||
-        previous->backend != PL_CPU_PLACEMENT_BACKEND_LINUX_SCHED)
-        return PL_CPU_PLACEMENT_SNAPSHOT_INVALID;
-    old_set = affinity_set_new();
-    if (old_set == NULL) return PL_CPU_PLACEMENT_OS_ERROR;
-    for (uint32_t cpu = 0u; cpu < PL_CPU_PLACEMENT_MAX_LOGICAL; ++cpu) {
-        if ((previous->previous_affinity[cpu / 64u] &
-             (UINT64_C(1) << (cpu % 64u))) != 0u)
-            CPU_SET_S(cpu, bytes, old_set);
-    }
-    if (sched_setaffinity(0, bytes, old_set) != 0) {
-        int error = errno;
-        CPU_FREE(old_set);
-        return error == EPERM || error == EACCES
-            ? PL_CPU_PLACEMENT_PERMISSION_DENIED : PL_CPU_PLACEMENT_OS_ERROR;
-    }
-    CPU_FREE(old_set);
-    return PL_CPU_PLACEMENT_OK;
+static size_t find_cpu(const pl_processor_topology_snapshot *topology,uint32_t logical_id) {
+    for(size_t i=0u;i<topology->logical_cpu_count;++i)
+        if(topology->logical_cpus[i].logical_id==logical_id) return i;
+    return topology->logical_cpu_count;
 }
-#else
-int pl_cpu_placement_first_allowed(uint32_t *processor_id) {
-    (void)processor_id;
-    return PL_CPU_PLACEMENT_UNSUPPORTED;
+static int cache_contains(const pl_topology_cache *cache,uint32_t logical_id) {
+    return (cache->sharing_mask[logical_id/64u]&(UINT64_C(1)<<(logical_id%64u)))!=0u;
 }
-int pl_cpu_placement_apply_current_thread(uint32_t processor_id, int consent,
-                                          pl_cpu_placement_snapshot *previous) {
-    (void)processor_id;
-    (void)consent;
-    (void)previous;
-    return PL_CPU_PLACEMENT_UNSUPPORTED;
-}
-int pl_cpu_placement_restore_current_thread(
-    const pl_cpu_placement_snapshot *previous) {
-    (void)previous;
-    return PL_CPU_PLACEMENT_UNSUPPORTED;
-}
-#endif
+static void score_cpu(const pl_processor_topology_snapshot *topology,
+                      const pl_placement_task *task,
+                      const pl_placement_pressure *pressure,
+                      size_t cpu_index,pl_placement_assignment *score) {
+    const pl_topology_logical_cpu *cpu=&topology->logical_cpus[cpu_index];
+    uint32_t id=cpu->logical_id;
+    uint64_t weighted;
+    uint32_t sibling_count=0u,sibling_load=0u;
+    uint64_t cache_capacity=0u,cache_used=0u;
+    uint32_t best_cache_level=0u;
+    score->logical_cpu_id=id;
+    score->cpu_load_cost=clamp_cost((uint64_t)pressure->cpu_load_basis_points[id]+task->requested_load_basis_points);
+    score->capacity_cost=score->cpu_load_cost;
+    if(score->cpu_load_cost>=10000u) score->reason_mask|=PL_PLACEMENT_REASON_CAPACITY_PRESSURE;
 
-const char *pl_cpu_placement_status_name(pl_cpu_placement_status status) {
-    switch (status) {
-    case PL_CPU_PLACEMENT_OK: return "ok";
-    case PL_CPU_PLACEMENT_INVALID_ARGUMENT: return "invalid_argument";
-    case PL_CPU_PLACEMENT_CONSENT_REQUIRED: return "consent_required";
-    case PL_CPU_PLACEMENT_UNSUPPORTED: return "unsupported";
-    case PL_CPU_PLACEMENT_NOT_AVAILABLE: return "not_available";
-    case PL_CPU_PLACEMENT_PERMISSION_DENIED: return "permission_denied";
-    case PL_CPU_PLACEMENT_OS_ERROR: return "os_error";
-    case PL_CPU_PLACEMENT_SNAPSHOT_INVALID: return "snapshot_invalid";
-    case PL_CPU_PLACEMENT_CAPACITY: return "capacity";
-    default: return "unknown";
+    if(task->preferred_numa_node_id!=PL_TOPOLOGY_UNKNOWN) {
+        if(cpu->numa_node_id==PL_TOPOLOGY_UNKNOWN) {
+            score->reason_mask|=PL_PLACEMENT_REASON_NUMA_UNKNOWN;
+            score->numa_locality_cost=5000u;
+        } else if(cpu->numa_node_id!=task->preferred_numa_node_id) {
+            score->reason_mask|=PL_PLACEMENT_REASON_REMOTE_NUMA;
+            score->numa_locality_cost=8000u;
+        }
+    }
+
+    for(uint32_t i=0u;i<topology->cache_count;++i) {
+        const pl_topology_cache *cache=&topology->caches[i];
+        if(cache_contains(cache,id) &&
+           (cache->kind==PL_TOPOLOGY_CACHE_UNIFIED || cache->kind==PL_TOPOLOGY_CACHE_DATA) &&
+           cache->level>best_cache_level) {
+            best_cache_level=cache->level;
+            cache_capacity=cache->size_bytes;
+            cache_used=pressure->cache_working_set_bytes[i];
+        }
+    }
+    if(best_cache_level!=0u && cache_capacity!=0u) {
+        score->cache_pressure_cost=ratio_cost(cache_used,task->working_set_bytes,cache_capacity);
+        if(score->cache_pressure_cost!=0u) score->reason_mask|=PL_PLACEMENT_REASON_SHARED_CACHE;
+    } else {
+        score->cache_pressure_cost=task->working_set_bytes==0u?0u:2500u;
+        if(task->working_set_bytes!=0u) score->reason_mask|=PL_PLACEMENT_REASON_CACHE_UNKNOWN;
+    }
+
+    if(cpu->package_id!=PL_TOPOLOGY_UNKNOWN && cpu->core_id!=PL_TOPOLOGY_UNKNOWN) {
+        for(size_t i=0u;i<topology->logical_cpu_count;++i) {
+            const pl_topology_logical_cpu *other=&topology->logical_cpus[i];
+            if(other->logical_id!=id && other->online!=0u &&
+               other->package_id==cpu->package_id && other->die_id==cpu->die_id &&
+               other->core_id==cpu->core_id) {
+                ++sibling_count;
+                sibling_load+=pressure->cpu_load_basis_points[other->logical_id];
+            }
+        }
+    }
+    if(sibling_count!=0u) {
+        score->smt_contention_cost=clamp_cost(
+            (uint64_t)sibling_load/sibling_count+(uint64_t)sibling_count*1500u);
+        score->reason_mask|=PL_PLACEMENT_REASON_SHARED_CORE;
+    }
+
+    if(cpu->numa_node_id==PL_TOPOLOGY_UNKNOWN) {
+        score->bandwidth_pressure_cost=task->memory_bandwidth_bytes_per_second==0u?0u:3000u;
+        if(task->memory_bandwidth_bytes_per_second!=0u)
+            score->reason_mask|=PL_PLACEMENT_REASON_BANDWIDTH_UNKNOWN;
+    } else {
+        size_t node=find_numa(topology,cpu->numa_node_id);
+        if(node>=topology->numa_node_count ||
+           pressure->numa_bandwidth_capacity_bytes_per_second[node]==0u) {
+            score->bandwidth_pressure_cost=task->memory_bandwidth_bytes_per_second==0u?0u:3000u;
+            if(task->memory_bandwidth_bytes_per_second!=0u)
+                score->reason_mask|=PL_PLACEMENT_REASON_BANDWIDTH_UNKNOWN;
+        } else {
+            score->bandwidth_pressure_cost=ratio_cost(
+                pressure->numa_bandwidth_used_bytes_per_second[node],
+                task->memory_bandwidth_bytes_per_second,
+                pressure->numa_bandwidth_capacity_bytes_per_second[node]);
+            if(score->bandwidth_pressure_cost>=7000u)
+                score->reason_mask|=PL_PLACEMENT_REASON_BANDWIDTH_PRESSURE;
+        }
+    }
+    weighted=(uint64_t)score->cpu_load_cost*2u+
+             (uint64_t)score->numa_locality_cost*3u+
+             (uint64_t)score->cache_pressure_cost*2u+
+             (uint64_t)score->smt_contention_cost*2u+
+             (uint64_t)score->bandwidth_pressure_cost*3u+
+             (uint64_t)score->capacity_cost*2u;
+    score->total_cost=(uint32_t)(weighted/14u);
+}
+static int task_before(const pl_placement_task *a,const pl_placement_task *b) {
+    return a->priority>b->priority || (a->priority==b->priority && a->task_id<b->task_id);
+}
+static void update_pressure(const pl_processor_topology_snapshot *topology,
+                            const pl_placement_task *task,size_t cpu_index,
+                            pl_placement_pressure *pressure) {
+    const pl_topology_logical_cpu *selected=&topology->logical_cpus[cpu_index];
+    uint32_t id=selected->logical_id;
+    pressure->cpu_load_basis_points[id]=clamp_cost(
+        (uint64_t)pressure->cpu_load_basis_points[id]+task->requested_load_basis_points);
+    for(uint32_t i=0u;i<topology->cache_count;++i)
+        if(cache_contains(&topology->caches[i],id))
+            pressure->cache_working_set_bytes[i]=saturating_add(
+                pressure->cache_working_set_bytes[i],task->working_set_bytes);
+    if(selected->numa_node_id!=PL_TOPOLOGY_UNKNOWN) {
+        size_t node=find_numa(topology,selected->numa_node_id);
+        if(node<topology->numa_node_count)
+            pressure->numa_bandwidth_used_bytes_per_second[node]=saturating_add(
+                pressure->numa_bandwidth_used_bytes_per_second[node],
+                task->memory_bandwidth_bytes_per_second);
     }
 }
-const char *pl_cpu_placement_backend_name(pl_cpu_placement_backend backend) {
-    switch (backend) {
-    case PL_CPU_PLACEMENT_BACKEND_LINUX_SCHED: return "linux-sched-affinity";
-    case PL_CPU_PLACEMENT_BACKEND_WINDOWS_CPU_SET: return "windows-cpu-sets";
-    default: return "none";
+pl_placement_status pl_processor_placement_plan(
+    const pl_processor_topology_snapshot *topology,
+    const pl_placement_task *tasks,size_t task_count,
+    pl_placement_pressure *pressure,pl_placement_result *out) {
+    size_t order[PL_PLACEMENT_MAX_TASKS];
+    if(topology==NULL || pressure==NULL || out==NULL ||
+       (task_count!=0u && tasks==NULL)) return PL_PLACEMENT_INVALID_ARGUMENT;
+    if(task_count>PL_PLACEMENT_MAX_TASKS) return PL_PLACEMENT_LIMIT_EXCEEDED;
+    if(pressure->generation!=topology->generation) return PL_PLACEMENT_STALE_GENERATION;
+    if(pl_processor_topology_validate(topology)!=PL_TOPOLOGY_OK) return PL_PLACEMENT_INVALID_TOPOLOGY;
+    memset(out,0,sizeof(*out));
+    out->report.generation=topology->generation;
+    out->report.topology_complete =
+        topology->completeness == PL_TOPOLOGY_COMPLETE ? 1u : 0u;
+    for (size_t i=0u;i<topology->logical_cpu_count;++i)
+        if (pressure->cpu_load_basis_points[topology->logical_cpus[i].logical_id] != 0u)
+            out->report.pressure_input_present=1u;
+    for (size_t i=0u;i<topology->cache_count;++i)
+        if (pressure->cache_working_set_bytes[i] != 0u)
+            out->report.pressure_input_present=1u;
+    for (size_t i=0u;i<topology->numa_node_count;++i)
+        if (pressure->numa_bandwidth_used_bytes_per_second[i] != 0u ||
+            pressure->numa_bandwidth_capacity_bytes_per_second[i] != 0u)
+            out->report.pressure_input_present=1u;
+    for(size_t i=0u;i<task_count;++i) {
+        if(tasks[i].task_id==0u || tasks[i].requested_load_basis_points>10000u ||
+           tasks[i].require_local_numa>1u || tasks[i].dependencies_pending>1u ||
+           (tasks[i].require_local_numa!=0u &&
+            tasks[i].preferred_numa_node_id==PL_TOPOLOGY_UNKNOWN))
+            return PL_PLACEMENT_INVALID_ARGUMENT;
+        order[i]=i;
+        for(size_t j=i+1u;j<task_count;++j)
+            if(tasks[i].task_id==tasks[j].task_id) return PL_PLACEMENT_INVALID_ARGUMENT;
     }
+    for(size_t i=1u;i<task_count;++i) {
+        size_t j=i;
+        while(j>0u && task_before(&tasks[order[j]],&tasks[order[j-1u]])) {
+            size_t tmp=order[j]; order[j]=order[j-1u]; order[j-1u]=tmp; --j;
+        }
+    }
+    for(size_t pos=0u;pos<task_count;++pos) {
+        const pl_placement_task *task=&tasks[order[pos]];
+        pl_placement_assignment best;
+        size_t best_index=topology->logical_cpu_count;
+        int found=0,capacity_candidate=0,locality_unknown=0,compatible_seen=0;
+        memset(&best,0,sizeof(best));
+        best.task_id=task->task_id;
+        best.state=PL_PLACEMENT_NO_COMPATIBLE_CPU;
+        best.logical_cpu_id=PL_TOPOLOGY_UNKNOWN;
+        if(task->dependencies_pending!=0u) {
+            best.state=PL_PLACEMENT_WAITING_DEPENDENCY;
+            out->assignments[out->assignment_count++]=best;
+            continue;
+        }
+        for(size_t i=0u;i<topology->logical_cpu_count;++i) {
+            const pl_topology_logical_cpu *record=&topology->logical_cpus[i];
+            pl_placement_assignment candidate;
+            uint32_t logical_id=record->logical_id;
+            if(record->online==0u || !cpu_allowed(task,logical_id) ||
+               !cpu_has_features(topology,task->required_isa_mask)) continue;
+            compatible_seen=1;
+            if(task->require_local_numa!=0u) {
+                if(record->numa_node_id==PL_TOPOLOGY_UNKNOWN) {
+                    locality_unknown=1;
+                    continue;
+                }
+                if(record->numa_node_id!=task->preferred_numa_node_id) continue;
+            }
+            memset(&candidate,0,sizeof(candidate));
+            score_cpu(topology,task,pressure,i,&candidate);
+            if(candidate.capacity_cost>=10000u) { capacity_candidate=1; continue; }
+            if(!found || candidate.total_cost<best.total_cost ||
+               (candidate.total_cost==best.total_cost &&
+                candidate.logical_cpu_id<best.logical_cpu_id)) {
+                best=candidate;
+                best.state=PL_PLACEMENT_ASSIGNED;
+                best_index=i;
+                found=1;
+            }
+        }
+        if(found) {
+            update_pressure(topology,task,best_index,pressure);
+            ++out->report.assigned;
+            out->report.total_estimated_cost+=best.total_cost;
+        } else if(locality_unknown) {
+            best.state=PL_PLACEMENT_REQUIRED_LOCALITY_UNKNOWN;
+            best.reason_mask|=PL_PLACEMENT_REASON_NUMA_UNKNOWN;
+            ++out->report.locality_unknown;
+        } else if(capacity_candidate) {
+            best.state=PL_PLACEMENT_CAPACITY_EXHAUSTED;
+            ++out->report.capacity_exhausted;
+        } else {
+            best.state=PL_PLACEMENT_NO_COMPATIBLE_CPU;
+            if(compatible_seen) best.reason_mask|=PL_PLACEMENT_REASON_REMOTE_NUMA;
+            ++out->report.no_compatible_cpu;
+        }
+        out->assignments[out->assignment_count++]=best;
+    }
+    out->report.execution_performed=0u;
+    out->report.affinity_changed=0u;
+    out->report.scheduling_changed=0u;
+    return PL_PLACEMENT_OK;
+}
+
+pl_placement_status pl_processor_placement_write_json(const pl_placement_result *result,FILE *output) {
+    if(result==NULL || output==NULL || result->assignment_count>PL_PLACEMENT_MAX_TASKS)
+        return PL_PLACEMENT_INVALID_ARGUMENT;
+    if(fprintf(output,"{\"schema\":\"pytyliki.processor-placement-report.v2\","
+        "\"generation\":%" PRIu32 ",\"summary\":{\"assigned\":%" PRIu32
+        ",\"no_compatible_cpu\":%" PRIu32 ",\"capacity_exhausted\":%" PRIu32
+        ",\"locality_unknown\":%" PRIu32 ",\"total_estimated_cost\":%" PRIu64
+        ",\"topology_complete\":%s,\"pressure_input_present\":%s"
+        "},\"assignments\":[",result->report.generation,result->report.assigned,
+        result->report.no_compatible_cpu,result->report.capacity_exhausted,
+        result->report.locality_unknown,result->report.total_estimated_cost,
+        result->report.topology_complete ? "true" : "false",
+        result->report.pressure_input_present ? "true" : "false")<0)
+        return PL_PLACEMENT_INVALID_ARGUMENT;
+    for(size_t i=0u;i<result->assignment_count;++i) {
+        const pl_placement_assignment *a=&result->assignments[i];
+        if((i!=0u && fputc(',',output)==EOF) ||
+           fprintf(output,"{\"task_id\":%" PRIu32 ",\"logical_cpu_id\":",a->task_id)<0)
+            return PL_PLACEMENT_INVALID_ARGUMENT;
+        if(a->logical_cpu_id==PL_TOPOLOGY_UNKNOWN) {
+            if(fputs("null",output)<0) return PL_PLACEMENT_INVALID_ARGUMENT;
+        } else if(fprintf(output,"%" PRIu32,a->logical_cpu_id)<0)
+            return PL_PLACEMENT_INVALID_ARGUMENT;
+        if(fprintf(output,",\"state\":\"%s\",\"total_cost\":%" PRIu32
+            ",\"cost\":{\"cpu_load\":%" PRIu32 ",\"numa_locality\":%" PRIu32
+            ",\"cache_pressure\":%" PRIu32 ",\"smt_contention\":%" PRIu32
+            ",\"bandwidth_pressure\":%" PRIu32 ",\"capacity\":%" PRIu32
+            "},\"reason_mask\":%" PRIu32 "}",pl_placement_state_name(a->state),
+            a->total_cost,a->cpu_load_cost,a->numa_locality_cost,a->cache_pressure_cost,
+            a->smt_contention_cost,a->bandwidth_pressure_cost,a->capacity_cost,a->reason_mask)<0)
+            return PL_PLACEMENT_INVALID_ARGUMENT;
+    }
+    if(fputs("],\"execution_performed\":false,\"affinity_changed\":false,"
+             "\"scheduling_changed\":false}\n",output)<0 || ferror(output))
+        return PL_PLACEMENT_INVALID_ARGUMENT;
+    return PL_PLACEMENT_OK;
+}
+
+const char *pl_placement_state_name(pl_placement_state s) {
+    switch(s) {
+    case PL_PLACEMENT_ASSIGNED:return "assigned";
+    case PL_PLACEMENT_WAITING_DEPENDENCY:return "waiting-dependency";
+    case PL_PLACEMENT_NO_COMPATIBLE_CPU:return "no-compatible-cpu";
+    case PL_PLACEMENT_CAPACITY_EXHAUSTED:return "capacity-exhausted";
+    case PL_PLACEMENT_REQUIRED_LOCALITY_UNKNOWN:return "required-locality-unknown";
+    }
+    return "unknown";
+}
+const char *pl_placement_status_name(pl_placement_status s) {
+    switch(s) {
+    case PL_PLACEMENT_OK:return "ok";
+    case PL_PLACEMENT_INVALID_ARGUMENT:return "invalid-argument";
+    case PL_PLACEMENT_LIMIT_EXCEEDED:return "limit-exceeded";
+    case PL_PLACEMENT_STALE_GENERATION:return "stale-generation";
+    case PL_PLACEMENT_INVALID_TOPOLOGY:return "invalid-topology";
+    }
+    return "unknown";
 }
