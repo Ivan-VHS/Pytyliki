@@ -31,7 +31,7 @@ Hardware discovery does not change CPU scheduling, affinity, voltage, frequency,
 - **Processor inventory:** CPU topology, usable instruction-set features and memory information, including operating-system vector-state checks.
 - **Bounded measurements:** repeatable CPU, memory and matrix workloads with explicit run limits and structured results.
 - **Source inspection:** static diagnostics and QCS syntax validation; inspected source is not executed or rewritten.
-- **Nijra notation:** a native C11 checker for compact operator-geometry .njr files; syntax-only, read-only and bounded. A parsed proof obligation is not a theorem certificate.
+- **GodRa interlanguage:** a portable C11 front-end for compact mathematical .gdr files plus the versioned GDX/1 .gdx exchange envelope shared with Reaper; deterministic and syntax-only. A parsed proof obligation is not a theorem certificate.
 - **System-array syntax:** a bounded C11 frontend normalizes the documented framed aliases to `system(array)`; syntax-only, with no execution or hardware access.
 - **Numerical metrics:** C11 vector, distance, geometry and quadratic-form operations through a stable native API.
 - **GORN mathematical-language framework:** a heterogeneous catalogue of mathematical dialect profiles, an explicit C11 parser-adapter API and bounded canonical IR. Built-in grammar profiles are not yet complete mathematical parsers or proof engines.
@@ -66,7 +66,8 @@ Useful first runs on Linux:
 ./build/pytyliki --suite
 ./build/pytyliki --partition 10000 8 256
 ./build/pytyliki-metrics --demo
-./build/pytyliki-nijra examples/nijra_nijenhuis.njr
+./build/pytyliki-godra examples/godra_nijenhuis.gdr
+./build/pytyliki-godra --check-exchange model.gdx
 ~~~
 
 

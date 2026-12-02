@@ -29,6 +29,8 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
 - [GORN mathematical-language framework](GORN_FRAMEWORK.md) — heterogeneous grammars, dialect registry, parser-adapter boundary, canonical IR and maturity limits.
 - [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.
+- [GodRa conformance](GODRA_CONFORMANCE.md) — the shared Reaper ↔ Pytyliki mathematical source language and portable GDX/1 exchange contract.
+- [GodRa machine contract](GODRA_CONTRACT_V1.json) — synchronized limits, versions, platform targets and adapter maturity.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Mathematical research workbench v1](MATHEMATICAL_RESEARCH_WORKBENCH_V1.md) — 51 bounded C11 kernels for 17 open mathematical problem areas; experimental evidence only.
 - [Reaper integration](REAPER_INTEGRATION.md)
