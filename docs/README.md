@@ -20,20 +20,13 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
 - [Neural Framework Suite](NEURO_SUITE.md) — six C11 model/contract frameworks and their explicit limits.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
-- [Processor Language Workbench](PROCESSOR_LANGUAGE_WORKBENCH.md) — exactly 66 unique assembly, systems-language, VM, IR and HDL profiles.
+- [Hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty structural construct families.
+- [MOS switch-level model](PHYSICAL_SWITCH_MODEL_V1.md) — bounded N/P topology resolver.
+- [Processor Fabric](PROCESSOR_FABRIC_V1.md) — processor graph and advisory planning.
+- [SystemArray sigil operators](SYSTEM_SIGIL_OPERATORS.md) — metadata-only typed operator registry.
+- [Iron Core](IRON_CORE.md) — structural grammar and hardware evidence gates.
+- [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
-- [Pytyliki hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty hardware construct families, structural parser and safety contracts.
-- [MOS switch-level model v1](PHYSICAL_SWITCH_MODEL_V1.md) — bounded N/P MOS topology evaluation and five-state node resolution; not an analog solver.
-- [Processor Fabric v1](PROCESSOR_FABRIC_V1.md) — bounded processor hierarchy, catalogue aggregation, dependency graph validation and deterministic advisory process-pool planning.
-- [Processor Fabric v2 runtime](PROCESSOR_FABRIC_V2_INTEGRATION.md) — read-only OS topology collection, NUMA/cache-aware placement and typed hardware resource validation.
-- [Processor Fabric v2 integration](PROCESSOR_FABRIC_V2_INTEGRATION.md) — topology/ISA evidence, NUMA/cache placement, resource ownership, Hardware AST bridge and independent backend contracts.
-- [Processor Fabric v2 implementation](PROCESSOR_FABRIC_IMPLEMENTATION_V2.md) — read-only Windows/Linux topology collection, PPF graph import, NUMA/cache placement cost reports and typed hardware resource validation.
-- [Processor Placement v2 report schema](../schemas/pytyliki.processor-placement-report.v2.schema.json) — deterministic advisory assignments, component costs and explicit execution/affinity/scheduler flags.
-- [Processor Fabric catalogue schema](../schemas/pytyliki.processor-fabric-catalogues.v1.schema.json) — versioned summary of the CPU Suite, processor rules, hardware constructs, SystemArray sigils and Iron Core markers.
-- [Pytyliki Hardware Language Extension 0.4](PYTYLIKI_HARDWARE_LANGUAGE_SPEC_0.4.md) — target profiles, memory/capability model, ISA, microarchitecture, RTL, simulation and Reaper IR boundary.
-- [SystemArray sigil operators](SYSTEM_SIGIL_OPERATORS.md) — thirteen reserved operators, type signatures, effects and metadata-only frontend.
-- [2026 processor systems programming trends](SYSTEM_PROGRAMMING_TRENDS_2026.md) — design rationale and external standards/tooling references.
-- [Speculative hardware profiles](PYTYLIKI_SPECULATIVE_PROFILES.md) — compound Hyper-Switch and Epoch 4M reference examples with token mapping and implementation boundaries.
 - [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Mathematical research workbench v1](MATHEMATICAL_RESEARCH_WORKBENCH_V1.md) — 51 bounded C11 kernels for 17 open mathematical problem areas; experimental evidence only.
@@ -64,6 +57,4 @@ Describe behavior from source, build configuration, schemas, tests and CI eviden
 
 **The index is navigation, not proof of implementation.** Mark partial or planned capabilities accordingly.
 
-## Repository structure
-
-- [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — maps the shared standard to the C11/CMake source, ABI, fixtures and CTest layout.
+- [Processor domain and physical models](PYTYLIKI_PROCESSOR_DOMAIN.md) — processor lifecycle, DMA ownership, pipelines and unit-aware physical models.
