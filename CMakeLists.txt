@@ -66,6 +66,7 @@ pytyliki_add_core_module(pytyliki_measurement_objects
     src/benchmark_stats.c
     src/benchmark_regression.c
     src/trace.c
+    src/trace_ledger.c
     src/budget.c
 )
 
@@ -139,7 +140,7 @@ set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_audio_dsp ARCHIVE DESTINATION lib)
 install(FILES src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/locale_tag.h src/linguistic_system.h src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/workframe.h src/low_level_contract.h src/native_frameworks.h src/flow_contract.h src/pfl_dependency.h src/benchmark_stats.h src/benchmark_regression.h DESTINATION include/pytyliki)
+install(FILES src/locale_tag.h src/linguistic_system.h src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/workframe.h src/low_level_contract.h src/native_frameworks.h src/flow_contract.h src/pfl_dependency.h src/benchmark_stats.h src/benchmark_regression.h src/trace_ledger.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -387,6 +388,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-trace-tests tests/test_trace.c)
   target_link_libraries(pytyliki-trace-tests PRIVATE pytyliki_core)
   add_test(NAME measurement-trace-tests COMMAND pytyliki-trace-tests)
+
+  add_executable(pytyliki-trace-ledger-tests tests/test_trace_ledger.c)
+  target_link_libraries(pytyliki-trace-ledger-tests PRIVATE pytyliki_core)
+  add_test(NAME trace-ledger-v1 COMMAND pytyliki-trace-ledger-tests)
 
   add_executable(pytyliki-qcs-tests tests/test_qcs.c)
   target_link_libraries(pytyliki-qcs-tests PRIVATE pytyliki_core)
