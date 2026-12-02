@@ -1,6 +1,24 @@
+![Ivan-VHS / Pytyliki](assets/ivan-vhs-brand.svg)
+
 # Pytyliki
 
+**了解机器，诚实测量。**
+
+Pytyliki 是一款面向系统开发者、性能工程师和技术实验室的本地处理器系统工作站。它将只读硬件发现、受限 CPU 与内存测试、源代码诊断、本机工具和结构化报告整合到一个可检查的工作流程中。
+
+**适用场景：** 需要对特定计算机进行可重复的本地测量，而不是追逐所谓通用性能排名。
+
+**标志性流程：** `观察 → 测量 → 解释`
+
+- 在不更改系统设置的情况下识别处理器拓扑和可用指令集。
+- 运行具有明确次数、校验和与完整性结果的有界测试。
+- 在本地保存结构化证据，并明确硬件访问与结果解释的边界。
+
+[入门指南](docs/ONBOARDING.md) · [功能概览](docs/FEATURES.md) · [信任边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+---
 
 ## 实现状态与证据
 
@@ -145,3 +163,4 @@ Pytyliki 观察计算机、记录可检测到的事实，并运行小规模受�
 本地优先。设计上有界。每个硬件边界都必须显式。每项结果都应当可解释。
 
 提交更改前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全漏洞请按照 [SECURITY.md](SECURITY.md) 报告。Pytyliki 使用 [MIT License](LICENSE) 发布。
+
