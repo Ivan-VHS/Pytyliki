@@ -1,4 +1,13 @@
+#define _POSIX_C_SOURCE 200809L
 #include "vhs_language_host.h"
+
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -225,6 +234,61 @@ static void test_execution_admission_is_fail_closed(void) {
                                   &resolved_toolchain) == PL_VLF_BUDGET_DENIED);
 }
 
+static void test_persistent_adapter_install_is_atomic_and_versioned(void) {
+    pl_vlf_registry_v1 registry;
+    pl_vlf_language_v1 language;
+    pl_vlf_toolchain_v1 toolchain;
+    pl_vlf_adapter_v1 adapter;
+    static const unsigned char manifest[] = "VLF-MAN1";
+    static const unsigned char signature[] = "ok";
+    char installed_path[PL_VLF_PATH_CAP];
+    char root[PL_VLF_PATH_CAP];
+#if defined(_WIN32)
+    char temporary_root[MAX_PATH];
+    DWORD root_length = GetTempPathA(MAX_PATH, temporary_root);
+    assert(root_length > 0u && root_length < MAX_PATH);
+    (void)snprintf(root, sizeof(root), "%sVLF-Adapter-Store-%lu",
+                   temporary_root, (unsigned long)GetCurrentProcessId());
+    assert(CreateDirectoryA(root, NULL));
+#else
+    (void)strcpy(root, "/tmp/vlf-adapter-store-XXXXXX");
+    assert(mkdtemp(root) != NULL);
+#endif
+
+    pl_vlf_registry_init(&registry);
+    set_language(&language);
+    set_toolchain(&toolchain);
+    set_adapter(&adapter);
+    assert(pl_vlf_language_register(&registry, &language) == PL_VLF_OK);
+    assert(pl_vlf_toolchain_register(&registry, &toolchain) == PL_VLF_OK);
+
+    assert(pl_vlf_adapter_install_persistent(
+        &registry, &adapter, root, manifest, sizeof(manifest) - 1u,
+        signature, sizeof(signature) - 1u, verify_signature, NULL,
+        installed_path, sizeof(installed_path)) == PL_VLF_OK);
+    assert(installed_path[0] != '\0');
+    assert(registry.adapter_count == 1u);
+#if defined(_WIN32)
+    assert(GetFileAttributesA(installed_path) != INVALID_FILE_ATTRIBUTES);
+#else
+    assert(access(installed_path, F_OK) == 0);
+#endif
+
+    assert(pl_vlf_adapter_install_persistent(
+        &registry, &adapter, root, manifest, sizeof(manifest) - 1u,
+        signature, sizeof(signature) - 1u, verify_signature, NULL,
+        installed_path, sizeof(installed_path)) == PL_VLF_DUPLICATE);
+    assert(registry.adapter_count == 1u);
+
+#if defined(_WIN32)
+    assert(DeleteFileA(installed_path));
+    assert(RemoveDirectoryA(root));
+#else
+    assert(unlink(installed_path) == 0);
+    assert(rmdir(root) == 0);
+#endif
+}
+
 static void test_toolchain_discovery_and_status_names(void) {
 #if defined(_WIN32)
     static const char *candidates[] = { "cmd.exe" };
@@ -246,7 +310,8 @@ int main(void) {
     test_registry_rejects_invalid_and_duplicate_entries();
     test_adapter_install_requires_conformance_and_trust();
     test_execution_admission_is_fail_closed();
+    test_persistent_adapter_install_is_atomic_and_versioned();
     test_toolchain_discovery_and_status_names();
-    puts("VHS Language Host tests: 4 groups passed");
+    puts("VHS Language Host tests: 5 groups passed");
     return 0;
 }
