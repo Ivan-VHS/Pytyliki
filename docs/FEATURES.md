@@ -21,6 +21,7 @@
 | QCS | lexer, parser, AST | syntax-only |
 | Machine-language frameworks | Open-ended declarative registry contract; 20 versioned framework descriptors | planned; current frontend does not parse or execute framework invocations |
 | ABI | versioned C ABI v1 | explicit load |
-| Neural models | dense feed-forward inference, contract checks, opt-in SGD, batch execution | fixed C11 bounds; no GPU, network transport or distributed training |
+| Semantic Hardware Compiler | bounded .shw frontend, dimension/effect checks, typed Hardware IR, Reaper interchange, pure C17 subset | partial; MMIO is declarative IR only |
+| Native Code Apparatus | versioned target-compilation request schema and backend maturity contract | contract-only; no assembly/object backend or physical device access |
 
 Catalogues: 66 unique processor-language profiles, 14 processor profiles and 33 systems-lab functions. Counts are inventory, not compiler coverage or certification.

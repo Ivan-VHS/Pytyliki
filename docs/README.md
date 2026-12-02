@@ -21,6 +21,15 @@ The language-specific project README is the entry point for product scope, safet
 
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
+- [Pytyliki processor and physical-computing domain](PYTYLIKI_PROCESSOR_DOMAIN.md) — integrated processor, hardware, scientific and nuclear-physics language profile.
+- [Semantic Hardware Compiler](SEMANTIC_HARDWARE_COMPILER.md) — typed numeric hardware subset, dimension analysis, effect checks, verified HIR, Reaper interchange and restricted C17 lowering.
+- [Native Code Apparatus v1](NATIVE_CODE_APPARATUS_V1.md) — Reaper-to-Pytyliki target compilation contract, bounded backends and native artifact maturity gates.
+- [Pytyliki hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty-one hardware construct families, structural parser and safety contracts.
+- [Pytyliki Hardware Language Extension 0.4](PYTYLIKI_HARDWARE_LANGUAGE_SPEC_0.4.md) — target profiles, memory/capability model, ISA, microarchitecture, RTL, simulation and Reaper IR boundary.
+- [SystemArray sigil operators](SYSTEM_SIGIL_OPERATORS.md) — thirteen reserved operators, type signatures, effects and metadata-only frontend.
+- [2026 processor systems programming trends](SYSTEM_PROGRAMMING_TRENDS_2026.md) — design rationale and external standards/tooling references.
+- [Speculative hardware profiles](PYTYLIKI_SPECULATIVE_PROFILES.md) — compound Hyper-Switch and Epoch 4M reference examples with token mapping and implementation boundaries.
+- [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Diagnostics C ABI v1](DIAGNOSTICS_C_ABI_V1.md) — caller-buffer interface and ABI boundaries.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
