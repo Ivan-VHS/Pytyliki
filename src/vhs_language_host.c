@@ -598,10 +598,9 @@ pl_vlf_status pl_vlf_execution_admit(const pl_vlf_registry_v1 *registry,
         if (request->arguments[i] == NULL || strlen(request->arguments[i]) > 4096u)
             return PL_VLF_INVALID_ARGUMENT;
     }
-    for (i = 0u; i < request->runtime_path_count; ++i) {
-        if (!absolute_path_valid(request->runtime_readonly_paths[i]))
-            return PL_VLF_INVALID_ARGUMENT;
-    }
+    /* VLF host v1 exposes only the system runtime roots mounted below.
+       Caller-selected extra paths could otherwise reveal arbitrary host data. */
+    if (request->runtime_path_count != 0u) return PL_VLF_CAPABILITY_DENIED;
     status = pl_vlf_adapter_resolve(registry, request->adapter_id, &adapter, &toolchain);
     if (status != PL_VLF_OK) return status;
     {
@@ -986,11 +985,14 @@ static pl_vlf_status execute_bubblewrap(const pl_vlf_toolchain_v1 *toolchain,
     uint64_t started = monotonic_ms();
     pl_vlf_status status;
     struct stat sandbox_info;
+    char canonical_workspace[PL_VLF_PATH_CAP];
 
-    if (stat(request->sandbox_directory, &sandbox_info) != 0 ||
-        !S_ISDIR(sandbox_info.st_mode)) {
+    if (realpath(request->sandbox_directory, canonical_workspace) == NULL ||
+        lstat(canonical_workspace, &sandbox_info) != 0 ||
+        !S_ISDIR(sandbox_info.st_mode) || S_ISLNK(sandbox_info.st_mode) ||
+        strlen(canonical_workspace) >= sizeof(canonical_workspace)) {
         copy_text(result->diagnostic, sizeof(result->diagnostic),
-                  "sandbox directory must exist and be a directory");
+                  "sandbox workspace must resolve to an existing non-symlink directory");
         return PL_VLF_INVALID_ARGUMENT;
     }
     status = pl_vlf_toolchain_discover(bwrap_candidates, 1u, bwrap_path, sizeof(bwrap_path));
@@ -1012,12 +1014,7 @@ static pl_vlf_status execute_bubblewrap(const pl_vlf_toolchain_v1 *toolchain,
     PUSH_ARG("--proc"); PUSH_ARG("/proc");
     PUSH_ARG("--dev"); PUSH_ARG("/dev");
     PUSH_ARG("--tmpfs"); PUSH_ARG("/tmp");
-    for (i = 0u; i < request->runtime_path_count; ++i) {
-        PUSH_ARG("--ro-bind");
-        PUSH_ARG(request->runtime_readonly_paths[i]);
-        PUSH_ARG(request->runtime_readonly_paths[i]);
-    }
-    PUSH_ARG("--bind"); PUSH_ARG(request->sandbox_directory); PUSH_ARG("/workspace");
+    PUSH_ARG("--bind"); PUSH_ARG(canonical_workspace); PUSH_ARG("/workspace");
     PUSH_ARG("--chdir"); PUSH_ARG("/workspace");
     PUSH_ARG("--setenv"); PUSH_ARG("HOME"); PUSH_ARG("/workspace");
     PUSH_ARG("--setenv"); PUSH_ARG("TMPDIR"); PUSH_ARG("/tmp");
