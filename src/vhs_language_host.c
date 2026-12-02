@@ -503,7 +503,7 @@ static int canonical_executable_path(const char *input, char *output,
     }
 #else
     {
-        char resolved[PL_VLF_PATH_CAP];
+        char resolved[PATH_MAX];
         if (realpath(input, resolved) == NULL || !executable_file(resolved)) return 0;
         if (strlen(resolved) >= output_capacity) return 0;
         copy_text(output, output_capacity, resolved);
@@ -1149,9 +1149,8 @@ static pl_vlf_status vlf_store_adapter_manifest(
     char *installed_path, size_t installed_path_capacity
 ) {
     wchar_t *root = NULL, *wide_id = NULL, *wide_version = NULL;
-    wchar_t final_path[PL_VLF_PATH_CAP * 2u];
-    wchar_t temporary_path[PL_VLF_PATH_CAP * 2u];
-    wchar_t *separator;
+    wchar_t final_path[PL_VLF_PATH_CAP * 2u] = {0};
+    wchar_t temporary_path[PL_VLF_PATH_CAP * 2u] = {0};
     unsigned char header[16];
     HANDLE file = INVALID_HANDLE_VALUE;
     pl_vlf_status status = PL_VLF_IO_ERROR;
@@ -1258,7 +1257,7 @@ static pl_vlf_status vlf_store_adapter_manifest(
     const unsigned char *signature, size_t signature_size,
     char *installed_path, size_t installed_path_capacity
 ) {
-    char canonical_root[PL_VLF_PATH_CAP];
+    char canonical_root[PATH_MAX];
     char final_name[PL_VLF_ID_CAP + PL_VLF_VERSION_CAP + 16u];
     char temporary_name[PL_VLF_ID_CAP + PL_VLF_VERSION_CAP + 64u];
     unsigned char header[16];
@@ -1275,9 +1274,12 @@ static pl_vlf_status vlf_store_adapter_manifest(
         (directory_info.st_mode & 0022u) != 0u) {
         return PL_VLF_UNTRUSTED;
     }
-    if (snprintf(final_name, sizeof(final_name), "%s-%s.vlfp",
-                 adapter->id, adapter->version) < 0 ||
-        strlen(final_name) >= sizeof(final_name)) return PL_VLF_LIMIT_EXCEEDED;
+    {
+        int name_length = snprintf(final_name, sizeof(final_name), "%s-%s.vlfp",
+                                   adapter->id, adapter->version);
+        if (name_length < 0 || (size_t)name_length >= sizeof(final_name))
+            return PL_VLF_LIMIT_EXCEEDED;
+    }
 
     directory_fd = open(canonical_root, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (directory_fd < 0) return PL_VLF_UNTRUSTED;
@@ -1327,11 +1329,13 @@ static pl_vlf_status vlf_store_adapter_manifest(
     if (unlinkat(directory_fd, temporary_name, 0) != 0) goto cleanup;
     temporary_created = 0;
     if (fsync(directory_fd) != 0) goto cleanup;
-    if (snprintf(installed_path, installed_path_capacity, "%s/%s",
-                 canonical_root, final_name) < 0 ||
-        strlen(installed_path) >= installed_path_capacity) {
-        status = PL_VLF_LIMIT_EXCEEDED;
-        goto cleanup;
+    {
+        int path_length = snprintf(installed_path, installed_path_capacity, "%s/%s",
+                                   canonical_root, final_name);
+        if (path_length < 0 || (size_t)path_length >= installed_path_capacity) {
+            status = PL_VLF_LIMIT_EXCEEDED;
+            goto cleanup;
+        }
     }
     status = PL_VLF_OK;
 cleanup:
