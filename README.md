@@ -11,7 +11,44 @@ Pytyliki is a modular native workstation for processor discovery, bounded worklo
 ## Live Windows workstation
 
 <p align="center"><img src="assets/screenshots/pytyliki-workstation.png" alt="Pytyliki workstation running on Windows" width="100%"></p>
-<sub>Actual Windows desktop capture produced by the desktop-build workflow (1920×1080).</sub>
+
+## Functional data flow
+
+The diagram summarizes implemented data movement between the project's input sources, processing stages and generated outputs.
+
+```mermaid
+flowchart TD
+    A[Host processor] --> B[Read-only inventory]
+    B --> C[Processor profile]
+    C --> D[Bounded workload planner]
+    D --> E[Deterministic range plan]
+    F[Source text] --> G[Static diagnostics]
+    G --> H[Structured report]
+    I[PCM16 WAV] --> J[Local DSP]
+    J --> K[Processed audio and measurements]
+  classDef readmeNode fill:#EDF5FF,stroke:#0B55B7,color:#173456,stroke-width:1.5px;
+  class A,B,C,D,E,F,G,H,I,J,K readmeNode;
+  linkStyle default stroke:#0B55B7,stroke-width:1.8px;
+```
+
+## Runtime and output paths
+
+This second view separates execution paths and supported outputs from catalogue-only or unavailable behavior.
+
+```mermaid
+flowchart LR
+    A[CLI arguments] --> B[Validation and bounds]
+    B --> C[Numerical operation]
+    C --> D[Result or report]
+    E[CPU / MCU profile] --> F[Reference estimates]
+    G[QCS source] --> H[Lexer and parser]
+    H --> I[AST and diagnostics]
+  classDef readmeNode fill:#EDF5FF,stroke:#0B55B7,color:#173456,stroke-width:1.5px;
+  class A,B,C,D,E,F,G,H,I readmeNode;
+  linkStyle default stroke:#0B55B7,stroke-width:1.8px;
+```
+
+<sub>Actual application capture · 1920×1080 source image · original pixels retained; no artificial upscaling.</sub>
 
 ## Capability matrix
 

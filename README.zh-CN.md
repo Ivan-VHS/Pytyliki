@@ -10,7 +10,44 @@ Pytyliki 是一个模块化原生工作站，用于处理器信息发现、有�
 ## Windows 实际运行截图
 
 <p align="center"><img src="assets/screenshots/pytyliki-workstation.png" alt="Windows 中运行的 Pytyliki 工作站" width="100%"></p>
-<sub>由 desktop-build 工作流捕获的真实桌面画面，1920×1080。</sub>
+
+## 功能数据流
+
+该图概述项目输入来源、处理阶段和生成结果之间已经实现的数据流转。
+
+```mermaid
+flowchart TD
+    A[主机处理器] --> B[只读清单]
+    B --> C[处理器配置]
+    C --> D[有界任务规划器]
+    D --> E[确定性区间计划]
+    F[源代码文本] --> G[静态诊断]
+    G --> H[结构化报告]
+    I[PCM16 WAV] --> J[本地 DSP]
+    J --> K[处理后的音频与测量结果]
+  classDef readmeNode fill:#EDF5FF,stroke:#0B55B7,color:#173456,stroke-width:1.5px;
+  class A,B,C,D,E,F,G,H,I,J,K readmeNode;
+  linkStyle default stroke:#0B55B7,stroke-width:1.8px;
+```
+
+## 执行路径与输出
+
+第二张图将当前可执行路径和受支持输出与仅登记在目录中或尚不可用的行为区分开。
+
+```mermaid
+flowchart LR
+    A[CLI 参数] --> B[验证与边界检查]
+    B --> C[数值操作]
+    C --> D[结果或报告]
+    E[CPU / MCU 配置] --> F[参考估算]
+    G[QCS 源代码] --> H[词法分析与解析]
+    H --> I[AST 与诊断]
+  classDef readmeNode fill:#EDF5FF,stroke:#0B55B7,color:#173456,stroke-width:1.5px;
+  class A,B,C,D,E,F,G,H,I readmeNode;
+  linkStyle default stroke:#0B55B7,stroke-width:1.8px;
+```
+
+<sub>应用实际截屏 · 原始图像为 1920×1080 · 保留原始像素，不进行人为放大。</sub>
 
 ## 功能范围
 
