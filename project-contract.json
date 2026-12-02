@@ -188,6 +188,18 @@
         "examples/processor-domain/05_physical_decay.syntax",
         "examples/processor-domain/06_detector_stream.syntax"
       ]
+    },
+    {
+      "id": "audio.loudness-r128-48k.v1",
+      "status": "implemented",
+      "summary": "C11 offline EBU R128/ITU-R BS.1770-5 measurement for 48 kHz mono/stereo float buffers: ungated 400 ms momentary and 3 s short-term loudness, gated integrated loudness, and bounded deterministic JSON serialization.",
+      "evidence": [
+        "src/audio_dsp.h",
+        "src/audio_loudness.c",
+        "tests/test_audio_loudness.c",
+        "docs/AUDIO_LOUDNESS_V1.md",
+        "schemas/pytyliki.audio-loudness.v1.schema.json"
+      ]
     }
   ],
   "interfaces": [
@@ -224,14 +236,15 @@
       ]
     },
     {
-      "id": "pytyliki.gorn.c-api.v0",
-      "format": "In-process C11 dialect registry, parser-adapter callback boundary and bounded canonical IR",
+      "id": "pytyliki.audio-loudness.v1",
+      "format": "Versioned JSON report with integer milli-LUFS and explicit window validity/gating counts",
       "direction": "provides",
-      "status": "partial",
+      "status": "implemented",
       "evidence": [
-        "src/gorn.h",
-        "src/gorn.c",
-        "tests/test_gorn.c"
+        "src/audio_dsp.h",
+        "src/audio_loudness.c",
+        "schemas/pytyliki.audio-loudness.v1.schema.json",
+        "docs/AUDIO_LOUDNESS_V1.md"
       ]
     }
   ],
@@ -278,11 +291,11 @@
     },
     {
       "project": "reaper",
-      "interface": "pytyliki.mathematical-research-kernels.v1",
-      "mode": "versioned-json-contract",
-      "status": "partial",
+      "interface": "pytyliki.audio-loudness.v1",
+      "mode": "json-file",
+      "status": "optional",
       "opt_in": true,
-      "summary": "Publishes a 51-symbol mathematical kernel manifest aligned with Reaper's canonical typed contracts; native math-kernel dispatch through the shared C ABI is not yet wired."
+      "summary": "Reaper validates the versioned measurement envelope and creates an analysis-only gain estimate; no audio is modified and true-peak safety remains unassessed."
     }
   ],
   "safety_boundaries": [
