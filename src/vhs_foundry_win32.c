@@ -3,6 +3,7 @@
 #include <commctrl.h>
 #include <stdio.h>
 #include <string.h>
+#include <wchar.h>
 
 #include "vhs_language_host.h"
 
