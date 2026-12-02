@@ -16,6 +16,7 @@ The language-specific project README is the entry point for product scope, safet
 - [PFL dependency language core v1](PFL_DEPENDENCY_LANGUAGE_V1.md) — native C11 typed measurement graph, atomic generations, provenance explanations and bounded observation.
 - [Engineering gates](ENGINEERING.md) — build, quality and safety checks.
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
+- [NTSR / КНФ-20 scientific corpus review](https://github.com/Ivan-VHS/DAK/blob/main/docs/SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) — provenance, terminology, dimensional consistency, reproducibility and semantic compaction for hardware, diagnostics and measurable claims (dependency: DAK #282).
 
 ## Core technical references
 
