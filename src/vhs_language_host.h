@@ -183,6 +183,19 @@ pl_vlf_status pl_vlf_adapter_install(
     pl_vlf_signature_verifier_fn verify_signature,
     void *verifier_context
 );
+pl_vlf_status pl_vlf_adapter_install_persistent(
+    pl_vlf_registry_v1 *registry,
+    const pl_vlf_adapter_v1 *adapter,
+    const char *registry_directory,
+    const unsigned char *canonical_manifest,
+    size_t manifest_size,
+    const unsigned char *signature,
+    size_t signature_size,
+    pl_vlf_signature_verifier_fn verify_signature,
+    void *verifier_context,
+    char *installed_path,
+    size_t installed_path_capacity
+);
 pl_vlf_status pl_vlf_adapter_resolve(const pl_vlf_registry_v1 *registry,
                                      const char *adapter_id,
                                      pl_vlf_adapter_v1 *out_adapter,
