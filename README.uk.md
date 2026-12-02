@@ -23,6 +23,7 @@ Pytyliki — локальна робоча станція для дослідж�
 - **Запускати обмежені навантаження.** Виконувати CPU-, memory- і matrix-набори з повторами, окремим прогріванням, контрольними сумами та прапорцями цілісності.
 - **Безпечно досліджувати вихідний код.** Запускати статичну діагностику й перевірки синтаксису QCS без виконання або переписування досліджуваної програми.
 - **Використовувати нативні примітиви.** Працювати з типізованими представленнями пам’яті, обмеженими аренами, пулами та числовими операціями.
+- **Обчислювати Kaskad K3.** Використовувати окрему програму `pytyliki-k3` для строгого radix-1000 синтаксису та перевірюваної арифметики в межах `int64`.
 - **Передавати свідчення.** Формувати версіоновані JSON-звіти й інтегруватися через явний C ABI з буферами, що належать стороні-виклику.
 
 ## Стан реалізації
@@ -31,6 +32,7 @@ Pytyliki — локальна робоча станція для дослідж�
 |---|---|---|
 | Виявлення CPU на C11, обмежені CPU/memory benchmarks, примітиви пам’яті та чисел, статична діагностика, версіонований C ABI | `DONE` | Локальна діагностика та нативна інтеграція через caller-owned buffers |
 | Embedded-workbench і 20 низькорівневих апаратних framework-контрактів | `PARTIAL` | Reference-контракти C11 і fake/test backend |
+| Нативне цілочисельне ядро Kaskad K3 і CLI | `IMPLEMENTED` | Строгий синтаксис і точна checked-арифметика в signed `int64`; без arbitrary precision |
 | Офлайн-аналіз аудіо | `PARTIAL` | Аналіз mono/stereo float-буферів у пам’яті лише для читання |
 | Фізичний MMIO/DMA, привілейоване керування ціллю, firmware programming і source compiler Pytyliki | Не постачаються | Не випливають із наявності reference-контрактів |
 
@@ -52,6 +54,8 @@ ctest --test-dir build --output-on-failure
 ./build/pytyliki --profile
 ./build/pytyliki --suite --repeat 3
 ./build/pytyliki --profile --suite --repeat 3 --json
+./build/pytyliki-k3 parse 50k0k
+./build/pytyliki-k3 add 999k999 1
 ```
 
 ### Windows (MSVC)
@@ -86,6 +90,8 @@ ctest --test-dir build -C Release --output-on-failure
 
 Почніть із [onboarding](docs/ONBOARDING.md), потім перегляньте [статистику benchmark](docs/BENCHMARK_STATISTICS.md), [Embedded C workbench](docs/EMBEDDED_C.md), [QCS inspection](docs/QCS_NATIVE.md) та [інтеграцію Reaper](docs/REAPER_INTEGRATION.md).
 
-Перед внеском прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Про вразливості повідомляйте через [SECURITY.md](SECURITY.md). Pytyliki поширюється за [MIT License](LICENSE).
+Нативний модуль K3 адаптований із математичної семантики Kaskad і зберігає окрему ліцензію Apache-2.0; подробиці — в [описі K3](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md) та [повідомленнях про сторонні матеріали](THIRD_PARTY_NOTICES.md). Решта Pytyliki поширюється за [MIT License](LICENSE).
+
+Перед внеском прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Про вразливості повідомляйте через [SECURITY.md](SECURITY.md).
 
 **Принцип роботи:** локально за замовчуванням, обмежено за дизайном, з явними межами кожної апаратної операції.
