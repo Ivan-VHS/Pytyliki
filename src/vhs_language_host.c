@@ -364,6 +364,21 @@ pl_vlf_status pl_vlf_language_register(pl_vlf_registry_v1 *registry,
     return PL_VLF_OK;
 }
 
+static int pl_vlf_buffer_digest_matches(const unsigned char *bytes,
+                                        size_t length,
+                                        const char *expected_digest) {
+    pl_vlf_sha256 context;
+    unsigned char digest[32];
+    char actual_hex[PL_VLF_DIGEST_CAP];
+    if (bytes == NULL || expected_digest == NULL ||
+        !digest_valid(expected_digest)) return 0;
+    pl_vlf_sha256_init(&context);
+    pl_vlf_sha256_update(&context, bytes, length);
+    pl_vlf_sha256_final(&context, digest);
+    pl_vlf_digest_to_hex(digest, actual_hex);
+    return strcmp(actual_hex, expected_digest) == 0;
+}
+
 pl_vlf_status pl_vlf_toolchain_digest(const char *absolute_path,
                                       char out_digest[PL_VLF_DIGEST_CAP]) {
     unsigned char digest[32];
@@ -423,6 +438,8 @@ pl_vlf_status pl_vlf_adapter_install(
         adapter->max_source_bytes == 0u || adapter->max_memory_bytes == 0u ||
         adapter->max_steps == 0u || adapter->max_wall_time_ms == 0u ||
         adapter->network_denied != 1u) return PL_VLF_INVALID_ARGUMENT;
+    if (!pl_vlf_buffer_digest_matches(canonical_manifest, manifest_size,
+                                      adapter->manifest_digest)) return PL_VLF_UNTRUSTED;
     if (language_index(registry, adapter->language_id) < 0 ||
         toolchain_index(registry, adapter->toolchain_id) < 0) return PL_VLF_NOT_FOUND;
     if (adapter_index(registry, adapter->id) >= 0) return PL_VLF_DUPLICATE;
