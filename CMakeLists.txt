@@ -112,7 +112,8 @@ endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
 install(TARGETS pytyliki_core ARCHIVE DESTINATION lib)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/system_sigil.h src/hardware_syntax.h src/mos_switch.h src/processor_fabric.h DESTINATION include/pytyliki)
+install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/system_sigil.h src/hardware_syntax.h DESTINATION include/pytyliki)
+install(FILES src/processor_studio.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -145,6 +146,12 @@ add_executable(pytyliki-fabric src/processor_fabric_cli.c)
 target_link_libraries(pytyliki-fabric PRIVATE pytyliki_core)
 add_executable(pytyliki-mos src/mos_switch_cli.c)
 target_link_libraries(pytyliki-mos PRIVATE pytyliki_core)
+
+# Bounded 20-domain Processor Studio reference model; no physical bus access.
+add_library(pytyliki_processor_studio src/processor_studio.c)
+target_include_directories(pytyliki_processor_studio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+add_executable(pytyliki-studio src/processor_studio_cli.c)
+target_link_libraries(pytyliki-studio PRIVATE pytyliki_processor_studio)
 
 include(CTest)
 if(BUILD_TESTING)
@@ -419,6 +426,7 @@ if(BUILD_TESTING)
     18_hardware_sanity
     19_cpu_window_layout
     20_step_debugger
+    21_physical_model
   )
   foreach(example IN LISTS PYTYLIKI_HARDWARE_SYNTAX_EXAMPLES)
     add_test(
@@ -467,6 +475,40 @@ if(BUILD_TESTING)
   add_test(NAME iron-core-pr-rollout-example COMMAND pytyliki-iron --check ${CMAKE_CURRENT_SOURCE_DIR}/examples/iron/01_sequential_pr_rollout.iron)
   add_test(NAME iron-core-catalog-smoke COMMAND pytyliki-iron --catalog --json)
   set_tests_properties(iron-core-catalog-smoke PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.iron-core-catalog.v1")
+
+  add_test(
+    NAME processor-domain-iron-source
+    COMMAND pytyliki-iron --check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/processor-domain/processor-domain.iron
+  )
+  set(PYTYLIKI_PROCESSOR_DOMAIN_EXAMPLES
+    01_target_contract
+    02_processor_pipeline
+    03_processor_lifecycle
+    04_dma_ownership
+    05_physical_decay
+    06_detector_stream
+    07_decay_function
+  )
+  foreach(example IN LISTS PYTYLIKI_PROCESSOR_DOMAIN_EXAMPLES)
+    add_test(
+      NAME processor-domain-example-${example}
+      COMMAND pytyliki-hw-syntax --check
+        ${CMAKE_CURRENT_SOURCE_DIR}/examples/processor-domain/${example}.syntax
+    )
+  endforeach()
+  add_executable(pytyliki-processor-studio-tests tests/test_processor_studio.c)
+  target_link_libraries(pytyliki-processor-studio-tests PRIVATE pytyliki_processor_studio)
+  add_test(NAME processor-studio-20-domain-contract COMMAND pytyliki-processor-studio-tests)
+  add_test(NAME processor-studio-catalog-smoke COMMAND pytyliki-studio --catalog)
+  set_tests_properties(processor-studio-catalog-smoke PROPERTIES PASS_REGULAR_EXPRESSION "20-domain Processor Studio catalog")
+  add_test(NAME processor-studio-run-smoke COMMAND pytyliki-studio --run)
+  set_tests_properties(processor-studio-run-smoke PROPERTIES PASS_REGULAR_EXPRESSION "20-domain Processor Studio committed")
+  add_test(NAME processor-studio-json-smoke COMMAND pytyliki-studio --json)
+  set_tests_properties(processor-studio-json-smoke PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.processor-studio-report.v1")
+  add_test(NAME processor-studio-iron-example COMMAND pytyliki-iron --check
+    ${CMAKE_CURRENT_SOURCE_DIR}/examples/processor-studio/20_domain_processor_studio.iron
+  )
 endif()
 
 

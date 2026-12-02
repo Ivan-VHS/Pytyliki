@@ -18,6 +18,8 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [Processor Language Workbench](PROCESSOR_LANGUAGE_WORKBENCH.md) — exactly 66 unique assembly, systems-language, VM, IR and HDL profiles.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
+- [Pytyliki processor and physical-computing domain](PYTYLIKI_PROCESSOR_DOMAIN.md)
+- [20-domain Processor Studio](PYTYLIKI_20_DOMAIN_PROCESSOR_STUDIO.md) — bounded register-state model, isolated domains, transactions, scheduling plan, trace and Reaper report contract. — integrated processor, hardware, scientific and nuclear-physics language profile.
 - [Pytyliki hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty hardware construct families, structural parser and safety contracts.
 - [MOS switch-level model v1](PHYSICAL_SWITCH_MODEL_V1.md) — bounded N/P MOS topology evaluation and five-state node resolution; not an analog solver.
 - [Processor Fabric v1](PROCESSOR_FABRIC_V1.md) — bounded processor hierarchy, catalogue aggregation, dependency graph validation and deterministic advisory process-pool planning.
