@@ -5,6 +5,9 @@
 
 #define PL_EVOLUTION_MODULE_COUNT 6u
 #define PL_EVOLUTION_MAX_ROUNDS 64u
+#define PL_EVOLUTION_MAX_SOURCE_FILES 4096u
+#define PL_EVOLUTION_MAX_FINDINGS 1000000u
+#define PL_EVOLUTION_MAX_MEMORY_MIB 1048576u
 
 typedef enum {
     PL_EV_CONCREO = 0,
@@ -40,7 +43,7 @@ typedef struct {
     int gate_passed;
 } pl_evolution_report;
 
-/* These functions create bounded analysis/planning evidence; they do not rewrite source files. */
+/* These functions produce bounded analysis/planning evidence; they never rewrite source files. */
 int pl_concreo_analyze(const pl_evolution_input *input, unsigned *score);
 int pl_pyemont_plan(const pl_evolution_input *input, unsigned *score, unsigned *planned);
 int pl_bollo_profile(const pl_evolution_input *input, unsigned *score);

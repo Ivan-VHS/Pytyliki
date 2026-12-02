@@ -39,7 +39,11 @@ The default target is **666,666 complete evidence-gated cycles**. Each cycle req
 
 The scanner never executes or rewrites source. ISA flags alone do not establish safe instruction eligibility. The HyperFusion engine coordinates six bounded analysis modules; its readiness score is heuristic, not a measured speedup.
 
-## 🧬 HyperFusion Six-Module Engine
+## 🧬 HyperFusion six-module coordinator
+
+Run `pytyliki --evolve --evolution-rounds 8` to evaluate six bounded analysis modules and all 36 directed pair interactions per round. Readiness and synergy are heuristic planning indicators, not measured speedups. The promotion gate stays held until independently verified CI evidence is supplied. HyperFusion does not rewrite source files or merge branches.
+
+## 🚀 20 × 3 Evolution Protocol
 
 `Concreo`, `Pyemont`, `Bollo`, `JJ-HH`, `PenWhite` and `Serious Serious` operate as one C11 evaluation pipeline. Each round invokes all six modules and evaluates all 36 directed module pairs (including self-checks). Every pair multiplies the two module scores and applies a compatibility weight; the products accumulate into a cross-module synergy score. Repeated rounds use diminishing-return scoring and stop at convergence or the configured cap.
 
