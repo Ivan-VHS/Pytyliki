@@ -28,3 +28,8 @@ All 18 entries are currently catalogue metadata in Pytyliki. The ABI does not lo
 ## Compatibility
 
 The shared catalog and host declarations are in \`federation/plugins/\`. Catalog schema: \`schemas/ivan-vhs.plugin-catalog.v1.schema.json\`. Host contract: \`ivan-vhs.plugin-host.v1\`, API version 1. The C ABI remains version 1 and the new descriptor functions are additive.
+
+
+## Language-toolchain federation is separate
+
+The language and toolchain adapter catalogue is not part of the 18 built-in application plugins above. Pytyliki's narrow host declaration is [federation/polyglot/host.v1.json](../federation/polyglot/host.v1.json), with its [strict schema](../schemas/pytyliki.polyglot-host.v1.schema.json) and [native boundary rules](POLYGLOT_NATIVE_ADAPTERS_V1.md). It is metadata-only: no language runtime, script execution, dynamic loading or foreign handler dispatch is introduced. The 18-plugin C ABI catalogue remains unchanged.
