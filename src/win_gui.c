@@ -47,8 +47,8 @@ static HWND g_motion_dialog = NULL;
 static HWND g_motion_mode_combo = NULL;
 static HWND g_motion_eco_check = NULL;
 
-static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_PAGE : RGB(250,252,255); }
-static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : RGB(30,72,132); }
+static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_PAGE : RGB(247,241,230); }
+static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : RGB(35,25,17); }
 static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
     if (pl_ui_text_contrast_meets(
         GetRValue(proposed), GetGValue(proposed), GetBValue(proposed),
@@ -62,16 +62,16 @@ static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
 }
 static COLORREF text_color(void) {
     return contrast_safe_text(
-        g_dark_mode ? MORA_IMPERIAL_TEXT : RGB(29,43,61), page_color()
+        g_dark_mode ? MORA_IMPERIAL_TEXT : RGB(43,33,24), page_color()
     );
 }
-static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : RGB(255,255,255); }
-static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : RGB(15,42,69); }
-static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : RGB(35,94,168); }
-static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : RGB(27,78,145); }
-static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(184,44,55); }
-static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : RGB(157,34,45); }
-static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : RGB(190,205,224); }
+static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : RGB(255,253,248); }
+static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : RGB(51,37,27); }
+static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : RGB(128,84,0); }
+static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : RGB(150,107,36); }
+static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(166,61,54); }
+static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : RGB(146,48,43); }
+static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : RGB(214,198,174); }
 static COLORREF button_ink(int primary, int danger) {
     if (primary) return g_dark_mode ? MORA_IMPERIAL_ON_BRAND : RGB(255,255,255);
     if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_SIGNAL : RGB(255,255,255);
@@ -356,7 +356,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     switch(m) {
     case WM_CREATE: {
         g_main=w;
-        g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
+        g_font=CreateFontA(-18,0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
         add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
@@ -400,7 +400,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             int danger=(id==ID_CLEAR), primary=primary_button(id);
             COLORREF fill=danger?((selected||hot)?red_hover_color():red_color()):
                 primary?((selected||hot)?blue_hover_color():blue_color()):
-                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:RGB(217,232,255)):input_color());
+                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:RGB(242,230,209)):input_color());
             COLORREF ink=button_ink(primary,danger);
             HBRUSH brush=CreateSolidBrush(fill);
             HPEN pen=CreatePen(PS_SOLID,1,danger?red_color():primary?blue_color():border_color());
@@ -423,7 +423,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         RECT header={0,0,r.right,82}; HBRUSH hb=CreateSolidBrush(header_color()); FillRect(dc,&header,hb); DeleteObject(hb);
         SetBkMode(dc,TRANSPARENT); SetTextColor(dc,MORA_IMPERIAL_TEXT);
         HFONT old=(HFONT)SelectObject(dc,g_font); RECT title={22,10,r.right-20,42}; DrawTextA(dc,"PYTYLIKI  /  PROCESSOR SYSTEMS WORKSTATION  /  IVAN-VHS",-1,&title,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
-        SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(218,231,245)); RECT sub={23,43,r.right-20,70}; DrawTextA(dc,"LOCAL-FIRST / READ-ONLY / EVIDENCE-LED    CPU diagnostics | metrics | source review",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
+        SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(229,212,190)); RECT sub={23,43,r.right-20,70}; DrawTextA(dc,"LOCAL-FIRST / READ-ONLY / EVIDENCE-LED    CPU diagnostics | metrics | source review",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
         SelectObject(dc,old);
         {
             RECT accent_band = {0,82,r.right,86};

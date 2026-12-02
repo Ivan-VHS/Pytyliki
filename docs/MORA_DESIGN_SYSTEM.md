@@ -1,25 +1,29 @@
-# Mora integration · Pytyliki
+# Mora Revival · Pytyliki
 
-Pytyliki's Win32 workstation reads its desktop page, surface, header, log, selection, border and primary-action colors from `src/mora_theme.h`. The shared neutral surfaces align with DAK Imperial Noir & Glass; the processor/telemetry layer keeps its specialist cyan measurement identity.
+Pytyliki is a native Win32 processor-systems workstation. Its frame follows Mora Revival: near-black graphite, white and silver content, restrained gold actions, and warm-paper light mode. Processor and telemetry colours remain domain-specific where hue carries measurement meaning.
 
-The processor data model, measurement paths, command IDs, read-only behavior and native window layout remain unchanged. Mora supplies the shared desktop frame and action language; Pytyliki keeps its cyan processor/telemetry identity where those colors encode domain information.
+## Semantic surfaces
 
-The native UI continues to use its existing contrast-safe text helper and respects the existing Reduce Motion / Eco Visuals preferences. The header is intentionally toolkit-native rather than a web view.
+| Role | Dark | Warm light |
+|---|---|---|
+| Workspace | `#050505` | `#F7F1E6` |
+| Header | `#070707` | walnut `#231911` |
+| Panel | `#101010` | `#FFFDF8` |
+| Main text | `#FFFFFF` | `#2B2118` |
+| Supporting text | `#D8D8D8` | `#514334` |
+| Metadata | `#A3A3A3` | `#6D5E4E` |
+| Primary action | `#FFD700` | `#805400` |
+| Hover / focus | `#FFE36E` | `#966B24` |
+| Critical | `#FF7777` | `#A63D36` |
+| Structural edge | `#343434` | `#D6C6AE` |
 
-## Visual foundation
+## Composition
 
-The current default maps to near-black canvas/header, graphite work surfaces, white content and gold focus/primary action. Success, warning, error and information roles remain distinct and are always accompanied by explicit labels or symbols. Legacy `MORA_AMBER_*` macro names remain in place to avoid breaking native call sites; their values now represent the current desktop foundation.
+- Keep the workstation task-first: diagnostics and bounded processor operations are the primary actions; logs and evidence remain a separate, readable work surface.
+- Use the 4/8/12/16/24/32/48 px spacing scale and preserve the 44 px native interaction target.
+- Use a compact 82 px native header with a warm material tone; the 4 px gold edge is the only persistent decorative accent.
+- Keep logs opaque and monospaced. Gold is for actions, focus and selected state; telemetry keeps its measurement palette.
 
-## Implementation map
+## Behavior and safety
 
-| Surface | Mora token |
-|---|---|
-| Main page | dark/light page |
-| Window header | dark/light header |
-| Input panels | dark/light surface |
-| Log output | dark/light log |
-| Primary actions | gold brand |
-| Hover and keyboard selection | brand hover / selection |
-| Borders | shared semantic border |
-
-The Windows GUI includes `mora_theme.h` directly. No remote stylesheet, browser dependency or network fetch is added to the native workstation.
+The CPU measurement paths, benchmarks, reports, C11 execution, worker behavior, command IDs, source review and read-only safety boundaries are unchanged. Theme and motion remain presentation-only. Do not add browser blur, parallax or animation to precision controls or processor operations. Preserve native keyboard, DPI and text scaling.

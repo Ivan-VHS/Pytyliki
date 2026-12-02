@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate UI source colors against the DAK Sovereign Canon."""
+"""Validate UI source colors against the Mora Revival semantic palette."""
 
 from __future__ import annotations
 
@@ -9,24 +9,26 @@ import sys
 from pathlib import Path
 
 ALLOWED = {
-    "#FFFFFF",
-    "#F4F6FA",
-    "#0039A6",
-    "#0A1E46",
-    "#D52B1E",
-    "#B51A10",
+    # Graphite / gold / neutral dark profile.
+    "#050505", "#070707", "#101010", "#171717", "#343434",
+    "#FFFFFF", "#E5E5E5", "#A6A6A6", "#A3A3A3",
+    "#FFD700", "#FFE36E", "#FFE6A3", "#FF7777", "#FF9A9A",
+    "#6EDAA3", "#79B8FF", "#3B3000",
+    # Warm-paper light profile.
+    "#F7F1E6", "#FFFDF8", "#2B2118", "#514334", "#6D5E4E",
+    "#D6C6AE", "#805400", "#966B24", "#A63D36", "#F2E6D1",
 }
 HEX = re.compile(r"#[0-9A-Fa-f]{6}\b")
 RGB = re.compile(r"\bRGB\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)", re.IGNORECASE)
 
 AAA_TEXT_PAIRS = (
-    ("#0A1E46", "#F4F6FA"),
-    ("#0039A6", "#F4F6FA"),
-    ("#FFFFFF", "#0039A6"),
-    ("#FFFFFF", "#0A1E46"),
+    ("#FFFFFF", "#050505"),
+    ("#E5E5E5", "#101010"),
+    ("#A6A6A6", "#050505"),
+    ("#070707", "#FFD700"),
+    ("#2B2118", "#F7F1E6"),
+    ("#514334", "#F7F1E6"),
 )
-
-
 def rgb_hex(red: str, green: str, blue: str) -> str:
     values = tuple(int(item) for item in (red, green, blue))
     if any(item < 0 or item > 255 for item in values):
