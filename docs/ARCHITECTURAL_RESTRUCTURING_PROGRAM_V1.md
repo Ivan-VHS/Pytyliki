@@ -20,6 +20,17 @@ Turn the broad native source collection into a set of cohesive C11 components wi
 
 The CMake project has a large flat `src/` directory with many paired C11 modules and headers. Existing seams include `interop`, `diagnostics_abi`, `low_level_contract`, `processor`, `memory`, `trace`, `pfl_dependency`, audio modules, CLI entry points and `win_gui`. Contracts, integrations, schemas, tests and documentation already exist as separate repository areas.
 
+## First source-level decomposition — staged in PR
+
+The first CMake extraction now separates two leaf contracts from `pytyliki_core`:
+
+- `pytyliki_division` owns checked Euclidean division and balanced integer partitioning.
+- `pytyliki_locale_tag` owns bounded locale-tag syntax validation and canonical casing.
+
+The existing `pytyliki_core` target links both libraries publicly, preserving current executable/consumer linkage while the leaf tests link directly to their owning targets. A native division test target is now registered from the existing `tests/test_division.c` fixture. `pytyliki_audio_dsp` remains a separate offline-analysis library and is not folded into the processor core.
+
+This is an initial extraction only. The broad workstation core, processor/platform adapters, PFL/workflow modules, FFI and presentation are not yet fully decomposed. CI/build evidence for this branch is still pending.
+
 ## Target component families
 
 | Component family | Candidate ownership | Dependency rule |
