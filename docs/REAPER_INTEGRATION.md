@@ -20,3 +20,12 @@ The dedicated .github/workflows/reaper-policy.yml workflow checks out an immutab
 - The workflow pins Reaper by commit SHA so a language update is deliberate and reviewable.
 
 The Reaper policy layer adds repeatable admission and evidence checks without taking over hardware ownership or the measurement path.
+
+
+## Future native execution target — specified, not shipped
+
+The long-term Reaper/Pytyliki migration target is described in [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) and the upstream [complete Reaper language specification](https://github.com/Ivan-VHS/Reaper/blob/main/docs/REAPER_LANGUAGE_COMPLETE_SPEC_V1_RU.md).
+
+This target does not change the current scope above: today's Pytyliki integration remains a pinned Reaper CI policy check. The future path requires Reaper to produce verified, versioned IR and Pytyliki to consume that representation through a separately versioned native execution ABI. Pytyliki must not implement a second `.rpr` parser or redefine language semantics.
+
+The existing `pytyliki.c-abi.v1` metric API, its diagnostics extension and Reaper's DABI64 Desktop Host contract remain separate. The new compiler bridge is `specified` only: no general Reaper native backend, source parser, privileged hardware execution or runtime parity is claimed by this document update.
