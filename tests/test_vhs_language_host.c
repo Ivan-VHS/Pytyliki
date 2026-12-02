@@ -362,6 +362,8 @@ static void test_toolchain_discovery_and_status_names(void) {
 
     assert(strcmp(pl_vlf_status_name(PL_VLF_SANDBOX_UNAVAILABLE),
                   "sandbox_unavailable") == 0);
+    assert(strcmp(pl_vlf_status_name(PL_VLF_IR_REJECTED), "ir_rejected") == 0);
+    assert(pl_vlf_ir_verify(NULL, NULL) == PL_VLF_IR_REJECTED);
 }
 
 int main(void) {
