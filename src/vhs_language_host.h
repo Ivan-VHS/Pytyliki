@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "vhs_ir_verify.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -37,7 +38,8 @@ typedef enum {
     PL_VLF_SANDBOX_UNAVAILABLE = 10,
     PL_VLF_PROCESS_FAILED = 11,
     PL_VLF_PROCESS_TIMEOUT = 12,
-    PL_VLF_IO_ERROR = 13
+    PL_VLF_IO_ERROR = 13,
+    PL_VLF_IR_REJECTED = 14
 } pl_vlf_status;
 
 typedef enum {
@@ -165,6 +167,9 @@ typedef struct {
     uint64_t elapsed_time_ms;
     char diagnostic[PL_VLF_DIAGNOSTIC_CAP];
 } pl_vlf_execution_result_v1;
+
+pl_vlf_status pl_vlf_ir_verify(const pl_vhs_ir_module_v1 *module,
+                                  pl_vhs_ir_diagnostic_v1 *diagnostic);
 
 void pl_vlf_registry_init(pl_vlf_registry_v1 *registry);
 pl_vlf_status pl_vlf_language_register(pl_vlf_registry_v1 *registry,
