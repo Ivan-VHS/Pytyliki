@@ -5,10 +5,17 @@ Start with the [project README](../README.md) for the product overview, build an
 ## Key pages
 - [NEXUS system-service boundaries](NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md) — service ownership and evidence limits.
 
-- [Features](FEATURES.md) — supported tools and their boundaries.
-- [Architecture](ARCHITECTURE.md) — core components and data flow.
-- [Engineering gates](ENGINEERING.md) — quality and safety checks.
-- [Reaper integration](REAPER_INTEGRATION.md) — the optional policy-validation boundary.
+Start with the [project README](../README.md) for product scope, build steps, first checks and limitations.
+
+## Key references
+
+- [Feature matrix](FEATURES.md) — implemented behavior and explicit limits.
+- [Architecture](ARCHITECTURE.md) — components, ownership and data flow.
+- [Engineering gates](ENGINEERING.md) — build, quality and safety checks.
+- [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
+- [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
+- [Reaper integration](REAPER_INTEGRATION.md) — opt-in policy and ABI boundaries.
+- [Reaper Processor Intelligence](REAPER_LANGUAGE_INTEGRATION.md) — executable `.rpr` orchestration, state traces, report provenance and hardware safety boundaries.
 
 ## Browse by topic
 
