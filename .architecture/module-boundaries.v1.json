@@ -65,10 +65,8 @@
         "src/embedded.c",
         "src/systems_accel.c",
         "src/qcs.c",
-        "src/trace.c",
         "src/three_medium.c",
         "src/atomic_quantum.c",
-        "src/budget.c",
         "src/runtime_transaction.c",
         "src/snapshot_store.c",
         "src/system_array.c",
@@ -78,7 +76,9 @@
       "role": "Aggregate workstation core; compatibility surface remains while further responsibility splits are staged.",
       "depends_on": [
         "division",
-        "locale-tag"
+        "locale-tag",
+        "trace",
+        "budget"
       ]
     },
     {
@@ -119,13 +119,39 @@
         "processor-core",
         "division"
       ]
+    },
+    {
+      "id": "trace",
+      "target": "pytyliki_trace",
+      "sources": [
+        "src/trace.c"
+      ],
+      "tests": [
+        "tests/test_trace.c"
+      ],
+      "role": "Context-bound measurement records, cadence analysis and record comparison.",
+      "depends_on": []
+    },
+    {
+      "id": "budget",
+      "target": "pytyliki_budget",
+      "sources": [
+        "src/budget.c"
+      ],
+      "tests": [
+        "tests/test_budget.c"
+      ],
+      "role": "Deterministic budget planning and bounded scenario allocation.",
+      "depends_on": []
     }
   ],
   "dependency_rules": [
     "GUI and CLI depend inward on public core contracts.",
     "Processor core may consume leaf contracts but leaves must not depend on processor core.",
     "Offline audio DSP remains independent of processor core and FFI.",
-    "FFI is opt-in and never grants ambient device access."
+    "FFI is opt-in and never grants ambient device access.",
+    "TRACE owns measurement records and cadence analysis independently; processor core consumes only the published trace contract.",
+    "Budget planning is a leaf calculation module; CLI presentation remains in the processor/application layer."
   ],
   "remaining_hotspots": [
     "processor/platform source family",
