@@ -121,3 +121,57 @@ The machine-readable `invariants` array is normative. In particular:
 This v1 contract defines structural types and resolution rules. It does not rename files, rewrite imports, claim symbol-level coverage, or change runtime behavior. Future inventory expansion must add exact paths and identities from inspected source, preserve ownership, and update the schema/manifest together.
 
 A schema or identifier-format change requires a new contract version or a compatibility-preserving migration. Consumers must reject unknown major versions rather than guessing their meaning.
+
+
+## 9. Pytyliki workstation topology
+
+Pytyliki is a native processor/workstation and bounded observation system. Its architecture is an evidence pipeline, not a general-purpose language runtime and not a privileged device-control layer.
+
+~~~text
+contracts/ + schemas/       versioned descriptors, target and ABI contracts
+          │
+          ▼
+iron/ + apsia/              native foundations and platform/processor-facing boundaries
+          │
+          ▼
+src/                        C11 implementation; public ownership follows current headers
+          │
+          ├── machine discovery / CPU topology / ISA feature evidence
+          ├── bounded probes / benchmark execution / resource accounting
+          ├── ABI and layout inspection / compatibility evidence
+          └── diagnostics and deterministic report composition
+          │
+          ▼
+data/ + fixtures/           captured, labelled and bounded observations
+          │
+          ▼
+integrations/ + federation/ Reaper request/response and cross-repository adapters
+          │
+          ▼
+tools/ + tests/             CLI, validators, native regression and conformance evidence
+~~~
+
+The existing root-level apsia/, iron/, omega-null/, contracts/, data/, integrations/, language/, src/, tests/ and tools/ remain distinct ownership roots. Do not invent an include/ directory or move headers until the current CMake target graph and public include consumers prove that extraction is safe. The C11 core is the current bootstrap/native implementation boundary; .ptl remains the project-facing file identity.
+
+### Pytyliki invariants
+
+- Observation is read-only by default; measurements carry source, timestamp/profile, units and uncertainty where applicable.
+- Unknown is not zero, unsupported is not false, and a missing sample is not a measured result.
+- CPU/ISA support is reported from the actual detected target; no host-specific result is generalized to all machines.
+- Reaper owns domain policy and orchestration. Pytyliki owns bounded native mechanism, ABI, memory and target qualification.
+- Benchmarks are reproducible experiments with warm-up, sample count, limits and environmental caveats, not marketing numbers detached from conditions.
+
+## 10. Pytyliki pull-request anatomy
+
+A Pytyliki PR is a native-evidence packet:
+
+| PR class | Required review packet |
+|---|---|
+| Discovery/telemetry | source of observation, CPUID/XSTATE/platform path, validity bits, units and unknown-state handling |
+| Benchmark | workload, target profile, warm-up, iterations, resource/time budget, raw samples and aggregation method |
+| ABI/layout | exact ABI version/size, alignment, ownership, lifetime, calling convention and cross-language fixtures |
+| Native mechanism | memory/resource bounds, privilege/capability boundary, failure cleanup and target-specific tests |
+| CLI/workstation | command contract, exit/error behavior, deterministic report, UX/accessibility and portability |
+| Reaper integration | versioned request/response schema, effect admission, fail-closed cases and independent Reaper conformance |
+
+Every performance claim must include the machine and execution conditions. A passing host test does not prove hardware access, MMIO/DMA support or another architecture's compatibility. Use [.github/pull_request_template.md](../.github/pull_request_template.md) for every change.
