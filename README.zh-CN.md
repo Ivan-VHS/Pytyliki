@@ -23,6 +23,7 @@ Pytyliki 是一个以本地优先为原则、基于原生 C11 核心的处理器
 - **运行有界负载。** 执行 CPU、内存和矩阵测试，提供重复次数、独立预热、校验和与完整性标记。
 - **安全检查源码。** 运行静态诊断和 QCS 语法检查，不执行或改写被检查程序。
 - **使用原生基础组件。** 操作类型化内存视图、有界 arena、内存池和数值原语。
+- **执行 Kaskad K3 运算。** 使用独立的 `pytyliki-k3` 程序处理严格 radix-1000 语法，并在 `int64` 范围内执行可检查的精确整数运算。
 - **交换证据。** 输出版本化 JSON 报告，并通过显式 C ABI 与调用方拥有的缓冲区集成。
 
 ## 实现状态
@@ -31,6 +32,7 @@ Pytyliki 是一个以本地优先为原则、基于原生 C11 核心的处理器
 |---|---|---|
 | C11 处理器发现、有界 CPU/内存基准、内存与数值原语、静态诊断、版本化 C ABI | `DONE` | 本地检查与调用方持有缓冲区的原生互操作 |
 | Embedded workbench 和 20 项底层硬件框架契约 | `PARTIAL` | C11 参考契约与 fake/test backend |
+| Kaskad K3 原生整数核心与 CLI | `IMPLEMENTED` | 严格语法和 signed `int64` 范围内的精确 checked 运算；不支持任意精度 |
 | 离线音频分析 | `PARTIAL` | 只读分析内存中的 mono/stereo float 缓冲区 |
 | 物理 MMIO/DMA、特权目标执行、固件编程和 Pytyliki 源码编译器 | 尚未交付 | 不能从参考契约的存在推断已实现 |
 
@@ -52,6 +54,8 @@ ctest --test-dir build --output-on-failure
 ./build/pytyliki --profile
 ./build/pytyliki --suite --repeat 3
 ./build/pytyliki --profile --suite --repeat 3 --json
+./build/pytyliki-k3 parse 50k0k
+./build/pytyliki-k3 add 999k999 1
 ```
 
 ### Windows (MSVC)
@@ -86,6 +90,8 @@ Windows 原生工作站请参阅[入门指南](docs/ONBOARDING.md)。GUI 仅支�
 
 从[入门指南](docs/ONBOARDING.md)开始，然后查看 [benchmark 统计](docs/BENCHMARK_STATISTICS.md)、[Embedded C workbench](docs/EMBEDDED_C.md)、[QCS 检查](docs/QCS_NATIVE.md)和 [Reaper 集成](docs/REAPER_INTEGRATION.md)。
 
-贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全漏洞请通过 [SECURITY.md](SECURITY.md) 报告。Pytyliki 使用 [MIT License](LICENSE)。
+K3 原生模块改编自 Kaskad 数学语义，并单独保留 Apache-2.0 许可；详见 [K3 实现边界](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md) 和[第三方材料声明](THIRD_PARTY_NOTICES.md)。Pytyliki 其余部分使用 [MIT License](LICENSE)。
+
+贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全漏洞请通过 [SECURITY.md](SECURITY.md) 报告。
 
 **工作原则：** 本地优先、设计有界、每个硬件边界都明确。
