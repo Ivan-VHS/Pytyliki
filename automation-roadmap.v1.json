@@ -64,7 +64,7 @@
         "Автоматизация"
       ],
       "priority": "P0",
-      "status": "active",
+      "status": "extend",
       "objective": "Version and validate one machine-readable automation roadmap for this repository.",
       "target": "Plan changes through reviewed roadmap updates and contract checks.",
       "trigger": [
@@ -75,23 +75,13 @@
       ],
       "current_controls": [
         "project-contract.json",
-        "docs/DOCUMENTATION_CONTROL.md",
-        ".architecture/roadmap-governance.v1.json",
-        ".architecture/roadmap-governance.v1.schema.json",
-        "tools/validate_delivery_contracts.py",
-        "tests/test_delivery_contracts.py",
-        "scripts/validate_automation_roadmap.py",
-        ".github/workflows/automation-roadmap.yml",
-        "docs/ROADMAP_GOVERNANCE_AND_CI_SCALE.md",
-        "docs/README.md",
-        "docs/INFORMATION_ARCHITECTURE.md",
-        "docs/clusters/quality-evidence.md"
+        "docs/DOCUMENTATION_CONTROL.md"
       ],
       "guardrails": [
         "Roadmap changes are reviewed as versioned source.",
         "Do not represent planned work as implemented."
       ],
-      "acceptance": "Governance and status transitions are enforced by a versioned policy, JSON Schema, negative-case tests and the main roadmap validator; unsupported status claims are rejected."
+      "acceptance": "The roadmap contract is valid, identifies all 20 workstreams, and its evidence paths exist."
     },
     {
       "id": "02-organize-triggers",
@@ -155,7 +145,7 @@
         "Авторазработка"
       ],
       "priority": "P1",
-      "status": "active",
+      "status": "extend",
       "objective": "Make improvement intake traceable by impact, risk, dependencies, and verification cost.",
       "target": "Use conflict and remediation records; require review for priority changes.",
       "trigger": [
@@ -166,8 +156,7 @@
       ],
       "current_controls": [
         ".github/workflows/improvement-conflict.yml",
-        ".github/workflows/quality-remediation.yml",
-        ".github/ISSUE_TEMPLATE/engineering_improvement.yml"
+        ".github/workflows/quality-remediation.yml"
       ],
       "guardrails": [
         "Priority changes require rationale and maintainer review.",
@@ -371,7 +360,7 @@
         "Автооптимизация"
       ],
       "priority": "P1",
-      "status": "active",
+      "status": "extend",
       "objective": "Scale validation through bounded matrices, parallel jobs, and resource-aware test selection.",
       "target": "Cap concurrency and runtime; measure before raising matrix size.",
       "trigger": [
@@ -382,21 +371,13 @@
       ],
       "current_controls": [
         ".github/workflows/quality-repeatability-native.yml",
-        "quality-repeatability-native.v1.json",
-        ".architecture/ci-scale-policy.v1.json",
-        ".architecture/ci-scale-policy.v1.schema.json",
-        "tools/validate_delivery_contracts.py",
-        "tests/test_delivery_contracts.py",
-        ".github/workflows/ci.yml",
-        "docs/ROADMAP_GOVERNANCE_AND_CI_SCALE.md",
-        "docs/README.md",
-        "docs/clusters/quality-evidence.md"
+        "quality-repeatability-native.v1.json"
       ],
       "guardrails": [
         "Bound matrix size, runtime, and concurrency.",
         "Retain all required platform checks."
       ],
-      "acceptance": "The named native and contract workflows enforce workflow concurrency, per-job timeouts and bounded job/matrix budgets; negative tests reject missing or excessive controls without removing required platform jobs."
+      "acceptance": "Expanded validation stays within declared time and resource budgets without reducing required coverage."
     },
     {
       "id": "13-implement-verification",
@@ -433,8 +414,7 @@
         "Автоматическое масштабирование"
       ],
       "priority": "P2",
-      "status": "not_applicable",
-      "not_applicable_reason": "Pytyliki is a local Windows desktop workstation and portable CLI; it has no hosted service or production runtime to deploy. Desktop archive distribution is not service deployment.",
+      "status": "planned",
       "objective": "Define environment-aware deployment and scaling only where the repository has a real deployable target.",
       "target": "Require protected environments and an explicit human approval before external deployment.",
       "trigger": [
@@ -486,7 +466,7 @@
         "Автоверификация"
       ],
       "priority": "P1",
-      "status": "active",
+      "status": "planned",
       "objective": "Add bounded recovery for transient CI and artifact failures with explicit retry ceilings.",
       "target": "Never retry destructive actions or conceal a persistent failure as success.",
       "trigger": [
@@ -495,12 +475,7 @@
       ],
       "current_controls": [
         ".architecture/resilience-policy.json",
-        ".architecture/resilience-policy.schema.json",
-        ".github/workflows/safe-ci-recovery.yml",
-        ".architecture/automation-rerun-policy.v1.json",
-        ".architecture/automation-rerun-policy.v1.schema.json",
-        "scripts/validate_safe_rerun.py",
-        "tests/test_safe_rerun.py"
+        ".architecture/resilience-policy.schema.json"
       ],
       "guardrails": [
         "Retries are idempotent and capped.",
@@ -543,7 +518,7 @@
         "Автовосстановление"
       ],
       "priority": "P1",
-      "status": "active",
+      "status": "extend",
       "objective": "Make workflow health, failed checks, stale branches, and recovery outcomes observable.",
       "target": "Report only sourced workflow and repository state; do not auto-dismiss failures.",
       "trigger": [
@@ -554,10 +529,7 @@
       ],
       "current_controls": [
         ".github/workflows/verified-auto-merge.yml",
-        ".github/workflows/update-behind-pr-branches.yml",
-        ".github/workflows/safe-ci-recovery.yml",
-        "scripts/validate_safe_rerun.py",
-        "tests/test_safe_rerun.py"
+        ".github/workflows/update-behind-pr-branches.yml"
       ],
       "guardrails": [
         "Preserve failed-run and merge-block evidence.",
@@ -573,7 +545,7 @@
         "Автодокументирование"
       ],
       "priority": "P1",
-      "status": "active",
+      "status": "extend",
       "objective": "Keep automation design, evidence, limits, and maintenance ownership documented alongside code.",
       "target": "Generate only deterministic documentation; preserve human review for semantic changes.",
       "trigger": [
@@ -584,9 +556,7 @@
       ],
       "current_controls": [
         "docs/README.md",
-        "docs/DOCUMENTATION_CONTROL.md",
-        ".github/workflows/safe-ci-recovery.yml",
-        "docs/AUTOMATION_ROADMAP.md"
+        "docs/DOCUMENTATION_CONTROL.md"
       ],
       "guardrails": [
         "Generated documentation is deterministic and reviewable.",
