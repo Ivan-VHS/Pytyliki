@@ -25,7 +25,7 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Engineering gates](ENGINEERING.md) — build, quality and safety checks.
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
-- [Neural Framework Suite](NEURO_SUITE.md) — six C11 model/contract frameworks and their explicit limits.
+- [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — bounded read-only audio metrics and companion-library contract.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [Hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty structural construct families.
 - [MOS switch-level model](PHYSICAL_SWITCH_MODEL_V1.md) — bounded N/P topology resolver.

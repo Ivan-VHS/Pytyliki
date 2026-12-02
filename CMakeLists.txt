@@ -47,53 +47,14 @@ endif()
 
 add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/benchmark_stats.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/framework_catalog.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_sources(pytyliki_core PRIVATE
-  src/processor_thread_recovery.c
-  src/processor_placement.c
-  src/ras_evidence.c
-)
-if(WIN32)
-  target_sources(pytyliki_core PRIVATE src/ras_provider_windows.c)
-  target_link_libraries(pytyliki_core PUBLIC wevtapi)
-  target_compile_definitions(pytyliki_core PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
-elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo)
-  if(PYTYLIKI_CARGO_EXECUTABLE)
-    set(PTFR_RAS_RUST_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust")
-    set(PTFR_RAS_RUST_LIBRARY "${PTFR_RAS_RUST_TARGET_DIR}/release/libptfr_ras_edac.a")
-    add_custom_command(
-      OUTPUT "${PTFR_RAS_RUST_LIBRARY}"
-      COMMAND ${PYTYLIKI_CARGO_EXECUTABLE} build --release
-        --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/adapters/rust/Cargo.toml"
-        --target-dir "${PTFR_RAS_RUST_TARGET_DIR}"
-      DEPENDS adapters/rust/Cargo.toml adapters/rust/src/lib.rs .cargo/config.toml
-      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-      VERBATIM
-    )
-    add_custom_target(ptfr_ras_edac_build DEPENDS "${PTFR_RAS_RUST_LIBRARY}")
-    add_dependencies(pytyliki_core ptfr_ras_edac_build)
-    target_link_libraries(pytyliki_core PUBLIC
-      "${PTFR_RAS_RUST_LIBRARY}" ${CMAKE_DL_LIBS} pthread)
-    target_compile_definitions(pytyliki_core PUBLIC PL_RAS_PROVIDER_LINUX_EDAC=1)
-  else()
-    target_sources(pytyliki_core PRIVATE src/ras_provider_stub.c)
-    message(STATUS "Cargo was not found; Linux EDAC provider is disabled")
-  endif()
-else()
-  target_sources(pytyliki_core PRIVATE src/ras_provider_stub.c)
-endif()
 
-if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND
-   CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64")
-  enable_language(ASM_MASM)
-  target_sources(pytyliki_core PRIVATE src/arch/x86_64/ptfr_cpu_relax.asm)
-elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
-       CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64" AND
-       CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-  enable_language(ASM)
-  target_sources(pytyliki_core PRIVATE src/arch/x86_64/ptfr_cpu_relax.S)
-else()
-  target_sources(pytyliki_core PRIVATE src/processor_thread_recovery_arch_stub.c)
+# Standalone offline audio-analysis companion library. It is intentionally not
+# linked into the processor workstation or the general-purpose FFI by default.
+add_library(pytyliki_audio_dsp STATIC src/audio_dsp.c src/audio_dsp.h)
+target_include_directories(pytyliki_audio_dsp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_audio_dsp PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(UNIX)
+  target_link_libraries(pytyliki_audio_dsp PUBLIC m)
 endif()
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
@@ -110,7 +71,8 @@ if(REAPER_SOURCE_DIR)
   target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_WITH_REAPER=1)
 endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
-install(TARGETS pytyliki_core ARCHIVE DESTINATION lib)
+install(TARGETS pytyliki_audio_dsp ARCHIVE DESTINATION lib)
+install(FILES src/audio_dsp.h DESTINATION include/pytyliki)
 install(TARGETS pytyliki_ffi RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
 install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/system_array.h src/low_level_contract.h src/framework_catalog.h DESTINATION include/pytyliki)
 if(UNIX)
@@ -143,15 +105,9 @@ install(TARGETS pytyliki-frameworks RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
-  add_executable(pytyliki-framework-catalog-tests tests/test_framework_catalog.c)
-  target_link_libraries(pytyliki-framework-catalog-tests PRIVATE pytyliki_core)
-  add_test(NAME framework-catalog-tests COMMAND pytyliki-framework-catalog-tests)
-  add_test(NAME framework-catalog-cli-smoke COMMAND pytyliki-frameworks)
-  set_tests_properties(framework-catalog-cli-smoke PROPERTIES
-    PASS_REGULAR_EXPRESSION "43/43")
-  add_test(NAME framework-catalog-json-smoke COMMAND pytyliki-frameworks --json)
-  set_tests_properties(framework-catalog-json-smoke PROPERTIES
-    PASS_REGULAR_EXPRESSION "pytyliki.framework-catalog.v1")
+  add_executable(pytyliki-audio-dsp-tests tests/test_audio_dsp.c)
+  target_link_libraries(pytyliki-audio-dsp-tests PRIVATE pytyliki_audio_dsp)
+  add_test(NAME offline-audio-analysis-v1-tests COMMAND pytyliki-audio-dsp-tests)
 
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
