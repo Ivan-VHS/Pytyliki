@@ -1,5 +1,6 @@
 #include "audio_dsp.h"
 
+#include <stddef.h>
 #include <math.h>
 
 #define PYTYLIKI_AUDIO_PI 3.14159265358979323846264338327950288
