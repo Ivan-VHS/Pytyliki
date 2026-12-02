@@ -70,24 +70,44 @@ static uint32_t required_access(uint32_t kind) {
     return 0u;
 }
 
-static int grant_matches(const pl_pulse_plan_v1 *plan,
-                         const pl_pulse_operation_v1 *operation,
-                         uint32_t access) {
+static pl_pulse_status grant_match_status(
+    const pl_pulse_plan_v1 *plan,
+    const pl_pulse_operation_v1 *operation,
+    uint32_t access) {
     uint32_t i;
+    int scope_matched = 0;
+    int access_matched = 0;
+    int range_failed = 0;
+    int call_budget_failed = 0;
+
     for (i = 0u; i < plan->grant_count; ++i) {
         const pl_pulse_grant_v1 *grant = &plan->grants[i];
         if (grant->operation_kind != operation->operation_kind ||
             grant->target_id != operation->target_id ||
-            grant->parameter_id != operation->parameter_id ||
-            (grant->access_flags & access) != access) {
+            grant->parameter_id != operation->parameter_id) {
             continue;
         }
-        if (operation->call_count > grant->max_calls) continue;
+        scope_matched = 1;
+        if ((grant->access_flags & access) != access) continue;
+        access_matched = 1;
+
+        if (operation->call_count > grant->max_calls) {
+            call_budget_failed = 1;
+            continue;
+        }
         if (operation->min_value < grant->min_value ||
-            operation->max_value > grant->max_value) continue;
-        return 1;
+            operation->max_value > grant->max_value) {
+            range_failed = 1;
+            continue;
+        }
+        return PL_PULSE_OK;
     }
-    return 0;
+
+    if (call_budget_failed) return PL_PULSE_LIMIT_EXCEEDED;
+    if (range_failed) return PL_PULSE_RANGE_DENIED;
+    if (!scope_matched) return PL_PULSE_SCOPE_MISMATCH;
+    if (!access_matched) return PL_PULSE_CAPABILITY_DENIED;
+    return PL_PULSE_CAPABILITY_DENIED;
 }
 
 int32_t pl_pulse_plan_validate(const pl_pulse_plan_v1 *plan,
@@ -273,10 +293,19 @@ int32_t pl_pulse_plan_validate(const pl_pulse_plan_v1 *plan,
             return PL_PULSE_INVALID_OPERATION;
         }
 
-        if (access == 0u || !grant_matches(plan, operation, access)) {
-            pulse_error(error, PL_PULSE_CAPABILITY_DENIED, i,
-                        "no exact target, operation, parameter and range grant matches");
-            return PL_PULSE_CAPABILITY_DENIED;
+        if (access == 0u) {
+            pulse_error(error, PL_PULSE_INVALID_OPERATION, i,
+                        "operation has no capability mapping");
+            return PL_PULSE_INVALID_OPERATION;
+        }
+        {
+            const pl_pulse_status grant_status =
+                grant_match_status(plan, operation, access);
+            if (grant_status != PL_PULSE_OK) {
+                pulse_error(error, grant_status, i,
+                            pl_pulse_status_string(grant_status));
+                return grant_status;
+            }
         }
     }
 

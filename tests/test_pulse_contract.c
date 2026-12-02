@@ -94,8 +94,18 @@ static void test_virtual_write_requires_exact_grant(void) {
     assert(validate(&plan, &error) == PL_PULSE_OK);
 
     operation.max_value = 60;
-    assert(validate(&plan, &error) == PL_PULSE_RANGE_DENIED ||
-           error.status == PL_PULSE_CAPABILITY_DENIED);
+    assert(validate(&plan, &error) == PL_PULSE_RANGE_DENIED);
+    assert(error.status == PL_PULSE_RANGE_DENIED);
+
+    operation.max_value = 40;
+    operation.target_id = 13u;
+    assert(validate(&plan, &error) == PL_PULSE_SCOPE_MISMATCH);
+    assert(error.status == PL_PULSE_SCOPE_MISMATCH);
+
+    operation.target_id = 12u;
+    operation.call_count = 5u;
+    assert(validate(&plan, &error) == PL_PULSE_LIMIT_EXCEEDED);
+    assert(error.status == PL_PULSE_LIMIT_EXCEEDED);
 }
 
 static void test_physical_device_access_is_denied(void) {
