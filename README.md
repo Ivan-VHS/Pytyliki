@@ -8,13 +8,15 @@ Pytyliki is a local-first processor-systems workstation built around a native C1
 
 **For:** systems developers, performance engineers and technical labs that need repeatable measurements of a specific machine—not universal benchmark rankings.
 
-**Core loop:** `Observe → Measure → Explain`
+**Core loop:** `Observe -> Measure -> Explain`
 
 [Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md)
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 
 ---
+
+Iron Syntax v2 is the canonical keyboard-first source surface for bounded structured record input. It uses lower-case ASCII words without symbol sequences; the C11 core itself remains a native library, not a general-purpose source compiler.
 
 ## What you can do
 

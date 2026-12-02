@@ -36,6 +36,7 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
+- [Iron Syntax v2](IRON_SYNTAX_V2.md) — phone-keyboard-friendly ASCII record language; v1 punctuation format is deprecated.
 - [Programming mechanisms vocabulary v1](PROGRAMMING_MECHANISMS_V1.md) — Reaper-owned exact metadata labels mirrored for static inspection and documentation.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Diagnostics C ABI v1](DIAGNOSTICS_C_ABI_V1.md) — caller-buffer interface and ABI boundaries.
