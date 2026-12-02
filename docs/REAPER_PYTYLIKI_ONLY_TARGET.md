@@ -13,7 +13,7 @@ Reaper is the canonical application and policy language. It owns user-space orch
 
 The current repository is implemented primarily in C11 with CMake, native C ABI, CLI/Win32 GUI, CTest, plus Python-based supplementary validators and audit tools. This is the observed bootstrap implementation. It is not a reason to add new C/C++/Python/JavaScript/Rust/Lua application components.
 
-The target keeps Reaper as the canonical source language, compiler-semantics owner and application-policy layer. Pytyliki owns the native processor, memory, compute, DSP and low-level platform implementations exposed through stable versioned ABIs. C11 remains the current implementation language of this repository; do not invent a second application grammar or pretend a C11 file renamed to a new suffix is Pytyliki source. Any future native toolchain proposal requires a separate ownership decision and must not fork Reaper semantics.
+The target is a Pytyliki-owned native language/toolchain and runtime with Reaper as its policy/contract layer. Before porting existing C11 modules, the Pytyliki grammar, type system, module model, memory/effect rules, compiler output, target ABI and test representation must be specified by the owning Pytyliki toolchain. Do not invent an extension or pretend a C11 file renamed to a new suffix is Pytyliki source.
 
 ## Component ownership
 
