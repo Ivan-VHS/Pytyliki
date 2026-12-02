@@ -1,5 +1,7 @@
 ## Pytyliki native-evidence packet
 
+**Branch family:** `native/<cpu|memory|abi|probe>/<change>` / `bench/<target>/<workload>` / `workstation/<surface>` / `integration/<contract>`
+
 **Change class:** discovery / ISA-topology / benchmark / native-core / ABI-layout / resource-memory / CLI-report / workstation-UI / Reaper integration  
 **Target:** x86-64 / Elbrus / other explicitly named target  
 **Execution mode:** observation-only / bounded benchmark / native mechanism
