@@ -27,11 +27,7 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
 - [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — bounded read-only audio metrics and companion-library contract.
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
-- [Hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty structural construct families.
-- [MOS switch-level model](PHYSICAL_SWITCH_MODEL_V1.md) — bounded N/P topology resolver.
-- [Processor Fabric](PROCESSOR_FABRIC_V1.md) — processor graph and advisory planning.
-- [SystemArray sigil operators](SYSTEM_SIGIL_OPERATORS.md) — metadata-only typed operator registry.
-- [Iron Core](IRON_CORE.md) — structural grammar and hardware evidence gates.
+- [Virtual MCU programmer v1](EMBEDDED_VIRTUAL_PROGRAMMER_V1.md) — bounded C11 Flash model, protected regions, page writes and read-back verification.
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
 - [Pytyliki hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty hardware construct families, structural parser and safety contracts.
