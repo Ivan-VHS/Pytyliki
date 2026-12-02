@@ -82,6 +82,7 @@ On Windows, CMake also builds `pytyliki-gui.exe`.
 | **Source review** | Scan supported source files without executing or rewriting them; export JSON reports |
 | **Audio / DSP** | Read and write PCM16 WAV, generate test tones, process audio and inspect levels |
 | **Windows desktop** | Use the native Win32 GUI for processor scans, source review and audio controls |
+| **Division and workload planner** | Check Euclidean quotient/remainder, apportion integer totals, and produce bounded balanced work partitions |
 | **Engineering catalogue** | Explore improvement classifications, advisory hardware rules and reference plans |
 | **Metric Lab** | Compare n-dimensional vectors, orthogonality, quadratic forms and geometric models from a dedicated CLI |\n| **Embedded C** | Inspect seven host, MCU and virtual-ISA profiles; run bounded advisory source checks through C11 and C ABI APIs |
 | **Memory kernel** | Typed zero-copy views, bounded arenas with rewind checkpoints and fixed-block pools |
@@ -170,10 +171,29 @@ CPU discovery is read-only. Pytyliki does **not** modify firmware, microcode, vo
 Pytyliki now includes a 66-slot capability catalogue spanning modern native languages, formally verified languages, embedded targets, historical systems languages and experimental compiler tracks. The repeated Clay and Nimrod/early-Nim positions are retained as explicit aliases. This is a discovery and routing aid, not a claim that Pytyliki is transpiled into all 66 languages.
 
 ```bash
-python tools/systems_languages.py --verify
-python tools/systems_languages.py --profile pytyliki
-python tools/systems_languages.py --profile pytyliki --available-only
-python tools/systems_languages.py --tag formal-verification,embedded --json
+# Read-only processor profile
+./build/pytyliki --profile
+
+# Bounded integer, memory and matrix suite
+./build/pytyliki --suite
+
+# Inspect the improvement catalogue
+./build/pytyliki --improvement-plan
+
+# Checked Euclidean division: -17 = (-4 × 5) + 3
+./build/pytyliki --divide -17 5
+
+# Balanced, bounded work partition plan (planning only)
+./build/pytyliki --partition 10000 8 256
+
+# Recommend partitions from the detected logical-processor count
+./build/pytyliki --partition-auto 10000 256
+
+# Generate a local 48 kHz PCM16 WAV test tone
+./build/pytyliki --tone-out test-tone.wav --frequency 440 --seconds 3
+
+# Write a machine-readable local report
+./build/pytyliki --json report.json
 ```
 
 The probe only resolves candidate executable names on `PATH`; it never runs compilers, installs packages, loads native code or changes the machine.
@@ -233,32 +253,14 @@ Pytyliki follows explicit local-operation boundaries:
 
 ## Documentation
 
-[TRACE measurement provenance](docs/TRACE_MEASUREMENT_PROVENANCE.md)
-
-[Human-first governance](docs/HUMAN_FIRST_GOVERNANCE.md) · [UI/UX system](docs/UI_UX_SYSTEM.md) · [Architecture](docs/ARCHITECTURE.md) · [Memory kernel](docs/MEMORY_ARENA.md) · [Embedded C](docs/EMBEDDED_C.md) · [Systems-language atlas](docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md) · [Unified engineering standard](docs/UNIFIED_ENGINEERING_STANDARD.md)
-
-
-[Doctrine references](docs/HUMAN_FIRST_GOVERNANCE.md) · [Anatidae design system](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [UI/UX architecture](docs/UI_UX_ARCHITECTURE.md) · [12 animation principles](docs/DISNEY_MOTION_SYSTEM.md) · [Clinical safety architecture](docs/clinical-safety-architecture.md) · [Project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
-[Windows releases](https://github.com/Ivan-VHS/Pytyliki/releases) · [Desktop build workflow](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-
-## Anatidae engineering doctrine
-
-- **Human-first and consent-aware:** discovery, analysis and export stay distinct; report export, sharing and telemetry use separate consent-aware role gates.
-- **Bounded and safe by default:** validate inputs, overflow, slice bounds and workload limits. Processor discovery and source review remain read-only; no BIOS/UEFI, firmware, microcode, driver or device-register writes are performed. Simulation is labelled.
-- **Accessible workstation UX:** coherent design tokens, clear hierarchy, keyboard operation, visible focus, sufficient contrast, localization and reduced-motion accommodation.
-- **Purposeful motion:** animation supports state and feedback; it never replaces readable status or becomes a requirement for completing a task.
-- **Evidence-led claims:** distinguish implemented modules from reference profiles, simulations and advisory scores. Source and tests define the actual capability boundary.
-
-This is the project's design baseline, not a claim that every proposed doctrine item is already implemented.
-
-## Documentation governance
-
-[Documentation control](docs/DOCUMENTATION_CONTROL.md) defines the normative rules for public claims, evidence, privacy and integrations.
-
-## Project stewardship
-
-The [project stewardship standard](docs/PROJECT_STEWARDSHIP_STANDARD.md) defines an anonymized, role-neutral approach to decision records, delivery cadence, feedback, incident response and sustainable maintenance. It complements the existing safety and quality contracts without expanding product permissions or overstating implementation status.
-
+- [Division and partitioning engine](docs/DIVISION_ENGINE.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [APSIA 2.0 routing design](docs/APSIA_2.0.md)
+- [Hardware rule engine](docs/HARDWARE_RULE_ENGINE.md)
+- [Processor taxonomy](docs/PROCESSOR_TAXONOMY.md)
+- [Platform validation policy](docs/PLATFORM_VALIDATION_POLICY.md)
+- [Recursive evolution model](docs/RECURSIVE_EVOLUTION.md)
+- [Quality audit](docs/QUALITY_AUDIT_0.7.1.md)
 
 ## License
 
