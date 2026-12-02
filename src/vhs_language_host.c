@@ -554,7 +554,7 @@ pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
             strchr(candidate, '\\') != NULL) continue;
         while (*cursor != '\0') {
             const char *end;
-            const size_t directory_length;
+            size_t directory_length;
             char full_path[PL_VLF_PATH_CAP];
             size_t required_length;
 #if defined(_WIN32)
