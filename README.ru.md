@@ -23,6 +23,7 @@ Pytyliki — локальная рабочая станция для иссле�
 - **Запускать ограниченные нагрузки.** Выполнять CPU-, memory- и matrix-наборы с повторами, отдельным прогревом, контрольными суммами и флагами целостности.
 - **Безопасно исследовать исходники.** Запускать статическую диагностику и проверки синтаксиса QCS без исполнения или переписывания исследуемой программы.
 - **Использовать нативные примитивы.** Работать с типизированными представлениями памяти, ограниченными аренами, пулами и численными операциями.
+- **Выполнять вычисления Kaskad K3.** Использовать отдельную программу `pytyliki-k3` для строгого radix-1000 синтаксиса и проверяемой арифметики в диапазоне `int64`.
 - **Передавать свидетельства.** Формировать версионируемые JSON-отчёты и интегрироваться через явный C ABI с буферами, принадлежащими вызывающей стороне.
 
 ## Состояние реализации
@@ -31,6 +32,7 @@ Pytyliki — локальная рабочая станция для иссле�
 |---|---|---|
 | Обнаружение CPU на C11, ограниченные CPU/memory benchmarks, примитивы памяти и чисел, статическая диагностика, версионируемый C ABI | `DONE` | Локальная диагностика и нативная интеграция через caller-owned buffers |
 | Embedded-workbench и 20 низкоуровневых аппаратных framework-контрактов | `PARTIAL` | Reference-контракты C11 и fake/test backend |
+| Нативное целочисленное ядро Kaskad K3 и CLI | `IMPLEMENTED` | Строгий синтаксис и точная checked-арифметика в signed `int64`; без arbitrary precision |
 | Офлайн-анализ аудио | `PARTIAL` | Анализ mono/stereo float-буферов в памяти только для чтения |
 | Физический MMIO/DMA, привилегированное управление целью, firmware programming и source compiler Pytyliki | Не поставляются | Не следуют из наличия reference-контрактов |
 
@@ -52,6 +54,8 @@ ctest --test-dir build --output-on-failure
 ./build/pytyliki --profile
 ./build/pytyliki --suite --repeat 3
 ./build/pytyliki --profile --suite --repeat 3 --json
+./build/pytyliki-k3 parse 50k0k
+./build/pytyliki-k3 add 999k999 1
 ```
 
 ### Windows (MSVC)
@@ -86,6 +90,8 @@ ctest --test-dir build -C Release --output-on-failure
 
 Начните с [onboarding](docs/ONBOARDING.md), затем изучите [статистику benchmark](docs/BENCHMARK_STATISTICS.md), [Embedded C workbench](docs/EMBEDDED_C.md), [QCS inspection](docs/QCS_NATIVE.md) и [интеграцию Reaper](docs/REAPER_INTEGRATION.md).
 
-Перед изменениями прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Уязвимости направляйте через [SECURITY.md](SECURITY.md). Pytyliki распространяется по [MIT License](LICENSE).
+Нативный модуль K3 адаптирован из математической семантики Kaskad и сохраняет отдельную лицензию Apache-2.0; подробности — в [описании K3](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md) и [уведомлениях о сторонних материалах](THIRD_PARTY_NOTICES.md). Остальной Pytyliki распространяется по [MIT License](LICENSE).
+
+Перед изменениями прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Уязвимости направляйте через [SECURITY.md](SECURITY.md).
 
 **Принцип работы:** локальность по умолчанию, ограниченность по дизайну, явные границы каждого аппаратного доступа.
