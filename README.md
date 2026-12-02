@@ -6,7 +6,7 @@ Pytyliki is a local processor-systems workstation built around a focused C11 cor
 
 From instruction-set availability to bounded matrix workloads, Pytyliki turns low-level system details into structured results you can inspect, compare and use in your own tools.
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+**Core loop:** `Observe -> Measure -> Explain`
 
 [Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md)
 
@@ -14,7 +14,9 @@ From instruction-set availability to bounded matrix workloads, Pytyliki turns lo
 
 The native C11 core provides a typed [project quality profile](docs/PROJECT_QUALITY_V1.md) with explicit specialization scope, interaction safeguards, numerical contracts, canonical naming, evidence-backed claims and sourced recognition measurements.
 
-## Implementation status and evidence
+Iron Syntax v2 is the canonical keyboard-first source surface for bounded structured record input. It uses lower-case ASCII words without symbol sequences; the C11 core itself remains a native library, not a general-purpose source compiler.
+
+## What you can do
 
 - **Identify the processor.** Inspect CPU model, vendor, logical topology, memory totals and reported ISA capabilities.
 - **Check usable vector state.** AVX-family reporting accounts for OS-managed XCR0 state; capability reporting does not execute SIMD instructions.

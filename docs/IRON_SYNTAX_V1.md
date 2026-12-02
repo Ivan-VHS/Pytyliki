@@ -1,8 +1,8 @@
-# Pytyliki Iron Syntax v1
+# Pytyliki Iron Syntax v1 - legacy
 
 **Canonical owner:** Pytyliki  
 **Compiler foundation:** Reaper  
-**Status:** exact vocabulary and line-oriented syntax validation; semantic execution is not defined
+**Status:** DEPRECATED; retained only as historical reference. New source must use [Iron Syntax v2](IRON_SYNTAX_V2.md). The v1 punctuation vocabulary is no longer accepted by the current parser.
 
 ## Purpose
 
