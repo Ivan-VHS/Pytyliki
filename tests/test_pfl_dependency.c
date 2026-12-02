@@ -189,6 +189,20 @@ static void test_atomic_failure_and_retry(void) {
     assert(value.as.number == 16.0 && generation == 1u);
     assert(pl_pfl_read(&graph, 14u, &value, &generation, NULL, NULL) == PL_PFL_OK);
     assert(value.as.number == 8.0 && generation == 1u);
+
+    /* Replace the staged invalid input and publish the next complete generation. */
+    {
+        pl_trace_record corrected = make_trace(4.0, "memory.bandwidth", "GB/s",
+                                                "workload.copy", 'g', 320u);
+        assert(pl_pfl_update_measurement(&graph, 11u, &corrected) == PL_PFL_OK);
+    }
+    assert(pl_pfl_evaluate(&graph) == PL_PFL_OK);
+    assert(pl_pfl_read(&graph, 11u, &value, &generation, NULL, NULL) == PL_PFL_OK);
+    assert(value.as.number == 4.0 && generation == 2u);
+    assert(pl_pfl_read(&graph, 13u, &value, &generation, NULL, NULL) == PL_PFL_OK);
+    assert(value.as.number == 16.0 && generation == 1u);
+    assert(pl_pfl_read(&graph, 14u, &value, &generation, NULL, NULL) == PL_PFL_OK);
+    assert(value.as.number == 4.0 && generation == 2u);
 }
 static void test_boolean_invariants_and_watch_cursor(void) {
     pl_pfl_node storage[4];
