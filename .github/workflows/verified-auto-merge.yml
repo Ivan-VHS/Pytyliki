@@ -33,52 +33,70 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate-policy:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  validate:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && github.event.pull_request.base.ref == 'main')
+    name: Validate (${{ matrix.os }})
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout pull request merge result
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Validate shell syntax and policy schema
-        run: |
-          set -euo pipefail
-          bash -n .github/auto-merge-omega.sh
-          jq -e '
-            .schema_version == 1 and
-            .base_branch == "main" and
-            .merge_method == "squash" and
-            .require_human_approval == true and
-            (.require_copilot_review | type == "boolean") and
-            .require_current_head_approval == true and
-            .require_resolved_review_threads == true and
-            (.required_workflows | type == "array" and length > 0)
-          ' .github/auto-merge-omega-policy.v1.json >/dev/null
+      - name: Configure CMake
+        run: cmake -S . -B build -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Run CTest
+        run: ctest --test-dir build -C Release --output-on-failure
 
-  evaluate-and-enable:
-    if: github.event_name == 'pull_request_review' || github.event_name == 'workflow_run' || ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main')
+  auto-merge:
+    name: Auto-merge approved PR
+    needs: validate
+    if: github.event_name != 'workflow_dispatch' && github.event.pull_request.draft == false && github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
     permissions:
-      actions: read
-      checks: read
       contents: write
       pull-requests: write
-      statuses: read
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: main
-          persist-credentials: false
-      - name: Validate automation policy
+      - name: Require stable base/head and independent approval
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           set -euo pipefail
-          bash -n .github/auto-merge-omega.sh
-          jq -e '.schema_version == 1 and .require_human_approval == true and (.require_copilot_review | type == "boolean") and (.required_workflows | length > 0)' .github/auto-merge-omega-policy.v1.json >/dev/null
-      - name: Evaluate all open mainline pull requests
+          current_pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
+          current_head="$(printf '%s' "${current_pr}" | jq -r '.head.sha')"
+          current_base="$(printf '%s' "${current_pr}" | jq -r '.base.sha')"
+          current_base_ref="$(printf '%s' "${current_pr}" | jq -r '.base.ref')"
+          if [ "${current_head}" != "${PR_HEAD_SHA}" ] || [ "${current_base}" != "${PR_BASE_SHA}" ] || [ "${current_base_ref}" != "main" ] || [ "${PR_BASE_REF}" != "main" ]; then
+            echo "Auto-merge blocked: PR head/base changed or the target is not main."
+            exit 1
+          fi
+          reviews="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews")"
+          approvals="$(printf '%s' "${reviews}" | jq --arg author "${PR_AUTHOR}" --arg head "${PR_HEAD_SHA}" '
+            [.[][] | select(.user.login != $author)]
+            | sort_by(.user.login, .submitted_at)
+            | group_by(.user.login)
+            | map(last)
+            | map(select(.state == "APPROVED" and .commit_id == $head))
+            | length
+          ')"
+          if ! [[ "${approvals}" =~ ^[0-9]+$ ]] || [ "${approvals}" -lt 1 ]; then
+            echo "Auto-merge blocked: an approval from someone other than the PR author is required for this exact head."
+            exit 1
+          fi
+      - name: Enable GitHub native auto-merge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
