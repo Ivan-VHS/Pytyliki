@@ -20,6 +20,10 @@ Pytyliki is a local-first processor-systems workstation for systems developers, 
 
 ---
 
+## Project quality profile
+
+The native C11 core provides a typed [project quality profile](docs/PROJECT_QUALITY_V1.md) with explicit specialization scope, interaction safeguards, numerical contracts, canonical naming, evidence-backed claims and sourced recognition measurements.
+
 ## Implementation status and evidence
 
 The current project contract and source-backed checks define these boundaries:
