@@ -8,7 +8,7 @@ From instruction-set availability to bounded matrix workloads, Pytyliki turns lo
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Documentation](docs/README.md)
+[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md)
 
 ## Project quality profile
 
@@ -16,7 +16,13 @@ The native C11 core provides a typed [project quality profile](docs/PROJECT_QUAL
 
 ## Implementation status and evidence
 
-The current project contract and source-backed checks define these boundaries:
+- **Identify the processor.** Inspect CPU model, vendor, logical topology, memory totals and reported ISA capabilities.
+- **Check usable vector state.** AVX-family reporting accounts for OS-managed XCR0 state; capability reporting does not execute SIMD instructions.
+- **Run bounded workloads.** Execute CPU, memory and matrix suites with repeat counts, warm-up separation, checksums and integrity flags.
+- **Keep measurement history.** The bounded TRACE ledger stores validated measurements, assigns run order, rejects conflicting identities and compares the latest compatible pair without polling hardware or writing files.
+- **Inspect source safely.** Run static diagnostics and QCS syntax checks without executing or rewriting the inspected program.
+- **Use native building blocks.** Work with typed memory views, bounded arenas, pools and numerical primitives.
+- **Exchange evidence.** Emit versioned JSON reports and integrate through an explicit C ABI with caller-owned buffers.
 
 | Area | Status | Scope |
 |---|---|---|

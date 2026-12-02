@@ -12,6 +12,8 @@
 | DSP | PCM16 WAV, filter, compression, saturation | local buffers |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
+| TRACE Ledger v1 | bounded append-only measurement history, duplicate/conflict checks and latest-pair comparison | caller-owned C11 memory; no polling or persistence |
+| PFL | typed measurement dependencies, atomic generations, explain, watch cursor and readiness layers | bounded C11 core; no parser, polling or concurrent scheduler |
 | Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | simulation |
 | Hardware syntax | C11 structural parser for twenty hardware construct families | syntax-only; no hardware access |
 | SystemArray sigils | metadata-only operator registry | no operator execution |
