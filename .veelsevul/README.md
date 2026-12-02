@@ -1,16 +1,6 @@
 # Veelsevul AppGuard v1
 
 
-## 🧸 Kids’ Corner
-
-**What is this?** Veelsevul is a set of guardrails: rules that help people check a project and its software carefully.
-
-**How do I use it?** Read what each rule checks and which tool performs the check. Follow the project’s normal review steps; do not treat a number as a result.
-
-**Remember:** The numbers 66 and 666 label groups of checks. They are not a safety score and do not prove that every possible problem is caught.
-
-**Little dictionary:** rule = a safety reminder; check = a small inspection; evidence = what shows that a check really happened.
-
 > Component contract for **Pytyliki** · reviewed 2026-11-27 UTC · [Project README](../README.md)
 
 This directory contains the shared repository/runtime security contract for Pytyliki.
