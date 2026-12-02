@@ -1,6 +1,6 @@
 # Anatidae Motion Constitution — shared desktop profile
 
-This profile translates the supplied Pond / DAK Constitution visual language into four native workstations. It is a design-system integration, not a product rename: each application keeps its own information architecture, product vocabulary and toolkit.
+This profile translates the supplied Pond / Duck Constitution visual language into the four native workstations. It is a design-system integration, not a product rename: each application keeps its own information architecture, product vocabulary and toolkit.
 
 ## Visual tokens
 
@@ -16,44 +16,50 @@ This profile translates the supplied Pond / DAK Constitution visual language int
 | Critical red | `#B51A10` | destructive or safety-critical state |
 | Gold | `#D97706` | optional ornamental accent only |
 
-The white / blue / red composition target remains 60 / 25 / 15, not a measured quota. Red never becomes a generic hover colour, and gold never replaces semantic status. Keep focus indicators, text labels and WCAG contrast independent of colour.
+The white / blue / red composition target remains 60 / 25 / 15, not a measured quota. Red never becomes a generic hover colour for every control, and gold never replaces a semantic status. Keep focus indicators, text labels and WCAG contrast independent of colour.
 
-## Type, surfaces and motion
+## Type and surfaces
 
-Use native application fonts for controls and body text. Serif display type belongs only in a hero or welcome panel; monospaced type belongs to code, IDs, values and telemetry. Do not fetch remote fonts at runtime in offline products. Prefer opaque native surfaces and restrained borders.
+Use the native application font for controls and body text. A serif display face may be used for a product hero or welcome panel; a monospaced face belongs to code, IDs, values and telemetry. Do not fetch remote fonts at runtime in offline desktop products. Prefer opaque native surfaces, restrained borders and shadows; backdrop blur is optional browser decoration, not a desktop dependency.
 
-- **Paddle:** `cubic-bezier(0.22, 1.18, 0.36, 1)`, a bounded spring-like acknowledgement.
-- **Water:** `cubic-bezier(0.37, 0, 0.63, 1)`, slow symmetric drift for optional brand artwork.
-- Direct acknowledgement: 0–40 ms; hover/focus: 80–140 ms; pane transitions: 160–240 ms; optional hero transitions: 260–380 ms.
-- Reduced Motion retains no more than 80 ms and removes spatial movement.
+## Motion language
 
-## Pond motifs
+| Token | Curve / budget | Native meaning |
+|---|---|---|
+| Paddle | `cubic-bezier(0.22, 1.18, 0.36, 1)` | soft, quick acknowledgement with a bounded overshoot |
+| Water | `cubic-bezier(0.37, 0, 0.63, 1)` | slow, symmetric drift for decorative brand elements |
+| Direct acknowledgement | 0–40 ms | immediate action; never wait for animation |
+| Hover / focus / state | 80–140 ms | short colour, opacity or border feedback |
+| Pane / tab transition | 160–240 ms | restrained opacity or layout transition |
+| Hero / scene transition | 260–380 ms | optional, non-critical presentation only |
+| Reduced motion | at most 80 ms | no spatial motion; retain only essential acknowledgement |
 
-DAK bob, tail waggle, waves, ripples, voice particles, floating feathers and parallax are reusable brand-motion vocabulary, not mandatory product chrome. Keep mascot movement small (about 6 px and 2 degrees). Ripples may acknowledge one deliberate action but must not cover values, focus or hit targets. Particles require a pause/disable path. Parallax is limited to low-contrast hero/showcase surfaces; never place it behind editors, tables, plots, device inventory, logs, hashes, package evidence or precision controls. Do not force dak terminology into product features.
+The paddle curve is clamped to each native property's legal range. It must not make focus, selection, warning, progress or data updates ambiguous.
 
-## Accessibility and performance
+## Pond-specific motifs
 
-1. Operating-system reduced-motion and `UI_REDUCED_MOTION` overrides take precedence.
-2. Reduce Motion removes parallax, bobbing, particles and spatial movement.
-3. Eco / Low-CPU Visuals suppresses ambient effects and secondary refresh work.
-4. Any optional ambient animation needs an explicit pause control.
-5. Animation runs only on the UI thread, is cancelled when widgets are destroyed and never blocks work queues.
-6. Never run UI motion inside DSP callbacks, audio buffers, generator workers, benchmarks, device scans, archive inspection or compiler/runtime execution.
+The supplied duck bob, tail waggle, wave glide, ripples, quack particles, floating feathers and parallax layers are treated as a reusable *brand-motion vocabulary*:
 
-## Native mapping
+- Use bobbing and tail motion only for a mascot or illustration in a welcome, empty or showcase surface. Keep the movement small (about 6 px and 2 degrees).
+- A water ripple may acknowledge one deliberate primary action; it must not obscure labels, values, keyboard focus or hit targets.
+- Feather particles and voice bursts are optional showcase effects, not permanent UI chrome. They require an explicit pause/disable path.
+- Parallax is restricted to a low-contrast landing/hero background, with a small bounded offset. Never place moving layers behind editors, tables, plots, device inventories, logs or precision controls.
+- Duck-specific terminology and illustrations are not forced into product features. Reuse the physical motion principles, not the pond's fictional legal content.
 
-- **Pytyliki / Win32:** one native startup transition; no ambient loop.
-- **Reaper / Tk:** bounded spring controller; no decoration behind editor/debugger panes.
-- **OPlague / Tk:** persisted Expressive spring preference; evidence panes remain still and opaque.
-- **VentuSample / Qt:** bounded Qt spring and project-BPM indicator; no motion in DSP or generator workers.
+## Accessibility, performance and lifecycle
 
-Product-specific `docs/UI_MOTION.md` contracts remain authoritative for enabled features.
+1. Operating-system reduced-motion settings and `UI_REDUCED_MOTION` take precedence.
+2. Reduce Motion removes parallax, bobbing, particles and spatial movement; any retained transition is at most 80 ms.
+3. Eco / Low-CPU Visuals suppresses all ambient effects and secondary refresh work.
+4. A pause control is mandatory wherever ambient animation is offered.
+5. Animation runs on the UI thread only, is cancelled when its window/widget is destroyed and never blocks work queues.
+6. UI motion must never run inside DSP callbacks, audio buffers, generator workers, benchmarks, device scans, archive inspection or compiler/runtime execution.
 
+## Native implementation map
 
-## Motion Constitution v2026 precedence
+- **Pytyliki / Win32:** native startup transition only; Expressive may use a short vertical glide. No continuous background timer or animated performance controls.
+- **Reaper / Tk:** bounded UI-thread spring controller; optional showcase effects stay out of editor and debugger panes.
+- **OPlague / Tk:** persisted Expressive paddle easing; inventory and evidence panes remain still and opaque.
+- **VentuSample / Qt:** bounded Qt property animations and project-BPM indicator; no animation inside DSP or generator workers.
 
-The normative shared motion, layout and telemetry contract is [Motion Constitution v2026](MOTION_CONSTITUTION_V2026.md). This design document supplies visual-language guidance; it does not override the canonical token ranges or product-specific implementation status.
-
-Shared tokens: `--ease-spring`, `--ease-snappy`, `--motion-scale` (0.4–2.2) and normalized `--spring-stiffness` (0.7–1.4). Operating-system reduced-motion and `UI_REDUCED_MOTION` take precedence; nonessential spatial/ambient motion is removed and the underlying state change is retained. Light/dark parity, keyboard focus and high-DPI readability apply to every supported visual state.
-
-The 2×2 overview and focus scene are showcase layout targets. SVG/Canvas or native-paint graphics must be driven by real model values, expose units and textual equivalents, and distinguish unknown, stale and error states. Product-specific `docs/UI_MOTION.md` remains authoritative for shipped native behavior and safety boundaries.
+This file is the shared visual/motion reference. Product-specific contracts in `docs/UI_MOTION.md` remain authoritative for what is actually enabled in each application.
