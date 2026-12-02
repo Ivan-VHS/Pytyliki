@@ -311,3 +311,96 @@ Implementation order:
 Do not mark any stage implemented-native until source, negative tests, CI and QEMU/target evidence support that exact claim.
 
 
+
+
+## 17. PTL target-description grammar and native build contract
+
+The grammar below defines a proposed declarative target-description profile. It does not define arbitrary imperative code and is not currently accepted by a Pytyliki parser.
+
+~~~ebnf
+PtlFile          = PtlVersion, { TargetDecl } ;
+PtlVersion       = "ptl", "version", Integer ;
+TargetDecl       = "target", QualifiedName, "{", { TargetItem }, "}" ;
+TargetItem       = AbiDecl
+                 | PointerDecl
+                 | EndianDecl
+                 | FeatureDecl
+                 | MemoryBlock
+                 | ExecutionBlock
+                 | DeviceBlock
+                 | InterruptBlock
+                 | BuildBlock ;
+
+AbiDecl          = "abi", Identifier ;
+PointerDecl      = "pointer_width", Integer ;
+EndianDecl       = "endian", ("little" | "big") ;
+FeatureDecl      = "features", "{", [ Identifier, { ",", Identifier } ], "}" ;
+
+MemoryBlock      = "memory", "{", { MemoryItem }, "}" ;
+MemoryItem       = "page_size", Integer
+                 | "physical_frames", Identifier
+                 | "kernel_heap", Identifier, [ "until", Identifier ]
+                 | "address_bits", Integer ;
+
+ExecutionBlock   = "execution", "{", { ExecutionItem }, "}" ;
+ExecutionItem    = "profile", Identifier
+                 | "dynamic_loading", ("allow" | "deny")
+                 | "interrupt_context", Identifier
+                 | "allocation", ("bounded" | "no_alloc") ;
+
+DeviceBlock      = "devices", "{", { DeviceItem }, "}" ;
+DeviceItem       = "mmio", Identifier
+                 | "port_io", Identifier
+                 | "dma", Identifier
+                 | "iommu", Identifier ;
+
+InterruptBlock   = "interrupts", "{", { InterruptItem }, "}" ;
+InterruptItem    = "controller", Identifier
+                 | "timer", Identifier
+                 | "deferred_work", Identifier ;
+
+BuildBlock       = "build", "{", { BuildItem }, "}" ;
+BuildItem        = "object_format", Identifier
+                 | "code_model", Identifier
+                 | "entry", QualifiedName
+                 | "link_layout", QualifiedName
+                 | "stack_limit", Integer
+                 | "image_limit", Integer ;
+
+QualifiedName    = Identifier, { ".", Identifier } ;
+~~~
+
+The production names are descriptive. A parser implementation must freeze whitespace, comments, string escapes, numeric literal bases, duplicate-field behavior and source diagnostics before claiming PTL conformance.
+
+PTL constraints:
+
+- One target declaration has one architecture and one ABI identity.
+- Duplicate singleton fields are errors; they are not last-writer-wins.
+- Unknown architecture, feature and device fields are rejected.
+- Target profiles are immutable inputs to a build; runtime discovery is a separate evidence record.
+- The target declaration cannot grant MMIO, port-I/O or DMA authority to an application.
+- A schema-valid profile is not proof that the target supports or executes the feature.
+
+### 17.1 Native build contract
+
+A DAK target profile must describe object format, relocation model, code model, entry symbol, section layout, stack ceiling, image ceiling and required architecture features. The native backend must validate each emitted object against this declaration before link.
+
+The linker layout is a separately versioned target artifact. Reaper may reference its identity but does not synthesize machine-specific relocation behavior. Pytyliki owns target lowering and native layout checks. The image assembly stage verifies the final entry, segment ranges, alignment, boot protocol, checksums and provenance.
+
+Compiler execution is hermetic in release mode: pinned tools, explicit input handles, explicit output paths, no implicit network dependencies and no ambient host include/library discovery. A successful compile does not prove a successful boot; QEMU BIOS/UEFI and target-specific gates remain separate.
+
+### 17.2 Typed native operation declaration
+
+A native operation declaration binds a semantic request to an implementation with a fixed contract:
+
+- input and output types;
+- address-space and alignment requirements;
+- ownership transfer;
+- effect class and required capability;
+- maximum memory, steps and duration;
+- reentrancy and interrupt-safety class;
+- failure, cancellation and teardown behavior;
+- target feature prerequisites;
+- test vectors and evidence references.
+
+An operation cannot be marked interrupt-safe merely because it is small. It must be allocation-free, nonblocking, bounded and separately tested for its target context.
