@@ -4,8 +4,14 @@
 
 | CMake target | Responsibility | Dependency direction |
 |---|---|---|
-| `pytyliki_division` | Checked Euclidean division and balanced partitioning | Leaf; no dependency on workstation core |
-| `pytyliki_locale_tag` | Bounded locale-tag validation and canonical casing | Leaf; no dependency on workstation core |
+| `pytyliki_division` | Checked Euclidean division and balanced partitioning | Static leaf; no dependency on workstation core |
+| `pytyliki_locale_tag` | Bounded locale-tag validation and canonical casing | Static leaf; no dependency on workstation core |
+| `pytyliki_qcs` | Bounded QCS parser and AST construction | Static leaf; CLI consumes its API |
+| `pytyliki_atomic_quantum` | Bounded state-vector numerical engine | Static leaf; declares its own UNIX math dependency |
+| `pytyliki_trace` | Measurement records and cadence analysis | Static leaf; declares its own UNIX math dependency |
+| `pytyliki_budget` | Deterministic budget plans | Static leaf |
+| `pytyliki_self_product` | Bounded matrix self-composition | Static leaf |
+| `pytyliki_architecture_atlas` | Read-only architecture profile catalogue | Static leaf
 | `pytyliki_core` | Processor discovery, bounded tests, metrics and systems contracts | Publicly aggregates the two leaf contracts for compatibility |
 | `pytyliki_audio_dsp` | Standalone offline audio-analysis and genre kernels | Independent of core and FFI |
 | `pytyliki_ffi` | Versioned native ABI and diagnostics adapter | Depends on core |
@@ -23,4 +29,4 @@
 
 Flow: input → validation → bounded module → structured result → optional export. PFL consumes validated TRACE records and caller-supplied constants; its pure dependency evaluation does not poll hardware. Processor discovery and source inspection remain read-only. GUI is Windows-only; portable core availability depends on platform APIs.
 
-The core now compiles through six responsibility OBJECT targets: foundations, processor, compute, measurement, flow/runtime and evolution. `pytyliki_core` remains the compatibility aggregate, while division, locale-tag and offline audio DSP remain separately linkable leaf libraries. These OBJECT targets establish compilation ownership; converting them into independent static archives still requires symbol/include graph evidence and module-local tests. See [Source Decomposition v1](SOURCE_DECOMPOSITION_V1.md).
+The core now composes eight separately linkable STATIC leaf libraries plus six responsibility OBJECT groups: foundations, processor, compute, measurement, flow/runtime and evolution. The leaf tests link directly to their owning libraries. The object groups establish independent compilation ownership but remain inside the aggregate link surface until cross-group symbol dependencies are mapped and module-local contract tests justify static extraction. See [Source Decomposition v1](SOURCE_DECOMPOSITION_V1.md).
