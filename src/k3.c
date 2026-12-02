@@ -23,7 +23,8 @@ pl_k3_status pl_k3_parse(const char *word, int64_t *value)
     int terminal_zero;
 
     if (word == NULL || value == NULL) return PL_K3_INVALID_ARGUMENT;
-    length = strlen(word);
+    for (length = 0u; length < PL_K3_WORD_CAPACITY && word[length] != '\0'; ++length) {
+    }
     if (length == 0u || length >= PL_K3_WORD_CAPACITY) return PL_K3_SYNTAX;
 
     position = 0u;
