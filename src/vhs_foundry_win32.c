@@ -141,6 +141,7 @@ static void inspect_source_file(HWND owner) {
     size_t display_length;
     int is_binary = 0;
 
+    preview[0] = L'\\0';
     memset(&dialog, 0, sizeof(dialog));
     memset(selected_path, 0, sizeof(selected_path));
     dialog.lStructSize = sizeof(dialog);
@@ -197,6 +198,10 @@ static void inspect_source_file(HWND owner) {
                              &preview_length,
                              L"Binary payload detected. The content is preserved as data and is not loaded or executed.");
         set_status(L"Binary source inspected. Adapter validation and an explicit execution plan are still required.");
+    } else if (file_size.QuadPart == 0) {
+        (void)append_ui_text(preview, sizeof(preview) / sizeof(preview[0]),
+                             &preview_length, L"Empty UTF-8 source file. No code was executed.");
+        set_status(L"Empty source inspected. No parsing, compilation or execution was started.");
     } else {
         wide_source = (wchar_t *)calloc((size_t)file_size.QuadPart + 1u, sizeof(wchar_t));
         if (wide_source == NULL) {
@@ -225,7 +230,7 @@ static void inspect_source_file(HWND owner) {
                 (void)append_ui_text(preview, sizeof(preview) / sizeof(preview[0]),
                                      &preview_length, L"\r\n\r\n[Preview truncated; original file is unchanged.]");
             }
-            set_status(L"Source imported for inspection only. Parsing, compilation and execution were not started.");
+            set_status(L"Source inspected in place only. No copy, parsing, compilation or execution was started.");
         }
     }
     SetWindowTextW(g_details, preview);
