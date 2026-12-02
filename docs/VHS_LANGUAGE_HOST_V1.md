@@ -3,7 +3,7 @@
 **Canonical specification owner:** Reaper  
 **Native host owner:** Pytyliki  
 **Contract:** `vhs.language-host.v1`  
-**Status:** host service contract; implementation not yet present  
+**Status:** C11 host foundation implemented; platform build and sandbox qualification pending  
 **Machine-readable contract:** [`vhs.language-host.v1`](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/host-contract.v1.json)  
 **Canonical schemas:** [host contract](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/host-contract.schema.json) · [VHS-IR](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/ir.schema.json) · [Module Call](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/module-call.schema.json)
 
@@ -49,3 +49,18 @@ Pointer-bearing calls require structure size, ABI version, explicit ownership an
 The first production slice should be **Reaper source → Reaper typed IR → verifier → one local execution backend**. Add one foreign language only after the host can enforce isolation and capture reproducible evidence. A foreign adapter must not be advertised as verified merely because its compiler is installed.
 
 Pytyliki currently supplies bounded native systems capabilities but does not yet provide this complete language-host supervisor. This document is an implementation contract, not an execution claim.
+
+## Current C11 implementation slice
+
+The `src/vhs_language_host.h` / `src/vhs_language_host.c` implementation provides ABI-v1 fixed-capacity language, toolchain and adapter records; duplicate and bounds checks; candidate/PATH discovery; SHA-256 executable fingerprints; adapter trust/conformance admission; capability and budget admission; and platform-specific process launch.
+
+- POSIX execution requires Bubblewrap, unshared namespaces, network denial, workspace-only writable access, read-only system runtime roots, RLIMITs and a wall-time timeout.
+- Windows execution uses an AppContainer without network capabilities, a restricted environment, a Job Object and a temporary workspace ACL that is restored during cleanup.
+- Missing sandbox prerequisites deny launch. There is no unsandboxed fallback.
+- The trusted host supplies the signature-verification callback. The host code does not ship its own Ed25519 keyring.
+- The registry is currently in-memory. Persistent adapter storage/recovery, compiler version probes, output capture, durable evidence, process cancellation handles and instruction-level step metering remain pending.
+- Runtime extra-path mounts are disabled in v1. This avoids exposing arbitrary host files through caller-supplied read-only mounts.
+
+The native GUI target `vhs-foundry` is an initial read-only Windows shell. It lists language identities and discovers/fingerprints candidate toolchains. It does not yet import source trees, install adapters, launch jobs or display durable execution evidence.
+
+These limits are intentional and are not production sandbox qualification. See [Foundry implementation status](https://github.com/Ivan-VHS/Reaper/blob/main/docs/VHS_FOUNDRY_IMPLEMENTATION_STATUS_V1.md) for the integrated status and acceptance gates.
