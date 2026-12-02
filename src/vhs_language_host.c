@@ -517,10 +517,16 @@ pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
                                         char *resolved_path,
                                         size_t resolved_path_capacity) {
     size_t candidate_index;
-    const char *path_value;
+    const char *path_value = NULL;
+    char *owned_path_value = NULL;
+    pl_vlf_status result = PL_VLF_NOT_FOUND;
+#if defined(_WIN32)
+    size_t owned_path_length = 0u;
+#endif
     if (candidates == NULL || candidate_count == 0u || resolved_path == NULL ||
         resolved_path_capacity == 0u) return PL_VLF_INVALID_ARGUMENT;
     resolved_path[0] = '\0';
+
     for (candidate_index = 0u; candidate_index < candidate_count; ++candidate_index) {
         const char *candidate = candidates[candidate_index];
         if (!text_present(candidate, PL_VLF_PATH_CAP)) continue;
@@ -529,17 +535,28 @@ pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
             return PL_VLF_OK;
         }
     }
+
+#if defined(_WIN32)
+    if (_dupenv_s(&owned_path_value, &owned_path_length, "PATH") != 0 ||
+        owned_path_value == NULL) return PL_VLF_NOT_FOUND;
+    path_value = owned_path_value;
+#else
     path_value = getenv("PATH");
     if (path_value == NULL) return PL_VLF_NOT_FOUND;
+#endif
+
     for (candidate_index = 0u; candidate_index < candidate_count; ++candidate_index) {
         const char *candidate = candidates[candidate_index];
         const char *cursor = path_value;
-        if (!text_present(candidate, PL_VLF_PATH_CAP) || strchr(candidate, '/') != NULL ||
+        const size_t candidate_length = text_present(candidate, PL_VLF_PATH_CAP)
+            ? strlen(candidate) : 0u;
+        if (candidate_length == 0u || strchr(candidate, '/') != NULL ||
             strchr(candidate, '\\') != NULL) continue;
         while (*cursor != '\0') {
             const char *end;
-            size_t directory_length;
+            const size_t directory_length;
             char full_path[PL_VLF_PATH_CAP];
+            size_t required_length;
 #if defined(_WIN32)
             end = strchr(cursor, ';');
 #else
@@ -547,31 +564,36 @@ pl_vlf_status pl_vlf_toolchain_discover(const char *const *candidates,
 #endif
             if (end == NULL) end = cursor + strlen(cursor);
             directory_length = (size_t)(end - cursor);
-            if (directory_length != 0u &&
-                directory_length + 1u + strlen(candidate) + 1u < sizeof(full_path)) {
+            required_length = directory_length + 1u + candidate_length;
+            if (directory_length != 0u && required_length + 1u <= sizeof(full_path)) {
                 memcpy(full_path, cursor, directory_length);
-                full_path[directory_length] = '\0';
 #if defined(_WIN32)
-                (void)strcat(full_path, "\\");
-                (void)strcat(full_path, candidate);
-                if (!executable_file(full_path)) {
-                    size_t n = strlen(full_path);
-                    if (n + 4u < sizeof(full_path)) {
-                        (void)strcat(full_path, ".exe");
+                full_path[directory_length] = '\\';
+#else
+                full_path[directory_length] = '/';
+#endif
+                memcpy(full_path + directory_length + 1u, candidate, candidate_length + 1u);
+                if (canonical_executable_path(full_path, resolved_path, resolved_path_capacity)) {
+                    result = PL_VLF_OK;
+                    goto cleanup;
+                }
+#if defined(_WIN32)
+                if (candidate_length + 4u + directory_length + 2u <= sizeof(full_path)) {
+                    memcpy(full_path + directory_length + 1u + candidate_length, ".exe", 5u);
+                    if (canonical_executable_path(full_path, resolved_path, resolved_path_capacity)) {
+                        result = PL_VLF_OK;
+                        goto cleanup;
                     }
                 }
-#else
-                (void)strcat(full_path, "/");
-                (void)strcat(full_path, candidate);
 #endif
-                if (canonical_executable_path(full_path, resolved_path, resolved_path_capacity)) {
-                    return PL_VLF_OK;
-                }
             }
             cursor = (*end == '\0') ? end : end + 1;
         }
     }
-    return PL_VLF_NOT_FOUND;
+
+cleanup:
+    free(owned_path_value);
+    return result;
 }
 
 pl_vlf_status pl_vlf_execution_admit(const pl_vlf_registry_v1 *registry,
@@ -842,7 +864,7 @@ static pl_vlf_status execute_appcontainer(const pl_vlf_toolchain_v1 *toolchain,
         if (wcslen(exe) >= (sizeof(executable_directory) / sizeof(executable_directory[0]))) {
             status = PL_VLF_LIMIT_EXCEEDED; goto cleanup;
         }
-        (void)wcscpy(executable_directory, exe);
+        memcpy(executable_directory, exe, (wcslen(exe) + 1u) * sizeof(wchar_t));
         last_separator = wcsrchr(executable_directory, L'\\');
         {
             wchar_t *alternate_separator = wcsrchr(executable_directory, L'/');
