@@ -1,37 +1,28 @@
-# Beelzebul repository security policy
+# Security policy
 
-**Policy:** 1.0.0 · **Rule set:** 66 rules · **Scanner:** static, local and CI.
+## Scope
 
-## Sources of truth
+Pytyliki currently performs local CPU identification, a bounded benchmark, read-only heuristic source review, local permission checks, and workflow metadata display.
 
-- [Complete rule catalogue](security/beelzebul.v1.json)
-- [Catalogue schema](schemas/beelzebul.security.v1.schema.json)
-- [Defensive security doctrine](docs/DEFENSIVE_SECURITY_DOCTRINE.md)
-- [Scanner](tools/beelzebul.py) · [CI workflow](.github/workflows/beelzebul.yml)
+The application does not execute inspected source, apply patches, change CPU controls, write firmware, or access privileged hardware interfaces.
 
-The JSON catalogue is authoritative for all 66 rule definitions. This page summarizes operation and does not duplicate the rule table.
+## Reporting a vulnerability
 
-## Verdicts
+Please report suspected vulnerabilities privately to the repository maintainer rather than publishing exploit details in an issue. Include:
+- affected version and operating system;
+- exact command or UI path;
+- a minimal reproducible example;
+- observed behavior and expected behavior;
+- whether user data or local files may be affected.
 
-| Verdict | Meaning | CI |
-|---|---|---|
-| blocked | Critical blocking finding | Fails |
-| review | Ambiguous or advisory finding | Human review |
-| clear | No blocking findings | Passes this scan |
+Do not include secrets, personal data, or live credentials in reports.
 
-The scanner does not execute inspected code, quarantine files or delete content. Reports include rule ID, severity, path and remediation; secret values are not copied.
+## Security design
 
-## Run locally
+- Deny unknown actions by default.
+- Keep inspected source read-only.
+- Keep benchmarks bounded.
+- Keep CI permissions to the minimum required for checkout and build.
+- Require review and regression tests before source transformation is introduced.
 
-```sh
-python tools/beelzebul.py
-python tools/beelzebul.py --json --output beelzebul-report.json
-python tools/beelzebul.py --base-ref origin/main
-python -m unittest discover -s tests -p 'test_beelzebul.py' -v
-```
-
-## Exceptions and context
-
-Exceptions must name one rule and one path, include a reason and owner, and expire at a UTC timestamp. Wildcards and expired exceptions are not accepted; critical baseline rules cannot be exempted.
-
-security/defense-context.v1.tsv is descriptive metadata only. A context match is not a malware signature, risk score or standalone reason to block a change.
+The heuristic scanner is not a complete security auditor. Its findings must be reviewed by a qualified engineer.

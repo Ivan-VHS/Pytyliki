@@ -1,91 +1,107 @@
-![Ivan-VHS / Pytyliki](assets/ivan-vhs-brand.svg)
+![Pytyliki — white / blue / red engineering workstation](assets/pytyliki-banner.svg)
 
-# Pytyliki
+<p align="center">
+  <strong>Native C11 engineering workstation · CPU diagnostics · static review · policy checks</strong>
+</p>
 
-**Know the machine. Measure it. Keep the evidence.**
+<p align="center">
+  <a href="https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml"><img src="https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg" alt="C11 CI"></a>
+  <img src="https://img.shields.io/badge/language-ISO%20C11-245B9A" alt="ISO C11">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-FFFFFF?labelColor=245B9A" alt="Windows and Linux">
+  <img src="https://img.shields.io/badge/license-MIT-D52B3F" alt="MIT license">
+</p>
 
-Pytyliki is a local-first processor-systems workstation built around a native C11 core. It discovers CPU topology and usable instruction sets, runs bounded CPU and memory workloads, provides memory and numerical primitives, and inspects source structure without executing the inspected program.
+# Pytyliki CPU Lab 0.5.0
 
-**For:** systems developers, performance engineers and technical labs that need repeatable measurements of a specific machine—not universal benchmark rankings.
+Pytyliki is a native C11 workstation utility for local CPU diagnostics, a bounded benchmark, read-only source review, explicit permission checks, and engineering workflow planning.
 
-**Core loop:** `Observe → Measure → Explain`
+The application is designed around a strict boundary: inspect and report safely; do not silently change hardware, firmware, source files, or clinical decisions.
 
-[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Language federation](docs/LANGUAGE_FEDERATION_V1.md) · [Documentation](docs/README.md)
+## Interface and visual identity
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+The project uses a crisp **white / blue / red** palette:
+- white and cool light-grey surfaces for readable workspace content;
+- deep blue for primary structure and navigation;
+- restrained red accents for important boundaries and warnings.
 
----
+The Windows desktop window uses the same visual system. The portable CLI remains available on Windows and Linux.
 
-## What you can do
+## Current capabilities
 
-- **Identify the processor.** Inspect CPU model, vendor, logical topology, memory totals and reported ISA capabilities.
-- **Check usable vector state.** AVX-family reporting accounts for OS-managed XCR0 state; capability reporting does not execute SIMD instructions.
-- **Run bounded workloads.** Execute CPU, memory and matrix suites with repeat counts, warm-up separation, checksums and integrity flags.
-- **Inspect source safely.** Run static diagnostics and QCS syntax checks without executing or rewriting the inspected program.
-- **Use native building blocks.** Work with typed memory views, bounded arenas, pools and numerical primitives.
-- **Exchange evidence.** Emit versioned JSON reports and integrate through an explicit C ABI with caller-owned buffers.
-
-## Implementation status
-
-| Area | Status | Boundary |
+| Module | Status | What it does |
 |---|---|---|
-| C11 processor discovery, bounded CPU/memory benchmarks, memory and numerical primitives, static diagnostics, versioned C ABI | `DONE` | Local inspection and caller-owned native interoperability |
-| Embedded workbench and 20 low-level hardware framework contracts | `PARTIAL` | C11 reference contracts and fake/test backend |
-| Offline audio analysis | `PARTIAL` | Read-only mono/stereo float buffers held in memory |
-| Physical MMIO/DMA, privileged target execution, firmware programming and a Pytyliki source compiler | Not shipped | Not implied by reference contracts |
+| CPU profile | Implemented | CPU vendor, brand string when available, logical processor count, extended family/model decoding |
+| Bounded benchmark | Implemented | Fixed integer workload with a hard iteration cap of 500,000,000 |
+| Static source review | Implemented, heuristic | Read-only review of a selected C/C++/Rust source file for selected risky API patterns |
+| JSON report | Implemented | Escaped JSON metadata for CPU, benchmark, and scan results |
+| Access policy | Implemented, local policy layer | Deny-by-default role/action checks; unsafe hardware and source-execution actions are denied |
+| C11/C23 pipeline plan | Reference planner | Deterministic stage order and quality gates; **not yet a transpiler** |
+| Clinical workflow catalogue | Template catalogue | Infection-control, emergency-response, and oncology-screening workflow shells; no clinical recommendations |
+| GitHub automation | CI implemented | Least-privilege workflow permissions and Windows/Linux build-test matrix |
 
-A contract or catalog is not implementation evidence. The hardware framework does not provide a physical driver stack. Offline audio analysis is not a WAV processor, effect rack, synthesizer or real-time engine. See [features](docs/FEATURES.md) and [engineering gates](docs/ENGINEERING.md).
+## Build
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Windows desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+Requires CMake 3.16+ and a C11 compiler.
 
-## Quick start
-
-Requirements: CMake 3.16+, a C11 compiler (MSVC, GCC or Clang) and Git.
-
-### Linux
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-./build/pytyliki --profile
-./build/pytyliki --suite --repeat 3
-./build/pytyliki --profile --suite --repeat 3 --json
-```
-
-### Windows (MSVC)
-
-```powershell
-cmake -S . -B build -DBUILD_TESTING=ON
+<pre><code>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure
-.\build\Release\pytyliki.exe --profile
-.\build\Release\pytyliki.exe --suite --repeat 3
-```
+ctest --test-dir build -C Release --output-on-failure</code></pre>
 
-For the native Windows workstation, see the [onboarding guide](docs/ONBOARDING.md). The GUI is Windows-only; the C11 core and CLI are built and tested in the repository's Linux and Windows CI. No ARM64 certification is claimed here.
+On Windows, the build also produces <code>pytyliki-gui</code>. On Linux, it produces the <code>pytyliki</code> CLI.
 
-## Trust model
+## CLI
 
-- **Read-only discovery.** Profiling does not change CPU registers, affinity, scheduling, voltage, frequency or device settings.
-- **No driver or firmware actions.** Pytyliki does not install, update or reconfigure drivers or flash firmware.
-- **Local by default.** Core diagnostics do not send automatic telemetry.
-- **Bounded by design.** Workloads and memory operations have declared input, iteration or capacity limits.
-- **Evidence over rankings.** Results describe one machine under one set of conditions. Temperature, power policy and background load affect measurements.
+<pre><code># CPU identity and hardware profile
+pytyliki --profile
 
-## FAQ
+# Bounded local benchmark
+pytyliki --benchmark
 
-**Does Pytyliki optimize or reconfigure my PC?** No. Hardware discovery is read-only; benchmarks measure bounded workloads.
+# Read-only review of one source file
+pytyliki --analyze path/to/source.c
 
-**Are benchmark results universal?** No. They describe a specific machine and run conditions. Checksums and integrity flags help explain the result; they do not make machines directly comparable without a controlled method.
+# Export the current diagnostic report
+pytyliki --profile --benchmark --json report.json
 
-**Is Pytyliki a programming language or a Reaper replacement?** No. It is a native C11 systems workstation and integration surface, not a second general-purpose language.
+# Display the reference transpilation pipeline
+pytyliki --pipeline --target c11
+pytyliki --pipeline --target c23
 
-## Explore and contribute
+# Inspect the clinical workflow templates
+pytyliki --clinical-catalog
 
-Start with [onboarding](docs/ONBOARDING.md), then explore [benchmark statistics](docs/BENCHMARK_STATISTICS.md), the [embedded C workbench](docs/EMBEDDED_C.md), [QCS inspection](docs/QCS_NATIVE.md) and [Reaper integration](docs/REAPER_INTEGRATION.md).
+# Check a role/action pair
+pytyliki --policy-check analyst benchmark
+pytyliki --policy-check viewer apply-patch</code></pre>
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Report vulnerabilities through [SECURITY.md](SECURITY.md). Pytyliki is distributed under the [MIT License](LICENSE).
+Use <code>pytyliki --help</code> for all options. The policy check returns a non-zero exit status when an action is denied.
 
-**Operating principle:** local by default, bounded by design, explicit at every hardware boundary.
+## Architecture
+
+<pre><code>Pytyliki
+├── core/            CPU profile, bounded benchmark, source scanner, JSON
+├── policy/          role/action authorization, deny-by-default rules
+├── pipeline/        deterministic C11/C23 workflow reference plan
+├── clinical/        validated metadata templates with expert sign-off
+├── cli/             portable command-line interface
+├── win32-gui/       native Windows presentation
+├── tests/           core, policy, pipeline, and catalogue tests
+└── .github/         Windows/Linux CI</code></pre>
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/THREAD_CONTEXT.md](docs/THREAD_CONTEXT.md).
+
+## Safety model
+
+- Static analysis is read-only. It does not compile, link, load, or execute inspected input.
+- The benchmark runs in the current process and is capped at 500,000,000 iterations.
+- No overclocking, BIOS/UEFI writes, firmware flashing, microcode writes, voltage/frequency changes, or privileged hardware operations are implemented.
+- The local policy layer is an application-level guard, not a replacement for GitHub repository permissions or operating-system security.
+- The C11/C23 pipeline is currently a reference plan. No general-purpose parser, IR lowering, or automatic transpiler is claimed.
+- Clinical entries are workflow metadata templates only. They contain no diagnostic or treatment logic and require approved source documents and qualified clinical validation before deployment.
+- Recommendations and static findings are advisory; a human remains responsible for review and approval.
+
+## Project status
+
+Version 0.5.0 expands the original CPU Lab with policy, workflow-planning, and clinical catalogue foundations. The next milestone is to add parser-backed source analysis and a real, testable intermediate representation before attempting automated source transformation.
+
+**MIT License** — see [LICENSE](LICENSE).

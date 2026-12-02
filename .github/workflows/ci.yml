@@ -1,4 +1,4 @@
-name: Deterministic C11 CI
+name: C11 CI
 
 on:
   push:
@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: pytyliki-ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   native:
@@ -26,9 +26,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Configure
         id: configure
         run: cmake -S . -B build -DBUILD_TESTING=ON
