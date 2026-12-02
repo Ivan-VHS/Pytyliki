@@ -41,6 +41,12 @@ typedef enum {
     PL_LL_POWER_SHUTDOWN = 5
 } pl_ll_power_state;
 
+typedef enum {
+    PL_LL_DMA_TO_DEVICE = 1,
+    PL_LL_DMA_FROM_DEVICE = 2,
+    PL_LL_DMA_BIDIRECTIONAL = 3
+} pl_ll_dma_direction;
+
 #define PL_LL_POWER_MASK(state) (UINT32_C(1) << ((unsigned)(state) - 1u))
 
 enum {
@@ -176,6 +182,12 @@ pl_ll_status pl_ll_bus_read(pl_ll_bus *bus, uint64_t address,
                             uint8_t width_bytes, uint64_t *out_value);
 pl_ll_status pl_ll_bus_write(pl_ll_bus *bus, uint64_t address,
                              uint8_t width_bytes, uint64_t value);
+/* Validate a host-memory DMA span; this does not map, pin or submit DMA. */
+pl_ll_status pl_ll_dma_span_validate(const pl_ll_bus *bus,
+                                     uint64_t address, uint64_t length,
+                                     pl_ll_dma_direction direction,
+                                     uint32_t alignment,
+                                     size_t *out_region_index);
 pl_ll_status pl_ll_bus_request_clock(pl_ll_bus *bus, uint64_t frequency_hz);
 pl_ll_status pl_ll_bus_request_power_state(pl_ll_bus *bus,
                                            pl_ll_power_state state);

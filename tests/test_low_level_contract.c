@@ -1,7 +1,12 @@
 #include "low_level_contract.h"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -21,6 +26,15 @@ typedef struct {
     int reject_clock;
     int reject_power;
 } fake_hardware;
+
+static void copy_name(char *destination, size_t capacity, const char *source) {
+    size_t length;
+
+    if (destination == NULL || source == NULL || capacity == 0u) abort();
+    length = strlen(source);
+    if (length >= capacity) abort();
+    memcpy(destination, source, length + 1u);
+}
 
 static unsigned char *select_region(fake_hardware *fake, uint64_t address,
                                     uint8_t width_bytes) {
@@ -105,7 +119,7 @@ static void test_target_and_memory_map(void) {
     pl_ll_memory_region region;
     memset(&target, 0, sizeof(target));
     target.abi_version = PL_LL_ABI_VERSION;
-    copy_test_text(target.id, sizeof(target.id), "test-x64");
+    copy_name(target.id, sizeof(target.id), "test-x64");
     target.address_bits = 32u;
     target.word_bits = 64u;
     target.byte_order = PL_LL_LITTLE_ENDIAN;
@@ -124,35 +138,50 @@ static void test_target_and_memory_map(void) {
     assert(pl_ll_memory_map_init(&map, 32u) == PL_LL_OK);
 
     memset(&region, 0, sizeof(region));
-    copy_test_text(region.name, sizeof(region.name), "RAM");
+    copy_name(region.name, sizeof(region.name), "RAM");
     region.base = UINT64_C(0x1000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_CACHEABLE;
     region.access_alignment = 1u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
 
-    copy_test_text(region.name, sizeof(region.name), "ROM");
+    copy_name(region.name, sizeof(region.name), "ROM");
     region.base = UINT64_C(0x2000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_EXECUTE;
     region.access_alignment = 1u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
 
-    copy_test_text(region.name, sizeof(region.name), "MMIO");
+    copy_name(region.name, sizeof(region.name), "MMIO");
     region.base = UINT64_C(0x4000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_DEVICE;
     region.access_alignment = 4u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
 
-    copy_test_text(region.name, sizeof(region.name), "OVERLAP");
+    copy_name(region.name, sizeof(region.name), "DMA_RAM");
+    region.base = UINT64_C(0x5000);
+    region.size = 256u;
+    region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_DMA;
+    region.access_alignment = 16u;
+    assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
+
+    copy_name(region.name, sizeof(region.name), "DMA_DEVICE");
+    region.base = UINT64_C(0x6000);
+    region.size = 256u;
+    region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE |
+                   PL_LL_REGION_DEVICE | PL_LL_REGION_DMA;
+    region.access_alignment = 16u;
+    assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
+
+    copy_name(region.name, sizeof(region.name), "OVERLAP");
     region.base = UINT64_C(0x40F0);
     region.size = 64u;
     region.flags = PL_LL_REGION_READ;
     region.access_alignment = 1u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OVERLAP);
 
-    copy_test_text(region.name, sizeof(region.name), "OUT_OF_RANGE");
+    copy_name(region.name, sizeof(region.name), "OUT_OF_RANGE");
     region.base = UINT64_C(0xFFFFFFF0);
     region.size = 64u;
     region.flags = PL_LL_REGION_READ;
@@ -162,7 +191,7 @@ static void test_target_and_memory_map(void) {
                                  PL_LL_REGION_READ) != NULL);
     assert(pl_ll_memory_map_find(&map, UINT64_C(0x1000), 257u,
                                  PL_LL_REGION_READ) == NULL);
-    copy_test_text(region.name, sizeof(region.name), "W_X_REJECTED");
+    copy_name(region.name, sizeof(region.name), "W_X_REJECTED");
     region.base = UINT64_C(0x6000);
     region.size = 64u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_EXECUTE;
@@ -179,9 +208,10 @@ static void test_bus_capabilities_and_mmio_fences(void) {
     pl_ll_bus read_only_bus;
     fake_hardware fake;
     uint64_t value = 0u;
+    size_t dma_region_index = SIZE_MAX;
     memset(&target, 0, sizeof(target));
     target.abi_version = PL_LL_ABI_VERSION;
-    copy_test_text(target.id, sizeof(target.id), "bus-test");
+    copy_name(target.id, sizeof(target.id), "bus-test");
     target.address_bits = 32u;
     target.word_bits = 32u;
     target.byte_order = PL_LL_LITTLE_ENDIAN;
@@ -193,18 +223,18 @@ static void test_bus_capabilities_and_mmio_fences(void) {
         PL_LL_POWER_MASK(PL_LL_POWER_THROTTLED);
     assert(pl_ll_memory_map_init(&map, 32u) == PL_LL_OK);
     memset(&region, 0, sizeof(region));
-    copy_test_text(region.name, sizeof(region.name), "RAM");
+    copy_name(region.name, sizeof(region.name), "RAM");
     region.base = UINT64_C(0x1000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE;
     region.access_alignment = 1u;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
-    copy_test_text(region.name, sizeof(region.name), "ROM");
+    copy_name(region.name, sizeof(region.name), "ROM");
     region.base = UINT64_C(0x2000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_EXECUTE;
     assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
-    copy_test_text(region.name, sizeof(region.name), "MMIO");
+    copy_name(region.name, sizeof(region.name), "MMIO");
     region.base = UINT64_C(0x4000);
     region.size = 256u;
     region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE | PL_LL_REGION_DEVICE;
@@ -222,7 +252,8 @@ static void test_bus_capabilities_and_mmio_fences(void) {
     assert(pl_ll_bus_init(&bus, &target, &map,
         PL_LL_CAP_MEMORY_READ | PL_LL_CAP_MEMORY_WRITE |
         PL_LL_CAP_MMIO_READ | PL_LL_CAP_MMIO_WRITE |
-        PL_LL_CAP_CLOCK_REQUEST | PL_LL_CAP_POWER_STATE_REQUEST,
+        PL_LL_CAP_CLOCK_REQUEST | PL_LL_CAP_POWER_STATE_REQUEST |
+        PL_LL_CAP_DMA_SUBMIT,
         &backend, audit, &fake) == PL_LL_OK);
 
     assert(pl_ll_bus_write(&bus, UINT64_C(0x1000), 4u,
@@ -241,8 +272,41 @@ static void test_bus_capabilities_and_mmio_fences(void) {
     assert(fake.fence_count == 4u);
     assert(pl_ll_bus_write(&bus, UINT64_C(0x4001), 4u, 1u) == PL_LL_OUT_OF_RANGE);
 
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 128u,
+        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_OK);
+    assert(dma_region_index == 3u);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 128u,
+        PL_LL_DMA_FROM_DEVICE, 16u, &dma_region_index) == PL_LL_OK);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 128u,
+        PL_LL_DMA_BIDIRECTIONAL, 16u, &dma_region_index) == PL_LL_OK);
+
+    dma_region_index = SIZE_MAX;
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5001), 32u,
+        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_OUT_OF_RANGE);
+    assert(dma_region_index == SIZE_MAX);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x50F0), 32u,
+        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_PERMISSION_DENIED);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x6000), 32u,
+        PL_LL_DMA_BIDIRECTIONAL, 16u, &dma_region_index) == PL_LL_PERMISSION_DENIED);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x2000), 32u,
+        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_PERMISSION_DENIED);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 0u,
+        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_INVALID_ARGUMENT);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 32u,
+        PL_LL_DMA_TO_DEVICE, 0u, &dma_region_index) == PL_LL_INVALID_ARGUMENT);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 32u,
+        (pl_ll_dma_direction)99, 16u, &dma_region_index) == PL_LL_INVALID_ARGUMENT);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0xFFFFFFF0), 64u,
+        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_OUT_OF_RANGE);
+    assert(pl_ll_dma_span_validate(NULL, UINT64_C(0x5000), 32u,
+        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_INVALID_ARGUMENT);
+    assert(pl_ll_dma_span_validate(&bus, UINT64_C(0x5000), 32u,
+        PL_LL_DMA_TO_DEVICE, 16u, NULL) == PL_LL_INVALID_ARGUMENT);
+
     assert(pl_ll_bus_init(&read_only_bus, &target, &map,
         PL_LL_CAP_MEMORY_READ, &backend, NULL, NULL) == PL_LL_OK);
+    assert(pl_ll_dma_span_validate(&read_only_bus, UINT64_C(0x5000), 32u,
+        PL_LL_DMA_TO_DEVICE, 16u, &dma_region_index) == PL_LL_CAPABILITY_DENIED);
     assert(pl_ll_bus_write(&read_only_bus, UINT64_C(0x1000), 4u, 1u) ==
            PL_LL_CAPABILITY_DENIED);
     assert(pl_ll_bus_read(&read_only_bus, UINT64_C(0x4000), 4u, &value) ==
