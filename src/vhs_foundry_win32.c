@@ -141,7 +141,7 @@ static void inspect_source_file(HWND owner) {
     size_t display_length;
     int is_binary = 0;
 
-    preview[0] = L'\\0';
+    preview[0] = L'\0';
     memset(&dialog, 0, sizeof(dialog));
     memset(selected_path, 0, sizeof(selected_path));
     dialog.lStructSize = sizeof(dialog);
@@ -374,7 +374,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command_line, 
     memset(&window_class, 0, sizeof(window_class));
     window_class.lpfnWndProc = foundry_window_proc;
     window_class.hInstance = instance;
-    window_class.hCursor = LoadCursorW(NULL, IDC_ARROW);
+    window_class.hCursor = LoadCursorW(NULL, MAKEINTRESOURCEW(32512));
     window_class.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     window_class.lpszClassName = L"VhsFoundryWindow";
     if (!RegisterClassW(&window_class)) return 1;
