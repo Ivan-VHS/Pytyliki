@@ -10,7 +10,7 @@ This profile maps the shared logical structure to Pytyliki's existing C11/CMake 
 |---|---|---|
 | Public project entry | `README*.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | Scope, supported platforms, contribution, security and legal terms |
 | Architecture and engineering | `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/ENGINEERING.md`, `docs/UNIFIED_PROJECT_CONTRACT.md` | Navigation, module boundaries, maturity and project contracts |
-| Native implementation | `src/`, `include/` | C11 implementation and published native interfaces |
+| Native implementation and public headers | `src/` | C11 implementation and published native interfaces kept beside their definitions |
 | Build integration | `CMakeLists.txt`, `cmake/` | Targets, configuration and platform-specific build logic |
 | Verification | `tests/`, `fixtures/` | CTest/unit/integration checks and deterministic input data |
 | Machine contracts | `schemas/`, `contracts/`, root versioned contract JSON | Versioned schemas, ABI and repository-level requirements |
@@ -21,7 +21,7 @@ This profile maps the shared logical structure to Pytyliki's existing C11/CMake 
 ## Domain separation
 
 - C11 source and public headers remain authoritative for native behavior; documentation does not replace implementation evidence.
-- The Reaper/Pytyliki reciprocal interface is documented in the existing integration and ABI contracts. Keep both sides versioned and tested.
+- The Reaper/Pytyliki reciprocal interface is documented in the existing integration and ABI contracts. Keep both sides versioned and tested. Public headers currently live in `src/`; a root `include/` mirror is not required and must not be created as a duplicate.
 - Hardware descriptions, simulated MMIO and reference profiles must remain distinguished from physical device access.
 - Benchmark observations belong with their measurement method, machine context and provenance; they are not universal performance guarantees.
 
