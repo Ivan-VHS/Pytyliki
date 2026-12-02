@@ -1,46 +1,68 @@
-# C11 Arena Allocator
+# Memory Kernel: Views, Arenas and Fixed-Block Pools
 
-Pytyliki includes a bounded bump allocator for short-lived compiler, analysis and
-workbench data. The allocator is intentionally small: it does not replace
-general-purpose allocation, ownership discipline or synchronization.
+Pytyliki exposes a small ISO C11 memory layer for compute, metric and streaming
+workloads. It is designed around caller-visible ownership and bounded storage.
 
-## API
+## Typed views
 
-Header: `src/memory.h`; implementation: `src/memory.c`.
+`pl_view_t` describes an existing memory region through its data pointer,
+element count, type, stride, accessible extent and read-only flags. View
+initialization validates the minimum byte extent using overflow-checked
+arithmetic. Slicing is zero-copy: it returns another view into the same
+backing storage. Views do not implicitly allocate or free that storage.
 
-- `pl_arena_init`: allocate an owned arena buffer.
-- `pl_arena_init_buffer`: use caller-owned storage without taking ownership.
-- `pl_arena_alloc`: allocate a non-zero byte range aligned to a power of two.
-- `pl_arena_calloc`: overflow-checked count × element-size allocation, zero-filled.
-- `pl_arena_mark` / `pl_arena_rewind`: checkpoint and release later allocations.
-- `pl_arena_reset`: release the current logical contents while retaining capacity.
-- `pl_arena_get_stats`: inspect capacity, usage, free space, peak use and allocation count.
-- `pl_arena_destroy`: free owned storage and clear the descriptor; external buffers remain caller-owned.
+## Arena allocator
 
-## Safety contract
+`pl_arena_t` supports external caller-owned storage through
+`pl_arena_init`, or owned storage through `pl_arena_create`. Custom allocator
+callbacks can be supplied to the owned form. Allocations are monotonic and
+bounded; reset releases all allocations as a unit.
 
-1. The arena is single-owner and not thread-safe. Concurrent access requires external synchronization.
-2. Alignment must be a non-zero power of two. Zero-byte requests, invalid alignment,
-   multiplication overflow and requests beyond remaining capacity are rejected.
-3. The allocator checks address/size arithmetic before moving its bump pointer.
-4. A mark is an offset into the current arena. Rewinding beyond the current
-   position is rejected. A rewind invalidates all allocations made after that mark.
-5. Reset and destroy invalidate every pointer previously returned by the arena.
-6. Optional clearing is a normal memory clear, not a guaranteed secure-erasure primitive.
-7. Reinitializing an arena that already owns storage requires destroying it first.
+The current ABI also exposes:
+- actual-address alignment for every allocation, including an intentionally
+  misaligned external buffer;
+- `pl_arena_mark` and `pl_arena_rewind` checkpoints that restore both the
+  used offset and allocation count;
+- optional clearing of the released byte range on rewind;
+- `pl_arena_get_stats` with capacity, used bytes, remaining bytes, high-water
+  usage and allocation count;
+- explicit reset and destroy operations.
 
-The allocator deliberately has no hidden growth, global state, fallback heap
-allocation or cross-thread ownership. Callers remain responsible for object
-lifetimes, destructors for non-trivial resources, and not retaining pointers
-past rewind/reset/destroy.
+The ABI version is exposed as `PL_MEMORY_ABI_VERSION`. The current value is
+2 because the arena descriptor now includes allocation telemetry. Code that
+embeds `pl_arena_t` across a binary boundary must rebuild against the matching
+header and ABI version.
+
+## Fixed-block pool
+
+`pl_pool_t` uses caller-owned storage and bitmap memory. The pool computes an
+aligned stride, allocates fixed-size blocks without hidden heap activity and
+rejects foreign pointers, misaligned pointers and double frees. The current
+free-block search is a deterministic linear scan.
+
+## Safety and lifetime rules
+
+1. An arena and pool are not internally synchronized. Use external locking
+   when sharing them between threads.
+2. Arena alignment must be a non-zero power of two. Allocation returns null
+   for zero-sized requests, invalid alignment, overflow or exhausted capacity.
+3. A checkpoint belongs to the arena state at which it was taken. Rewinding
+   invalidates allocations after that checkpoint; rewinding forward is rejected.
+4. Reset, rewind and destroy invalidate pointers into the released region.
+5. External storage and pool bitmaps remain caller-owned. Destroy frees arena
+   memory only when it was created through `pl_arena_create`.
+6. A custom allocate/deallocate callback pair must be supplied together.
+7. Optional clearing is ordinary memory clearing; it is not a guaranteed
+   secure-erasure primitive.
 
 ## Verification
 
-The `memory-arena-tests` CTest target covers owned and external storage,
-alignment, zero-size and invalid-alignment rejection, zero-fill, statistics,
-rewind/reset, capacity exhaustion and multiplication overflow.
+CTest's `memory-view-arena-pool-tests` covers typed view validation and
+slicing, read-only enforcement, arena alignment against a misaligned external
+buffer, checkpoints, rewind clearing, telemetry, owned allocation, block-pool
+allocation/free and aligned allocation helpers.
 
-Run the complete project test suite:
+Run the full suite:
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON

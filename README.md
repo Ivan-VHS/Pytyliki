@@ -72,7 +72,7 @@ On Windows, CMake also builds `pytyliki-gui.exe`.
 | **Windows desktop** | Use the native Win32 GUI for processor scans, source review and audio controls |
 | **Engineering catalogue** | Explore improvement classifications, advisory hardware rules and reference plans |
 | **Metric Lab** | Compare n-dimensional vectors, orthogonality, quadratic forms and geometric models from a dedicated CLI |
-| **Memory arena** | Use bounded C11 bump allocation with alignment, checkpoints, reset and usage statistics |
+| **Memory kernel** | Typed zero-copy views, bounded arenas with rewind checkpoints and fixed-block pools |
 | **Verification** | Build with CMake and run CTest on Windows and Linux |
 
 ## Safety and evidence contract
@@ -166,6 +166,7 @@ The probe only resolves candidate executable names on `PATH`; it never runs comp
 
 - **Processor inventory:** CPU vendor/model, architecture, logical processor count, memory and ISA flags. AVX-family usability includes operating-system vector-state checks.
 - **Bounded measurements:** repeatable local workloads for processor, memory and matrix paths. Scores are workload- and platform-dependent, not certification.
+- **Memory kernel:** typed strided views, overflow-checked slices, bounded arena allocation with actual-address alignment, mark/rewind, high-water telemetry, custom allocator callbacks and caller-owned fixed-block pools. See [the memory contract](docs/MEMORY_ARENA.md).
 - **Orthogonal Metric Engine:** C11 APIs for n-dimensional norms/distances, dot products, orthogonality, quadratic forms, law of cosines, Parseval energy, spherical/hyperbolic right triangles, Minkowski intervals, de Gua areas and uncorrelated variance composition. See [the metric engine](docs/ORTHOGONAL_METRIC_ENGINE.md).
 - **C11 arena allocator:** bounded bump allocation, owned or external buffers, power-of-two alignment, overflow-checked zero-allocation, marks/rewind, reset and usage statistics. The arena is single-owner and not thread-safe; see [the memory contract](docs/MEMORY_ARENA.md).
 - **Static source diagnostics:** review supported source files and produce findings without running or modifying the files.
@@ -204,7 +205,8 @@ Pytyliki follows explicit local-operation boundaries:
 
 - [Engineering standard](docs/ENGINEERING_STANDARD.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [14-target systems architecture atlas](docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md)
+- [C11 compute kernel: memory, metrics and operation registry](docs/COMPUTE_KERNEL.md)
+- [Memory views, arenas and pools](docs/MEMORY_ARENA.md)
 - [APSIA 2.0 routing design](docs/APSIA_2.0.md)
 - [Hardware rule engine](docs/HARDWARE_RULE_ENGINE.md)
 - [Processor taxonomy](docs/PROCESSOR_TAXONOMY.md)
