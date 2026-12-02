@@ -20,21 +20,24 @@ Turn the broad native source collection into a set of cohesive C11 components wi
 
 The CMake project has a large flat `src/` directory with many paired C11 modules and headers. Existing seams include `interop`, `diagnostics_abi`, `low_level_contract`, `processor`, `memory`, `trace`, `pfl_dependency`, audio modules, CLI entry points and `win_gui`. Contracts, integrations, schemas, tests and documentation already exist as separate repository areas.
 
-## Source-level decomposition — staged in PR
-The build graph now exposes eight independent leaf libraries outside the broad `pytyliki_core` source list:
+## Native source decomposition — staged in PR
 
-- `pytyliki_division` — checked Euclidean division and balanced partitioning.
-- `pytyliki_locale_tag` — bounded locale-tag validation and canonical casing.
-- `pytyliki_trace` — context-bound measurement records, cadence analysis and record comparison.
-- `pytyliki_budget` — deterministic budget calculations and bounded scenario allocation.
-- `pytyliki_qcs` — bounded QCS lexing/parsing and AST construction.
-- `pytyliki_atomic_quantum` — bounded state-vector operations with explicit size limits and seeded noise.
-- `pytyliki_self_product` — bounded deterministic matrix self-composition and overflow reporting.
-- `pytyliki_architecture_atlas` — read-only architecture profile catalogue and lookup.
+The current CMake graph has eight independent STATIC leaf libraries outside the six responsibility OBJECT groups:
 
-The existing `pytyliki_core` target links all eight libraries publicly, preserving current executable/consumer linkage while focused tests link directly to their owners. The offline `pytyliki_audio_dsp` remains separate from processor core and FFI. TRACE and atomic-quantum each declare their own UNIX math dependency instead of inheriting it accidentally. The architecture-atlas public header is included in the installed header set.
+- `pytyliki_division` — checked Euclidean division.
+- `pytyliki_locale_tag` — locale-tag validation and casing.
+- `pytyliki_qcs` — bounded QCS parser and AST construction.
+- `pytyliki_atomic_quantum` — bounded state-vector numerical engine.
+- `pytyliki_trace` — measurement records and cadence analysis.
+- `pytyliki_budget` — deterministic budget planning.
+- `pytyliki_self_product` — bounded matrix self-composition.
+- `pytyliki_architecture_atlas` — read-only architecture profiles.
 
-The broad workstation core remains large: processor/platform adapters, PFL/workframe planning, memory/metric families, native framework catalog and UI integration still require further dependency-led extraction. This PR is one staged decomposition slice, not a claim that the entire core is finished; clean CI evidence remains mandatory.
+The aggregate `pytyliki_core` links all eight static leaves via explicit PUBLIC dependencies. Their focused tests now link directly to the owning static libraries. TRACE and atomic-quantum declare their UNIX math dependencies at the leaf boundary. The public architecture-atlas header is included in the installed interface.
+
+The remainder of the C11 code compiles through six OBJECT responsibility groups: foundations, processor, compute, measurement, flow/runtime and evolution. These groups are independent compilation units but are not yet claimed to be standalone static archives; cross-group symbols and ownership must be mapped before further conversion. `pytyliki_audio_dsp` and `pytyliki_ffi` remain separate libraries.
+
+The broad workstation architecture still has substantial work: platform probes, metric/accelerator dependencies, PFL/workframe planning, storage transactions, native framework integration and Win32 presentation require narrower versioned interfaces. This increment is a real static-leaf extraction plus object-level decomposition, not a claim that all sources have become independent libraries.
 
 ## Target component families
 

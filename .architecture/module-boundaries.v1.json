@@ -1,130 +1,238 @@
 {
-  "schema": "pytyliki.module-boundaries.v1",
-  "version": 1,
+  "schema": "pytyliki.module-boundaries.v2",
+  "version": 2,
   "repository": "Ivan-VHS/Pytyliki",
-  "status": "memory-module-extracted-ci-pending",
+  "status": "static-leaf-and-object-group-decomposition-staged",
+  "aggregate_target": "pytyliki_core",
   "modules": [
     {
       "id": "division",
       "target": "pytyliki_division",
+      "kind": "STATIC",
       "sources": [
         "src/division.c"
       ],
       "tests": [
         "tests/test_division.c"
       ],
-      "role": "Checked Euclidean division and balanced partitioning.",
       "depends_on": []
     },
     {
       "id": "locale-tag",
       "target": "pytyliki_locale_tag",
+      "kind": "STATIC",
       "sources": [
         "src/locale_tag.c"
       ],
       "tests": [
         "tests/test_locale_tag.c"
       ],
-      "role": "Bounded locale-tag syntax and casing normalization.",
       "depends_on": []
     },
     {
-      "id": "memory",
-      "target": "pytyliki_memory",
+      "id": "qcs",
+      "target": "pytyliki_qcs",
+      "kind": "STATIC",
       "sources": [
-        "modules/memory/src/memory.c",
-        "modules/memory/include/pytyliki/memory.h"
+        "src/qcs.c"
       ],
       "tests": [
-        "tests/test_memory.c"
+        "tests/test_qcs.c"
       ],
-      "role": "Bounded typed views, checked slices, arenas, checkpoints, fixed-block pools and secure release.",
+      "role": "Bounded QCS parser and AST construction.",
       "depends_on": []
     },
     {
-      "id": "processor-core",
-      "target": "pytyliki_core",
+      "id": "atomic-quantum",
+      "target": "pytyliki_atomic_quantum",
+      "kind": "STATIC",
+      "sources": [
+        "src/atomic_quantum.c"
+      ],
+      "tests": [
+        "tests/test_atomic_quantum.c"
+      ],
+      "role": "Bounded state-vector numerical engine.",
+      "system_dependencies": [
+        "m on UNIX"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "trace",
+      "target": "pytyliki_trace",
+      "kind": "STATIC",
+      "sources": [
+        "src/trace.c"
+      ],
+      "tests": [
+        "tests/test_trace.c"
+      ],
+      "role": "Bounded measurement records and cadence analysis.",
+      "system_dependencies": [
+        "m on UNIX"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "budget",
+      "target": "pytyliki_budget",
+      "kind": "STATIC",
+      "sources": [
+        "src/budget.c"
+      ],
+      "tests": [
+        "tests/test_budget.c"
+      ],
+      "role": "Bounded deterministic budget plans.",
+      "depends_on": []
+    },
+    {
+      "id": "self-product",
+      "target": "pytyliki_self_product",
+      "kind": "STATIC",
+      "sources": [
+        "src/self_product.c"
+      ],
+      "tests": [
+        "tests/test_self_product.c"
+      ],
+      "role": "Bounded matrix self-composition.",
+      "depends_on": []
+    },
+    {
+      "id": "architecture-atlas",
+      "target": "pytyliki_architecture_atlas",
+      "kind": "STATIC",
+      "sources": [
+        "src/architecture_atlas.c"
+      ],
+      "tests": [
+        "tests/test_architecture_atlas.c"
+      ],
+      "role": "Read-only architecture profile catalog.",
+      "depends_on": []
+    },
+    {
+      "id": "foundation-group",
+      "target": "pytyliki_foundation_objects",
+      "kind": "OBJECT",
       "sources": [
         "src/embedded_kernel.c",
         "src/low_level_contract.c",
         "src/native_frameworks.c",
+        "src/core.c",
+        "src/concat.c",
+        "src/embedded.c"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "processor-group",
+      "target": "pytyliki_processor_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/processor.c",
+        "src/processor_catalog.c",
+        "src/cpu_suite.c",
+        "src/hw_rules.c"
+      ],
+      "depends_on": [
+        "foundation-group"
+      ]
+    },
+    {
+      "id": "compute-group",
+      "target": "pytyliki_compute_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/compute_ops.c",
+        "src/memory.c",
+        "src/metric_geometry.c",
+        "src/metric_registry.c",
+        "src/systems_accel.c",
+        "src/three_medium.c"
+      ],
+      "depends_on": [
+        "foundation-group"
+      ]
+    },
+    {
+      "id": "measurement-group",
+      "target": "pytyliki_measurement_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/benchmark_stats.c",
+        "src/benchmark_regression.c"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "flow-runtime-group",
+      "target": "pytyliki_flow_runtime_objects",
+      "kind": "OBJECT",
+      "sources": [
         "src/flow_contract.c",
         "src/pfl_dependency.c",
-        "src/benchmark_stats.c",
-        "src/benchmark_regression.c",
-        "src/concat.c",
-        "src/core.c",
-        "src/processor.c",
-        "src/improvement.c",
-        "src/hw_rules.c",
         "src/pipeline.c",
         "src/policy.c",
-        "src/processor_catalog.c",
+        "src/runtime_transaction.c",
+        "src/snapshot_store.c",
+        "src/system_array.c",
+        "src/workframe.c"
+      ],
+      "depends_on": [
+        "foundation-group"
+      ]
+    },
+    {
+      "id": "evolution-group",
+      "target": "pytyliki_evolution_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/improvement.c",
         "src/evolution.c",
         "src/apsia.c",
         "src/syntax_pie.c",
         "src/berry_core.c",
         "src/mtte.c",
         "src/ironclad_systems.c",
-        "src/forge66.c",
-        "src/cpu_suite.c",
-        "src/trimatrix_autoforge.c",
-        "src/metric_geometry.c",
-        "src/compute_ops.c",
-        "src/metric_registry.c",
-        "src/embedded.c",
-        "src/systems_accel.c",
-        "src/three_medium.c",
-        "src/runtime_transaction.c",
-        "src/snapshot_store.c",
-        "src/system_array.c",
-        "src/workframe.c",
-        "src/linguistic_system.c"
+        "src/forge66.c"
       ],
-      "role": "Aggregate workstation core; compatibility surface remains while further responsibility splits are staged.",
-      "depends_on": [
-        "division",
-        "locale-tag",
-        "memory"
-      ]
+      "depends_on": []
     },
     {
       "id": "offline-audio-dsp",
       "target": "pytyliki_audio_dsp",
+      "kind": "STATIC",
       "sources": [
         "src/audio_dsp.c",
         "src/audio_genre.c"
       ],
-      "tests": [
-        "tests/test_audio_dsp.c",
-        "tests/test_audio_genre.c"
-      ],
-      "role": "Standalone offline audio-analysis companion library.",
       "depends_on": []
     },
     {
       "id": "ffi",
       "target": "pytyliki_ffi",
+      "kind": "SHARED",
       "sources": [
         "src/interop.c",
         "src/diagnostics_abi.c"
       ],
-      "role": "Versioned native interop adapter.",
       "depends_on": [
-        "processor-core"
+        "pytyliki_core"
       ]
     },
     {
       "id": "presentation",
       "target": "pytyliki",
+      "kind": "EXECUTABLE",
       "sources": [
         "src/cli.c",
         "src/division_cli.c"
       ],
-      "role": "CLI client; no native mechanism ownership.",
       "depends_on": [
-        "processor-core",
-        "division"
+        "pytyliki_core"
       ]
     },
     {
@@ -203,23 +311,29 @@
       "depends_on": []
     }
   ],
+  "core_dependencies": [
+    "pytyliki_division",
+    "pytyliki_locale_tag",
+    "pytyliki_qcs",
+    "pytyliki_atomic_quantum",
+    "pytyliki_trace",
+    "pytyliki_budget",
+    "pytyliki_self_product",
+    "pytyliki_architecture_atlas"
+  ],
   "dependency_rules": [
-    "GUI and CLI depend inward on public core contracts.",
-    "Processor core may consume leaf contracts but leaves must not depend on processor core.",
-    "Offline audio DSP remains independent of processor core and FFI.",
-    "FFI is opt-in and never grants ambient device access.",
-    "TRACE owns measurement records and cadence analysis independently; processor core consumes only the published trace contract.",
-    "Budget planning is a leaf calculation module; CLI presentation remains in the processor/application layer.",
-    "QCS lexical/AST validation is an independent language-contract library; CLI integration depends on its public API.",
-    "Atomic-quantum state operations are a bounded numerical leaf and declare their UNIX math dependency directly.",
-    "Self-product owns deterministic bounded matrix composition; it does not depend on the processor core.",
-    "Architecture atlas is a read-only catalogue and must not acquire hardware-probing authority."
+    "Static leaf modules do not depend on pytyliki_core.",
+    "Object groups are compile ownership boundaries; their public API and symbol graph must be documented before conversion into independent static archives.",
+    "pytyliki_core remains the compatibility aggregate and composes the object groups plus leaf libraries.",
+    "Processor and GUI/CLI clients consume public contracts; native modules do not import presentation code.",
+    "TRACE and atomic quantum declare their own UNIX math dependency.",
+    "Audio DSP remains independent of processor core and FFI."
   ],
   "remaining_hotspots": [
-    "processor/platform source family",
-    "PFL/workflow modules",
-    "memory and metric families",
-    "native framework catalog",
-    "Win32 GUI"
+    "processor object group and target-specific platform probes",
+    "compute object group and metric/accelerator dependencies",
+    "flow/runtime object group and storage transactions",
+    "evolution object group and registry dependencies",
+    "native framework adapter and PFL/workframe contract"
   ]
 }

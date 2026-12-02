@@ -69,10 +69,50 @@ pytyliki_add_core_module(pytyliki_compute_objects
     src/metric_geometry.c
     src/metric_registry.c
     src/systems_accel.c
-    src/qcs.c
-    src/atomic_quantum.c
     src/three_medium.c
 )
+
+pytyliki_add_core_module(pytyliki_measurement_objects
+    src/benchmark_stats.c
+    src/benchmark_regression.c
+)
+
+add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
+target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+pytyliki_add_core_module(pytyliki_evolution_objects
+    src/improvement.c
+    src/evolution.c
+    src/apsia.c
+    src/syntax_pie.c
+    src/berry_core.c
+    src/mtte.c
+    src/ironclad_systems.c
+    src/forge66.c
+    src/trimatrix_autoforge.c
+    src/linguistic_system.c
+)
+
+# Compatibility aggregate: executables and FFI consumers keep the same target
+# while each subsystem is independently compiled and can gain its own tests.
+# Standalone native contracts; these do not depend on workstation implementation symbols.
+add_library(pytyliki_qcs STATIC src/qcs.c)
+target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_atomic_quantum STATIC src/atomic_quantum.c)
+target_include_directories(pytyliki_atomic_quantum PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(UNIX)
+  target_link_libraries(pytyliki_atomic_quantum PUBLIC m)
+endif()
+
+add_library(pytyliki_trace STATIC src/trace.c)
+target_include_directories(pytyliki_trace PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(UNIX)
+  target_link_libraries(pytyliki_trace PUBLIC m)
+endif()
+
+add_library(pytyliki_budget STATIC src/budget.c)
+target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_library(pytyliki_self_product STATIC src/self_product.c)
 target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -80,10 +120,23 @@ target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_D
 add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
 target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/embedded.c src/systems_accel.c src/three_medium.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/linguistic_system.c)
+set_target_properties(
+  pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
+  pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
+  PROPERTIES POSITION_INDEPENDENT_CODE ON
+)
+
+add_library(pytyliki_core
+    $<TARGET_OBJECTS:pytyliki_foundation_objects>
+    $<TARGET_OBJECTS:pytyliki_processor_objects>
+    $<TARGET_OBJECTS:pytyliki_compute_objects>
+    $<TARGET_OBJECTS:pytyliki_measurement_objects>
+    $<TARGET_OBJECTS:pytyliki_flow_runtime_objects>
+    $<TARGET_OBJECTS:pytyliki_evolution_objects>
+)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_core PUBLIC pytyliki_division pytyliki_locale_tag pytyliki_memory)
-set_target_properties(pytyliki_core pytyliki_division pytyliki_locale_tag pytyliki_memory PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(pytyliki_core PUBLIC pytyliki_division pytyliki_locale_tag pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas)
+set_target_properties(pytyliki_core pytyliki_division pytyliki_locale_tag PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
 # linked into the processor workstation or the general-purpose FFI by default.
