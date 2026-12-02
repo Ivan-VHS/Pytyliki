@@ -1,43 +1,45 @@
-This PR explains one coherent change to Pytyliki and the reason it belongs in the processor workstation.
+## Pytyliki native-evidence packet
 
-## User or engineering goal
-What task or engineering problem does this change solve? Describe the intended result, affected object and observable behavior.
+**Branch family:** `native/<cpu|memory|abi|probe>/<change>` / `bench/<target>/<workload>` / `workstation/<surface>` / `integration/<contract>`
 
-## Smallest coherent change
-Describe what is added, changed or removed and why this is the right boundary. Name the affected modules and public surfaces.
+**Change class:** discovery / ISA-topology / benchmark / native-core / ABI-layout / resource-memory / CLI-report / workstation-UI / Reaper integration  
+**Target:** x86-64 / Elbrus / other explicitly named target  
+**Execution mode:** observation-only / bounded benchmark / native mechanism
 
-## Native implementation and contracts
-- [ ] C11 interfaces, ownership, error behavior and side effects are documented where relevant.
-- [ ] Memory bounds, arithmetic limits and resource lifetimes are handled.
-- [ ] Platform-specific behavior and portable-core boundaries are clear.
-- [ ] ABI changes are additive or explicitly versioned.
-- [ ] Valid function pairs and representative composition chains are tested.
-- [ ] Invalid combinations and boundary cases are tested or explicitly justified.
-- [ ] No placeholder or duplicate function was added just to increase counts.
+### 1. Engineering outcome
+What machine fact, native capability or workstation task becomes observable or verifiable?
 
-## Verification
-List the exact CMake, CTest, CLI and platform commands that were run. Mark checks that were not run as pending; do not imply that CI has passed before it has.
+### 2. Evidence source and scope
+- Detection source/API and target:
+- CPU/ISA/OS/ABI profile:
+- Inputs, privilege level and permission assumptions:
+- Unit, sampling interval, validity and uncertainty:
+- Unsupported and unknown cases:
 
-- [ ] Unit and regression tests cover normal, negative and boundary cases.
-- [ ] Integration or ABI tests cover affected consumers.
-- [ ] CI checks pass on the supported platforms and runtimes.
-- [ ] Documentation and examples match the actual implementation.
+### 3. Native contract
+- [ ] C11 ABI layout, version/size, alignment and calling convention are explicit.
+- [ ] Ownership, pointer lifetime, bounds and cleanup are explicit.
+- [ ] Integer overflow, allocation and time/iteration budgets are bounded.
+- [ ] Hardware effects are capability-gated; observation remains read-only by default.
+- [ ] Reaper remains the owner of domain policy and orchestration.
+- [ ] No host-specific measurement is generalized to another target.
 
-## Compatibility, safety and UX
-Explain hardware access, permissions, input limits, persistence and unsupported behavior. Pytyliki remains within its declared processor-analysis and workstation boundary.
+### 4. Measurement record
+| Metric | Unit | Target/profile | Method | Samples | Result | Limitations |
+|---|---|---|---|---:|---|---|
+| | | | | | | |
 
-When the change affects a user interface:
-- [ ] Navigation and actions are organized around the user's task and expected result.
-- [ ] Keyboard access, visible focus, labels, contrast and responsive layout are checked.
-- [ ] The project's visual tokens are used consistently and semantically.
-- [ ] Platform limitations are stated accurately.
+### 5. Validation
+- [ ] CMake configure/build and affected CTest targets.
+- [ ] ABI/layout fixtures and consumer compatibility tests.
+- [ ] Invalid descriptors, unsupported ISA and missing-data cases.
+- [ ] Repeatability and resource-budget tests.
+- [ ] CLI/report schema and UI evidence where affected.
 
-## Automation and integration
-- [ ] No direct push to main and no force-push.
-- [ ] Workflow permissions are least-privilege and jobs are bounded.
-- [ ] Related PRs, repository contracts and dependencies are linked.
-- [ ] Merge order for stacked or cross-repository work is stated.
-- [ ] Rollback or recovery is clear.
+Exact commands and CI links:
 
-## Evidence and limitations
-List test commands, CI run links, measured results where relevant, and anything not implemented or not verified yet.
+### 6. Integration and recovery
+Related contracts/PRs, pinned revisions, merge order, fallback behavior and recovery:
+
+### 7. Evidence status
+Separate measured, inferred, simulated, unavailable and not-assessed. A benchmark is not a hardware certification.
