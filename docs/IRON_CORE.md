@@ -37,8 +37,6 @@ The status of the 100 IRON cross-stack requirements is deliberately conservative
 
 These counts are not a percentage of code completion. A rule is promoted only after its acceptance evidence exists in `main`. A PR merged into another still-open feature branch is not mainline evidence.
 
-**Important distinction:** Pytyliki already has a separate [100 low-level engineering rules contract](PYTYLIKI_LOW_LEVEL_100_RULES.md), `pytyliki.low-level-rules.v1`. That contract defines the source-concept/target C11 capability boundary. IRON CORE's 100 rules are the broader cross-stack acceptance map for language semantics, compiler, CPU/memory/device models, simulation, EDA and evidence. The two contracts are cross-referenced, not competing implementations.
-
 ## 3. Ownership: Pytyliki, Reaper, DAK OS and board backends
 
 | Owner | Canonical responsibility |
@@ -82,15 +80,15 @@ The following names are stable design identifiers for the workstream, not claims
 | `pyty.mmu` | Page-table formats, translation and TLB model/adapters. | Planned | joint |
 | `pyty.cache` | Cache hierarchy, maintenance and coherence contracts. | Open PR only | joint |
 | `pyty.atomic` | Atomics, fences and memory-ordering litmus tests. | Open PR only | joint |
-| `pyty.mmio` | Typed MMIO maps and capability-bounded device register access. | Partial | duck-os |
-| `pyty.bus` | Bus inventory, protocol adapters and transaction models. | Planned | duck-os |
-| `pyty.irq` | Interrupt routing, vector and execution-context contracts. | Partial | duck-os |
+| `pyty.mmio` | Typed MMIO maps and capability-bounded device register access. | Open PR only | dak-os |
+| `pyty.bus` | Bus inventory, protocol adapters and transaction models. | Planned | dak-os |
+| `pyty.irq` | Interrupt routing, vector and execution-context contracts. | Planned | dak-os |
 | `pyty.timer` | Clock sources, cycle counters, watchdog and timer adapters. | Open PR only | joint |
 | `pyty.device` | Device discovery, lifecycle, binding and failure management. | Planned | dak-os |
 | `pyty.dma` | DMA descriptor and IOMMU ownership/synchronization model. | Planned | dak-os |
 | `pyty.exec` | Execution contexts, scheduling models, affinity and recovery policies. | Open PR only | joint |
 | `pyty.time` | Clock calibration, latency, jitter and cycle-model interfaces. | Partial | pytyliki |
-| `pyty.power` | Power/thermal observation and vendor-specific control adapters. | Partial | duck-os |
+| `pyty.power` | Power/thermal observation and vendor-specific control adapters. | Planned | dak-os |
 | `pyty.logic` | Gate-level and sequential logic simulation. | Research | board-backend |
 | `pyty.rtl` | RTL import/export, synthesis adapters and constraints. | Research | board-backend |
 | `pyty.transistor` | Transistor and electrical device models. | Research | board-backend |
@@ -110,12 +108,7 @@ The following names are stable design identifiers for the workstream, not claims
 | `pyty.chrono` | Logical checkpoints, deterministic trace/replay and simulation-time branching; no physical time reversal. | Planned | pytyliki |
 | `pyty.material` | Atomic/molecular/material models, structure validation and material-property simulation. | Research | pytyliki |
 | `pyty.fabrication` | CAD/RTL/manufacturing job planning and external tool adapters with declared feedstock, process and machine constraints. | Research | board-backend |
-| `pyty.bci` | Consent-based brain-computer-interface device adapters, signal processing and privacy-preserving intent input. | Research | duck-os |
-| `pyty.target` | Capability-gated target descriptor, bounded memory map, RAM/MMIO backend, clock/power request and IRQ registry contract. | Partial | pytyliki |
-| `pyty.hardware-syntax` | Bounded structural hardware construct and Iron marker frontend, stable source spans and AST interchange; no type/effect lowering is implied. | Open PR only | joint |
-| `pyty.mos-switch` | Ideal MOS switch-topology model for rail reachability, floating/contended/indeterminate nodes and digital switch behavior. | Open PR only | board-backend |
-| `pyty.processor-domain` | Processor and physical-model source forms covering target profiles, pipelines, address spaces, DMA ownership and scientific model specimens. | Open PR only | pytyliki |
-| `pyty.neuro` | Bounded neural-network model/inference/training framework registry, distinct from physical BCI sensor acquisition. | Open PR only | pytyliki |
+| `pyty.bci` | Consent-based brain-computer-interface device adapters, signal processing and privacy-preserving intent input. | Research | dak-os |
 
 ## 6. Proposed language surface
 

@@ -226,14 +226,9 @@
     {
       "id": "pyty.mmio",
       "responsibility": "Typed MMIO maps and capability-bounded device register access.",
-      "owner": "duck-os",
-      "status": "partial",
-      "evidence": [
-        "src/low_level_contract.h",
-        "src/low_level_contract.c",
-        "tests/test_low_level_contract.c",
-        "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
-      ],
+      "owner": "dak-os",
+      "status": "open_pr",
+      "evidence": [],
       "tracking_prs": [
         285,
         287
@@ -250,17 +245,10 @@
     {
       "id": "pyty.irq",
       "responsibility": "Interrupt routing, vector and execution-context contracts.",
-      "owner": "duck-os",
-      "status": "partial",
-      "evidence": [
-        "src/low_level_contract.h",
-        "src/low_level_contract.c",
-        "tests/test_low_level_contract.c",
-        "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
-      ],
-      "tracking_prs": [
-        287
-      ]
+      "owner": "dak-os",
+      "status": "planned",
+      "evidence": [],
+      "tracking_prs": []
     },
     {
       "id": "pyty.timer",
@@ -317,18 +305,10 @@
     {
       "id": "pyty.power",
       "responsibility": "Power/thermal observation and vendor-specific control adapters.",
-      "owner": "duck-os",
-      "status": "partial",
-      "evidence": [
-        "src/low_level_contract.h",
-        "src/low_level_contract.c",
-        "tests/test_low_level_contract.c",
-        "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
-      ],
-      "tracking_prs": [
-        285,
-        287
-      ]
+      "owner": "dak-os",
+      "status": "planned",
+      "evidence": [],
+      "tracking_prs": []
     },
     {
       "id": "pyty.logic",
@@ -1073,14 +1053,9 @@
       "requirement": "Represent device registers with width, access class, reset value, writable mask, endian and ordering requirements.",
       "acceptance": "Register access validates mapping bounds, alignment, width, permission and reserved bits before touching the backend.",
       "module": "pyty.mmio",
-      "owner": "duck-os",
-      "status": "partial",
-      "evidence": [
-        "src/low_level_contract.h",
-        "src/low_level_contract.c",
-        "tests/test_low_level_contract.c",
-        "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
-      ],
+      "owner": "dak-os",
+      "status": "open_pr",
+      "evidence": [],
       "tracking_prs": [
         285,
         287
@@ -1116,18 +1091,11 @@
       "title": "Interrupt-controller integration",
       "requirement": "Model vector tables, interrupt routing, masking, priorities, nesting and architecture-specific entry constraints.",
       "acceptance": "Target tests validate vector bounds and priority rules; privileged registration is available only via a trusted OS/board backend.",
-      "module": "pyty.irq",
-      "owner": "duck-os",
-      "status": "partial",
-      "evidence": [
-        "src/low_level_contract.h",
-        "src/low_level_contract.c",
-        "tests/test_low_level_contract.c",
-        "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
-      ],
-      "tracking_prs": [
-        287
-      ]
+      "module": "pyty.mmio",
+      "owner": "dak-os",
+      "status": "planned",
+      "evidence": [],
+      "tracking_prs": []
     },
     {
       "id": "IRON-045",
@@ -1135,15 +1103,10 @@
       "title": "Clock and watchdog controls",
       "requirement": "Inspect and, where explicitly supported, configure timers, clock sources and watchdogs through a board-specific HAL.",
       "acceptance": "Every write requires an exact board/revision profile, capability, safe-state plan and simulator/target conformance test.",
-      "module": "pyty.power",
-      "owner": "duck-os",
-      "status": "partial",
-      "evidence": [
-        "src/low_level_contract.h",
-        "src/low_level_contract.c",
-        "tests/test_low_level_contract.c",
-        "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
-      ],
+      "module": "pyty.mmio",
+      "owner": "dak-os",
+      "status": "open_pr",
+      "evidence": [],
       "tracking_prs": [
         285,
         287

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate UI source colors against the Mora Revival semantic palette."""
+"""Validate UI source colors against the DAK Sovereign Canon."""
 
 from __future__ import annotations
 
