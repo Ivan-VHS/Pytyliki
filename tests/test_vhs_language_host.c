@@ -16,7 +16,8 @@ static int verify_signature(const unsigned char *manifest, size_t manifest_size,
            memcmp(manifest, "VLF-MAN1", 8u) == 0 &&
            signature != NULL && signature_size == 2u &&
            memcmp(signature, "ok", 2u) == 0 &&
-           expected_digest != NULL && strlen(expected_digest) == 64u;
+           expected_digest != NULL &&
+           strcmp(expected_digest, "d8b92a12595e6175addc7ab7c904c22b75a2f5bc56c9a1022e787c18da394468") == 0;
 }
 
 static void set_language(pl_vlf_language_v1 *language) {
@@ -58,7 +59,7 @@ static void set_adapter(pl_vlf_adapter_v1 *adapter) {
     (void)strcpy(adapter->version, "1.0.0");
     (void)strcpy(adapter->toolchain_id, "python.default");
     (void)strcpy(adapter->manifest_digest,
-                 "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789");
+                 "d8b92a12595e6175addc7ab7c904c22b75a2f5bc56c9a1022e787c18da394468");
     adapter->frontend_kind = PL_VLF_FRONTEND_INTERPRETER;
     adapter->state = PL_VLF_ADAPTER_PROFILED;
     adapter->declared_effects = PL_VLF_EFFECT_FILE_READ;
