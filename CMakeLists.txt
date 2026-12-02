@@ -164,6 +164,8 @@ target_link_libraries(pytyliki-qcs PRIVATE pytyliki_core)
 add_executable(pytyliki-k3 src/k3_cli.c)
 target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
+add_executable(pytyliki-system-array src/system_array_cli.c)
+target_link_libraries(pytyliki-system-array PRIVATE pytyliki_core)
 
 include(CTest)
 if(BUILD_TESTING)
