@@ -111,10 +111,10 @@ static pl_ll_irq_result irq_handler(uint32_t vector, void *context) {
     return PL_LL_IRQ_HANDLED;
 }
 
-static void copy_test_text(char *destination, size_t capacity, const char *source) {
-    size_t length = strlen(source);
-    assert(destination != NULL && source != NULL && length < capacity);
-    memcpy(destination, source, length + 1u);
+static pl_ll_irq_result invalid_irq_handler(uint32_t vector, void *context) {
+    (void)vector;
+    (void)context;
+    return (pl_ll_irq_result)99;
 }
 
 static void test_target_and_memory_map(void) {
