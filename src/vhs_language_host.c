@@ -395,6 +395,18 @@ static int append_wide(wchar_t *buffer, size_t capacity, size_t *length,
     return 1;
 }
 
+static int append_environment_entry(wchar_t *buffer, size_t capacity,
+                                    size_t *length, const wchar_t *entry) {
+    size_t amount;
+    if (buffer == NULL || length == NULL || entry == NULL) return 0;
+    amount = wcslen(entry) + 1u;
+    if (*length > capacity || amount + 1u > capacity - *length) return 0;
+    memcpy(buffer + *length, entry, amount * sizeof(wchar_t));
+    *length += amount;
+    buffer[*length] = L'\0';
+    return 1;
+}
+
 static int append_quoted_argument(wchar_t *buffer, size_t capacity, size_t *length,
                                   const wchar_t *argument) {
     size_t i = 0u, slashes = 0u;
@@ -432,14 +444,23 @@ static int append_quoted_argument(wchar_t *buffer, size_t capacity, size_t *leng
     return append_wide(buffer, capacity, length, L"\"");
 }
 
-static int grant_appcontainer_directory_access(const wchar_t *directory, PSID sid) {
-    PACL old_acl = NULL, new_acl = NULL;
-    PSECURITY_DESCRIPTOR descriptor = NULL;
+typedef struct {
+    PACL original_acl;
+    PACL granted_acl;
+    PSECURITY_DESCRIPTOR descriptor;
+    int modified;
+} vlf_directory_acl;
+
+static int grant_appcontainer_directory_access(const wchar_t *directory, PSID sid,
+                                                vlf_directory_acl *acl_state) {
     EXPLICIT_ACCESSW access_entry;
     DWORD result;
+    if (acl_state == NULL) return 0;
+    memset(acl_state, 0, sizeof(*acl_state));
     result = GetNamedSecurityInfoW((LPWSTR)directory, SE_FILE_OBJECT,
                                    DACL_SECURITY_INFORMATION, NULL, NULL,
-                                   &old_acl, NULL, &descriptor);
+                                   &acl_state->original_acl, NULL,
+                                   &acl_state->descriptor);
     if (result != ERROR_SUCCESS) return 0;
     memset(&access_entry, 0, sizeof(access_entry));
     access_entry.grfAccessPermissions = GENERIC_ALL;
@@ -448,22 +469,43 @@ static int grant_appcontainer_directory_access(const wchar_t *directory, PSID si
     access_entry.Trustee.TrusteeForm = TRUSTEE_IS_SID;
     access_entry.Trustee.TrusteeType = TRUSTEE_IS_USER;
     access_entry.Trustee.ptstrName = (LPWSTR)sid;
-    result = SetEntriesInAclW(1u, &access_entry, old_acl, &new_acl);
+    result = SetEntriesInAclW(1u, &access_entry, acl_state->original_acl,
+                              &acl_state->granted_acl);
     if (result == ERROR_SUCCESS) {
         result = SetNamedSecurityInfoW((LPWSTR)directory, SE_FILE_OBJECT,
                                        DACL_SECURITY_INFORMATION,
-                                       NULL, NULL, new_acl, NULL);
+                                       NULL, NULL, acl_state->granted_acl, NULL);
     }
-    if (new_acl != NULL) LocalFree(new_acl);
-    if (descriptor != NULL) LocalFree(descriptor);
-    return result == ERROR_SUCCESS;
+    if (result != ERROR_SUCCESS) {
+        if (acl_state->granted_acl != NULL) LocalFree(acl_state->granted_acl);
+        if (acl_state->descriptor != NULL) LocalFree(acl_state->descriptor);
+        memset(acl_state, 0, sizeof(*acl_state));
+        return 0;
+    }
+    acl_state->modified = 1;
+    return 1;
+}
+
+static void restore_appcontainer_directory_access(const wchar_t *directory,
+                                                   vlf_directory_acl *acl_state) {
+    if (acl_state == NULL) return;
+    if (acl_state->modified) {
+        (void)SetNamedSecurityInfoW((LPWSTR)directory, SE_FILE_OBJECT,
+                                    DACL_SECURITY_INFORMATION,
+                                    NULL, NULL, acl_state->original_acl, NULL);
+    }
+    if (acl_state->granted_acl != NULL) LocalFree(acl_state->granted_acl);
+    if (acl_state->descriptor != NULL) LocalFree(acl_state->descriptor);
+    memset(acl_state, 0, sizeof(*acl_state));
 }
 
 static pl_vlf_status execute_appcontainer(const pl_vlf_toolchain_v1 *toolchain,
                                           const pl_vlf_execution_request_v1 *request,
                                           pl_vlf_execution_result_v1 *result) {
-    wchar_t *exe = NULL, *workdir = NULL, *command = NULL, *environment = NULL;
+    wchar_t *exe = NULL, *workdir = NULL, *command = NULL;
     PSID app_sid = NULL;
+    vlf_directory_acl directory_acl;
+    int attributes_initialized = 0;
     HANDLE job = NULL, process = NULL, thread = NULL;
     LPPROC_THREAD_ATTRIBUTE_LIST attributes = NULL;
     STARTUPINFOEXW startup;
@@ -482,11 +524,8 @@ static pl_vlf_status execute_appcontainer(const pl_vlf_toolchain_v1 *toolchain,
     wchar_t env_block[8192];
     size_t env_length = 0u;
     wchar_t system_root[MAX_PATH];
-    wchar_t *path_prefix = NULL;
-    wchar_t *sandbox_env = NULL;
-    wchar_t *temporary_env = NULL;
-    wchar_t *root_env = NULL;
 
+    memset(&directory_acl, 0, sizeof(directory_acl));
     exe = utf8_to_wide(toolchain->absolute_path);
     workdir = utf8_to_wide(request->sandbox_directory);
     if (exe == NULL || workdir == NULL) goto cleanup;
@@ -497,7 +536,7 @@ static pl_vlf_status execute_appcontainer(const pl_vlf_toolchain_v1 *toolchain,
         if (HRESULT_CODE(profile_result) != ERROR_ALREADY_EXISTS ||
             FAILED(DeriveAppContainerSidFromAppContainerName(profile_name, &app_sid))) goto cleanup;
     }
-    if (!grant_appcontainer_directory_access(workdir, app_sid)) goto cleanup;
+    if (!grant_appcontainer_directory_access(workdir, app_sid, &directory_acl)) goto cleanup;
 
     if (request->argument_count + 1u > PL_VLF_MAX_ARGUMENTS) {
         status = PL_VLF_LIMIT_EXCEEDED;
@@ -522,22 +561,47 @@ static pl_vlf_status execute_appcontainer(const pl_vlf_toolchain_v1 *toolchain,
         status = PL_VLF_SANDBOX_UNAVAILABLE; goto cleanup;
     }
     {
-        wchar_t path_value[PL_VLF_PATH_CAP + MAX_PATH];
+        wchar_t executable_directory[PL_VLF_PATH_CAP];
+        wchar_t path_value[PL_VLF_PATH_CAP + MAX_PATH + 16u];
         wchar_t temp_value[PL_VLF_PATH_CAP + 16u];
+        wchar_t tmp_value[PL_VLF_PATH_CAP + 16u];
         wchar_t home_value[PL_VLF_PATH_CAP + 16u];
-        (void)swprintf(path_value, sizeof(path_value) / sizeof(path_value[0]),
-                       L"PATH=%ls\\System32", system_root);
-        (void)swprintf(temp_value, sizeof(temp_value) / sizeof(temp_value[0]),
-                       L"TEMP=%ls", workdir);
-        (void)swprintf(home_value, sizeof(home_value) / sizeof(home_value[0]),
-                       L"HOME=%ls", workdir);
-        if (!append_wide(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, path_value) ||
-            !append_wide(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, L"\0") ||
-            !append_wide(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, temp_value) ||
-            !append_wide(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, L"\0") ||
-            !append_wide(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, home_value) ||
-            !append_wide(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, L"\0") ||
-            !append_wide(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, L"\0")) {
+        wchar_t root_value[MAX_PATH + 16u];
+        wchar_t *last_separator;
+        if (wcslen(exe) >= (sizeof(executable_directory) / sizeof(executable_directory[0]))) {
+            status = PL_VLF_LIMIT_EXCEEDED; goto cleanup;
+        }
+        (void)wcscpy(executable_directory, exe);
+        last_separator = wcsrchr(executable_directory, L'\\');
+        {
+            wchar_t *alternate_separator = wcsrchr(executable_directory, L'/');
+            if (alternate_separator != NULL &&
+                (last_separator == NULL || alternate_separator > last_separator)) {
+                last_separator = alternate_separator;
+            }
+        }
+        if (last_separator == NULL) {
+            status = PL_VLF_INVALID_ARGUMENT; goto cleanup;
+        }
+        *last_separator = L'\0';
+        if (swprintf(path_value, sizeof(path_value) / sizeof(path_value[0]),
+                     L"PATH=%ls;%ls\\System32", executable_directory, system_root) < 0 ||
+            swprintf(temp_value, sizeof(temp_value) / sizeof(temp_value[0]),
+                     L"TEMP=%ls", workdir) < 0 ||
+            swprintf(tmp_value, sizeof(tmp_value) / sizeof(tmp_value[0]),
+                     L"TMP=%ls", workdir) < 0 ||
+            swprintf(home_value, sizeof(home_value) / sizeof(home_value[0]),
+                     L"HOME=%ls", workdir) < 0 ||
+            swprintf(root_value, sizeof(root_value) / sizeof(root_value[0]),
+                     L"SystemRoot=%ls", system_root) < 0) {
+            status = PL_VLF_LIMIT_EXCEEDED; goto cleanup;
+        }
+        env_block[0] = L'\0';
+        if (!append_environment_entry(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, path_value) ||
+            !append_environment_entry(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, root_value) ||
+            !append_environment_entry(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, temp_value) ||
+            !append_environment_entry(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, tmp_value) ||
+            !append_environment_entry(env_block, sizeof(env_block) / sizeof(env_block[0]), &env_length, home_value)) {
             status = PL_VLF_LIMIT_EXCEEDED; goto cleanup;
         }
     }
@@ -554,6 +618,7 @@ static pl_vlf_status execute_appcontainer(const pl_vlf_toolchain_v1 *toolchain,
     if (attributes == NULL || !InitializeProcThreadAttributeList(attributes, 1u, 0u, &attribute_size)) {
         status = PL_VLF_SANDBOX_UNAVAILABLE; goto cleanup;
     }
+    attributes_initialized = 1;
     if (!UpdateProcThreadAttribute(attributes, 0u, PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES,
                                    &capabilities, sizeof(capabilities), NULL, NULL)) {
         status = PL_VLF_SANDBOX_UNAVAILABLE; goto cleanup;
@@ -605,18 +670,14 @@ cleanup:
     if (process != NULL) CloseHandle(process);
     if (job != NULL) CloseHandle(job);
     if (attributes != NULL) {
-        DeleteProcThreadAttributeList(attributes);
+        if (attributes_initialized) DeleteProcThreadAttributeList(attributes);
         HeapFree(GetProcessHeap(), 0u, attributes);
     }
+    restore_appcontainer_directory_access(workdir, &directory_acl);
     if (app_sid != NULL) FreeSid(app_sid);
     free(exe);
     free(workdir);
     free(command);
-    free(environment);
-    free(path_prefix);
-    free(sandbox_env);
-    free(temporary_env);
-    free(root_env);
     if (status != PL_VLF_OK && result->diagnostic[0] == '\0')
         copy_text(result->diagnostic, sizeof(result->diagnostic),
                   status == PL_VLF_PROCESS_TIMEOUT ? "sandboxed process exceeded wall-time budget" :
