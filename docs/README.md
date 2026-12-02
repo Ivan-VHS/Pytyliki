@@ -7,6 +7,7 @@
 The language-specific project README is the entry point for product scope, safety boundaries, supported build environments and first commands. This index maps the implementation documentation and records where claims require source, build, test or CI evidence.
 
 - [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
+- [Module-boundary registry](../.architecture/module-boundaries.v1.json) — current leaf targets, public dependency edges and remaining core hotspots.
 
 ## Maturity and evidence
 

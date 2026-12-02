@@ -1,0 +1,137 @@
+{
+  "schema": "pytyliki.module-boundaries.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "status": "initial-source-split-staged-ci-pending",
+  "modules": [
+    {
+      "id": "division",
+      "target": "pytyliki_division",
+      "sources": [
+        "src/division.c"
+      ],
+      "tests": [
+        "tests/test_division.c"
+      ],
+      "role": "Checked Euclidean division and balanced partitioning.",
+      "depends_on": []
+    },
+    {
+      "id": "locale-tag",
+      "target": "pytyliki_locale_tag",
+      "sources": [
+        "src/locale_tag.c"
+      ],
+      "tests": [
+        "tests/test_locale_tag.c"
+      ],
+      "role": "Bounded locale-tag syntax and casing normalization.",
+      "depends_on": []
+    },
+    {
+      "id": "processor-core",
+      "target": "pytyliki_core",
+      "sources": [
+        "src/embedded_kernel.c",
+        "src/low_level_contract.c",
+        "src/native_frameworks.c",
+        "src/flow_contract.c",
+        "src/pfl_dependency.c",
+        "src/benchmark_stats.c",
+        "src/benchmark_regression.c",
+        "src/concat.c",
+        "src/core.c",
+        "src/processor.c",
+        "src/improvement.c",
+        "src/hw_rules.c",
+        "src/pipeline.c",
+        "src/policy.c",
+        "src/processor_catalog.c",
+        "src/evolution.c",
+        "src/apsia.c",
+        "src/syntax_pie.c",
+        "src/berry_core.c",
+        "src/mtte.c",
+        "src/ironclad_systems.c",
+        "src/forge66.c",
+        "src/cpu_suite.c",
+        "src/trimatrix_autoforge.c",
+        "src/metric_geometry.c",
+        "src/compute_ops.c",
+        "src/memory.c",
+        "src/metric_registry.c",
+        "src/architecture_atlas.c",
+        "src/self_product.c",
+        "src/embedded.c",
+        "src/systems_accel.c",
+        "src/qcs.c",
+        "src/trace.c",
+        "src/three_medium.c",
+        "src/atomic_quantum.c",
+        "src/budget.c",
+        "src/runtime_transaction.c",
+        "src/snapshot_store.c",
+        "src/system_array.c",
+        "src/workframe.c",
+        "src/linguistic_system.c"
+      ],
+      "role": "Aggregate workstation core; compatibility surface remains while further responsibility splits are staged.",
+      "depends_on": [
+        "division",
+        "locale-tag"
+      ]
+    },
+    {
+      "id": "offline-audio-dsp",
+      "target": "pytyliki_audio_dsp",
+      "sources": [
+        "src/audio_dsp.c",
+        "src/audio_genre.c"
+      ],
+      "tests": [
+        "tests/test_audio_dsp.c",
+        "tests/test_audio_genre.c"
+      ],
+      "role": "Standalone offline audio-analysis companion library.",
+      "depends_on": []
+    },
+    {
+      "id": "ffi",
+      "target": "pytyliki_ffi",
+      "sources": [
+        "src/interop.c",
+        "src/diagnostics_abi.c"
+      ],
+      "role": "Versioned native interop adapter.",
+      "depends_on": [
+        "processor-core"
+      ]
+    },
+    {
+      "id": "presentation",
+      "target": "pytyliki",
+      "sources": [
+        "src/cli.c",
+        "src/division_cli.c"
+      ],
+      "role": "CLI client; no native mechanism ownership.",
+      "depends_on": [
+        "processor-core",
+        "division"
+      ]
+    }
+  ],
+  "dependency_rules": [
+    "GUI and CLI depend inward on public core contracts.",
+    "Processor core may consume leaf contracts but leaves must not depend on processor core.",
+    "Offline audio DSP remains independent of processor core and FFI.",
+    "FFI is opt-in and never grants ambient device access."
+  ],
+  "remaining_hotspots": [
+    "processor/platform source family",
+    "PFL/workflow modules",
+    "memory and metric families",
+    "native framework catalog",
+    "Win32 GUI"
+  ]
+}
