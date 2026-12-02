@@ -3,7 +3,7 @@
  * Build/run: cmake --build build --target pytyliki-example-memory-arena
  * Expected marker: PYTYLIKI_EXAMPLE_MEMORY_ARENA:PASS
  */
-#include "memory.h"
+#include <pytyliki/memory.h>
 
 #include <stdio.h>
 #include <string.h>
