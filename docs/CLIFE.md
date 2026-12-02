@@ -1,38 +1,36 @@
-# CLife — checkpoint and recovery
+# CLife — Code Lifecycle, Recovery and Second Life
 
-CLife v1 adds a portable lifecycle layer for source trees, diagnostic fixtures and workstation configuration files.
+CLife is a local, standard-library recovery utility shared by this repository family. It translates three lifecycle ideas into guarded operations:
 
-## Software mapping
-
-| Simulation concept | Pytyliki implementation |
-|---|---|
-| Cryo fault | interrupted write, missing file, size drift or checksum mismatch |
-| Consciousness snapshot | immutable archive manifest and SHA-256 file fingerprints |
-| Coherence / integrity | verified file count, total bytes and per-file digest matches |
-| Stasis hold | reject recovery when the archive or target path is unsafe |
-| Awakening | restore a verified copy into a new directory |
-
-No CPU registers, live process memory, voltage, clock, affinity or operating-system scheduler state is captured or changed. The quantum terminology in the supplied concept is retained only as a metaphor; CLife is conventional local file I/O and hashing.
+1. **Savepoint** — create a timestamped content snapshot with a manifest, Git context and SHA-256 digest for every stored file.
+2. **Stitch** — restore selected source/configuration files from a verified savepoint.
+3. **Second life / Revive** — recreate missing files and restore the saved source set after a failed change or damaged working tree.
 
 ## Commands
 
-Run from the repository root with Python 3.10+:
+Run from the repository root:
 
-```sh
-python tools/clife.py snapshot .
-python tools/clife.py inspect .clife/snapshots/<snapshot>.clife
-python tools/clife.py verify .clife/snapshots/<snapshot>.clife
-python tools/clife.py restore .clife/snapshots/<snapshot>.clife --to ../pytyliki-recovered
-python -m unittest discover -s tests -p "test_clife.py" -v
-```
+~~~sh
+python tools/clife/clife.py savepoint --label before-refactor
+python tools/clife/clife.py list
+python tools/clife/clife.py verify
+python tools/clife/clife.py status
+python tools/clife/clife.py stitch <snapshot-id> --path src/example.c
+python tools/clife/clife.py stitch <snapshot-id> --path src/example.c --apply
+python tools/clife/clife.py revive <snapshot-id>
+python tools/clife/clife.py revive <snapshot-id> --apply
+~~~
 
-The default archive location is .clife/snapshots/. .git, virtual environments, build trees, distribution folders, dependency caches and .clife itself are excluded. Symlinks are not followed.
+Stitch and revive are preview-only by default. The explicit --apply flag is required to write files. Before any applied restoration, CLife creates a new pre-restore savepoint of the current eligible working tree. If the result is not wanted, verify that safety savepoint and use revive <safety-id> --apply to return to the pre-restore text-file state.
 
-## Safety and limits
+## Safety and scope
 
-- SHA-256 is checked for every file during verification and again during restore.
-- Limits: 20,000 files, 128 MiB per file and 1 GiB total uncompressed data.
-- Restore creates a new directory and refuses to overwrite an existing path.
-- Only regular files are archived; permissions are restored without setuid/setgid bits.
-- This is a source/configuration checkpoint, not a disk image or hardware-state backup.
-- Do not generate the proposed 666,666,666-character stream as a backup. CLife stores only actual project files and a compact manifest.
+- Captures tracked and non-ignored untracked UTF-8 text source, test, documentation and configuration files.
+- Skips binary data, files above the configured size limit, build/cache directories, .clife itself and common secret-like filenames/directories (.env, private keys, credentials and similar patterns).
+- Uses repository-relative paths, rejects traversal and symlink targets, validates the manifest and all payload hashes before writing, and replaces each restored file atomically.
+- Revive restores files present in the selected manifest. It **does not delete** files created after that savepoint.
+- Snapshots remain local under .clife/snapshots/; the nested .gitignore keeps them out of commits. Copy important savepoints to a separate trusted backup location when protection against disk loss is required.
+
+The secret exclusions are conservative filename heuristics, not a secret scanner. Review what the savepoint captures and never treat CLife as a safe place to store credentials. SHA-256 checks detect accidental corruption; the local checksum file is not a digital signature and does not authenticate a snapshot against a malicious editor. Keep Git history and external backups as independent recovery layers.
+
+CLife is optional developer tooling. It does not run at application startup, alter the runtime, install packages, delete project files or automatically roll back a release. The Pytyliki C11 core, Reaper Python/C17 runtimes, OPlague Windows workbench and VentuSample C++20 DSP engine remain independent of the tool.
