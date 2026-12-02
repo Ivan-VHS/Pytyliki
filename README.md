@@ -10,7 +10,7 @@ Pytyliki is a local-first processor-systems workstation built around a native C1
 
 **Core loop:** `Observe → Measure → Explain`
 
-[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md)
+[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Documentation](docs/README.md)
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 
@@ -65,6 +65,10 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 For the native Windows workstation, see the [onboarding guide](docs/ONBOARDING.md). The GUI is Windows-only; the C11 core and CLI are built and tested in the repository's Linux and Windows CI. No ARM64 certification is claimed here.
+
+## Engineering and verification
+
+The native build contract is [CMakeLists.txt](CMakeLists.txt); it registers the C11 core, optional libraries, CLI/GUI targets and CTest suite. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the canonical build/test commands. The [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md), [ADRs](docs/adr/README.md) and [mathematical traceability index](math/README.md) define module ownership, ABI and formula-to-code evidence.
 
 ## Trust model
 
