@@ -8,10 +8,10 @@
 static pl_trace_record record(const char *digest, double value) {
     pl_trace_record item;
     memset(&item, 0, sizeof item);
-    (void)strcpy(item.metric_key, "cpu.package-power");
-    (void)strcpy(item.unit, "watt");
-    (void)strcpy(item.context_key, "profile:idle");
-    (void)strcpy(item.source_sha256, digest);
+    (void)memcpy(item.metric_key, "cpu.package-power", sizeof("cpu.package-power"));
+    (void)memcpy(item.unit, "watt", sizeof("watt"));
+    (void)memcpy(item.context_key, "profile:idle", sizeof("profile:idle"));
+    (void)memcpy(item.source_sha256, digest, PL_TRACE_SHA256_BUFFER_SIZE);
     item.value = value;
     item.absolute_uncertainty = 0.5;
     item.window_start_epoch = 1794000000u;
