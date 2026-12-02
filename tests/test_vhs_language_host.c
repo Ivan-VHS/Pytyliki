@@ -278,6 +278,16 @@ static void test_persistent_adapter_install_is_atomic_and_versioned(void) {
     assert(pl_vlf_language_register(&registry, &language) == PL_VLF_OK);
     assert(pl_vlf_toolchain_register(&registry, &toolchain) == PL_VLF_OK);
 
+    {
+        static const unsigned char altered_manifest[] = "VLF-MAN2";
+        assert(pl_vlf_adapter_install_persistent(
+            &registry, &adapter, root, altered_manifest, sizeof(altered_manifest) - 1u,
+            signature, sizeof(signature) - 1u, verify_signature, NULL,
+            installed_path, sizeof(installed_path)) == PL_VLF_UNTRUSTED);
+        assert(registry.adapter_count == 0u);
+        assert(installed_path[0] == '\0');
+    }
+
     assert(pl_vlf_adapter_install_persistent(
         &registry, &adapter, root, manifest, sizeof(manifest) - 1u,
         signature, sizeof(signature) - 1u, verify_signature, NULL,
