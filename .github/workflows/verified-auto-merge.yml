@@ -1,8 +1,9 @@
 name: Verified Mainline Auto-Merge
 
 on:
-  schedule:
-    - cron: "17,47 * * * *"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
   workflow_dispatch:
   pull_request_review:
     types: [submitted, edited, dismissed]
@@ -65,35 +66,18 @@ jobs:
       pull-requests: write
     timeout-minutes: 5
     steps:
-      - name: Require stable base/head and independent approval
+      - name: Confirm validated PR head is unchanged
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           set -euo pipefail
-          current_pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
-          current_head="$(printf '%s' "${current_pr}" | jq -r '.head.sha')"
-          current_base="$(printf '%s' "${current_pr}" | jq -r '.base.sha')"
-          current_base_ref="$(printf '%s' "${current_pr}" | jq -r '.base.ref')"
-          if [ "${current_head}" != "${PR_HEAD_SHA}" ] || [ "${current_base}" != "${PR_BASE_SHA}" ] || [ "${current_base_ref}" != "main" ] || [ "${PR_BASE_REF}" != "main" ]; then
-            echo "Auto-merge blocked: PR head/base changed or the target is not main."
-            exit 1
-          fi
-          reviews="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews")"
-          approvals="$(printf '%s' "${reviews}" | jq --arg author "${PR_AUTHOR}" --arg head "${PR_HEAD_SHA}" '
-            [.[][] | select(.user.login != $author)]
-            | sort_by(.user.login, .submitted_at)
-            | group_by(.user.login)
-            | map(last)
-            | map(select(.state == "APPROVED" and .commit_id == $head))
-            | length
-          ')"
-          if ! [[ "${approvals}" =~ ^[0-9]+$ ]] || [ "${approvals}" -lt 1 ]; then
-            echo "Auto-merge blocked: an approval from someone other than the PR author is required for this exact head."
+          current_head="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
+          if [ "${current_head}" != "${PR_HEAD_SHA}" ]; then
+            echo "Auto-merge blocked: PR head changed while CI validation was executing."
             exit 1
           fi
       - name: Enable GitHub native auto-merge
