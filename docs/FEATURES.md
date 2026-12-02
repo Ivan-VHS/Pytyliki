@@ -7,6 +7,7 @@
 | Source review | static diagnostics | no compile/run/rewrite |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
+| TRACE Ledger v1 | bounded append-only measurement history, duplicate/conflict checks and latest-pair comparison | caller-owned C11 memory; no polling or persistence |
 | PFL | typed measurement dependencies, atomic generations, explain, watch cursor and readiness layers | bounded C11 core; no parser, polling or concurrent scheduler |
 | Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | simulation |
 | Low-level hardware contract | target descriptor, bounded memory map, capability-gated RAM/MMIO backend, IRQ registry | fake backend only; no physical backend shipped |
