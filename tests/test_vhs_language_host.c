@@ -31,18 +31,21 @@ static void set_language(pl_vlf_language_v1 *language) {
 }
 
 static void set_toolchain(pl_vlf_toolchain_v1 *toolchain) {
+#if defined(_WIN32)
+    static const char *candidates[] = { "cmd.exe" };
+#else
+    static const char *candidates[] = { "sh" };
+#endif
     memset(toolchain, 0, sizeof(*toolchain));
     toolchain->struct_size = (uint32_t)sizeof(*toolchain);
     toolchain->abi_version = PL_VLF_ABI_VERSION;
     (void)strcpy(toolchain->id, "python.default");
-#if defined(_WIN32)
-    (void)strcpy(toolchain->absolute_path, "C:\\Python\\python.exe");
-#else
-    (void)strcpy(toolchain->absolute_path, "/usr/bin/python3");
-#endif
-    (void)strcpy(toolchain->version, "3.x-unprobed");
-    (void)strcpy(toolchain->executable_digest,
-                 "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+    assert(pl_vlf_toolchain_discover(candidates, 1u,
+                                     toolchain->absolute_path,
+                                     sizeof(toolchain->absolute_path)) == PL_VLF_OK);
+    (void)strcpy(toolchain->version, "host-discovered-unprobed");
+    assert(pl_vlf_toolchain_digest(toolchain->absolute_path,
+                                   toolchain->executable_digest) == PL_VLF_OK);
     toolchain->available = 1u;
 }
 
@@ -104,6 +107,11 @@ static void test_adapter_install_requires_conformance_and_trust(void) {
     set_adapter(&adapter);
 
     assert(pl_vlf_language_register(&registry, &language) == PL_VLF_OK);
+    {
+        pl_vlf_toolchain_v1 tampered = toolchain;
+        tampered.executable_digest[0] = tampered.executable_digest[0] == '0' ? '1' : '0';
+        assert(pl_vlf_toolchain_register(&registry, &tampered) == PL_VLF_UNTRUSTED);
+    }
     assert(pl_vlf_toolchain_register(&registry, &toolchain) == PL_VLF_OK);
 
     adapter.conformance_passed = 0u;
@@ -196,6 +204,10 @@ static void test_toolchain_discovery_and_status_names(void) {
     char path[PL_VLF_PATH_CAP];
     assert(pl_vlf_toolchain_discover(candidates, 1u, path, sizeof(path)) == PL_VLF_OK);
     assert(path[0] != '\0');
+    assert(pl_vlf_toolchain_digest(toolchain->absolute_path,
+                                   toolchain->executable_digest) == PL_VLF_OK);
+    assert(strlen(toolchain->executable_digest) == 64u);
+
     assert(strcmp(pl_vlf_status_name(PL_VLF_SANDBOX_UNAVAILABLE),
                   "sandbox_unavailable") == 0);
 }
