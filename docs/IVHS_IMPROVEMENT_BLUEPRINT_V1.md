@@ -80,3 +80,34 @@ Do not add generic frameworks without a real boundary. Public record/ABI changes
 ## 7. Acceptance criteria
 
 The scanner is implemented only when read-only fixtures cover symlink escape, path traversal, duplicate paths, oversized files, inaccessible inputs and malformed metadata; canonical manifests produce stable digests; snapshots compare correctly; and tests prove that source files and repository state remain untouched. Hardware reporting preserves unknown values and repeatable measurement metadata.
+
+## 8. Multi-level native workstation evolution
+
+Pytyliki is improved as a native evidence and systems workstation. The C11 core and current interfaces remain the compatibility baseline until a Pytyliki-native replacement demonstrates parity; no third-language runtime is added.
+
+| Level | Responsibility | Advancement gate |
+|---|---|---|
+| L0 — platform envelope | supported OS/CPU, privilege model, ABI and build profile | declared target matrix and reproducible build |
+| L1 — native core | checked arithmetic, error model, allocation policy, buffers and common types | boundary, overflow, ownership and sanitizer tests |
+| L2 — hardware observation | CPUID/XSTATE, topology, memory facts, clocks and platform probes | raw facts separated from OS-enabled and usable capabilities |
+| L3 — bounded compute | CPU/memory/matrix workloads, warm-up, checksums and time budgets | repeatability, integrity and resource-limit tests |
+| L4 — evidence model | observations, provenance, unknown/unsupported states and canonical snapshots | stable serialization, digest and snapshot-delta fixtures |
+| L5 — public interoperability | versioned C ABI, caller-owned memory, layout and error semantics | ABI layout, size/version negotiation and ownership tests |
+| L6 — CLI and automation | inspect, measure, report and compare workflows | deterministic machine-readable output and safe failure modes |
+| L7 — Win32 workstation | navigation, visualization, settings, accessibility and diagnostics | UI-to-core separation, keyboard/scaling and responsiveness checks |
+| L8 — packaging and federation | signed/reproducible builds and explicit Reaper/OPlague adapters | artifact provenance and contract compatibility tests |
+
+The scanner and hardware observers remain read-only. A skipped, inaccessible or unknown input is never silently represented as an empty file, deleted path, zero measurement or supported capability.
+
+### Implementation waves
+
+1. Consolidate native core seams and checked boundary primitives.
+2. Normalize hardware observations and preserve source/method provenance.
+3. Establish canonical EvidenceFrame and immutable snapshot behavior.
+4. Harden ABI and deterministic CLI workflows.
+5. Separate Win32 presentation from core services and add accessibility/performance checks.
+6. Complete parity-gated Pytyliki-native migration and versioned federation.
+
+### Pytyliki pull-request taxonomy
+
+Use focused families: core, platform, processor, memory, benchmark, evidence, snapshot, ABI, diagnostics, CLI, Win32, packaging or federation. Every PR declares read/write behavior, allocation and time bounds, ABI impact, test fixtures and the compatibility source it may retire. GUI changes cannot introduce hardware access.
