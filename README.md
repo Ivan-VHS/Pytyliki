@@ -17,6 +17,7 @@ Pytyliki is a local processor-systems workstation built around a bounded C11 cor
 - Profile import and analysis, folded stacks and SVG flamegraphs.
 - Source diagnostics, QCS syntax inspection and embedded-MCU FLASH/SRAM reference estimates.
 - Versioned C ABI and structured reports with provenance and explicit limitations.
+- **Kaskad K3 native calculator:** strict radix-1000 parsing, canonical formatting, checked integer addition/subtraction/multiplication, and a standalone `pytyliki-k3` CLI. Exact results are bounded to signed `int64`.
 
 See [Features](docs/FEATURES.md), [Architecture](docs/ARCHITECTURE.md), [Benchmark statistics](docs/BENCHMARK_STATISTICS.md), [Embedded C](docs/EMBEDDED_C.md) and [QCS](docs/QCS_NATIVE.md).
 
@@ -37,12 +38,17 @@ First checks:
 ./build/pytyliki --suite
 ./build/pytyliki --partition 10000 8 256
 ./build/pytyliki-metrics --demo
+./build/pytyliki-k3 parse 50k0k
+./build/pytyliki-k3 add 999k999 1
+./build/pytyliki-k3 mul 50k0k 25
 ```
 
 ## Specifications and integration
 
 - [Documentation index](docs/README.md) · [Release process](docs/RELEASE.md) · [Report envelope](docs/REPORT_ENVELOPE.md)
 - [Reaper policy integration](docs/REAPER_INTEGRATION.md) is an optional CI validation example, not an application runtime dependency.
+- [Kaskad K3 bounded native engine](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md) documents exact syntax, arithmetic boundaries, provenance and conformance tests.
+- [Third-party notices](THIRD_PARTY_NOTICES.md) preserves Kaskad's Apache-2.0 source attribution and license text.
 - [Shared ecosystem standards](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
 
-[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [MIT License](LICENSE)
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
