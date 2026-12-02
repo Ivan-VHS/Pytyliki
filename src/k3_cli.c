@@ -22,6 +22,7 @@ static int parse_decimal(const char *text, int64_t *value)
     intmax_t parsed;
 
     if (text == NULL || value == NULL || text[0] == '\0') return 0;
+    if (text[0] != '-' && (text[0] < '0' || text[0] > '9')) return 0;
     errno = 0;
     parsed = strtoimax(text, &end, 10);
     if (errno == ERANGE || end == text || *end != '\0'
