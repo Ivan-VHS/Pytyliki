@@ -1,6 +1,24 @@
+![Ivan-VHS / Pytyliki](assets/ivan-vhs-brand.svg)
+
 # Pytyliki
 
+**Know the machine. Measure it honestly.**
+
+Pytyliki is a local-first processor-systems workstation for systems developers, performance engineers and technical labs. It brings read-only hardware discovery, bounded CPU and memory workloads, source diagnostics, native utilities and structured reports into one inspectable workflow.
+
+**Best for:** understanding a particular machine through repeatable local measurements—not chasing universal benchmark rankings.
+
+**Signature workflow:** `Observe → Measure → Explain`
+
+- Discover processor topology and usable instruction sets without changing system settings.
+- Run bounded workloads with repeat counts, checksums and explicit integrity results.
+- Keep evidence local and structured, with clear limits around hardware access and interpretation.
+
+[First steps](docs/ONBOARDING.md) · [Capabilities](docs/FEATURES.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+---
 
 ## Implementation status and evidence
 
@@ -146,3 +164,4 @@ Pytyliki looks at a computer, records what it can observe and runs small, contro
 Local by default. Bounded by design. Explicit at every hardware boundary. Keep every result explainable.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Report security vulnerabilities through [SECURITY.md](SECURITY.md). Pytyliki is distributed under the [MIT License](LICENSE).
+
