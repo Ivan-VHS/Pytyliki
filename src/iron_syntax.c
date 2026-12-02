@@ -2,26 +2,26 @@
 #include <string.h>
 #define ARRAY_COUNT(items) (sizeof(items) / sizeof((items)[0]))
 static const pl_iron_syntax_info syntax_catalog[PL_IRON_SYNTAX_RECORD_COUNT] = {
- {PL_IRON_BEGIN_IRON,"begin_iron","begin iron )","iron",")","boundary"},
- {PL_IRON_CORE,"core","() core --","core","--","section"},
- {PL_IRON_SYSTEM,"system","[ system ]-","system","]-","section"},
- {PL_IRON_STOP_OPTION,"stop_option","stop option ;","option",";","control"},
- {PL_IRON_LEVEL,"level","] level .","level",".","control"},
- {PL_IRON_SELECTIVE,"selective","{ selective /","selective","/","control"},
- {PL_IRON_OPERATION,"operation","} operation P)-","operation","P)-","control"},
- {PL_IRON_MASSIVE,"massive","?? massive <>","massive","<>","modifier"},
- {PL_IRON_START,"start","< start >?","start",">?","boundary"},
- {PL_IRON_NEW_WORK,"new_work","grown new-work >/","new-work",">/","modifier"},
- {PL_IRON_CONCRETE,"concrete","> concrete //*","concrete","//*","modifier"},
- {PL_IRON_UTILITY,"utility","## utility _","utility","_","directive"},
- {PL_IRON_UNIFY,"unify","# unify TAB","unify","TAB","directive"},
- {PL_IRON_SETUP_BRACHPASS,"setup_brachpass","setup brachpass ^^","brachpass","^^","directive"},
- {PL_IRON_HYPER_TOURNAMENT,"hyper_tournament","!+ hyper tournament ^","hyper tournament","^","modifier"},
- {PL_IRON_BASED_RULES,"based_rules","CC based rules ^^^","based rules","^^^","directive"},
- {PL_IRON_LEVEL_JUMP_TO_RUN,"level_jump_to_run","level jump to run *(","jump to run","*(","control"},
- {PL_IRON_TRUE_CONNECTIVE,"true_connective","TRUE connective *+","connective","*+","operator"},
- {PL_IRON_VERISON,"verison","verison ///. *","///.","*","metadata"},
- {PL_IRON_VERIFICATED,"verificated","verificated /// !!","///","!!","metadata"}
+ {PL_IRON_BEGIN_IRON,"begin_iron","begin iron","iron","","boundary"},
+ {PL_IRON_CORE,"core","core","core","","section"},
+ {PL_IRON_SYSTEM,"system","system","system","","section"},
+ {PL_IRON_STOP_OPTION,"stop_option","stop option","option","","control"},
+ {PL_IRON_LEVEL,"level","level","level","","control"},
+ {PL_IRON_SELECTIVE,"selective","selective","selective","","control"},
+ {PL_IRON_OPERATION,"operation","operation","operation","","control"},
+ {PL_IRON_MASSIVE,"massive","massive","massive","","modifier"},
+ {PL_IRON_START,"start","start","start","","boundary"},
+ {PL_IRON_NEW_WORK,"new_work","new work","new-work","","modifier"},
+ {PL_IRON_CONCRETE,"concrete","concrete","concrete","","modifier"},
+ {PL_IRON_UTILITY,"utility","utility","utility","","directive"},
+ {PL_IRON_UNIFY,"unify","unify","unify","","directive"},
+ {PL_IRON_SETUP_BRACHPASS,"setup_brachpass","setup brachpass","brachpass","","directive"},
+ {PL_IRON_HYPER_TOURNAMENT,"hyper_tournament","hyper tournament","hyper tournament","","modifier"},
+ {PL_IRON_BASED_RULES,"based_rules","based rules","based rules","","directive"},
+ {PL_IRON_LEVEL_JUMP_TO_RUN,"level_jump_to_run","level jump to run","jump to run","","control"},
+ {PL_IRON_TRUE_CONNECTIVE,"true_connective","true connective","connective","","operator"},
+ {PL_IRON_VERISON,"verison","verison","///.","","metadata"},
+ {PL_IRON_VERIFICATED,"verificated","verificated","///","","metadata"}
 };
 static int is_space(char value) { return value==' '||value=='\t'||value=='\v'||value=='\f'; }
 static int is_break(char value) { return value=='\n'||value=='\r'; }
@@ -99,7 +99,7 @@ int pl_iron_syntax_parse(const char *source,pl_iron_syntax_program *out,
     }
    }
    if(!matched) {
-    set_error(error,"PYT-IRON-0004","line does not match an exact Iron Syntax v1 record",
+    set_error(error,"PYT-IRON-0004","line does not match an exact Iron Syntax v2 record",
               content_start,line_number,content_start-line_start+1u);
     return 0;
    }
