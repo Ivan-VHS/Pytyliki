@@ -20,7 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - name: Validate localized README links
+        run: python .github/scripts/check_readme_links.py
+      - name: Validate every tracked Markdown document and local anchor
+        run: python tools/validate_markdown_inventory.py
+      - name: Test Markdown integrity validator
+        run: python -m unittest discover -s tests -p "test_markdown_inventory.py" -v
+      - name: Test local-first ecosystem cloud adapter contract
+        run: python -m unittest discover -s tests -p "test_ecosystem_cloud_contract.py" -v
       - name: Configure
         run: cmake -S . -B build -DBUILD_TESTING=ON
       - name: Build
