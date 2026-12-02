@@ -155,4 +155,38 @@ CPU discovery is read-only. Pytyliki does **not** modify firmware, microcode, vo
 
 *Love is understanding, companionship, and helping one another grow.*
 
-</p>
+The GitHub Actions workflow builds and tests on **Ubuntu and Windows**. A separate Linux job runs the test suite with AddressSanitizer and UndefinedBehaviorSanitizer. CMake/CTest results are the source of truth for a given commit.
+
+Pytyliki follows explicit local-operation boundaries:
+
+- Processor discovery is read-only. No firmware, BIOS/UEFI, microcode, clock, voltage, power-limit, kernel, driver or device-register writes are performed.
+- Source review does not execute or rewrite scanned files.
+- Benchmarks are bounded and depend on hardware, operating system, compiler and workload; no speedup is promised.
+- Advisory scores and planning catalogues are not hardware certification or proof of autonomous optimization.
+- Local audio processing operates on bounded PCM16 WAV buffers.
+
+## Compatibility
+
+| Item | Current scope |
+|---|---|
+| Implementation | ISO C11 |
+| Validated CI platforms | Windows and Linux |
+| Desktop interface | Native Win32 GUI on Windows |
+| Data formats | JSON reports; PCM16 WAV audio |
+| Build and tests | CMake + CTest |
+| Not claimed | macOS support, guaranteed ARM64/x86_64 performance, production RTL/FPGA synthesis or an autonomous source transformer |
+
+## Documentation
+
+- [Engineering standard](docs/ENGINEERING_STANDARD.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [APSIA 2.0 routing design](docs/APSIA_2.0.md)
+- [Hardware rule engine](docs/HARDWARE_RULE_ENGINE.md)
+- [Processor taxonomy](docs/PROCESSOR_TAXONOMY.md)
+- [Platform validation policy](docs/PLATFORM_VALIDATION_POLICY.md)
+- [Recursive evolution model](docs/RECURSIVE_EVOLUTION.md)
+- [Quality audit](docs/QUALITY_AUDIT_0.7.1.md)
+
+## License
+
+Released under the [MIT License](LICENSE).

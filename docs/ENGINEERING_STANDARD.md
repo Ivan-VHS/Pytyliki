@@ -27,7 +27,6 @@ The existing CTest suite remains the executable source of truth. New matrix entr
 
 - Run CMake configure, build and CTest on Linux and Windows.
 - Keep AddressSanitizer and UndefinedBehaviorSanitizer coverage on Linux.
-- Preserve architecture-contract and engineering-crosswalk validators as part of CI.
 - Run targeted regression tests for every changed subsystem and interaction.
 - CI may start automatically on feature-branch pushes and pull requests; manual dispatch remains available for controlled diagnostics.
 - Workflows must be bounded, deterministic where practical, and least-privilege (contents: read unless a narrowly scoped write is essential).
@@ -43,7 +42,7 @@ The existing CTest suite remains the executable source of truth. New matrix entr
 
 ## 5. Native desktop UX and visual language
 
-Pytyliki builds a native Win32 desktop interface on Windows. Keep the GUI thin, keyboard-operable and consistent with the core APIs.
+Pytyliki already builds a native Win32 desktop interface on Windows. Keep the GUI thin, keyboard-operable and consistent with the core APIs.
 
 Use this white–red–blue design vocabulary for new or revised UI surfaces:
 
