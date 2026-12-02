@@ -130,15 +130,16 @@
       ]
     },
     {
-      "id": "neuro.bounded-framework-suite",
+      "id": "processor.report-envelope.v1",
       "status": "implemented",
-      "summary": "Six named C11 neural frameworks provide bounded feed-forward inference, opt-in SGD training, batch execution, privacy-policy admission and peer-contract validation.",
+      "summary": "Produces a versioned pytyliki.report.v1 JSON envelope combining a read-only host CPU/usable-ISA/memory profile with bounded processor, memory and matrix benchmark runs and timing statistics. Report output includes provenance limits; measurements are host-dependent and are not performance guarantees.",
       "evidence": [
-        "src/neuro_suite.h",
-        "src/neuro_suite.c",
-        "contracts/neuro-suite.v1.json",
-        "tests/test_neuro_suite.c",
-        "docs/NEURO_SUITE.md"
+        "src/cli.c",
+        "src/processor.c",
+        "src/cpu_suite.c",
+        "schemas/pytyliki.report.v1.schema.json",
+        "tools/validate_processor_report.mjs",
+        ".github/workflows/processor-report-contract.yml"
       ]
     }
   ],
@@ -165,16 +166,14 @@
       ]
     },
     {
-      "id": "pytyliki.neuro-suite.v1",
-      "format": "Versioned caller-owned-buffer C11 neural model and contract API",
+      "id": "pytyliki.processor-report.v1",
+      "format": "pytyliki.report.v1 JSON envelope containing profile and suite objects, validated by JSON Schema 2020-12",
       "direction": "provides",
       "status": "implemented",
       "evidence": [
-        "src/neuro_suite.h",
-        "src/neuro_suite.c",
-        "contracts/neuro-suite.v1.json",
-        "schemas/neuro-suite.v1.schema.json",
-        "tests/test_neuro_suite.c"
+        "src/cli.c",
+        "schemas/pytyliki.report.v1.schema.json",
+        "tools/validate_processor_report.mjs"
       ]
     }
   ],
@@ -221,11 +220,11 @@
     },
     {
       "project": "reaper",
-      "interface": "pytyliki.reaper-processor-kernel.v1",
-      "mode": "json-file",
-      "status": "implemented",
+      "interface": "pytyliki.processor-report.v1",
+      "mode": "versioned-json-file",
+      "status": "planned",
       "opt_in": true,
-      "summary": "The Reaper VM runs the deterministic Pytyliki processor control-plane modules and emits the versioned processor-kernel report; physical hardware and OS scheduling remain outside this interface."
+      "summary": "Reaper's processor workbench consumes the caller-selected Pytyliki profile/suite report as read-only host evidence; it does not infer unsupported ISA features or claim a benchmark guarantee."
     }
   ],
   "safety_boundaries": [
@@ -233,9 +232,7 @@
     "Source review does not execute or rewrite scanned files; benchmarks are bounded and hardware-dependent.",
     "The Embedded C MMIO surface is simulated/reference-only and does not access physical device registers.",
     "Native FFI consumers must explicitly select a trusted ABI-compatible library; ABI presence does not imply that every module is interoperable.",
-    "Neural model execution is bounded, local and CPU-only; inputs, weights and workspace are caller-owned and the runtime does not perform network transfer or telemetry.",
-    "Training, batch execution and federation checks require explicit versioned contract flags.",
-    "The six-framework registry and its contract do not certify accuracy, fairness, privacy or decision suitability."
+    "The pytyliki.report.v1 profile/suite envelope is evidence from the machine that ran the CLI; ISA usability is OS-state-aware, benchmark timings are host-dependent, and the report does not grant hardware control or certify another target."
   ],
   "extension_points": [
     "Versioned public C ABI and caller-owned buffer interfaces.",
@@ -243,6 +240,6 @@
     "Evidence-backed architecture, MCU and toolchain profile catalogues.",
     "Explicit adapter layer for trusted external native consumers.",
     "Bounded saturating matrix self-product for repeated vertical architecture analysis.",
-    "Versioned Reaper processor-state, scheduler, memory-plan and evidence modules with a JSON report contract for a future explicitly reviewed host adapter."
+    "Versioned CPU/ISA profile and bounded benchmark JSON report for explicit Reaper processor-workbench and other local consumers."
   ]
 }
