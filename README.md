@@ -214,10 +214,3 @@ For GCC and Clang, enable AddressSanitizer and UndefinedBehaviorSanitizer with -
 - [Shared ecosystem standards](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
 
 [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
-
-
-## Brand & design system
-
-![Pytyliki brand lockup](assets/identity/brand-lockup.svg)
-
-[Brand identity](docs/BRAND_IDENTITY_V1.md) · [Design map](docs/DESIGN_MAP_V1.md) · [Machine-readable tokens](docs/brand-system.v1.json) · [Surface map](assets/identity/design-map.svg)
