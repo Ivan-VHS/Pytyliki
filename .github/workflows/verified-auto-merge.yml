@@ -108,14 +108,13 @@ jobs:
     if: github.event_name != 'workflow_dispatch' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    timeout-minutes: 10
     permissions:
       actions: read
       contents: write
       pull-requests: write
     timeout-minutes: 5
     steps:
-      - name: Wait for all pull-request workflows on this exact commit
+      - name: Wait for every pull-request workflow on the validated head
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -134,14 +133,20 @@ jobs:
                 | sort_by(.updated_at)
                 | group_by(.name)
                 | map(.[-1]) as $latest
-                | [$required[] as $name | select(([ $latest[].name ] | index($name)) == null)] as $missing
+                | [$required[] as $name
+                    | select(([ $latest[] | select(.name == $name) ] | length) == 0)] as $missing
+                | [$required[] as $name
+                    | select(([ $latest[] | select(.name == $name and .status == "completed" and .conclusion == "success") ] | length) == 0
+                        and ([ $latest[] | select(.name == $name and .status == "completed") ] | length) > 0)] as $required_failed
                 | [$latest[] | select(.status == "completed"
                     and (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))] as $failed
                 | [$latest[] | select(.status != "completed")] as $pending
-                | if ($missing | length) > 0 then
-                    "missing:" + ($missing | join(","))
-                  elif ($failed | length) > 0 then
+                | if ($failed | length) > 0 then
                     "failed:" + ([ $failed[] | "\(.name)=\(.conclusion)" ] | join(","))
+                  elif ($required_failed | length) > 0 then
+                    "required-failed:" + ($required_failed | join(","))
+                  elif ($missing | length) > 0 then
+                    "missing:" + ($missing | join(","))
                   elif ($pending | length) > 0 then
                     "pending:" + ([ $pending[] | "\(.name)=\(.status)" ] | join(","))
                   else "ready"
@@ -150,7 +155,7 @@ jobs:
             echo "PR assurance attempt ${attempt}/54: ${state}"
             case "$state" in
               ready) exit 0 ;;
-              failed:*) echo "::error::A pull-request workflow failed: ${state}"; exit 1 ;;
+              failed:*|required-failed:*) echo "::error::A pull-request workflow did not pass: ${state}"; exit 1 ;;
               *) sleep 10 ;;
             esac
           done
