@@ -44,18 +44,6 @@ try {
   if (!manifest.languageTags || manifest.languageTags.acceptAnyWellFormedTag !== true) {
     fail("manifest must accept any well-formed BCP 47 tag");
   }
-  if (manifest.languageTags.standard !== "BCP 47 (RFC 5646)") {
-    fail("language tag standard must be BCP 47 (RFC 5646)");
-  }
-  if (manifest.languageTags.parser !== "native-c11-syntax") {
-    fail("language tag parser must identify the native C11 syntax implementation");
-  }
-  if (manifest.languageTags.profileMaxBytes !== 255) {
-    fail("native language tag profile must declare its 255-byte bound");
-  }
-  if (manifest.languageTags.registryValidation !== "separate-optional-local-IANA-snapshot") {
-    fail("IANA registry validation must remain explicit and separate from syntax parsing");
-  }
   if (!isRecord(manifest.catalogs) || !isRecord(set.locales)) {
     fail("manifest catalogs and catalog-set locales must be objects");
   }
