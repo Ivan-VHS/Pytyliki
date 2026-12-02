@@ -21,18 +21,4 @@ The dedicated `.github/workflows/reaper-policy.yml` workflow checks out an immut
 
 The Reaper policy layer adds repeatable admission and evidence checks without taking over hardware ownership or the measurement path.
 
-
-## Future native execution target — specified, not shipped
-
-The long-term Reaper/Pytyliki migration target is described in [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) and the upstream [complete Reaper language specification](https://github.com/Ivan-VHS/Reaper/blob/main/docs/REAPER_LANGUAGE_COMPLETE_SPEC_V1_RU.md).
-
-This target does not change the current scope above: today's Pytyliki integration remains a pinned Reaper CI policy check. The future path requires Reaper to produce verified, versioned IR and Pytyliki to consume that representation through a separately versioned native execution ABI. Pytyliki must not implement a second `.rpr` parser or redefine language semantics.
-
-The existing `pytyliki.c-abi.v1` metric API, its diagnostics extension and Reaper's DABI64 Desktop Host contract remain separate. The new compiler bridge is `specified` only: no general Reaper native backend, source parser, privileged hardware execution or runtime parity is claimed by this document update.
-
-
-## Stream processing native primitives — specified, not shipped
-
-The companion [Reaper Stream Native Primitives v1](REAPER_STREAM_NATIVE_PRIMITIVES_V1.md) maps the ten proposed flow stages to possible bounded native work. It distinguishes reusable numerical/memory foundations from missing stream-specific APIs such as the scheduler/barrier, snapshot transaction model, safe region handles and Lyapunov evidence pipeline. It does not add these functions to the current ABI or claim their implementation.
-
-The language definition and all three proposed syntax surfaces remain owned by Reaper. Pytyliki receives validated typed requests only; it must not parse `.rpr` or infer stage meaning from individual punctuation characters. The existing C11 product, CI policy integration, metric ABI and hardware safety boundaries remain unchanged.
+For the separate simulator-only robotics subsystem, see [Reaper Robotics Core](REAPER_ROBOTICS.md). Its Reaper source contracts run in CI; the native C11 implementation owns the fixed buffers, logical timers, simulated registers, control operations and deterministic simulator. This does not add an installed Reaper runtime dependency and does not enable physical MMIO, firmware flashing, IRQ or DMA.
