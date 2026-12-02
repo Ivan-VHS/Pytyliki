@@ -3,7 +3,9 @@
 **Canonical specification owner:** Reaper  
 **Native host owner:** Pytyliki  
 **Contract:** `vhs.language-host.v1`  
-**Status:** host service contract; implementation not yet present
+**Status:** host service contract; implementation not yet present  
+**Machine-readable contract:** [`vhs.language-host.v1`](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/host-contract.v1.json)  
+**Canonical schemas:** [host contract](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/host-contract.schema.json) · [VHS-IR](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/ir.schema.json) · [Module Call](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/module-call.schema.json)
 
 ## Responsibility
 
