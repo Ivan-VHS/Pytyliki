@@ -7,7 +7,7 @@ Read `AGENTS.md`, `CONTRIBUTING.md` and the relevant safety/ABI documentation be
 - Report only concrete, actionable defects. Anchor each finding to the smallest changed line range and explain a triggering input or execution path, the impact, and why this diff causes it.
 - Use `[P1]`, `[P2]` or `[P3]` in finding titles. Reserve P1 for serious correctness, safety, data-integrity or compatibility failures; use P2 for normal defects and P3 only for substantive low-impact issues.
 - Do not invent test results, hardware observations, compiler support or reproducibility claims. State uncertainty and missing evidence explicitly.
-- Avoid style-only comments, speculative refactors, duplicate findings and generic requests to add tests. Do not approve or merge a pull request.
+- Avoid style-only comments, speculative refactors, duplicate findings and generic requests to add tests. Do not bypass the repository's approval policy or complete a merge yourself.
 
 ## Pytyliki-specific review
 
