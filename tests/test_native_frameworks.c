@@ -302,9 +302,11 @@ static void test_layout_dma_and_retry(void) {
     dma.direction = PL_NF_DMA_TO_DEVICE;
     assert(pl_nf_dma_buffer_validate(&dma, &map) == PL_NF_OK);
     {
-        pl_ll_memory_map invalid_map = map;
-        invalid_map.regions[0].base = UINT64_C(0x4000);
-        assert(pl_nf_dma_buffer_validate(&dma, &invalid_map) == PL_NF_OVERLAP);
+        /* An unmapped address is denied; it is not a region-overlap case. */
+        pl_ll_memory_map unmapped_map = map;
+        unmapped_map.regions[0].base = UINT64_C(0x4000);
+        assert(pl_nf_dma_buffer_validate(&dma, &unmapped_map) ==
+               PL_NF_PERMISSION_DENIED);
     }
     dma.address.value = UINT64_C(0x10C0);
     dma.length = 128u;
