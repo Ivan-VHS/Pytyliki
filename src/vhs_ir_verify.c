@@ -74,12 +74,6 @@ static int block_index(const pl_vhs_ir_module_v1 *module, uint32_t id) {
     return -1;
 }
 
-static int value_type_kind(const pl_vhs_ir_module_v1 *module,
-                           const pl_vhs_ir_value_v1 *value,
-                           uint32_t kind) {
-    int index = type_index(module, value->type_id);
-    return index >= 0 && module->types[index].kind == kind;
-}
 
 static pl_vhs_ir_status fail(pl_vhs_ir_diagnostic_v1 *diagnostic,
                              pl_vhs_ir_status status,
@@ -253,6 +247,10 @@ static pl_vhs_ir_status validate_values(
             return fail(diagnostic, PL_VHS_IR_UNSUPPORTED_ABI, index, 0u,
                         "VHS-IR value ABI version or structure size is unsupported");
         }
+        if (value->reserved != 0u) {
+            return fail(diagnostic, PL_VHS_IR_INVALID_ARGUMENT, index, 0u,
+                        "VHS-IR value reserved field must be zero");
+        }
         if (value->id == PL_VHS_IR_ID_INVALID || !ownership_valid(value->ownership)) {
             return fail(diagnostic, PL_VHS_IR_INVALID_OWNERSHIP, index, 0u,
                         "VHS-IR value identity or ownership is invalid");
@@ -415,7 +413,7 @@ static pl_vhs_ir_status validate_instructions(
             case PL_VHS_IR_OP_CONST_I64:
                 if (instruction->operand_count != 0u ||
                     output_type != PL_VHS_IR_TYPE_I64 ||
-                    instruction->effects != 0u) {
+                    instruction->effects != 0u || instruction->bool_immediate != 0u) {
                     return fail(diagnostic, PL_VHS_IR_TYPE_MISMATCH, index,
                                 instruction->source_start_byte,
                                 "const.i64 requires an i64 result, no operands and no effects");
@@ -425,6 +423,7 @@ static pl_vhs_ir_status validate_instructions(
                 if (instruction->operand_count != 0u ||
                     output_type != PL_VHS_IR_TYPE_BOOL ||
                     instruction->bool_immediate > 1u ||
+                    instruction->i64_immediate != 0 ||
                     instruction->effects != 0u) {
                     return fail(diagnostic, PL_VHS_IR_TYPE_MISMATCH, index,
                                 instruction->source_start_byte,
@@ -435,6 +434,8 @@ static pl_vhs_ir_status validate_instructions(
                 if (instruction->operand_count != 0u ||
                     output_type != PL_VHS_IR_TYPE_TEXT ||
                     instruction->source_start_byte == instruction->source_end_byte ||
+                    instruction->bool_immediate != 0u ||
+                    instruction->i64_immediate != 0 ||
                     instruction->effects != 0u) {
                     return fail(diagnostic, PL_VHS_IR_TYPE_MISMATCH, index,
                                 instruction->source_start_byte,
@@ -445,6 +446,8 @@ static pl_vhs_ir_status validate_instructions(
                 if (instruction->operand_count != 1u ||
                     operand_types[0] != output_type ||
                     instruction->effects != 0u ||
+                    instruction->bool_immediate != 0u ||
+                    instruction->i64_immediate != 0 ||
                     output_value->ownership !=
                         module->values[(uint32_t)value_index(module,
                             instruction->operand_value_ids[0])].ownership) {
@@ -461,7 +464,8 @@ static pl_vhs_ir_status validate_instructions(
                     output_type != PL_VHS_IR_TYPE_I64 ||
                     operand_types[0] != PL_VHS_IR_TYPE_I64 ||
                     operand_types[1] != PL_VHS_IR_TYPE_I64 ||
-                    (instruction->effects & PL_VHS_IR_EFFECT_PANIC) == 0u) {
+                    instruction->effects != PL_VHS_IR_EFFECT_PANIC ||
+                    instruction->bool_immediate != 0u) {
                     return fail(diagnostic, PL_VHS_IR_TYPE_MISMATCH, index,
                                 instruction->source_start_byte,
                                 "checked i64 arithmetic requires two i64 operands, i64 result and panic effect");
@@ -470,7 +474,9 @@ static pl_vhs_ir_status validate_instructions(
             case PL_VHS_IR_OP_EMIT:
                 if (instruction->operand_count != 1u ||
                     output_type != PL_VHS_IR_TYPE_UNIT ||
-                    (instruction->effects & PL_VHS_IR_EFFECT_IO) == 0u) {
+                    instruction->effects != PL_VHS_IR_EFFECT_IO ||
+                    instruction->bool_immediate != 0u ||
+                    instruction->i64_immediate != 0) {
                     return fail(diagnostic, PL_VHS_IR_INVALID_EFFECT, index,
                                 instruction->source_start_byte,
                                 "emit requires one operand, unit result and io effect");
@@ -480,12 +486,6 @@ static pl_vhs_ir_status validate_instructions(
                 return fail(diagnostic, PL_VHS_IR_INVALID_OPCODE, index,
                             instruction->source_start_byte,
                             "VHS-IR opcode is outside the verified v1 subset");
-        }
-        if (output_value->ownership !=
-            module->values[(uint32_t)output_index].ownership) {
-            return fail(diagnostic, PL_VHS_IR_INVALID_OWNERSHIP, index,
-                        instruction->source_start_byte,
-                        "VHS-IR result ownership record is inconsistent");
         }
     }
     return PL_VHS_IR_OK;
@@ -518,6 +518,19 @@ static pl_vhs_ir_status validate_terminators(
                         term->source_start_byte,
                         "VHS-IR terminator declares an unknown or undeclared effect");
         }
+        if (term->successor_count == 0u &&
+            (term->successor_block_ids[0] != PL_VHS_IR_ID_INVALID ||
+             term->successor_block_ids[1] != PL_VHS_IR_ID_INVALID)) {
+            return fail(diagnostic, PL_VHS_IR_INVALID_ARGUMENT, block_cursor,
+                        term->source_start_byte,
+                        "unused successor slots must use the invalid ID sentinel");
+        }
+        if (term->successor_count == 1u &&
+            term->successor_block_ids[1] != PL_VHS_IR_ID_INVALID) {
+            return fail(diagnostic, PL_VHS_IR_INVALID_ARGUMENT, block_cursor,
+                        term->source_start_byte,
+                        "unused successor slot must use the invalid ID sentinel");
+        }
         if (term->operand_count == 0u &&
             term->operand_value_ids[0] != PL_VHS_IR_ID_INVALID) {
             return fail(diagnostic, PL_VHS_IR_INVALID_ARGUMENT, block_cursor,
@@ -525,6 +538,12 @@ static pl_vhs_ir_status validate_terminators(
                         "unused terminator operand slot must use the invalid ID sentinel");
         }
         if (term->operand_count == 1u) {
+            if (term->successor_count < 2u &&
+                term->successor_block_ids[1] != PL_VHS_IR_ID_INVALID) {
+                return fail(diagnostic, PL_VHS_IR_INVALID_ARGUMENT, block_cursor,
+                            term->source_start_byte,
+                            "unused successor slot must use the invalid ID sentinel");
+            }
             status = validate_operand(module, term->operand_value_ids[0],
                 block->id, block->instruction_count, &operand_type,
                 diagnostic, block_cursor, term->source_start_byte);
@@ -594,17 +613,21 @@ static pl_vhs_ir_status validate_cfg(
         }
     }
     queue[queue_end++] = (uint32_t)entry;
+    visited[(uint32_t)entry] = 1u;
     while (queue_start < queue_end) {
         const uint32_t current = queue[queue_start++];
-        const pl_vhs_ir_terminator_v1 *term;
+        const pl_vhs_ir_terminator_v1 *term =
+            &module->blocks[current].terminator;
         uint32_t edge;
-        if (visited[current] != 0u) continue;
-        visited[current] = 1u;
-        term = &module->blocks[current].terminator;
         for (edge = 0u; edge < term->successor_count; ++edge) {
             int target = block_index(module, term->successor_block_ids[edge]);
-            if (target >= 0 && visited[(uint32_t)target] == 0u &&
-                queue_end < PL_VHS_IR_MAX_BLOCKS) {
+            if (target >= 0 && visited[(uint32_t)target] == 0u) {
+                if (queue_end >= PL_VHS_IR_MAX_BLOCKS) {
+                    return fail(diagnostic, PL_VHS_IR_LIMIT_EXCEEDED,
+                                current, term->source_start_byte,
+                                "VHS-IR CFG traversal exceeded its bounded queue");
+                }
+                visited[(uint32_t)target] = 1u;
                 queue[queue_end++] = (uint32_t)target;
             }
         }
