@@ -35,6 +35,10 @@ The language-specific project README is the entry point for product scope, safet
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [Virtual MCU programmer v1](EMBEDDED_VIRTUAL_PROGRAMMER_V1.md) — bounded C11 Flash model, protected regions, page writes and read-back verification.
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
+- [Pytyliki / KREMNIY Spec v1](SPEC_PYTYLIKI_V1.md)
+- [KREMNIY v1 quick start](KREMNIY_QUICKSTART.md) — build, run `.ptl` fixtures and inspect the deterministic ELF64 probe. — x86_64 SysV64 LP64 source subset, address domains, layout contracts, diagnostics and ELF64 probe status.
+- [RFC template](RFC_TEMPLATE.md) — review process for language, ABI, target and cross-repository changes.
+- [Native hardware frameworks v1](NATIVE_HARDWARE_FRAMEWORKS_V1.md) — twenty named framework contracts, shared C11 reference API, fake-backend tests, hardware safety boundaries and Pytyliki migration gates.
 - [Hardware rule engine](HARDWARE_RULE_ENGINE.md) — evidence-backed hardware findings and explicit action boundaries.
 - [Reaper integration](REAPER_INTEGRATION.md) — ownership and native integration boundaries.
 - [Reaper + Pytyliki native implementation target](REAPER_PYTYLIKI_ONLY_TARGET.md) — Pytyliki ownership, current bootstrap baseline and native-language retirement gates.
