@@ -223,32 +223,7 @@ Pytyliki follows explicit local-operation boundaries:
 
 ## Documentation
 
-- [Embedded C integration](docs/EMBEDDED_C.md)\n- [Architecture](docs/ARCHITECTURE.md)
-- [14-target systems architecture atlas](docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md)
-- [C11 compute kernel: memory, metrics and operation registry](docs/COMPUTE_KERNEL.md)
-- [Memory views, arenas and pools](docs/MEMORY_ARENA.md)
-- [APSIA 2.0 routing design](docs/APSIA_2.0.md)
-- [Hardware rule engine](docs/HARDWARE_RULE_ENGINE.md)
-- [Processor taxonomy](docs/PROCESSOR_TAXONOMY.md)
-- [Platform validation policy](docs/PLATFORM_VALIDATION_POLICY.md)
-- [Recursive evolution model](docs/RECURSIVE_EVOLUTION.md)
-- [Quality audit](docs/QUALITY_AUDIT_0.7.1.md)
-- [Orthogonal metric engine](docs/ORTHOGONAL_METRIC_ENGINE.md)
-- [C11 memory arena](docs/MEMORY_ARENA.md)
-
-
-## Native desktop application
-
-Pytyliki already contains a native **Win32 workstation GUI**. The Windows x64 package includes:
-- `pytyliki-gui.exe` — desktop interface for processor inventory, source review and PCM16/DSP tools.
-- `pytyliki.exe` — command-line workstation.
-- `pytyliki-apsia.exe` — APSIA routing tool.
-
-- [Windows x64 Releases](https://github.com/Ivan-VHS/Pytyliki/releases)
-- [Desktop build workflow and CI artifacts](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-- [Latest workflow runs](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml?query=branch%3Amain)
-
-A successful run uploads `Pytyliki-windows-x64.zip`; a `v*` tag publishes the same archive as a GitHub Release. The GUI is Windows-only; Linux CI continues to validate the portable C11 core and CLI.
+[UI/UX system](docs/UI_UX_SYSTEM.md) · [Architecture](docs/ARCHITECTURE.md) · [Memory kernel](docs/MEMORY_ARENA.md) · [Embedded C](docs/EMBEDDED_C.md) · [Systems-language atlas](docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md) · [Unified engineering standard](docs/UNIFIED_ENGINEERING_STANDARD.md)
 
 
 ## License

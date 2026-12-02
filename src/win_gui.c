@@ -22,6 +22,9 @@
 #define ID_GAIN 1011
 #define ID_CLEAR 1012
 #define ID_SAVE_REPORT 1013
+#define ID_METRIC_LAB 1014
+#define ID_EMBEDDED 1015
+#define ID_THEME 1016
 #define ID_CUTOFF 1101
 #define ID_THRESHOLD 1102
 #define ID_RATIO 1103
@@ -31,6 +34,23 @@
 static HWND g_log;
 static HWND g_main;
 static HFONT g_font;
+static HFONT g_log_font;
+static HBRUSH g_page_brush, g_input_brush, g_log_brush;
+static int g_dark_mode = 0;
+
+static COLORREF page_color(void) { return g_dark_mode ? RGB(16,24,39) : RGB(243,246,250); }
+static COLORREF header_color(void) { return g_dark_mode ? RGB(10,17,30) : RGB(20,34,58); }
+static COLORREF text_color(void) { return g_dark_mode ? RGB(226,232,240) : RGB(47,62,82); }
+static COLORREF input_color(void) { return g_dark_mode ? RGB(32,47,69) : RGB(255,255,255); }
+static COLORREF log_color(void) { return g_dark_mode ? RGB(11,20,34) : RGB(17,28,46); }
+static void rebuild_brushes(void) {
+    if (g_page_brush) DeleteObject(g_page_brush);
+    if (g_input_brush) DeleteObject(g_input_brush);
+    if (g_log_brush) DeleteObject(g_log_brush);
+    g_page_brush = CreateSolidBrush(page_color());
+    g_input_brush = CreateSolidBrush(input_color());
+    g_log_brush = CreateSolidBrush(log_color());
+}
 static pl_audio_buffer g_audio = {0};
 
 static void log_text(const char *text) {
@@ -144,31 +164,118 @@ static void export_wav(void) {
     else log_format("[DSP VECTOR EXPORT] Write failed: %s\r\n",path);
 }
 
-static LRESULT CALLBACK wndproc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
-    (void)wparam;
-    (void)lparam;
-
-    if (message == WM_CREATE) {
-        pl_cpu_info cpu;
-        pl_benchmark benchmark = {0};
-        char text[768];
-        char *stored;
-        (void)pl_cpu_profile(&cpu);
-        (void)pl_run_benchmark(UINT64_C(1000000), &benchmark);
-        (void)snprintf(text, sizeof(text),
-                       "CPU vendor: %s\nCPU model: %s\nLogical processors: %u\n"
-                       "Family / model: %u / %u\n\n"
-                       "Bounded local benchmark: %.2f ms (1,000,000 iterations)\n\n"
-                       "Static review is read-only. No firmware, BIOS, voltage, clock, "
-                       "or CPU-control changes are performed.",
-                       cpu.vendor, cpu.model, cpu.logical_cpus, cpu.family,
-                       cpu.model_id, benchmark.elapsed_ms);
-        stored = (char *)GlobalAlloc(GPTR, strlen(text) + 1u);
-        if (stored != NULL) {
-            (void)lstrcpyA(stored, text);
-            SetWindowLongPtrA(window, GWLP_USERDATA, (LONG_PTR)stored);
+static void show_embedded_profiles(void) {
+    size_t i;
+    log_text("\r\n[EMBEDDED C] Native MCU profile catalogue\r\n");
+    for (i = 0u; i < pl_embedded_profile_count(); ++i) {
+        const pl_embedded_profile *p = pl_embedded_profile_at(i);
+        if (!p) continue;
+        log_format("%s | %s | %s | %llu Hz | FLASH %llu B | SRAM %llu B | stack %llu B%s\r\n",
+            p->id, p->architecture, p->compiler,
+            (unsigned long long)p->clock_hz,
+            (unsigned long long)p->flash.size_bytes,
+            (unsigned long long)p->sram.size_bytes,
+            (unsigned long long)p->stack_reserve_bytes,
+            p->is_reference_profile ? " | reference" : "");
+    }
+    log_text("Profile catalogue is advisory. Verify exact MCU memory, startup and pin mapping before flashing.\r\n");
+}
+static void layout(HWND w) {
+    RECT r; GetClientRect(w,&r); int width=r.right-r.left; int margin=22; int gap=10;
+    int col; int y=96; int bh=34;
+    int top_ids[]={ID_PROFILE,ID_SUITE,ID_REVIEW,ID_METRIC_LAB,ID_EMBEDDED,ID_THEME};
+    col=(width-2*margin-5*gap)/6;
+    for(int i=0;i<6;i++) MoveWindow(GetDlgItem(w,top_ids[i]),margin+i*(col+gap),y,col,bh,TRUE);
+    y+=bh+12; int audio_col=(width-2*margin-3*gap)/4;
+    int audio_ids[]={ID_LOAD_WAV,ID_TONE,ID_LOWPASS,ID_COMPRESS,ID_SATURATE,ID_GAIN,ID_MEASURE,ID_EXPORT};
+    for(int i=0;i<8;i++) { int row=i/4, c=i%4; MoveWindow(GetDlgItem(w,audio_ids[i]),margin+c*(audio_col+gap),y+row*(bh+gap),audio_col,bh,TRUE); }
+    y+=2*(bh+gap)+5;
+    int labels[]={1201,1202,1203,1204,1205}; int edits[]={ID_CUTOFF,ID_THRESHOLD,ID_RATIO,ID_DRIVE,ID_GAIN_VALUE};
+    int group=(width-2*margin-260)/5;
+    for(int i=0;i<5;i++) { int x=margin+i*group; MoveWindow(GetDlgItem(w,labels[i]),x,y,group-8,18,TRUE); MoveWindow(GetDlgItem(w,edits[i]),x,y+19,group-8,26,TRUE); }
+    MoveWindow(GetDlgItem(w,ID_SAVE_REPORT),width-margin-250,y+8,118,30,TRUE);
+    MoveWindow(GetDlgItem(w,ID_CLEAR),width-margin-122,y+8,100,30,TRUE);
+    y+=54;
+    MoveWindow(g_log,margin,y,width-2*margin,r.bottom-y-margin,TRUE);
+}
+static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
+    switch(m) {
+    case WM_CREATE: {
+        g_main=w;
+        g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
+        rebuild_brushes();
+        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"THEME: LIGHT",ID_THEME);
+        add_button(w,"LOAD PCM WAV",ID_LOAD_WAV); add_button(w,"GENERATE TEST TONE",ID_TONE); add_button(w,"LOW-PASS 5 kHz",ID_LOWPASS); add_button(w,"COMPRESS 4:1",ID_COMPRESS);
+        add_button(w,"SOFT SATURATION",ID_SATURATE); add_button(w,"GAIN",ID_GAIN); add_button(w,"MEASURE AUDIO",ID_MEASURE); add_button(w,"EXPORT PCM WAV",ID_EXPORT);
+        add_label(w,"LP cutoff Hz",1201); add_label(w,"Comp threshold dB",1202); add_label(w,"Comp ratio",1203); add_label(w,"Saturation drive",1204); add_label(w,"Gain dB",1205);
+        add_edit(w,"5000",ID_CUTOFF); add_edit(w,"-12",ID_THRESHOLD); add_edit(w,"4",ID_RATIO); add_edit(w,"1.8",ID_DRIVE); add_edit(w,"-3",ID_GAIN_VALUE);
+        add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
+        g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
+            WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
+        g_log_font=CreateFontA(-14,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,FIXED_PITCH|FF_MODERN,"Consolas");
+        if (g_log_font) SendMessageA(g_log,WM_SETFONT,(WPARAM)g_log_font,TRUE); else apply_font(g_log);
+        return 0;
+    }
+    case WM_GETMINMAXINFO: {
+        MINMAXINFO *limits=(MINMAXINFO *)l;
+        limits->ptMinTrackSize.x=980; limits->ptMinTrackSize.y=680;
+        return 0;
+    }
+    case WM_SIZE: layout(w); return 0;
+    case WM_CTLCOLORSTATIC: {
+        HDC dc=(HDC)p; SetBkMode(dc,TRANSPARENT); SetTextColor(dc,text_color());
+        return (LRESULT)g_page_brush;
+    }
+    case WM_CTLCOLOREDIT: {
+        HDC dc=(HDC)p; HWND control=(HWND)l;
+        if (control==g_log) {
+            SetTextColor(dc,RGB(229,237,247));
+            SetBkColor(dc,log_color()); return (LRESULT)g_log_brush;
+        }
+        SetTextColor(dc,text_color()); SetBkColor(dc,input_color());
+        return (LRESULT)g_input_brush;
+    }
+    case WM_PAINT: {
+        PAINTSTRUCT ps; HDC dc=BeginPaint(w,&ps); RECT r; GetClientRect(w,&r);
+        HBRUSH bg=CreateSolidBrush(page_color()); FillRect(dc,&r,bg); DeleteObject(bg);
+        RECT header={0,0,r.right,78}; HBRUSH hb=CreateSolidBrush(header_color()); FillRect(dc,&header,hb); DeleteObject(hb);
+        SetBkMode(dc,TRANSPARENT); SetTextColor(dc,RGB(255,255,255));
+        HFONT old=(HFONT)SelectObject(dc,g_font); RECT title={22,12,r.right-20,43}; DrawTextA(dc,"PYTYLIKI  /  PROCESSOR SYSTEMS WORKSTATION",-1,&title,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
+        SetTextColor(dc,RGB(185,205,229)); RECT sub={23,43,r.right-20,68}; DrawTextA(dc,"CPU diagnostics | metric kernel | static review | local DSP laboratory",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
+        SelectObject(dc,old); HBRUSH accent=CreateSolidBrush(RGB(197,48,63)); RECT line={0,78,r.right,82}; FillRect(dc,&line,accent); DeleteObject(accent);
+        EndPaint(w,&ps); return 0;
+    }
+    case WM_COMMAND:
+        switch(LOWORD(p)) {
+            case ID_PROFILE: show_profile(); break;
+            case ID_SUITE: run_suite(); break;
+            case ID_REVIEW: review_source(); break;
+            case ID_METRIC_LAB: show_metric_lab(); break;
+            case ID_EMBEDDED: show_embedded_profiles(); break;
+            case ID_LOAD_WAV: load_wav(); break;
+            case ID_TONE: generate_tone(); break;
+            case ID_LOWPASS: case ID_COMPRESS: case ID_SATURATE: case ID_GAIN: audio_effect(LOWORD(p)); break;
+            case ID_MEASURE: measure_audio(); break;
+            case ID_EXPORT: export_wav(); break;
+            case ID_SAVE_REPORT: save_report(); break;
+            case ID_CLEAR: SetWindowTextA(g_log,"Session log cleared.\r\n"); break;
+            case ID_THEME:
+                g_dark_mode = !g_dark_mode;
+                rebuild_brushes();
+                SetWindowTextA(GetDlgItem(w,ID_THEME),g_dark_mode?"THEME: DARK":"THEME: LIGHT");
+                InvalidateRect(w,NULL,TRUE);
+                RedrawWindow(w,NULL,NULL,RDW_INVALIDATE|RDW_ALLCHILDREN);
+                break;
         }
         return 0;
+    case WM_DESTROY:
+        pl_audio_free(&g_audio);
+        if (g_font) DeleteObject(g_font);
+        if (g_log_font) DeleteObject(g_log_font);
+        if (g_page_brush) DeleteObject(g_page_brush);
+        if (g_input_brush) DeleteObject(g_input_brush);
+        if (g_log_brush) DeleteObject(g_log_brush);
+        PostQuitMessage(0); return 0;
     }
 
     if (message == WM_ERASEBKGND) return 1;
@@ -230,30 +337,13 @@ static LRESULT CALLBACK wndproc(HWND window, UINT message, WPARAM wparam, LPARAM
     }
     return DefWindowProcA(window, message, wparam, lparam);
 }
-
-int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command, int show) {
-    WNDCLASSA wc;
-    HWND window;
-    MSG message;
-    (void)previous;
-    (void)command;
-
-    memset(&wc, 0, sizeof(wc));
-    wc.lpfnWndProc = wndproc;
-    wc.hInstance = instance;
-    wc.lpszClassName = "PytylikiCpuLab";
-    wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
-    if (!RegisterClassA(&wc)) return 1;
-
-    window = CreateWindowA(wc.lpszClassName, "Pytyliki CPU Lab 0.5.0",
-                           WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
-                           760, 520, NULL, NULL, instance, NULL);
-    if (window == NULL) return 1;
-    ShowWindow(window, show);
-    while (GetMessageA(&message, NULL, 0, 0) > 0) {
-        TranslateMessage(&message);
-        DispatchMessageA(&message);
-    }
-    return (int)message.wParam;
+int WINAPI WinMain(HINSTANCE h,HINSTANCE prev,LPSTR cmd,int show) {
+    (void)prev; (void)cmd;
+    SetProcessDPIAware();
+    WNDCLASSA wc; memset(&wc,0,sizeof(wc)); wc.lpfnWndProc=wndproc; wc.hInstance=h;
+    wc.lpszClassName="PytylikiProcessorWorkstation"; wc.hCursor=LoadCursor(NULL,IDC_ARROW); wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);
+    if(!RegisterClassA(&wc)) return 1;
+    HWND w=CreateWindowA(wc.lpszClassName,"Pytyliki - Processor Systems Workstation",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
+        CW_USEDEFAULT,CW_USEDEFAULT,1100,760,NULL,NULL,h,NULL); if(!w)return 1;
+    ShowWindow(w,show); UpdateWindow(w); MSG msg; while(GetMessageA(&msg,NULL,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);} return (int)msg.wParam;
 }
