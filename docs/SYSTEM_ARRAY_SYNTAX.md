@@ -1,115 +1,57 @@
-# Pytyliki \`system(array)\` syntax, version 1
+# Pytyliki system_array syntax v2
 
-## Status and scope
-
-This is a syntax-front-end contract, not an executable hardware API. The native
-C11 parser recognizes one framed directive, normalizes it to \`system(array)\`,
-and emits a stable AST record. It does not allocate memory, map addresses,
-access devices, execute code, or infer hardware permissions.
+**Canonical source:** `system_array`  
+**AST schema:** `pytyliki.system-array-ast.v2`  
+**Status:** syntax-only directive recognition; no hardware operation is performed
 
 ## Canonical spelling
 
-\`\`\`pytyliki
-system(array)
-\`\`\`
+```text
+system_array
+```
 
-The canonical spelling is case-insensitive for the \`system\` and \`array\` words.
-The following aliases normalize to the same AST kind, \`system.array\`:
-
-\`\`\`text
-system(array)   System(Array)   SYSTEM(ARRAY)
-system_array    systemArray    SYSTEM_ARRAY
-system-array    system.array    system::array
-system/array    system\\array    system[array]
-\`\`\`
-
-\`system\` by itself is a legacy shorthand. It is accepted only when accompanied
-by one of the documented framing markers. It always normalizes to
-\`system(array)\` and is reported with \`shorthand: true\`.
-
-## Framing markers
-
-The punctuation sequences in the design specimen are treated as explicit
-framing markers, not operators. A marker is syntax metadata; it has no runtime
-meaning and cannot grant privileges, alter execution order, change memory
-ordering, or select a hardware device.
-
-The parser recognizes these prefix markers:
-
-\`\`\`text
-{]+/*+?$  {]+/*  */+?  {]/*  $+?/  *]+$  {+/*?  ?+$}
-[/+*]    {?$+*  *?{/+  {/*+?$  ]+?*/  $/*+}  {]?$+
-\`\`\`
-
-And these suffix markers:
-
-\`\`\`text
-^>  !==  >^  !!==  ^^>>  >>^^  ^>>  >>^  >^=
-!^>  ^!>  >!^  ^>==!
-\`\`\`
-
-Markers are matched exactly and are not comments. Unknown punctuation around a
-directive is rejected rather than silently discarded.
+This is the only canonical source spelling. It uses a lower-case word and one underscore. Leading/trailing whitespace and one optional semicolon are accepted. Case variants, aliases, framed forms and punctuation markers are rejected.
 
 ## Grammar
 
-\`\`\`ebnf
-system_array_directive = whitespace, [prefix_marker, whitespace],
-                         system_array_name,
-                         [whitespace, suffix_marker],
+```ebnf
+system_array_directive = whitespace, "system_array",
                          [whitespace, ";"], whitespace, EOF ;
+whitespace = { " " | "\\t" | "\\r" | "\\n" } ;
+```
 
-system_array_name      = canonical_name | alias | framed_bare_system ;
-canonical_name         = "system(array)" ;
-alias                  = "system_array" | "systemArray" | "system-array"
-                       | "system.array" | "system::array" | "system/array"
-                       | "system\\array" | "system[array]" ;
-framed_bare_system     = "system" ;
-\`\`\`
+The parser rejects non-ASCII source characters, aliases such as `systemArray` or `system(array)`, decorative framing markers and trailing tokens.
 
-\`framed_bare_system\` requires at least one prefix or suffix marker. The parser
-is ASCII case-insensitive for aliases and whitespace is permitted between the
-prefix marker, alias, suffix marker and optional semicolon.
+## AST
 
-## AST contract
+A successful parse produces `pytyliki.system-array-ast.v2`:
 
-Successful parsing produces \`pytyliki.system-array-ast.v1\`:
-
-\`\`\`json
+```json
 {
-  "schema": "pytyliki.system-array-ast.v1",
+  "schema": "pytyliki.system-array-ast.v2",
   "kind": "system.array",
-  "canonical": "system(array)",
-  "spelling": "systemArray",
-  "alias": "camel",
-  "prefix_marker": "{]+/*",
-  "suffix_marker": ">^",
+  "canonical": "system_array",
+  "spelling": "system_array",
+  "alias": "snake",
+  "prefix_marker": "",
+  "suffix_marker": "",
   "shorthand": false,
   "source_execution_performed": false
 }
-\`\`\`
+```
 
-The AST preserves the original alias family and framing markers for tooling,
-while semantic identity is always \`system.array\`. Marker metadata must not be
-interpreted as a capability or an execution instruction.
+Version 2 retains the existing AST fields for source compatibility, but marker fields are always empty and the alias is always `snake`. Legacy enum constants remain reserved in the C header; they are not accepted as source spellings.
 
-## Rejected forms
+## Runtime and safety boundary
 
-The parser rejects unknown aliases, unknown markers, incomplete directives,
-trailing tokens, unframed bare \`system\`, and inputs longer than 512 bytes.
-It does not accept a declaration body yet. Array element types, capacities,
-layout, ownership, address spaces and access rights belong to a future typed
-\`system.array\` declaration grammar; they must not be guessed by this header
-normalizer.
+This parser only recognizes a directive and emits data. It does not allocate arrays, map memory, access devices, infer hardware permissions, execute code or grant capabilities. Array element types, capacities, layout, ownership, address spaces and access rights require a separate explicit typed declaration contract.
 
 ## CLI
 
-\`\`\`sh
-pytyliki-system-array --check '{]+/* systemArray >^'
-pytyliki-system-array --normalize 'system_array'
-pytyliki-system-array --json 'system(array) ^>'
-\`\`\`
+```sh
+pytyliki-system-array --check system_array
+pytyliki-system-array --normalize system_array
+pytyliki-system-array --json system_array
+```
 
-The CLI is a bounded syntax validator only. It never executes source or touches
-hardware. `examples/system_array.syntax` is a conformance corpus: each non-empty
-line is an independent directive sample, not a multi-statement program.
+The input limit remains 512 bytes. `examples/system_array.syntax` is the v2 canonical fixture.
