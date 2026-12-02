@@ -28,9 +28,11 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Speculative hardware profiles](PYTYLIKI_SPECULATIVE_PROFILES.md) — compound Hyper-Switch and Epoch 4M reference examples with token mapping and implementation boundaries.
 - [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
-- [Reaper integration](REAPER_INTEGRATION.md) — opt-in policy and ABI boundaries.
-- [Processor Thread Fault Recovery](PROCESSOR_THREAD_RECOVERY.md) — periodic fault correlation and bounded application-level recovery planning.
-- [PTFR platform adapters](PTFR_PLATFORM_ADAPTERS.md) — WHEA/ETW, Linux EDAC, the persistent RAS evidence journal, reversible thread placement and polyglot report adapters.
+- [Reaper integration](REAPER_INTEGRATION.md) — opt-in policy and C ABI boundaries.
+- [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — mainline C11 target, memory, bus and IRQ contract.
+- [IRON CORE v1](IRON_CORE.md) — cross-stack hardware-engineering rules and evidence gates.
+- [Omega-Null](OMEGA_NULL.md) — experimental physics-inspired profile and physical capability boundaries.
+- [Reaper neural capacity evidence v1](REAPER_NEURAL_CAPACITY_EVIDENCE_V1.md) — bounded read-only resource evidence and deterministic ALLOW/DEFER/REJECT recommendations.
 
 ## Browse by topic
 
