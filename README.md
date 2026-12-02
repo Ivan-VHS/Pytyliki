@@ -15,24 +15,23 @@
 
 ## Purpose and scope
 
-Pytyliki collects and analyses processor-system evidence locally. Its C11 core and command-line tools provide read-only host discovery, bounded CPU and memory workloads, static source inspection and numerical metrics. The Win32 graphical application is Windows-only; the core and CLI are built for Windows and Linux.
+**Scope:** processor and file inspection, bounded local analysis and advisory reports. Hardware discovery remains read-only. An explicit, reversible affinity lease may narrow only the calling Pytyliki worker to a logical processor already allowed by the OS; no system-wide scheduling, CPU online/offline, voltage, frequency or firmware settings are changed.
 
 Hardware discovery does not change CPU scheduling, affinity, voltage, frequency, firmware, drivers or device configuration. Benchmarks are local observations, not universal performance rankings.
 
-## What Pytyliki does
+- CPU topology, ISA and memory inventory; bounded CPU/memory measurements and workload-partition examples.
+- Periodic thread-fault analysis and bounded recovery plans for application-managed workers.
+- Read-only Windows WHEA and Linux EDAC evidence adapters with a SHA-256 audit chain.
+- Optional current-worker affinity leases and Swift/TypeScript evidence consumers.
+- Profile import and analysis, folded stacks and SVG flamegraphs.
+- Source diagnostics, QCS syntax inspection and embedded-MCU FLASH/SRAM reference estimates.
+- Versioned C ABI and structured reports with provenance and explicit limitations.
 
-- **Processor inventory:** CPU topology, usable instruction-set features and memory information, including operating-system vector-state checks.
-- **Bounded measurements:** repeatable CPU, memory and matrix workloads with explicit run limits and structured results.
-- **Source inspection:** static diagnostics and QCS syntax validation; inspected source is not executed or rewritten.
-- **Numerical metrics:** C11 vector, distance, geometry and quadratic-form operations through a stable native API.
-- **Memory utilities:** typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.
-- **Native interoperability:** versioned C ABI v1 with caller-owned buffers; consumers must explicitly select a trusted library.
-- **Embedded references:** MCU profiles, memory estimates, starter generation and simulated MMIO masks. These are reference tools, not physical memory mapping, device access or firmware flashing.
-- **Toolchain inventory:** read-only discovery of available tools; discovered programs are not installed or launched.
+See [Features](docs/FEATURES.md), [Architecture](docs/ARCHITECTURE.md), [Benchmark statistics](docs/BENCHMARK_STATISTICS.md), [Embedded C](docs/EMBEDDED_C.md) and [QCS](docs/QCS_NATIVE.md), [Processor Thread Fault Recovery](docs/PROCESSOR_THREAD_RECOVERY.md) and [Platform Adapters](docs/PLATFORM_ADAPTERS.md).
 
 - **Reaper Robotics:** thirteen deterministic operation groups for sensor processing, geometry, kinematics, trajectories, actuator limits, PID control, axis synchronization, safety supervision, packet framing and simulation. Its register bank is an in-memory simulator and never accesses physical MMIO.
 
-PCM16 WAV/DSP processing is not part of the current delivered Pytyliki core. See the project contract and feature documentation before depending on partial or planned capabilities.
+Requirements: CMake 3.16+, a C11 compiler (MSVC, GCC or Clang) and Git. The Win32 GUI and WHEA collector are Windows-only. The Linux EDAC adapter is optional and requires Rust stable/Cargo; Swift and Node.js 22 are needed only for their separate evidence consumers.
 
 ## Build and verify
 

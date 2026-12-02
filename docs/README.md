@@ -1,6 +1,6 @@
 # Pytyliki documentation
 
-Start with the [project README](../README.md) for the product overview, build and tests. Use the [documentation map](INFORMATION_ARCHITECTURE.md) for the full catalogue.
+> **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-27 (UTC)
 
 ## Key pages
 - [NEXUS system-service boundaries](NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md) — service ownership and evidence limits.
@@ -15,7 +15,8 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
 - [Reaper integration](REAPER_INTEGRATION.md) — opt-in policy and ABI boundaries.
-- [Reaper Robotics Core](REAPER_ROBOTICS.md) — thirteen operations, deterministic C11 runtime, Reaper reference contracts and compiler limits.
+- [Processor Thread Fault Recovery](PROCESSOR_THREAD_RECOVERY.md) — worker-fault cadence and bounded recovery plans.
+- [Platform adapters](PLATFORM_ADAPTERS.md) — WHEA/EDAC collection, evidence hashing, language modules and affinity limits.
 
 ## Browse by topic
 
