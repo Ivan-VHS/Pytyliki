@@ -89,8 +89,17 @@ typedef enum {
 } pl_quality_status_v1;
 
 typedef struct {
+    const char *id;
+    const char *statement;
+    const char *const *evidence_refs;
+    size_t evidence_count;
+} pl_marketing_claim_v1;
+
+typedef struct {
     const char *specialization_id;
+    const char *const *scope_ids;
     size_t scope_count;
+    const char *const *exclusion_ids;
     size_t exclusion_count;
     pl_quality_audience_v1 audience;
     pl_quality_tone_v1 tone;
@@ -100,8 +109,8 @@ typedef struct {
     const char *brand_name;
     const char *name_slug;
     const char *value_proposition;
-    size_t marketing_claim_count;
-    size_t claim_evidence_count;
+    const pl_marketing_claim_v1 *claims;
+    size_t claim_count;
     pl_recognition_status_v1 recognition;
     size_t recognition_sample_count;
     const char *recognition_source_id;
@@ -122,6 +131,7 @@ size_t pl_quality_alias_lookup(
 int pl_quality_concept_validate(void);
 
 int pl_quality_slug_valid(const char *slug);
+int pl_quality_slug_registry_validate(const char *const *slugs, size_t count);
 pl_quality_status_v1 pl_quality_profile_validate(
     const pl_project_quality_profile_v1 *profile
 );
