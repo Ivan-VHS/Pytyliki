@@ -11,6 +11,13 @@ The language-specific project README is the entry point for product scope, safet
 
 - [Source decomposition v1](SOURCE_DECOMPOSITION_V1.md) — six C11 source modules, leaf contracts, compatibility aggregate and native extraction gates.
 
+## Engineering governance
+
+- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source of truth, CMake/CTest and file policy.
+- [Architecture Decision Records](adr/README.md) — native ownership and ABI boundaries.
+- [Mathematical traceability](../math/README.md) — selected numerical and graph invariants.
+- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module isolation and migration gates.
+
 ## Maturity and evidence
 
 Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation states, not promotional labels. A `DONE` claim requires shipped source plus relevant verification; a reference contract or roadmap item is not enough. Keep fake/test hardware backends, analysis-only DSP, platform-specific builds and opt-in native loading visibly scoped. The root README provides the concise capability summary; focused contracts remain authoritative for details.

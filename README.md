@@ -66,6 +66,10 @@ ctest --test-dir build -C Release --output-on-failure
 
 For the native Windows workstation, see the [onboarding guide](docs/ONBOARDING.md). The GUI is Windows-only; the C11 core and CLI are built and tested in the repository's Linux and Windows CI. No ARM64 certification is claimed here.
 
+## Engineering and verification
+
+The native build contract is [CMakeLists.txt](CMakeLists.txt); the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md), [ADRs](docs/adr/README.md) and [mathematical traceability index](math/README.md) define module ownership, ABI and formula-to-code evidence. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the exact CMake and CTest commands.
+
 ## Trust model
 
 - **Read-only discovery.** Profiling does not change CPU registers, affinity, scheduling, voltage, frequency or device settings.

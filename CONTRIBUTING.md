@@ -2,6 +2,20 @@
 
 Pytyliki is a native C11 processor-systems workstation. Contributions should keep hardware inspection read-only, numerical work bounded and public contracts evidence-backed.
 
+## Source of truth
+
+- Native libraries, executables and CTest registration: CMakeLists.txt.
+- Public C interface and ABI: versioned headers and ABI tests.
+- Product scope, safety and quick start: README.md and focused contracts.
+- Component ownership: docs/ARCHITECTURE.md and docs/adr/.
+- Mathematical contracts: math/README.md.
+
+See [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md). Update the owner file first and synchronize documentation and CI in the same PR.
+
+## Architecture decisions and mathematical traceability
+
+Use ADRs for module ownership, platform capability, ABI, memory/resource contracts and federation boundaries. Use `@math-ref MATH-PYTYLIKI-<DOMAIN>-<NNN>` only for non-trivial algorithms; link assumptions, units, precision, bounds, C11 owner and reference tests. Finite property tests are not universal proofs.
+
 ## Before opening a pull request
 
 1. Describe the user-visible problem and provide a minimal reproduction, host OS and compiler version.
