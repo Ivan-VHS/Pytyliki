@@ -130,16 +130,15 @@
       ]
     },
     {
-      "id": "processor.report-envelope.v1",
+      "id": "interop.rfs-01-c11-contract.v1",
       "status": "implemented",
-      "summary": "Produces a versioned pytyliki.report.v1 JSON envelope combining a read-only host CPU/usable-ISA/memory profile with bounded processor, memory and matrix benchmark runs and timing statistics. Report output includes provenance limits; measurements are host-dependent and are not performance guarantees.",
+      "summary": "Versioned C11 records and read-only validation/planning functions for RFS-01 nodes, links, signals, reserve metrics, bounded pressure/signal routing proposals, and distinct root/core recovery plans. This is not an OS controller or RFS source executor.",
       "evidence": [
-        "src/cli.c",
-        "src/processor.c",
-        "src/cpu_suite.c",
-        "schemas/pytyliki.report.v1.schema.json",
-        "tools/validate_processor_report.mjs",
-        ".github/workflows/processor-report-contract.yml"
+        "src/interop.h",
+        "src/rfs_contract.c",
+        "tests/test_rfs_contract.c",
+        "docs/RFS_01_INTEGRATION.md",
+        "schemas/rfs-01-pytyliki.v1.schema.json"
       ]
     }
   ],
@@ -166,14 +165,14 @@
       ]
     },
     {
-      "id": "pytyliki.processor-report.v1",
-      "format": "pytyliki.report.v1 JSON envelope containing profile and suite objects, validated by JSON Schema 2020-12",
+      "id": "rfs-01.pytyliki-c-abi.v1",
+      "format": "Fixed-size C11 v1 records with caller-owned output structs",
       "direction": "provides",
       "status": "implemented",
       "evidence": [
-        "src/cli.c",
-        "schemas/pytyliki.report.v1.schema.json",
-        "tools/validate_processor_report.mjs"
+        "src/interop.h",
+        "src/rfs_contract.c",
+        "tests/test_rfs_contract.c"
       ]
     }
   ],
@@ -220,11 +219,11 @@
     },
     {
       "project": "reaper",
-      "interface": "pytyliki.processor-report.v1",
-      "mode": "versioned-json-file",
-      "status": "planned",
+      "interface": "rfs-01.pytyliki-c-abi.v1",
+      "mode": "native-ffi",
+      "status": "implemented",
       "opt_in": true,
-      "summary": "Reaper's processor workbench consumes the caller-selected Pytyliki profile/suite report as read-only host evidence; it does not infer unsupported ISA features or claim a benchmark guarantee."
+      "summary": "The versioned adapter is available to explicitly configured trusted Reaper native-FFI consumers; no library is auto-loaded and no implicit runtime dependency is introduced."
     }
   ],
   "safety_boundaries": [
@@ -240,6 +239,7 @@
     "Evidence-backed architecture, MCU and toolchain profile catalogues.",
     "Explicit adapter layer for trusted external native consumers.",
     "Bounded saturating matrix self-product for repeated vertical architecture analysis.",
-    "Versioned CPU/ISA profile and bounded benchmark JSON report for explicit Reaper processor-workbench and other local consumers."
+    "Versioned system-array syntax AST for future typed array declarations and Reaper hardware-dialect integration.",
+    "RFS-01 read-only C11 record validation and caller-owned state-transition planning, versioned independently from the Pytyliki processor and metric APIs."
   ]
 }
