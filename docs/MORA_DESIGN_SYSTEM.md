@@ -1,6 +1,6 @@
 # Mora Revival · Pytyliki
 
-Pytyliki is a native Win32 processor-systems workstation. Its frame follows Mora Revival: near-black graphite, white and silver content, restrained gold actions, and warm-paper light mode. Processor and telemetry colours remain domain-specific where hue carries measurement meaning.
+Pytyliki's Win32 workstation reads its desktop page, surface, header, log, selection, border and primary-action colors from `src/mora_theme.h`. The shared neutral surfaces align with DuckOS Imperial Noir & Glass; the processor/telemetry layer keeps its specialist cyan measurement identity.
 
 ## Semantic surfaces
 
@@ -17,12 +17,21 @@ Pytyliki is a native Win32 processor-systems workstation. Its frame follows Mora
 | Critical | `#FF7777` | `#A63D36` |
 | Structural edge | `#343434` | `#D6C6AE` |
 
-## Composition
+## Visual foundation
 
-- Keep the workstation task-first: diagnostics and bounded processor operations are the primary actions; logs and evidence remain a separate, readable work surface.
-- Use the 4/8/12/16/24/32/48 px spacing scale and preserve the 44 px native interaction target.
-- Use a compact 82 px native header with a warm material tone; the 4 px gold edge is the only persistent decorative accent.
-- Keep logs opaque and monospaced. Gold is for actions, focus and selected state; telemetry keeps its measurement palette.
+The current default maps to near-black canvas/header, graphite work surfaces, white content and gold focus/primary action. Success, warning, error and information roles remain distinct and are always accompanied by explicit labels or symbols. Legacy `MORA_AMBER_*` macro names remain in place to avoid breaking native call sites; their values now represent the current desktop foundation.
+
+## Implementation map
+
+| Surface | Mora token |
+|---|---|
+| Main page | dark/light page |
+| Window header | dark/light header |
+| Input panels | dark/light surface |
+| Log output | dark/light log |
+| Primary actions | gold brand |
+| Hover and keyboard selection | brand hover / selection |
+| Borders | shared semantic border |
 
 ## Behavior and safety
 
