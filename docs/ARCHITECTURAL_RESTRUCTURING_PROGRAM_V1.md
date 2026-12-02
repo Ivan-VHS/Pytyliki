@@ -21,16 +21,20 @@ Turn the broad native source collection into a set of cohesive C11 components wi
 The CMake project has a large flat `src/` directory with many paired C11 modules and headers. Existing seams include `interop`, `diagnostics_abi`, `low_level_contract`, `processor`, `memory`, `trace`, `pfl_dependency`, audio modules, CLI entry points and `win_gui`. Contracts, integrations, schemas, tests and documentation already exist as separate repository areas.
 
 ## Source-level decomposition — staged in PR
-The CMake decomposition now separates four leaf contracts from `pytyliki_core`:
+The build graph now exposes eight independent leaf libraries outside the broad `pytyliki_core` source list:
 
-- `pytyliki_division` owns checked Euclidean division and balanced partitioning.
-- `pytyliki_locale_tag` owns bounded locale-tag syntax validation and canonical casing.
-- `pytyliki_trace` owns context-bound measurement records, cadence analysis and record comparison.
-- `pytyliki_budget` owns deterministic budget calculations and bounded scenario allocation.
+- `pytyliki_division` — checked Euclidean division and balanced partitioning.
+- `pytyliki_locale_tag` — bounded locale-tag validation and canonical casing.
+- `pytyliki_trace` — context-bound measurement records, cadence analysis and record comparison.
+- `pytyliki_budget` — deterministic budget calculations and bounded scenario allocation.
+- `pytyliki_qcs` — bounded QCS lexing/parsing and AST construction.
+- `pytyliki_atomic_quantum` — bounded state-vector operations with explicit size limits and seeded noise.
+- `pytyliki_self_product` — bounded deterministic matrix self-composition and overflow reporting.
+- `pytyliki_architecture_atlas` — read-only architecture profile catalogue and lookup.
 
-The existing `pytyliki_core` target links all four libraries publicly, preserving current executable/consumer linkage while each focused unit test links directly to the library that owns the behavior. The existing `pytyliki_audio_dsp` remains a separate offline-analysis library and is not folded into the processor core. The UNIX math dependency for TRACE is declared on the TRACE leaf rather than inherited accidentally from the aggregate.
+The existing `pytyliki_core` target links all eight libraries publicly, preserving current executable/consumer linkage while focused tests link directly to their owners. The offline `pytyliki_audio_dsp` remains separate from processor core and FFI. TRACE and atomic-quantum each declare their own UNIX math dependency instead of inheriting it accidentally. The architecture-atlas public header is included in the installed header set.
 
-The broad workstation core remains large: processor/platform adapters, PFL/workframe planning, memory/metric families, native framework catalog and UI integration still require further dependency-led extraction. This PR does not claim the whole core is decomposed; CI/build evidence remains required.
+The broad workstation core remains large: processor/platform adapters, PFL/workframe planning, memory/metric families, native framework catalog and UI integration still require further dependency-led extraction. This PR is one staged decomposition slice, not a claim that the entire core is finished; clean CI evidence remains mandatory.
 
 ## Target component families
 
