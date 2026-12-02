@@ -23,6 +23,7 @@ Pytyliki is a local-first processor-systems workstation built around a native C1
 - **Run bounded workloads.** Execute CPU, memory and matrix suites with repeat counts, warm-up separation, checksums and integrity flags.
 - **Inspect source safely.** Run static diagnostics and QCS syntax checks without executing or rewriting the inspected program.
 - **Use native building blocks.** Work with typed memory views, bounded arenas, pools and numerical primitives.
+- **Compute with Kaskad K3.** Use the standalone `pytyliki-k3` C11 program for strict radix-1000 parsing, canonical formatting and checked signed arithmetic; its exact domain is explicitly bounded to `int64`.
 - **Exchange evidence.** Emit versioned JSON reports and integrate through an explicit C ABI with caller-owned buffers.
 
 ## Implementation status
@@ -31,6 +32,7 @@ Pytyliki is a local-first processor-systems workstation built around a native C1
 |---|---|---|
 | C11 processor discovery, bounded CPU/memory benchmarks, memory and numerical primitives, static diagnostics, versioned C ABI | `DONE` | Local inspection and caller-owned native interoperability |
 | Embedded workbench and 20 low-level hardware framework contracts | `PARTIAL` | C11 reference contracts and fake/test backend |
+| Kaskad K3 canonical integer engine and CLI | `IMPLEMENTED` | Exact strict syntax and checked arithmetic inside signed `int64`; no arbitrary precision |
 | Offline audio analysis | `PARTIAL` | Read-only mono/stereo float buffers held in memory |
 | Physical MMIO/DMA, privileged target execution, firmware programming and a Pytyliki source compiler | Not shipped | Not implied by reference contracts |
 
@@ -52,6 +54,8 @@ ctest --test-dir build --output-on-failure
 ./build/pytyliki --profile
 ./build/pytyliki --suite --repeat 3
 ./build/pytyliki --profile --suite --repeat 3 --json
+./build/pytyliki-k3 parse 50k0k
+./build/pytyliki-k3 add 999k999 1
 ```
 
 ### Windows (MSVC)
@@ -85,6 +89,7 @@ For the native Windows workstation, see the [onboarding guide](docs/ONBOARDING.m
 ## Explore and contribute
 
 Start with [onboarding](docs/ONBOARDING.md), then explore [benchmark statistics](docs/BENCHMARK_STATISTICS.md), the [embedded C workbench](docs/EMBEDDED_C.md), [QCS inspection](docs/QCS_NATIVE.md) and [Reaper integration](docs/REAPER_INTEGRATION.md).
+For the native Kaskad arithmetic program, see [K3 bounded native engine v1](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md); it preserves the source theory's radix and canonical syntax while stating its finite integer domain.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Report vulnerabilities through [SECURITY.md](SECURITY.md). Pytyliki is distributed under the [MIT License](LICENSE).
 
