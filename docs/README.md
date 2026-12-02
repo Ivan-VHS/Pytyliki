@@ -1,6 +1,10 @@
 # Pytyliki documentation
 
-> **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-27 (UTC)
+> **Editorial revision · 2026-11-28:** Documentation navigation and editorial presentation refreshed; existing authorship, licenses and upstream notices remain unchanged.
+> **Shared editorial profile:** [Psychoporter 666 Documentation Style v1.1](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md) — presentation is shared; each repository's technical contracts and product identity remain distinct.
+
+
+> **Documentation review:** 2026-11-27 UTC · **CMake project:** 0.8.0 · **Core:** C11
 
 ## Key pages
 - [NEXUS system-service boundaries](NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md) — service ownership and evidence limits.
@@ -54,4 +58,12 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md)
 - [Repository evolution directives](REPOSITORY_EVOLUTION_DIRECTIVES.md)
 
-**Source, tests, schemas and CI define verified behavior.** Roadmap entries and design documents describe plans, not shipped capabilities.
+## Evidence and maturity
+
+Describe behavior from source, build configuration, schemas, tests and CI evidence. Hardware discovery is read-only; benchmark numbers are local measurements. The embedded workbench is reference-only and does not imply physical MMIO mapping or firmware flashing. The native C ABI is opt-in and requires an explicitly trusted library.
+
+**The index is navigation, not proof of implementation.** Mark partial or planned capabilities accordingly.
+
+## Related mathematical research
+
+- [Vyunenko Theory K3 v0.4.0 — external research reference](VYUNENKO_K3_RESEARCH_REFERENCE.md) — CRT completion and infinite base-1000 expansions; documentation-only, no runtime dependency.

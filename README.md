@@ -2,9 +2,11 @@
 
 **A local processor-systems workstation built around a bounded C11 core, a Windows desktop interface and portable command-line tools.**
 
-<p align="center">
-  <img src="assets/readme/dashboard.svg" alt="Pytyliki architecture and capability overview" width="100%">
-</p>
+> **Psychoporter 666** — architectural precision × exploratory energy × traceable evidence. [Shared documentation style](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md).  
+> **Editorial revision · 2026-11-28:** presentation and navigation updated; original authorship, license terms and third-party attribution are retained.
+
+
+[![C11 CI](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/Pytyliki/ci.yml?branch=main&label=C11%20CI)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml) [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/Pytyliki/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml) [![MIT](https://img.shields.io/github/license/Ivan-VHS/Pytyliki)](LICENSE)
 
 > A local C11 workstation for processor discovery, bounded measurements, source diagnostics and versioned native interoperability.
 
@@ -115,6 +117,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Report securit
 
 ---
 <p align="center"><sub>Pytyliki · README review 2026-11-27 UTC</sub></p>
-## PytyRe
 
-Pytyliki and Reaper are one reciprocal development system. Pytyliki owns processor engineering, architecture models, ISA and target validation; Reaper owns canonical language semantics, typed IR, compiler/runtime and language ABI. Shared ownership and bidirectional native integration are defined in [PytyRe unified architecture](docs/PYTYRE_UNIFIED_ARCHITECTURE.md).
+## Related mathematical research
+
+The [Vyunenko Theory K3 v0.4.0 proposal](https://github.com/Ivan-VHS/Kaskad/pull/36) documents CRT splitting of the radix-1000 completion and unique infinite positional coefficient sequences. This is an external mathematical reference only; it does not add a runtime/build dependency or change this repository's behavior, APIs, formats or license. See [the local research note](docs/VYUNENKO_K3_RESEARCH_REFERENCE.md).
