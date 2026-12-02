@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible defect in the processor workstation.
+description: Report a reproducible defect in Pytyliki.
 title: "[Bug]: "
 labels: ["bug", "needs-triage"]
 body:
@@ -7,56 +7,26 @@ body:
     id: observed
     attributes:
       label: Observed behaviour
-      description: Include the exact command or UI action and the complete diagnostic or actual output.
+      description: Include the exact command and complete diagnostic.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: Expected behaviour
-      description: Describe the result that should have occurred.
     validations:
       required: true
   - type: input
-    id: version
-    attributes:
-      label: Pytyliki version or commit
-      placeholder: "Release version or 40-character commit SHA"
-    validations:
-      required: true
-  - type: textarea
     id: environment
     attributes:
-      label: Environment and build configuration
-      description: Include operating system, CPU architecture, compiler and version, and relevant build options. Do not include serial numbers or private device identifiers.
+      label: OS, CPU architecture and compiler
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
       label: Minimal reproduction
-      description: Provide the smallest input and exact commands or sequence of UI actions.
       render: text
-    validations:
-      required: true
-  - type: textarea
-    id: evidence
-    attributes:
-      label: Evidence
-      description: Add relevant output, logs, or a screenshot. Remove credentials and personal data first.
-    validations:
-      required: false
-  - type: dropdown
-    id: affected_area
-    attributes:
-      label: Affected area
-      options:
-        - Processor inventory
-        - Bounded measurements
-        - Source diagnostics
-        - Native ABI or memory utilities
-        - System and toolchain inspection
-        - Other
     validations:
       required: true
   - type: checkboxes
@@ -64,5 +34,5 @@ body:
     attributes:
       label: Safety and evidence
       options:
-        - label: This report contains no credentials, private device identifiers, or other sensitive host data.
+        - label: This report contains no credentials or private device identifiers.
           required: true
