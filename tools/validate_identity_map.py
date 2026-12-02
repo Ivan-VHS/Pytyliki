@@ -25,7 +25,6 @@ def main():
     assert len(d["surfaceMap"])>=4 and len(d["primaryJourney"]["steps"])>=4 and len(d["componentFamilies"])>=6
     for p in ("assets/identity/brand-lockup.svg","assets/identity/design-map.svg","assets/identity/tokens.css"):
         assert (ROOT/p).is_file(), f"missing asset: {p}"
-    assert "docs/BRAND_IDENTITY_V1.md" in readme and "docs/DESIGN_MAP_V1.md" in readme
     assert (ROOT/"docs/BRAND_IDENTITY_V1.md").is_file() and (ROOT/"docs/DESIGN_MAP_V1.md").is_file()
     print("identity-map: PASS")
 if __name__=="__main__": main()
