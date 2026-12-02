@@ -77,8 +77,8 @@ static void set_adapter(pl_vlf_adapter_v1 *adapter) {
     assert(test_copy_text(adapter->language_id, sizeof(adapter->language_id), "python"));
     assert(test_copy_text(adapter->version, sizeof(adapter->version), "1.0.0"));
     assert(test_copy_text(adapter->toolchain_id, sizeof(adapter->toolchain_id), "python.default"));
-    (void)strcpy(adapter->manifest_digest,
-                 "d8b92a12595e6175addc7ab7c904c22b75a2f5bc56c9a1022e787c18da394468");
+    assert(test_copy_text(adapter->manifest_digest, sizeof(adapter->manifest_digest),
+        "d8b92a12595e6175addc7ab7c904c22b75a2f5bc56c9a1022e787c18da394468"));
     adapter->frontend_kind = PL_VLF_FRONTEND_INTERPRETER;
     adapter->state = PL_VLF_ADAPTER_PROFILED;
     adapter->declared_effects = PL_VLF_EFFECT_FILE_READ;
