@@ -21,6 +21,7 @@ Pytyliki is a local-first processor-systems workstation built around a native C1
 - **Identify the processor.** Inspect CPU model, vendor, logical topology, memory totals and reported ISA capabilities.
 - **Check usable vector state.** AVX-family reporting accounts for OS-managed XCR0 state; capability reporting does not execute SIMD instructions.
 - **Run bounded workloads.** Execute CPU, memory and matrix suites with repeat counts, warm-up separation, checksums and integrity flags.
+- **Keep measurement history.** The bounded TRACE ledger stores validated measurements, assigns run order, rejects conflicting identities and compares the latest compatible pair without polling hardware or writing files.
 - **Inspect source safely.** Run static diagnostics and QCS syntax checks without executing or rewriting the inspected program.
 - **Use native building blocks.** Work with typed memory views, bounded arenas, pools and numerical primitives.
 - **Exchange evidence.** Emit versioned JSON reports and integrate through an explicit C ABI with caller-owned buffers.
