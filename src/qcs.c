@@ -51,11 +51,11 @@ static int append_token(pl_qcs_tokens *out, pl_qcs_token_kind kind,
 }
 
 static int is_ident_start(unsigned char c) {
-    return isalpha(c) != 0 || c == '_' || c >= 0x80u;
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
 }
 
 static int is_ident_more(unsigned char c) {
-    return isalnum(c) != 0 || c == '_' || c >= 0x80u;
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
 }
 
 static int is_keyword(const char *s) {
@@ -63,7 +63,7 @@ static int is_keyword(const char *s) {
         "func", "struct", "enum", "protocol", "let", "var", "inout", "returns",
         "guard", "if", "else", "switch", "case", "for", "in", "while", "return",
         "defer", "break", "continue", "true", "false", "nil", "end", "deferred",
-        "domain", "state"
+        "domain", "state", "frame"
     };
     size_t i;
     for (i = 0; i < sizeof(words) / sizeof(words[0]); ++i) {
@@ -104,14 +104,6 @@ int pl_qcs_lex(const char *source, pl_qcs_tokens *out, pl_qcs_error *error) {
                 else { ++p; ++column; }
             }
             if (*p == '\0') { pl_qcs_tokens_free(out); return set_error(error, sl, sc, "unterminated block comment"); }
-            p += 2; column += 2u; continue;
-        }
-        if (p[0] == '[' && p[1] == '@') {
-            if (!append_token(out, PL_QCS_FRAME_OPEN, p, 2u, line, column)) goto oom;
-            p += 2; column += 2u; continue;
-        }
-        if (p[0] == '@' && p[1] == ']') {
-            if (!append_token(out, PL_QCS_FRAME_CLOSE, p, 2u, line, column)) goto oom;
             p += 2; column += 2u; continue;
         }
         if (c == '<' || c == '>' || c == '|' || c == '~') {
@@ -196,7 +188,9 @@ int pl_qcs_lex(const char *source, pl_qcs_tokens *out, pl_qcs_error *error) {
                 pl_qcs_token_kind kind;
                 if (word == NULL) goto oom;
                 memcpy(word, start, n); word[n] = '\0';
-                kind = is_flow_word(word) ? PL_QCS_FLOW :
+                kind = strcmp(word, "frame") == 0 ? PL_QCS_FRAME_OPEN :
+                       strcmp(word, "end") == 0 ? PL_QCS_FRAME_CLOSE :
+                       is_flow_word(word) ? PL_QCS_FLOW :
                        is_keyword(word) ? PL_QCS_KEYWORD : PL_QCS_IDENTIFIER;
                 if (!append_token(out, kind, start, n, line, start_column)) { free(word); goto oom; }
                 free(word);
@@ -287,11 +281,6 @@ static int tok(const pl_qcs_tokens *t, size_t i, const char *value) {
     return i < t->length && strcmp(t->items[i].text, value) == 0;
 }
 
-static int frame_is_end(const pl_qcs_tokens *t, size_t i) {
-    return i + 2u < t->length && t->items[i].kind == PL_QCS_FRAME_OPEN &&
-           tok(t, i + 1u, "end") && t->items[i + 2u].kind == PL_QCS_FRAME_CLOSE;
-}
-
 static int parse_header(const pl_qcs_tokens *t, size_t begin, size_t end,
                         char *domain, size_t domain_cap, pl_qcs_error *error) {
     size_t i, attr_count = 0u;
@@ -300,7 +289,7 @@ static int parse_header(const pl_qcs_tokens *t, size_t begin, size_t end,
     domain[0] = '\0';
     for (i = begin; i < end; ++i) {
         if (t->items[i].kind == PL_QCS_IDENTIFIER || t->items[i].kind == PL_QCS_KEYWORD) {
-            if (i + 1u < end && tok(t, i + 1u, ":")) {
+            if (i + 1u < end && tok(t, i + 1u, "=")) {
                 size_t j;
                 const char *key = t->items[i].text;
                 for (j = 0; j < attr_count; ++j) {
@@ -318,8 +307,8 @@ static int parse_header(const pl_qcs_tokens *t, size_t begin, size_t end,
                     has_domain = 1;
                 } else if (strcmp(key, "state") == 0) {
                     if (i + 2u >= end ||
-                        !(tok(t, i + 2u, "!") || tok(t, i + 2u, "?") || tok(t, i + 2u, "deferred")))
-                        return set_error(error, t->items[i].line, t->items[i].column, "state must be !, ?, or deferred");
+                        !(tok(t, i + 2u, "active") || tok(t, i + 2u, "optional") || tok(t, i + 2u, "deferred")))
+                        return set_error(error, t->items[i].line, t->items[i].column, "state must be active, optional, or deferred");
                 }
             }
         }
@@ -346,34 +335,39 @@ int pl_qcs_parse(const pl_qcs_tokens *tokens, pl_qcs_ast *out, pl_qcs_error *err
 
     for (i = 0u; i < tokens->length; ++i) {
         const pl_qcs_token *token = &tokens->items[i];
-        if (token->kind == PL_QCS_FRAME_OPEN) {
-            if (frame_is_end(tokens, i)) {
-                if (frame_depth == 0u) { pl_qcs_ast_free(out); return set_error(error, token->line, token->column, "frame end without matching frame open"); }
-                --frame_depth;
-                current_parent = frame_depth == 0u ? out->root : frame_stack[frame_depth - 1u];
-                i += 2u;
-                continue;
-            } else {
-                size_t close = i + 1u, node_index;
-                char domain[48];
-                while (close < tokens->length && tokens->items[close].kind != PL_QCS_FRAME_CLOSE) ++close;
-                if (close >= tokens->length) { pl_qcs_ast_free(out); return set_error(error, token->line, token->column, "unterminated frame header; expected @]"); }
-                if (!parse_header(tokens, i + 1u, close, domain, sizeof(domain), error)) { pl_qcs_ast_free(out); return 0; }
-                if (frame_depth >= QCS_MAX_NESTING) { pl_qcs_ast_free(out); return set_error(error, token->line, token->column, "QCS frame nesting limit exceeded"); }
-                if (!add_node(out, PL_QCS_NODE_FRAME, domain, current_parent, token->line, token->column)) {
-                    pl_qcs_ast_free(out); return set_error(error, token->line, token->column, "out of memory building QCS AST");
-                }
-                node_index = out->length - 1u;
-                frame_stack[frame_depth++] = node_index;
-                current_parent = node_index;
-                ++out->frame_count;
-                i = close;
-                continue;
-            }
-        }
         if (token->kind == PL_QCS_FRAME_CLOSE) {
-            pl_qcs_ast_free(out);
-            return set_error(error, token->line, token->column, "unexpected @] outside a frame header or end marker");
+            if (frame_depth == 0u) {
+                pl_qcs_ast_free(out);
+                return set_error(error, token->line, token->column, "end without matching frame");
+            }
+            --frame_depth;
+            current_parent = frame_depth == 0u ? out->root : frame_stack[frame_depth - 1u];
+            continue;
+        }
+        if (token->kind == PL_QCS_FRAME_OPEN) {
+            size_t line_end = i + 1u, node_index;
+            char domain[48];
+            while (line_end < tokens->length &&
+                   tokens->items[line_end].kind != PL_QCS_NEWLINE &&
+                   tokens->items[line_end].kind != PL_QCS_EOF) ++line_end;
+            if (!parse_header(tokens, i + 1u, line_end, domain, sizeof(domain), error)) {
+                pl_qcs_ast_free(out);
+                return 0;
+            }
+            if (frame_depth >= QCS_MAX_NESTING) {
+                pl_qcs_ast_free(out);
+                return set_error(error, token->line, token->column, "QCS frame nesting limit exceeded");
+            }
+            if (!add_node(out, PL_QCS_NODE_FRAME, domain, current_parent, token->line, token->column)) {
+                pl_qcs_ast_free(out);
+                return set_error(error, token->line, token->column, "out of memory building QCS AST");
+            }
+            node_index = out->length - 1u;
+            frame_stack[frame_depth++] = node_index;
+            current_parent = node_index;
+            ++out->frame_count;
+            i = line_end;
+            continue;
         }
         if (token->kind == PL_QCS_KEYWORD && strcmp(token->text, "func") == 0) {
             if (i + 1u >= tokens->length || tokens->items[i + 1u].kind != PL_QCS_IDENTIFIER) {
@@ -418,7 +412,7 @@ int pl_qcs_parse(const pl_qcs_tokens *tokens, pl_qcs_ast *out, pl_qcs_error *err
         size_t error_line = out->items[frame_stack[frame_depth - 1u]].line;
         size_t error_column = out->items[frame_stack[frame_depth - 1u]].column;
         pl_qcs_ast_free(out);
-        return set_error(error, error_line, error_column, "unterminated frame; expected [@ end @]");
+        return set_error(error, error_line, error_column, "unterminated frame; expected end");
     }
     if (bracket_depth != 0u) {
         pl_qcs_ast_free(out);
