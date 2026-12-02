@@ -215,6 +215,8 @@ The proposed DAK native execution bridge must be a new contract. It is distinct 
 A future .ptl file may describe target facts and native resource contracts. The syntax sketch below is not currently parsed by Pytyliki:
 
 ~~~text
+ptl version 1
+
 target DAK.X86_64 {
   abi sysv64
   pointer_width 64
