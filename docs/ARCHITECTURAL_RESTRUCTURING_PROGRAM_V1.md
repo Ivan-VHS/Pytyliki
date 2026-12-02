@@ -20,16 +20,24 @@ Turn the broad native source collection into a set of cohesive C11 components wi
 
 The CMake project has a large flat `src/` directory with many paired C11 modules and headers. Existing seams include `interop`, `diagnostics_abi`, `low_level_contract`, `processor`, `memory`, `trace`, `pfl_dependency`, audio modules, CLI entry points and `win_gui`. Contracts, integrations, schemas, tests and documentation already exist as separate repository areas.
 
-## First source-level decomposition — staged in PR
+## Native source decomposition — staged in PR
 
-The first CMake extraction now separates two leaf contracts from `pytyliki_core`:
+The current CMake graph has eight independent STATIC leaf libraries outside the six responsibility OBJECT groups:
 
-- `pytyliki_division` owns checked Euclidean division and balanced integer partitioning.
-- `pytyliki_locale_tag` owns bounded locale-tag syntax validation and canonical casing.
+- `pytyliki_division` — checked Euclidean division.
+- `pytyliki_locale_tag` — locale-tag validation and casing.
+- `pytyliki_qcs` — bounded QCS parser and AST construction.
+- `pytyliki_atomic_quantum` — bounded state-vector numerical engine.
+- `pytyliki_trace` — measurement records and cadence analysis.
+- `pytyliki_budget` — deterministic budget planning.
+- `pytyliki_self_product` — bounded matrix self-composition.
+- `pytyliki_architecture_atlas` — read-only architecture profiles.
 
-The existing `pytyliki_core` target links both libraries publicly, preserving current executable/consumer linkage while the leaf tests link directly to their owning targets. A native division test target is now registered from the existing `tests/test_division.c` fixture. `pytyliki_audio_dsp` remains a separate offline-analysis library and is not folded into the processor core.
+The aggregate `pytyliki_core` links all eight static leaves via explicit PUBLIC dependencies. Their focused tests now link directly to the owning static libraries. TRACE and atomic-quantum declare their UNIX math dependencies at the leaf boundary. The public architecture-atlas header is included in the installed interface.
 
-This is an initial extraction only. The broad workstation core, processor/platform adapters, PFL/workflow modules, FFI and presentation are not yet fully decomposed. CI/build evidence for this branch is still pending.
+The remainder of the C11 code compiles through six OBJECT responsibility groups: foundations, processor, compute, measurement, flow/runtime and evolution. These groups are independent compilation units but are not yet claimed to be standalone static archives; cross-group symbols and ownership must be mapped before further conversion. `pytyliki_audio_dsp` and `pytyliki_ffi` remain separate libraries.
+
+The broad workstation architecture still has substantial work: platform probes, metric/accelerator dependencies, PFL/workframe planning, storage transactions, native framework integration and Win32 presentation require narrower versioned interfaces. This increment is a real static-leaf extraction plus object-level decomposition, not a claim that all sources have become independent libraries.
 
 ## Target component families
 
