@@ -9,8 +9,8 @@ extern "C" {
 #endif
 
 #define PL_SYSTEM_ARRAY_MAX_INPUT 512u
-#define PL_SYSTEM_ARRAY_CANONICAL "system(array)"
-#define PL_SYSTEM_ARRAY_SCHEMA "pytyliki.system-array-ast.v1"
+#define PL_SYSTEM_ARRAY_CANONICAL "system_array"
+#define PL_SYSTEM_ARRAY_SCHEMA "pytyliki.system-array-ast.v2"
 
 typedef enum {
     PL_SYSTEM_ARRAY_ALIAS_PAREN = 0,
@@ -41,7 +41,7 @@ typedef struct {
     size_t offset;
 } pl_system_array_error;
 
-/* Parse one framed system-array directive. This validates syntax only. */
+/* Parse the canonical mobile-friendly system_array directive. Syntax only. */
 int pl_system_array_parse(const char *source,
                           pl_system_array_directive *out,
                           pl_system_array_error *error);
