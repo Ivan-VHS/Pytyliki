@@ -6,8 +6,8 @@
     "runtime": "C11",
     "native_surfaces": [
       "C11 processor core",
-      "embedded and platform boundaries",
-      "processor benchmark and diagnostics"
+      "native DSP pipeline",
+      "embedded and platform boundaries"
     ]
   },
   "pillars": {
@@ -125,16 +125,17 @@
           }
         },
         {
-          "id": "processor-suite",
+          "id": "native-dsp",
           "status": "implemented",
-          "requirement": "Processor discovery and bounded benchmark workloads remain in the native C11 path.",
-          "verification": "Core regression tests cover processor discovery, bounded benchmark execution and the repeated suite.",
+          "requirement": "DSP operations remain in the native processing path with explicit interfaces.",
+          "verification": "DSP engine tests guard the native processing boundary.",
           "evidence": {
             "implementation": [
-              "src/processor.c"
+              "src/dsp.c",
+              "src/dsp_engine.c"
             ],
             "verification": [
-              "tests/test_core.c"
+              "tests/test_dsp_engine.c"
             ]
           }
         },
