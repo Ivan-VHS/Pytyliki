@@ -55,6 +55,12 @@ static void test_strict_grammar(void)
     assert(pl_k3_parse("", &value) == PL_K3_SYNTAX);
     assert(pl_k3_parse(NULL, &value) == PL_K3_INVALID_ARGUMENT);
     assert(pl_k3_parse("1", NULL) == PL_K3_INVALID_ARGUMENT);
+    {
+        char oversized[PL_K3_WORD_CAPACITY + 1u];
+        memset(oversized, '1', sizeof(oversized) - 1u);
+        oversized[sizeof(oversized) - 1u] = '\0';
+        assert(pl_k3_parse(oversized, &value) == PL_K3_SYNTAX);
+    }
 }
 
 static void test_checked_arithmetic(void)
