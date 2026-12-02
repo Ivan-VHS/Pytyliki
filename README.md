@@ -74,7 +74,7 @@ For GCC and Clang, enable AddressSanitizer and UndefinedBehaviorSanitizer with -
 
 [Feature overview](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmark statistics](docs/BENCHMARK_STATISTICS.md) · [Embedded C workbench](docs/EMBEDDED_C.md) · [QCS inspection](docs/QCS_NATIVE.md) · [Documentation index](docs/README.md)
 
-For native integration, see [Reaper integration](docs/REAPER_INTEGRATION.md), the [report envelope](docs/REPORT_ENVELOPE.md) and the [low-level engineering rules](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md).
+For native integration, see [Reaper integration](docs/REAPER_INTEGRATION.md), the current [report envelope](docs/REPORT_ENVELOPE.md) and the [security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md). Proposed future interfaces are documented in the [Reaper native execution target v1](docs/REAPER_NATIVE_EXECUTION_TARGET_V1.md) and [Reaper Stream Native Primitives v1](docs/REAPER_STREAM_NATIVE_PRIMITIVES_V1.md); both remain specified, not shipped.
 
 ## Engineering principles
 

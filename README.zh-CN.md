@@ -4,7 +4,15 @@
 
 Pytyliki 是一款基于精简 C11 核心的本地处理器系统工作站。它将硬件信息发现、可重复的 CPU 与内存测量、源码诊断和数值工具整合到一个清晰的工作环境中，让你不再停留于规格表，而是直接研究手中这台机器的真实证据。
 
-从指令集可用性到受限矩阵负载，Pytyliki 将底层系统细节转化为可检查、可比较、可供其他工具使用的结构化结果。
+**适用场景：** 需要对特定计算机进行可重复的本地测量，而不是追逐所谓通用性能排名。
+
+**标志性流程：** `观察 → 测量 → 解释`
+
+- 在不更改系统设置的情况下识别处理器拓扑和可用指令集。
+- 运行具有明确次数、校验和与完整性结果的有界测试。
+- 在本地保存结构化证据，并明确硬件访问与结果解释的边界。
+
+[入门指南](docs/ONBOARDING.md) · [功能概览](docs/FEATURES.md) · [信任边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Reaper 原生执行目标](docs/REAPER_NATIVE_EXECUTION_TARGET_V1.md) · [流处理原生基础组件](docs/REAPER_STREAM_NATIVE_PRIMITIVES_V1.md)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
