@@ -33,8 +33,16 @@
                            PL_VLF_EFFECT_PROCESS | PL_VLF_EFFECT_NETWORK | \
                            PL_VLF_EFFECT_CLOCK | PL_VLF_EFFECT_DEVICE | PL_VLF_EFFECT_UNSAFE)
 
+static size_t bounded_length(const char *value, size_t capacity) {
+    size_t length = 0u;
+    if (value == NULL) return capacity;
+    while (length < capacity && value[length] != '\0') ++length;
+    return length;
+}
+
 static int text_present(const char *value, size_t capacity) {
-    return value != NULL && value[0] != '\0' && memchr(value, '\0', capacity) != NULL;
+    return value != NULL && capacity != 0u &&
+           value[0] != '\0' && bounded_length(value, capacity) < capacity;
 }
 
 static void copy_text(char *destination, size_t capacity, const char *source) {
@@ -72,6 +80,7 @@ static int absolute_path_valid(const char *path) {
     size_t i;
     if (!text_present(path, PL_VLF_PATH_CAP)) return 0;
 #if defined(_WIN32)
+    if (bounded_length(path, PL_VLF_PATH_CAP) < 3u) return 0;
     if (!((isalpha((unsigned char)path[0]) && path[1] == ':' &&
            (path[2] == '\\' || path[2] == '/')) ||
           (path[0] == '\\' && path[1] == '\\'))) return 0;
@@ -406,15 +415,18 @@ static int append_quoted_argument(wchar_t *buffer, size_t capacity, size_t *leng
             ++i;
             continue;
         }
-        while (slashes-- != 0u) if (!append_wide(buffer, capacity, length, L"\\")) return 0;
-        slashes = 0u;
+        while (slashes > 0u) {
+            --slashes;
+            if (!append_wide(buffer, capacity, length, L"\\")) return 0;
+        }
         {
             wchar_t one[2] = { argument[i], L'\0' };
             if (!append_wide(buffer, capacity, length, one)) return 0;
         }
         ++i;
     }
-    while (slashes-- != 0u) {
+    while (slashes > 0u) {
+        --slashes;
         if (!append_wide(buffer, capacity, length, L"\\\\")) return 0;
     }
     return append_wide(buffer, capacity, length, L"\"");
