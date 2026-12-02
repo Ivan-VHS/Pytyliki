@@ -1410,6 +1410,7 @@ pl_vlf_status pl_vlf_adapter_install_persistent(
     size_t installed_path_capacity
 ) {
     pl_vlf_status status;
+    const uint32_t previous_adapter_count = registry == NULL ? 0u : registry->adapter_count;
     if (!registry_valid(registry) || adapter == NULL ||
         !absolute_path_valid(registry_directory) ||
         !vlf_path_component_valid(adapter->id, sizeof(adapter->id)) ||
@@ -1420,28 +1421,30 @@ pl_vlf_status pl_vlf_adapter_install_persistent(
         signature_size > PL_VLF_SIGNATURE_CAP ||
         verify_signature == NULL || installed_path == NULL ||
         installed_path_capacity == 0u) return PL_VLF_INVALID_ARGUMENT;
+
     installed_path[0] = '\0';
-    status = vlf_store_adapter_manifest(adapter, registry_directory,
-        canonical_manifest, manifest_size, signature, signature_size,
-        installed_path, installed_path_capacity);
-    if (status != PL_VLF_OK) return status;
+
+    /* Verify digest, signer and conformance before writing any persistent artifact. */
     status = pl_vlf_adapter_install(registry, adapter,
         canonical_manifest, manifest_size, signature, signature_size,
         verify_signature, verifier_context);
+    if (status != PL_VLF_OK) return status;
+
+    status = vlf_store_adapter_manifest(adapter, registry_directory,
+        canonical_manifest, manifest_size, signature, signature_size,
+        installed_path, installed_path_capacity);
     if (status != PL_VLF_OK) {
-#if defined(_WIN32)
-        wchar_t *wide_path = utf8_to_wide(installed_path);
-        if (wide_path != NULL) {
-            (void)DeleteFileW(wide_path);
-            free(wide_path);
+        if (registry->adapter_count == previous_adapter_count + 1u) {
+            memset(&registry->adapters[previous_adapter_count], 0,
+                   sizeof(registry->adapters[previous_adapter_count]));
+            registry->adapter_count = previous_adapter_count;
         }
-#else
-        (void)unlink(installed_path);
-#endif
         installed_path[0] = '\0';
+        return status;
     }
-    return status;
+    return PL_VLF_OK;
 }
+
 
 pl_vlf_status pl_vlf_execute(const pl_vlf_registry_v1 *registry,
                              const pl_vlf_execution_request_v1 *request,
