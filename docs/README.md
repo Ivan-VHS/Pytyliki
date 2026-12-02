@@ -27,6 +27,7 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Speculative hardware profiles](PYTYLIKI_SPECULATIVE_PROFILES.md) — compound Hyper-Switch and Epoch 4M reference examples with token mapping and implementation boundaries.
 - [System-array syntax](SYSTEM_ARRAY_SYNTAX.md) — normalized `system(array)` aliases and framed syntax; syntax-only, no hardware access.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned output and evidence metadata.
+- [Mathematical research workbench v1](MATHEMATICAL_RESEARCH_WORKBENCH_V1.md) — 51 bounded C11 kernels for 17 open mathematical problem areas; experimental evidence only.
 - [Reaper integration](REAPER_INTEGRATION.md)
 - [Processor IDE](PROCESSOR_IDE.md) — 100 engineering rules, 20 workspaces and target-aware debugging architecture.
 - [IRON CORE v1](IRON_CORE.md) — 100 hardware-engineering rules and evidence gates.
