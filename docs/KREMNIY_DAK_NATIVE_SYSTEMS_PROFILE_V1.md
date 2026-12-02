@@ -1,7 +1,7 @@
-# KREMNIY DAK Native Ownership and Device Contract Annex v1
+# Pytyliki KREMNIY DAK Native Systems Profile v1
 
-**Contract:** `pytyliki.kremniy.dak-native-ownership/v1`  
-**Status:** technical annex to [Pytyliki DAK Native Systems Profile v1](DAK_NATIVE_SYSTEM_PROFILE_V1.md); no new privileged backend is claimed shipped  
+**Contract:** `pytyliki.kremniy.dak-native-profile/v1`  
+**Status:** proposed target profile; .ptl target compiler and privileged DAK backend are not claimed shipped  
 **Owner:** Pytyliki native platform layer  
 **Implementation substrate:** C11, fixed-width data, explicit ownership and statically bounded resources  
 **Consumer:** DAK kernel and trusted native services  
@@ -311,4 +311,3 @@ Implementation order:
 Do not mark any stage implemented-native until source, negative tests, CI and QEMU/target evidence support that exact claim.
 
 
-**Parent profile:** [Pytyliki DAK Native Systems Profile v1](DAK_NATIVE_SYSTEM_PROFILE_V1.md). This annex deepens memory ownership, MMIO, DMA, interrupt, CPU and ABI rules; the parent remains the canonical top-level native systems profile.
