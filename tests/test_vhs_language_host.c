@@ -130,6 +130,11 @@ static void test_adapter_install_requires_conformance_and_trust(void) {
                                   verify_signature, NULL) == PL_VLF_CONFORMANCE_REQUIRED);
 
     adapter.conformance_passed = 1u;
+    {
+        static const unsigned char altered_manifest[] = "VLF-MAN2";
+        assert(pl_vlf_adapter_install(&registry, &adapter, altered_manifest, 8u,
+                                      signature, 2u, verify_signature, NULL) == PL_VLF_UNTRUSTED);
+    }
     assert(pl_vlf_adapter_install(&registry, &adapter, manifest, 8u, signature, 2u,
                                   NULL, NULL) == PL_VLF_INVALID_ARGUMENT);
 
@@ -309,7 +314,7 @@ static void test_sha256_known_answer(void) {
                        FILE_ATTRIBUTE_NORMAL, NULL);
     assert(file != INVALID_HANDLE_VALUE);
     assert(WriteFile(file, content, (DWORD)sizeof(content), &written, NULL));
-    assert(written == sizeof(content));
+    assert(written == (DWORD)sizeof(content));
     assert(FlushFileBuffers(file));
     CloseHandle(file);
 #else
