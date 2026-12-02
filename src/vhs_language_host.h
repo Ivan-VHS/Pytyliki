@@ -168,6 +168,8 @@ typedef struct {
 void pl_vlf_registry_init(pl_vlf_registry_v1 *registry);
 pl_vlf_status pl_vlf_language_register(pl_vlf_registry_v1 *registry,
                                        const pl_vlf_language_v1 *language);
+pl_vlf_status pl_vlf_toolchain_digest(const char *absolute_path,
+                                      char out_digest[PL_VLF_DIGEST_CAP]);
 pl_vlf_status pl_vlf_toolchain_register(pl_vlf_registry_v1 *registry,
                                         const pl_vlf_toolchain_v1 *toolchain);
 pl_vlf_status pl_vlf_adapter_install(
