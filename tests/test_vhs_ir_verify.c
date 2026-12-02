@@ -312,6 +312,7 @@ static void test_backward_edges_and_budgets_are_rejected(void) {
     set_block(&blocks[0], 0u, 0u, 1u, &terms[0]);
     set_module(&module, &type, 1u, &value, 1u, blocks, 1u,
                &instruction, 1u, 1u, 0u);
+    module.block_count = 1u;
     module.step_budget = 1u;
     assert(pl_vhs_ir_verify_v1(&module, &diagnostic) == PL_VHS_IR_BUDGET_EXCEEDED);
 }
