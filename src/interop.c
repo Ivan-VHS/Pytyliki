@@ -1,4 +1,7 @@
 #include "interop.h"
+#if defined(PYTYLIKI_WITH_REAPER)
+#include "reaper/ffi.h"
+#endif
 #include "metric_geometry.h"
 #include "embedded.h"
 #include <stddef.h>
@@ -57,16 +60,51 @@ static const plugin_entry *plugin_catalog_find(const char *name) {
 }
 uint32_t pytyliki_abi_version(void) { return PYTYLIKI_ABI_VERSION; }
 
-int32_t pytyliki_v1_flow_error_init(uint32_t out_size, pl_flow_error_v1 *out) {
-    if (out == NULL || out_size < (uint32_t)sizeof(*out))
-        return PYTYLIKI_ABI_INVALID_ARGUMENT;
-    pl_flow_error_init(out);
-    return PYTYLIKI_ABI_OK;
+int32_t pytyliki_v1_reaper_available(void) {
+#if defined(PYTYLIKI_WITH_REAPER)
+    return reaper_abi_version() == REAPER_ABI_VERSION ? 1 : 0;
+#else
+    return 0;
+#endif
 }
 
-int32_t pytyliki_v1_flow_contract_validate(
-    const pl_flow_plan_v1 *plan, pl_flow_error_v1 *error) {
-    return pl_flow_contract_validate(plan, error);
+uint32_t pytyliki_v1_reaper_abi_version(void) {
+#if defined(PYTYLIKI_WITH_REAPER)
+    return reaper_abi_version();
+#else
+    return 0u;
+#endif
+}
+
+int32_t pytyliki_v1_reaper_eval_i64(
+    const char *source, uint64_t source_size, int64_t *result,
+    char *diagnostic, uint64_t diagnostic_capacity
+) {
+#if defined(PYTYLIKI_WITH_REAPER)
+    if (reaper_abi_version() != REAPER_ABI_VERSION)
+        return PYTYLIKI_ABI_UNSUPPORTED_ABI;
+    return reaper_v1_eval_i64(source, source_size, result,
+                              diagnostic, diagnostic_capacity);
+#else
+    (void)source;
+    (void)source_size;
+    (void)result;
+    (void)diagnostic;
+    (void)diagnostic_capacity;
+    return PYTYLIKI_ABI_BACKEND_UNAVAILABLE;
+#endif
+}
+
+int32_t pytyliki_v1_reaper_selfhood_lookup(const char *identity, uint64_t *ordinal) {
+#if defined(PYTYLIKI_WITH_REAPER)
+    if (reaper_abi_version() != REAPER_ABI_VERSION)
+        return PYTYLIKI_ABI_UNSUPPORTED_ABI;
+    return reaper_v1_selfhood_lookup(identity, ordinal);
+#else
+    (void)identity;
+    (void)ordinal;
+    return PYTYLIKI_ABI_BACKEND_UNAVAILABLE;
+#endif
 }
 static int count_to_size(uint64_t count, size_t *out) {
     if (out == NULL || count > (uint64_t)SIZE_MAX) return PYTYLIKI_ABI_INVALID_ARGUMENT;
