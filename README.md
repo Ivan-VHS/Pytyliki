@@ -24,13 +24,16 @@ Iron Syntax v2 is the canonical keyboard-first source surface for bounded struct
 - **Keep measurement history.** The bounded TRACE ledger stores validated measurements, assigns run order, rejects conflicting identities and compares the latest compatible pair without polling hardware or writing files.
 - **Inspect source safely.** Run static diagnostics and QCS syntax checks without executing or rewriting the inspected program.
 - **Use native building blocks.** Work with typed memory views, bounded arenas, pools and numerical primitives.
+- **Compute with Kaskad K3.** Use the standalone `pytyliki-k3` C11 program for strict radix-1000 parsing, canonical formatting and checked signed arithmetic; its exact domain is explicitly bounded to `int64`.
 - **Exchange evidence.** Emit versioned JSON reports and integrate through an explicit C ABI with caller-owned buffers.
 
 | Area | Status | Scope |
 |---|---|---|
-| C11 processor discovery, bounded benchmark suites, memory and numerical primitives, static source diagnostics, versioned C ABI | `DONE` | Local inspection and caller-owned native interoperability |
-| Embedded reference workbench and 20 low-level hardware framework contracts | `PARTIAL` | Bounded C11 reference contracts and fake/test backends; no physical MMIO/DMA backend, privileged target execution, firmware flashing or Pytyliki source compiler |
-| Offline audio analysis | `PARTIAL` | Read-only analysis of in-memory mono/stereo float buffers; not a WAV processor, effect rack, synthesizer or real-time engine |
+| C11 processor discovery, bounded CPU/memory benchmarks, memory and numerical primitives, static diagnostics, versioned C ABI | `DONE` | Local inspection and caller-owned native interoperability |
+| Embedded workbench and 20 low-level hardware framework contracts | `PARTIAL` | C11 reference contracts and fake/test backend |
+| Kaskad K3 canonical integer engine and CLI | `IMPLEMENTED` | Exact strict syntax and checked arithmetic inside signed `int64`; no arbitrary precision |
+| Offline audio analysis | `PARTIAL` | Read-only mono/stereo float buffers held in memory |
+| Physical MMIO/DMA, privileged target execution, firmware programming and a Pytyliki source compiler | Not shipped | Not implied by reference contracts |
 
 `DONE` requires shipped code and relevant verification. `PARTIAL` means only the stated slice is delivered. `STUB` means placeholder behavior, `MISSING` means absent from this repository, and `DEPRECATED` means superseded. A contract, catalog entry or roadmap item alone is not implementation evidence. See the [feature matrix](docs/FEATURES.md) and [engineering gates](docs/ENGINEERING.md).
 
@@ -97,8 +100,9 @@ ctest --test-dir build --output-on-failure
 ./build/pytyliki --suite --repeat 3
 ./build/pytyliki --partition 10000 8 256
 ./build/pytyliki --profile --suite --repeat 3 --json
-./build/pytyliki-metrics --demo
-~~~
+./build/pytyliki-k3 parse 50k0k
+./build/pytyliki-k3 add 999k999 1
+```
 
 ### Windows (MSVC)
 
@@ -142,14 +146,12 @@ ctest --test-dir build-sanitized --output-on-failure
 
 ### Memory, Numerics & Diagnostics
 
-- **Memory primitives.** Use typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.
-- **Numerical building blocks.** Use native C11 operations for vectors, distances, geometry and quadratic forms.
-- **Memory primitives.** Work with typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.
-- **Native interoperability.** Connect through a versioned C ABI with caller-owned buffers and explicit library selection.
-- **Embedded workbench.** Explore MCU profiles and simulated MMIO; the C11 virtual programmer models sector erase, page writes, protected regions and read-back verification without accessing physical hardware.
-- **Hardware contracts.** Study bounded RAM/MMIO regions, target descriptors, fenced access, clock and power requests, and fixed-capacity interrupt dispatch through a test backend.
+Start with [onboarding](docs/ONBOARDING.md), then explore [benchmark statistics](docs/BENCHMARK_STATISTICS.md), the [embedded C workbench](docs/EMBEDDED_C.md), [QCS inspection](docs/QCS_NATIVE.md) and [Reaper integration](docs/REAPER_INTEGRATION.md).
+For the native Kaskad arithmetic program, see [K3 bounded native engine v1](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md); it preserves the source theory's radix and canonical syntax while stating its finite integer domain.
 
-## Built for controlled investigation
+The native K3 module is adapted from Kaskad mathematical semantics and retains its separate Apache-2.0 license; see [the K3 implementation boundary](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md) and [third-party notices](THIRD_PARTY_NOTICES.md). The remainder of Pytyliki is distributed under the [MIT License](LICENSE).
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Report vulnerabilities through [SECURITY.md](SECURITY.md).
 
 Pytyliki is deliberately local and bounded. Hardware discovery is read-only: it does not change CPU scheduling, affinity, voltage, frequency, firmware, drivers or device configuration. Benchmarks describe a particular run on a particular machine; they are not universal performance rankings.
 

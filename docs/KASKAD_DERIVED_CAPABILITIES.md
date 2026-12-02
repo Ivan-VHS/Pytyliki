@@ -1,6 +1,6 @@
 # Kaskad-derived mathematical capabilities for Pytyliki
 
-**Status:** implementation roadmap; proposed capabilities are not current features until implemented and tested.
+**Status:** the bounded K3 integer slice is implemented in `src/k3.c` and `pytyliki-k3`; the remaining evidence-engine capabilities below are still roadmap items until separately implemented and tested.
 
 ## Product goal
 
@@ -10,7 +10,7 @@ Turn Kaskad's exactness, boundary analysis and evidence provenance into practica
 
 ### 1. Exact reference arithmetic
 
-Add a small C11 reference module for checked integer/rational calculations used by numerical tools. Define numerator/denominator bounds, normalization rules, division-by-zero behavior and overflow outcomes. Use it as an oracle for bounded differential tests, not as an unbounded big-number promise.
+**Implemented subset:** a standalone C11 K3 module parses and formats strict canonical radix-1000 integers and performs checked signed addition, subtraction and multiplication in the `int64` domain. Syntax, overflow and output-capacity failures have explicit statuses; there is no heap allocation or arbitrary-precision claim. See [K3 bounded native engine v1](KASKAD_K3_BOUNDED_NATIVE_V1.md). **Pending:** bounded rational operations, denominator normalization and division-by-zero contracts.
 
 ### 2. Domain-aware numerical reports
 
@@ -38,11 +38,11 @@ Connect schemas, C ABI records, source diagnostics, tests and documentation thro
 
 ## Delivery slices
 
-1. Specify exact-reference arithmetic limits and error codes.
-2. Implement checked primitives and exhaustive small-domain tests.
-3. Add domain/unit metadata to one numerical report family.
-4. Extend benchmark provenance without breaking existing report envelopes.
-5. Add ABI/schema dependency validation to CI.
+1. **Completed for strict K3 integers:** signed-int64 domain and status codes; arbitrary-precision and rational profiles remain out of scope.
+2. **Implemented and under CI verification:** checked K3 parse/format/add/subtract/multiply, canonical grammar negatives, overflow and round-trip tests.
+3. Pending: domain/unit metadata for one numerical report family.
+4. Pending: benchmark provenance extensions.
+5. Pending: ABI/schema dependency validation in CI.
 
 ## Acceptance
 
