@@ -242,6 +242,7 @@ static void test_persistent_adapter_install_is_atomic_and_versioned(void) {
     static const unsigned char manifest[] = "VLF-MAN1";
     static const unsigned char signature[] = "ok";
     char installed_path[PL_VLF_PATH_CAP];
+    char first_installed_path[PL_VLF_PATH_CAP];
     char root[PL_VLF_PATH_CAP];
 #if defined(_WIN32)
     char temporary_root[MAX_PATH];
@@ -267,11 +268,12 @@ static void test_persistent_adapter_install_is_atomic_and_versioned(void) {
         signature, sizeof(signature) - 1u, verify_signature, NULL,
         installed_path, sizeof(installed_path)) == PL_VLF_OK);
     assert(installed_path[0] != '\0');
+    (void)strcpy(first_installed_path, installed_path);
     assert(registry.adapter_count == 1u);
 #if defined(_WIN32)
     assert(GetFileAttributesA(installed_path) != INVALID_FILE_ATTRIBUTES);
 #else
-    assert(access(installed_path, F_OK) == 0);
+    assert(access(first_installed_path, F_OK) == 0);
 #endif
 
     assert(pl_vlf_adapter_install_persistent(
@@ -281,10 +283,10 @@ static void test_persistent_adapter_install_is_atomic_and_versioned(void) {
     assert(registry.adapter_count == 1u);
 
 #if defined(_WIN32)
-    assert(DeleteFileA(installed_path));
+    assert(DeleteFileA(first_installed_path));
     assert(RemoveDirectoryA(root));
 #else
-    assert(unlink(installed_path) == 0);
+    assert(unlink(first_installed_path) == 0);
     assert(rmdir(root) == 0);
 #endif
 }
