@@ -1,34 +1,76 @@
-# UI/UX 2026 — Pytyliki convergence
+# UI/UX 2026 — shared product interface contract
 
-**Product:** Pytyliki Processor Systems Workstation · **Shell:** Native Win32 · **Visual system:** Mora Revival
+**Maintainer:** Ivan-VHS · **Product:** Pytyliki  
+**Design language:** AETHER-ANAS / Anatidae — consistent white/blue/red identity adapted to native platform behavior.
 
-This is an operational engineering tool, not a marketing dashboard. The most useful next task must remain obvious; diagnostics, metrics, processor actions and evidence must be legible and immediately reachable. Mora supplies the graphite/gold frame while processor and telemetry colours remain domain-owned.
+This is an implementation contract for an operational desktop tool, not a marketing dashboard. The next useful task should be obvious; information should remain legible; visual polish must never interfere with processing, diagnostics or file operations.
 
 ## Semantic palette
 
-| Token | Dark | Warm light | Role |
+| Token | Light | Dark | Role |
 |---|---|---|---|
-| page | #050505 | #F7F1E6 | Workspace |
-| surface | #101010 | #FFFDF8 | Panels |
-| fg | #FFFFFF | #2B2118 | Primary text |
-| secondary | #D8D8D8 | #514334 | Supporting text |
-| muted | #A3A3A3 | #6D5E4E | Metadata |
-| brand | #FFD700 | #805400 | Primary action |
-| hover / focus | #FFE36E | #966B24 | Interaction |
-| danger | #FF7777 | #A63D36 | Critical state |
-| border | #343434 | #D6C6AE | Structural boundary |
+| bg | #F4F8FD | #071A2D | Workspace |
+| surface | #FFFFFF | #0F2A45 | Work panels |
+| elevated | #EAF1FA | #173A5E | Secondary surfaces |
+| fg | #122C45 | #E8EDF2 | Primary text |
+| secondary | #314B66 | #D0DCE8 | Supporting text |
+| muted | #4D6177 | #B3C4D6 | Hints and metadata |
+| blue | #004E98 | #70A5FF | Primary actions/navigation |
+| blue_hover | #1A5FDB | #8AB6FF | Hover and focus |
+| on_blue | #FFFFFF | #071A2D | Text on blue |
+| red | #B5122D | #FF7B86 | Critical/destructive states |
+| red_hover | #9C1026 | #FF9AA2 | Critical-action hover |
+| on_red | #FFFFFF | #071A2D | Text on red |
+| border | #CAD8E8 | #31516F | Boundaries |
+| focus | #1A5FDB | #8AB6FF | Keyboard focus |
+| selection | #D9E8FF | #244F82 | Selected content |
+| selection_fg | #122C45 | #FFFFFF | Text on selection |
+| disabled | #6B7C90 | #9BAFC4 | Disabled text |
 
-## Hierarchy and geometry
+Blue is the action, navigation and focus language. Red is reserved for critical or destructive states, never a generic focus ring. Prefer opaque work surfaces; blur and translucency do not replace contrast.
 
-- Put the primary processor action and diagnostic controls first; keep logs and reports in a distinct opaque panel.
-- Use the 4/8/12/16/24/32/48 px spacing scale and 44 px minimum action targets.
-- Use native system typography for controls and monospace typography for logs, hashes and numeric diagnostics.
-- Preserve the compact native header and responsive layout; reflow control grids rather than shrinking labels.
+## Hierarchy and density
 
-## Accessibility and motion
+- Task-first workflow: primary operation first, supporting context second, logs and diagnostics in separate reachable panes.
+- Use an 8 px spacing rhythm. Keep labels, values and units visible.
+- Prefer 40–44 px action targets and 38–44 px inputs where native controls allow it. Dense tables may use 34–36 px rows when readable.
+- Use native system typography for controls and monospace text for logs, hashes and numeric diagnostics.
+- Never communicate success, failure or risk through color alone.
 
-Keep keyboard navigation, visible focus, native high-DPI behavior and text scaling. Target 4.5:1 contrast for normal text and 7:1 for primary body copy where practical. Status is always expressed with text/symbol as well as color. Reduced Motion overrides Expressive Motion; Eco suppresses nonessential effects. Motion never enters benchmark, C11 worker, FFI or DSP paths.
+## Accessibility and input
 
-## Product-specific boundaries
+- Give interactive controls meaningful accessible names and visible keyboard focus.
+- Preserve native keyboard navigation, shortcuts, selection behavior, text scaling and high-DPI handling.
+- Target 4.5:1 contrast for normal text, 3:1 for large text/focus, and 7:1 for primary body text where practical.
+- Reduced Motion overrides Expressive Motion. Eco suppresses nonessential transitions.
+- Respect OS accessibility preferences and `UI_REDUCED_MOTION`; hover, color or motion must never be the only cue.
 
-Pytyliki's source-review and processor interfaces remain read-only where specified. No browser-only blur, parallax, external stylesheet or animated treatment is introduced into precision controls. This document states design and test targets; manual monitor review remains a release acceptance item.
+## Motion 2026
+
+| Event | Timing |
+|---|---:|
+| Direct acknowledgement | 0–40 ms |
+| Hover/focus/state | 80–140 ms |
+| Pane/graph transition | 160–240 ms |
+| Context transition | 260–380 ms |
+| Reduced-motion replacement | ≤80 ms |
+
+Motion is functional feedback, not ambient decoration. Expressive Motion may scale supported transitions by 1.35×, capped at 380 ms. Reduced Motion removes spatial movement and caps retained fades at 80 ms; Eco follows the same conservative path. OS preferences and `UI_REDUCED_MOTION` take precedence.
+
+Animation stays outside processor benchmarks, C11 workers, FFI and DSP paths. Cancel transitions when their owner is destroyed. Do not invent BPM/transport sync without a real tempo source.
+
+## Responsive and high-DPI
+
+Reflow panels instead of compressing labels or hiding actions. Test narrow/wide windows, keyboard-only use, and 100%, 125%, 150% and 200% scaling. Manual monitor review remains an acceptance item until performed.
+
+## Product-specific implementation
+
+Native Win32 processor workstation: retain responsive control layout, owner-drawn feedback, DPI awareness, persisted Normal / Expressive / Reduced / Eco preferences and registry compatibility. Do not add browser-only blur/parallax or motion to precision controls. Keep visuals separate from C11 processor, FFI, benchmarks and DSP execution. The GUI remains Windows-only.
+
+## Engineering references
+
+- [Qt Accessibility](https://doc.qt.io/qt-6/accessible.html) · [Qt High DPI](https://doc.qt.io/qt-6/highdpi.html)
+- [WCAG 2.2 Focus Appearance](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html)
+- [Microsoft Windows app design](https://learn.microsoft.com/windows/apps/design/)
+
+References define targets; this document does not claim all manual tests have passed.
