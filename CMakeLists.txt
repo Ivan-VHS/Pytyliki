@@ -22,8 +22,11 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
   endif()
 endif()
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/locale_tag.c src/linguistic_system.c)
+add_subdirectory(modules/memory)
+
+add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/locale_tag.c src/linguistic_system.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_core PUBLIC pytyliki_memory)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
 # linked into the processor workstation or the general-purpose FFI by default.
@@ -151,7 +154,7 @@ if(BUILD_TESTING)
   add_test(NAME durable-snapshot-recovery COMMAND pytyliki-snapshot-store-tests)
 
   add_executable(pytyliki-memory-tests tests/test_memory.c)
-  target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_core)
+  target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_memory)
   add_test(NAME memory-view-arena-pool-tests COMMAND pytyliki-memory-tests)
 
   add_executable(pytyliki-division-tests tests/test_division.c)
@@ -338,7 +341,7 @@ if(BUILD_TESTING)
   add_test(NAME example-processor-profile COMMAND pytyliki-example-processor-profile)
 
   add_executable(pytyliki-example-memory-arena examples/02_memory_arena.c)
-  target_link_libraries(pytyliki-example-memory-arena PRIVATE pytyliki_core)
+  target_link_libraries(pytyliki-example-memory-arena PRIVATE pytyliki_memory)
   add_test(NAME example-memory-arena COMMAND pytyliki-example-memory-arena)
 
   add_executable(pytyliki-example-metric-geometry examples/03_metric_geometry.c)
