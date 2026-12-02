@@ -103,8 +103,7 @@ PTFR формує рекомендації для потоків, якими к�
 - [Огляд можливостей](docs/FEATURES.md) · [Архітектура](docs/ARCHITECTURE.md)
 - [Framework GORN](docs/GORN_FRAMEWORK.md) — неоднорідні математичні мови та межі реалізації.
 - [Статистика бенчмарків](docs/BENCHMARK_STATISTICS.md) · [Довідкова Embedded C-система](docs/EMBEDDED_C.md)
-- [Робоче середовище мов процесора](docs/PROCESSOR_LANGUAGE_WORKBENCH.md) — 66 унікальних профілів, статичний аналіз і плани збирання без запуску інструментів.
-- [Нативна перевірка QCS](docs/QCS_NATIVE.md) · [Індекс документації](docs/README.md)
+- [Нативна перевірка QCS](docs/QCS_NATIVE.md) · [Реєстр фреймворків машинної мови](docs/MACHINE_LANGUAGE_FRAMEWORKS.md) · [100 низькорівневих правил](docs/PYTYLIKI_LOW_LEVEL_100_RULES.md) · [Індекс документації](docs/README.md)
 - [Процес релізу](docs/RELEASE.md) · [Формат звітів](docs/REPORT_ENVELOPE.md)
 - [Інтеграція з Reaper](docs/REAPER_INTEGRATION.md) · [Спільні стандарти екосистеми](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md)
 
