@@ -20,13 +20,7 @@ The C11 API in `src/improvement.h` exposes the catalogue and an evidence-gated s
 
 The default target is **666,666 complete evidence-gated cycles**. Each cycle requires evidence for every phase and explicit human approval before integration. The state machine counts verified workflow iterations; it does not automatically execute 666,666 builds, rewrite source files, push commits, or merge pull requests. The requested **66,666,666×** factor is an aspirational goal, not a mathematical guarantee or measured benchmark. Regressions, missing evidence and failed tests stop progress. See [the engine specification](docs/recursive-processor-improvement.md).
 
-## Recursive improvement engine
-
-Run pytyliki --improvement-plan to print the 20 capability rows and the evidence-gated iteration policy.
-
-The default target is **666,666 complete cycles**. Each cycle requires evidence for every phase and explicit human approval before integration. The state machine counts verified workflow iterations; it does not automatically execute 666,666 builds, rewrite source files, push commits, or merge pull requests. The requested **66,666,666×** factor is an aspirational goal, not a mathematical guarantee or measured benchmark. Regressions, missing evidence and failed tests stop progress. See docs/recursive-processor-improvement.md.
-
-## CLI
+> Native C11 workstation for processor discovery, bounded benchmarking, read-only source review and local audio/DSP experiments.
 
     pytyliki --profile --suite
     pytyliki --capabilities
@@ -37,7 +31,11 @@ The default target is **666,666 complete cycles**. Each cycle requires evidence 
     pytyliki --audio-info input-vector.wav
     pytyliki --process-wav input-vector.wav output-vector.wav --lowpass 5000 --compress -12 4 --saturate 1.8 --gain -1
 
-The legacy WAV option names are retained for command-line compatibility. Input is uncompressed PCM16 mono/stereo, 8–192 kHz; unsupported formats are rejected.
+- CPU/ISA discovery, memory information and bounded processor benchmarks.
+- Read-only source scanner and JSON reports.
+- PCM16 WAV tools, tone generation and local DSP processing.
+- Native Win32 GUI; CLI on Windows and Linux.
+- Evidence-gated 20-capability improvement engine, 12 advisory hardware rules, deny-by-default policy and C11/C23 pipeline plan.
 
 # Read-only review of one source file
 pytyliki --analyze path/to/source.c
@@ -93,17 +91,49 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP
 - Clinical entries are workflow metadata templates only. They contain no diagnostic or treatment logic and require approved source documents and qualified clinical validation before deployment.
 - Recommendations and static findings are advisory; a human remains responsible for review and approval.
 
-License: MIT.
+- `src/core.c/.h` — CPU profile, benchmark, scanner, JSON report.
+- `src/processor.c/.h` — architecture/ISA inventory and processor suite.
+- `src/dsp.c/.h` — bounded WAV I/O and DSP.
+- `src/win_gui.c` — native Windows UI.
+- `src/cli.c` — cross-platform CLI.
+- `tests/test_core.c` — core, processor and DSP tests.
+- `.github/workflows/ci.yml` — Windows/Linux build and test matrix.
 
+## ⚙️ Build
 
-## Processor improvement and verification
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+```
 
-- `--improvement-plan` prints the deterministic 20-row engineering / optimization / automation catalogue.
-- `--hw-rules` evaluates 12 implemented advisory hardware rules. The 1,000-ID catalog is reserved; unimplemented rules are never reported as executed. Missing profiler evidence remains unknown.
-- `--pipeline --target c11|c23` prints a deterministic reference transpilation workflow. It does not claim to perform transpilation.
-- `--policy-check ROLE ACTION` evaluates deny-by-default local policy. Execution of inspected code, firmware writes and CPU-control changes are always denied.
-- `--clinical-catalog` prints workflow metadata templates only; it is not a clinical instruction system.
+Windows builds also provide `pytyliki-gui.exe`.
 
-The recursive improvement cycle requires phase evidence, independent tests and human approval before integration. It cannot approve or merge its own pull requests, weaken tests or bypass branch protection.
+## 🗺️ Roadmap
 
-Build verification covers C11 compilation and CTest on Windows and Linux. A passing build is necessary but not a silicon-level certification; benchmark and hardware-rule results remain advisory.
+- [x] Native C11 core, CLI and Windows desktop UI
+- [x] CPU discovery, bounded benchmarks and source review
+- [x] Local PCM16 DSP and Windows/Linux CI
+- [ ] Expanded profiling and benchmark history
+- [ ] Reproducible optimization/refactoring tools
+- [ ] Guarded branch, PR and release automation
+- [ ] Cross-architecture transpilation and RTL/FPGA
+- [ ] Desktop diagnostics and optimization dashboards
+
+## 🛡️ Safety
+
+CPU discovery is read-only. Pytyliki does **not** modify firmware, microcode, voltage, clocks, power limits, kernels or drivers. Benchmarks are advisory. Physical hardware synthesis requires dedicated tools and validation.
+
+**License:** MIT.
+
+---
+
+<p align="center">
+
+### 🔵 ENGINEER WITH PRECISION · 🔴 EVOLVE WITH PURPOSE
+
+**「爱是理解，是陪伴，也是彼此成就。」**
+
+*Love is understanding, companionship, and helping one another grow.*
+
+</p>
