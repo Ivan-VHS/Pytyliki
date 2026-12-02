@@ -191,6 +191,35 @@ static void test_execution_admission_is_fail_closed(void) {
                                   &resolved_toolchain) == PL_VLF_CAPABILITY_DENIED);
 
     request.granted_capabilities = PL_VLF_CAP_PROCESS_SPAWN | PL_VLF_CAP_WORKSPACE_READ;
+    request.requested_effects = PL_VLF_EFFECT_FILE_WRITE;
+    assert(pl_vlf_execution_admit(&registry, &request, &resolved_adapter,
+                                  &resolved_toolchain) == PL_VLF_CAPABILITY_DENIED);
+
+    request.requested_effects = PL_VLF_EFFECT_FILE_READ;
+    request.granted_capabilities = PL_VLF_CAP_PROCESS_SPAWN;
+    assert(pl_vlf_execution_admit(&registry, &request, &resolved_adapter,
+                                  &resolved_toolchain) == PL_VLF_CAPABILITY_DENIED);
+
+    request.granted_capabilities = PL_VLF_CAP_PROCESS_SPAWN | PL_VLF_CAP_WORKSPACE_READ;
+    request.requested_effects = PL_VLF_EFFECT_DEVICE;
+    assert(pl_vlf_execution_admit(&registry, &request, &resolved_adapter,
+                                  &resolved_toolchain) == PL_VLF_CAPABILITY_DENIED);
+
+    request.requested_effects = PL_VLF_EFFECT_UNSAFE;
+    assert(pl_vlf_execution_admit(&registry, &request, &resolved_adapter,
+                                  &resolved_toolchain) == PL_VLF_CAPABILITY_DENIED);
+
+    request.requested_effects = PL_VLF_EFFECT_FILE_READ;
+    request.runtime_path_count = 1u;
+    {
+        static const char *extra_path[] = { "/etc" };
+        request.runtime_readonly_paths = extra_path;
+        assert(pl_vlf_execution_admit(&registry, &request, &resolved_adapter,
+                                      &resolved_toolchain) == PL_VLF_CAPABILITY_DENIED);
+        request.runtime_path_count = 0u;
+        request.runtime_readonly_paths = NULL;
+    }
+
     request.memory_limit_bytes = adapter.max_memory_bytes + 1u;
     assert(pl_vlf_execution_admit(&registry, &request, &resolved_adapter,
                                   &resolved_toolchain) == PL_VLF_BUDGET_DENIED);
