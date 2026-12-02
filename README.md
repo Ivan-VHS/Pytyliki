@@ -26,7 +26,16 @@ Hardware discovery does not change CPU scheduling, affinity, voltage, frequency,
 - Source diagnostics, QCS syntax inspection and embedded-MCU FLASH/SRAM reference estimates.
 - Versioned C ABI and structured reports with provenance and explicit limitations.
 
-See [Features](docs/FEATURES.md), [Architecture](docs/ARCHITECTURE.md), [Benchmark statistics](docs/BENCHMARK_STATISTICS.md), [Embedded C](docs/EMBEDDED_C.md) and [QCS](docs/QCS_NATIVE.md), [Processor Thread Fault Recovery](docs/PROCESSOR_THREAD_RECOVERY.md) and [PTFR platform adapters](docs/PTFR_PLATFORM_ADAPTERS.md).
+- **Processor inventory:** CPU topology, usable instruction-set features and memory information, including operating-system vector-state checks.
+- **Bounded measurements:** repeatable CPU, memory and matrix workloads with explicit run limits and structured results.
+- **Source inspection:** static diagnostics and QCS syntax validation; inspected source is not executed or rewritten.
+- **Hardware syntax constructs:** a C11 structural frontend catalogues and checks the framing of twenty Pytyliki construct forms. It does not yet type-check, compile, execute, synthesize RTL or access hardware.
+- **System-array syntax:** a bounded C11 frontend normalizes the documented framed aliases to `system(array)`; syntax-only, with no execution or hardware access.
+- **Numerical metrics:** C11 vector, distance, geometry and quadratic-form operations through a stable native API.
+- **Memory utilities:** typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.
+- **Native interoperability:** versioned C ABI v1 with caller-owned buffers; consumers must explicitly select a trusted library.
+- **Embedded references:** MCU profiles, memory estimates, starter generation and simulated MMIO masks. These are reference tools, not physical memory mapping, device access or firmware flashing.
+- **Toolchain inventory:** read-only discovery of available tools; discovered programs are not installed or launched.
 
 - **Reaper Robotics:** thirteen deterministic operation groups for sensor processing, geometry, kinematics, trajectories, actuator limits, PID control, axis synchronization, safety supervision, packet framing and simulation. Its register bank is an in-memory simulator and never accesses physical MMIO.
 
