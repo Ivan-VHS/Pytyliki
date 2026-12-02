@@ -80,7 +80,13 @@ ctest --test-dir build -C Release --output-on-failure
 | Математические и численные контракты | [Математический индекс](math/README.md) |
 | Архитектурные решения | [ADR](docs/adr/README.md) |
 
-![Рабочая станция Pytyliki для Win32](assets/screenshots/pytyliki-workstation.png)
+## Интерфейс рабочей станции
+
+Ниже — снимок интерфейса Pytyliki. Он показывает приложение хостовой ОС и не означает наличия привилегий ядра или физического управления устройствами.
+
+![Снимок интерфейса рабочей станции Pytyliki](assets/screenshots/pytyliki-workstation.png)
+
+Дополнительный контекст: [визуальный preview рабочей станции](assets/pytyliki-workstation-preview.svg) и [панель показателей](assets/readme/dashboard.svg).
 
 Компонент Kaskad K3 сохраняет отдельное происхождение и лицензию Apache-2.0; остальная часть Pytyliki распространяется по [MIT](LICENSE). См. [уведомления о сторонних материалах](THIRD_PARTY_NOTICES.md). Перед изменениями прочитайте [CONTRIBUTING.md](CONTRIBUTING.md); о проблемах безопасности сообщайте согласно [SECURITY.md](SECURITY.md).
 

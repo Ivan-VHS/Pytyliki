@@ -80,7 +80,13 @@ GCC/Clang 的 sanitizer 构建使用 `-DPYTYLIKI_ENABLE_SANITIZERS=ON`。标准�
 | 数学与数值契约 | [数学索引](math/README.md) |
 | 架构决策 | [ADR](docs/adr/README.md) |
 
-![Pytyliki Win32 工作站](assets/screenshots/pytyliki-workstation.png)
+## 工作站界面
+
+下图是 Pytyliki 工作站 UI 的实际截图，展示的是宿主操作系统中的应用界面；它不代表内核权限或物理设备控制能力。
+
+![Pytyliki 工作站 UI 截图](assets/screenshots/pytyliki-workstation.png)
+
+更多界面信息：[工作站预览](assets/pytyliki-workstation-preview.svg)与[仪表盘视觉图](assets/readme/dashboard.svg)。
 
 Kaskad K3 组件保留独立的 Apache-2.0 来源与许可；Pytyliki 其余部分采用 [MIT License](LICENSE)。参见[第三方声明](THIRD_PARTY_NOTICES.md)。修改代码前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，漏洞报告请遵循 [SECURITY.md](SECURITY.md)。
 

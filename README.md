@@ -80,9 +80,13 @@ For sanitizer-enabled GCC/Clang builds, configure with `-DPYTYLIKI_ENABLE_SANITI
 | Mathematical and numerical contracts | [Math index](math/README.md) |
 | Design decisions | [ADRs](docs/adr/README.md) |
 
-The Win32 workstation screenshot is a presentation of the desktop application, not evidence of a privileged hardware subsystem:
+## Workstation interface
 
-![Pytyliki Win32 workstation](assets/screenshots/pytyliki-workstation.png)
+The image below is a capture of the Pytyliki workstation UI. It shows the host application surface; it does not imply kernel privileges or physical device-control capabilities.
+
+![Pytyliki workstation UI screenshot](assets/screenshots/pytyliki-workstation.png)
+
+The [workstation preview](assets/pytyliki-workstation-preview.svg) and [dashboard visual](assets/readme/dashboard.svg) provide additional interface context.
 
 The Kaskad K3 component retains its separate Apache-2.0 provenance; the remainder of Pytyliki is distributed under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md). Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes and use [SECURITY.md](SECURITY.md) for vulnerability reports.
 
