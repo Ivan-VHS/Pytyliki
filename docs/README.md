@@ -18,12 +18,9 @@ Start with the [project README](../README.md) for product scope, build steps, fi
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [Processor Language Workbench](PROCESSOR_LANGUAGE_WORKBENCH.md) — exactly 66 unique assembly, systems-language, VM, IR and HDL profiles.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
-- [Pytyliki processor and physical-computing domain](PYTYLIKI_PROCESSOR_DOMAIN.md)
-- [20-domain Processor Studio](PYTYLIKI_20_DOMAIN_PROCESSOR_STUDIO.md) — bounded register-state model, isolated domains, transactions, scheduling plan, trace and Reaper report contract. — integrated processor, hardware, scientific and nuclear-physics language profile.
-- [Pytyliki hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty hardware construct families, structural parser and safety contracts.
-- [MOS switch-level model v1](PHYSICAL_SWITCH_MODEL_V1.md) — bounded N/P MOS topology evaluation and five-state node resolution; not an analog solver.
-- [Processor Fabric v1](PROCESSOR_FABRIC_V1.md) — bounded processor hierarchy, catalogue aggregation, dependency graph validation and deterministic advisory process-pool planning.
-- [Processor Fabric catalogue schema](../schemas/pytyliki.processor-fabric-catalogues.v1.schema.json) — versioned summary of the CPU Suite, processor rules, hardware constructs, SystemArray sigils and Iron Core markers.
+- [Pytyliki processor and physical-computing domain](PYTYLIKI_PROCESSOR_DOMAIN.md) — integrated processor, hardware, scientific and nuclear-physics language profile.
+- [Semantic Hardware Compiler](SEMANTIC_HARDWARE_COMPILER.md) — typed numeric hardware subset, dimension analysis, effect checks, verified HIR, Reaper interchange and restricted C17 lowering.
+- [Pytyliki hardware syntax](PYTYLIKI_HARDWARE_SYNTAX.md) — twenty-one hardware construct families, structural parser and safety contracts.
 - [Pytyliki Hardware Language Extension 0.4](PYTYLIKI_HARDWARE_LANGUAGE_SPEC_0.4.md) — target profiles, memory/capability model, ISA, microarchitecture, RTL, simulation and Reaper IR boundary.
 - [SystemArray sigil operators](SYSTEM_SIGIL_OPERATORS.md) — thirteen reserved operators, type signatures, effects and metadata-only frontend.
 - [2026 processor systems programming trends](SYSTEM_PROGRAMMING_TRENDS_2026.md) — design rationale and external standards/tooling references.
