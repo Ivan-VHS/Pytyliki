@@ -1,12 +1,8 @@
 # Embedded C workbench
 
-| Tool | Result |
-|---|---|
-| MCU profile | reference CPU/ISA and memory map |
-| Memory budget | FLASH/SRAM usage and remaining capacity |
-| MMIO model | masked register simulation |
-| Silicon runtime | opt-in C11 HAL for barriers, counters, exact MMIO allowlists, guarded states, faults and bounded machine-stream inspection |
-| Starter generator | hardware-neutral project skeleton and build hints |
+Every MCU profile is validated before memory budgeting: fixed-size identifiers must be terminated, FLASH/SRAM regions must be non-empty, non-overlapping and fit the 32-bit target address space, and the stack reserve must fit SRAM. Invalid profiles fail closed; the reference workbench remains a planning and build tool and does not flash hardware.
+
+The Embedded C workbench now has two explicit layers:
 
 The profile catalogue and original register bank are planning/simulation facilities. The silicon runtime adds explicit architecture backends, but physical access remains disabled unless the firmware build and board-specific HAL opt in. Reference addresses must be verified against the exact MCU datasheet. No physical register, firmware, bootloader or device is written by the workstation CLI.
 

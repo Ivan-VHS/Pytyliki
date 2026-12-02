@@ -28,22 +28,71 @@ typedef struct {
     uint32_t capabilities;
 } pl_embedded_target;
 typedef struct {
-    size_t source_bytes;
-    size_t line_count;
-    size_t include_count;
-    size_t heap_calls;
-    size_t blocking_calls;
-    size_t register_markers;
-    size_t host_io_calls;
-    uint32_t warnings;
-} pl_embedded_source_report;
-/* Read-only target metadata. Returned profile pointers have static lifetime. */
-size_t pl_embedded_target_count(void);
-int pl_embedded_target_at(size_t index, const pl_embedded_target **out);
-int pl_embedded_target_find(const char *id, const pl_embedded_target **out);
-/* Bounded lexical heuristics only: source is never compiled or executed. */
-int pl_embedded_inspect_source(const char *source, size_t length, pl_embedded_source_report *out);
-#ifdef __cplusplus
-}
-#endif
+    char id[PL_EMBEDDED_PROFILE_ID_MAX];
+    char architecture[24];
+    char compiler[PL_EMBEDDED_COMPILER_MAX];
+    char compiler_flags[PL_EMBEDDED_FLAGS_MAX];
+    uint64_t clock_hz;
+    pl_embedded_region flash;
+    pl_embedded_region sram;
+    uint64_t stack_reserve_bytes;
+    int is_reference_profile;
+} pl_embedded_profile;
+
+typedef struct {
+    uint64_t text_bytes;
+    uint64_t rodata_bytes;
+    uint64_t data_bytes;
+    uint64_t bss_bytes;
+    uint64_t noinit_bytes;
+    uint64_t stack_reserve_bytes;
+} pl_embedded_sections;
+
+typedef struct {
+    uint64_t flash_used_bytes;
+    uint64_t sram_used_bytes;
+    uint64_t flash_total_bytes;
+    uint64_t sram_total_bytes;
+    double flash_percent;
+    double sram_percent;
+    int flash_fits;
+    int sram_fits;
+} pl_embedded_memory_budget;
+
+typedef struct {
+    char name[PL_EMBEDDED_REGISTER_NAME_MAX];
+    uint32_t address;
+    uint32_t value;
+    uint32_t writable_mask;
+    int readable;
+    int writable;
+} pl_embedded_register;
+
+typedef struct {
+    pl_embedded_register registers[PL_EMBEDDED_MAX_REGISTERS];
+    size_t count;
+} pl_embedded_register_bank;
+
+size_t pl_embedded_profile_count(void);
+const pl_embedded_profile *pl_embedded_profile_at(size_t index);
+const pl_embedded_profile *pl_embedded_profile_find(const char *id);
+int pl_embedded_profile_validate(const pl_embedded_profile *profile);
+
+int pl_embedded_budget_evaluate(const pl_embedded_profile *profile,
+                                const pl_embedded_sections *sections,
+                                pl_embedded_memory_budget *out);
+
+void pl_embedded_register_bank_init(pl_embedded_register_bank *bank);
+int pl_embedded_register_add(pl_embedded_register_bank *bank,
+                             const char *name, uint32_t address,
+                             uint32_t reset_value, uint32_t writable_mask,
+                             int readable, int writable);
+int pl_embedded_register_read(const pl_embedded_register_bank *bank,
+                              const char *name, uint32_t *out_value);
+int pl_embedded_register_write(pl_embedded_register_bank *bank,
+                               const char *name, uint32_t value);
+
+int pl_embedded_template_write(const char *path);
+int pl_embedded_cli(int argc, char **argv);
+
 #endif

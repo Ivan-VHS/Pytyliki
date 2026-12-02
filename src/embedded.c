@@ -29,9 +29,124 @@ int pl_embedded_target_at(size_t index,const pl_embedded_target **out) {
 }
 int pl_embedded_target_find(const char *id,const pl_embedded_target **out) {
     size_t i;
-    if(id==NULL||out==NULL)return -1;
-    for(i=0u;i<pl_embedded_target_count();++i) {
-        if(strcmp(id,targets[i].id)==0) { *out=&targets[i]; return 0; }
+    if (!id || !id[0]) return NULL;
+    for (i = 0u; i < pl_embedded_profile_count(); ++i)
+        if (strcmp(g_profiles[i].id, id) == 0) return &g_profiles[i];
+    return NULL;
+}
+
+static int fixed_string_valid(const char *value, size_t capacity, int required) {
+    const char *end;
+    if (value == NULL || capacity == 0u) return 0;
+    end = (const char *)memchr(value, '\0', capacity);
+    return end != NULL && (!required || end != value);
+}
+
+static int region_valid(const pl_embedded_region *region) {
+    if (region == NULL ||
+        !fixed_string_valid(region->name, sizeof(region->name), 1) ||
+        region->size_bytes == 0u ||
+        region->size_bytes > UINT64_C(0x100000000) - (uint64_t)region->base) {
+        return 0;
+    }
+    return 1;
+}
+
+int pl_embedded_profile_validate(const pl_embedded_profile *profile) {
+    uint64_t flash_end;
+    uint64_t sram_end;
+
+    if (profile == NULL ||
+        !fixed_string_valid(profile->id, sizeof(profile->id), 1) ||
+        !fixed_string_valid(profile->architecture, sizeof(profile->architecture), 1) ||
+        !fixed_string_valid(profile->compiler, sizeof(profile->compiler), 1) ||
+        !fixed_string_valid(profile->compiler_flags, sizeof(profile->compiler_flags), 0) ||
+        !region_valid(&profile->flash) ||
+        !region_valid(&profile->sram) ||
+        profile->clock_hz == 0u ||
+        profile->stack_reserve_bytes > profile->sram.size_bytes ||
+        (profile->is_reference_profile != 0 && profile->is_reference_profile != 1)) {
+        return 0;
+    }
+
+    flash_end = (uint64_t)profile->flash.base + profile->flash.size_bytes;
+    sram_end = (uint64_t)profile->sram.base + profile->sram.size_bytes;
+    if ((uint64_t)profile->flash.base < sram_end &&
+        (uint64_t)profile->sram.base < flash_end) {
+        return 0;
+    }
+    return 1;
+}
+
+int pl_embedded_budget_evaluate(const pl_embedded_profile *profile,
+                                const pl_embedded_sections *sections,
+                                pl_embedded_memory_budget *out) {
+    uint64_t flash = 0u, sram = 0u, static_sram = 0u;
+    if (!pl_embedded_profile_validate(profile) || !sections || !out ||
+        sections->stack_reserve_bytes > profile->sram.size_bytes ||
+        add_u64(sections->text_bytes, sections->rodata_bytes, &flash) != 0 ||
+        add_u64(flash, sections->data_bytes, &flash) != 0 ||
+        add_u64(sections->data_bytes, sections->bss_bytes, &static_sram) != 0 ||
+        add_u64(static_sram, sections->noinit_bytes, &static_sram) != 0 ||
+        add_u64(static_sram, sections->stack_reserve_bytes, &sram) != 0)
+        return -1;
+    memset(out, 0, sizeof(*out));
+    out->flash_used_bytes = flash;
+    out->sram_used_bytes = sram;
+    out->flash_total_bytes = profile->flash.size_bytes;
+    out->sram_total_bytes = profile->sram.size_bytes;
+    out->flash_percent = (double)flash * 100.0 / (double)profile->flash.size_bytes;
+    out->sram_percent = (double)sram * 100.0 / (double)profile->sram.size_bytes;
+    out->flash_fits = flash <= profile->flash.size_bytes;
+    out->sram_fits = sram <= profile->sram.size_bytes;
+    return 0;
+}
+
+void pl_embedded_register_bank_init(pl_embedded_register_bank *bank) {
+    if (bank) memset(bank, 0, sizeof(*bank));
+}
+
+static pl_embedded_register *find_register(pl_embedded_register_bank *bank,
+                                           const char *name) {
+    size_t i;
+    if (!bank || !name) return NULL;
+    for (i = 0u; i < bank->count; ++i)
+        if (strcmp(bank->registers[i].name, name) == 0) return &bank->registers[i];
+    return NULL;
+}
+
+int pl_embedded_register_add(pl_embedded_register_bank *bank,
+                             const char *name, uint32_t address,
+                             uint32_t reset_value, uint32_t writable_mask,
+                             int readable, int writable) {
+    pl_embedded_register *item;
+    size_t length;
+    if (!bank || !name || !name[0] || bank->count >= PL_EMBEDDED_MAX_REGISTERS ||
+        find_register(bank, name)) return -1;
+    length = strlen(name);
+    if (length >= PL_EMBEDDED_REGISTER_NAME_MAX || (!readable && !writable)) return -1;
+    item = &bank->registers[bank->count++];
+    memset(item, 0, sizeof(*item));
+    memcpy(item->name, name, length + 1u);
+    item->address = address;
+    item->value = reset_value;
+    item->writable_mask = writable ? writable_mask : 0u;
+    item->readable = readable != 0;
+    item->writable = writable != 0;
+    return 0;
+}
+
+int pl_embedded_register_read(const pl_embedded_register_bank *bank,
+                              const char *name, uint32_t *out_value) {
+    size_t i;
+    if (!bank || !name || !out_value) return -1;
+    for (i = 0u; i < bank->count; ++i) {
+        const pl_embedded_register *item = &bank->registers[i];
+        if (strcmp(item->name, name) == 0) {
+            if (!item->readable) return -2;
+            *out_value = item->value;
+            return 0;
+        }
     }
     return -1;
 }
