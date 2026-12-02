@@ -5,6 +5,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #else
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
@@ -291,6 +292,45 @@ static void test_persistent_adapter_install_is_atomic_and_versioned(void) {
 #endif
 }
 
+static void test_sha256_known_answer(void) {
+    char path[PL_VLF_PATH_CAP];
+    char digest[PL_VLF_DIGEST_CAP];
+    static const unsigned char content[] = {'a', 'b', 'c'};
+#if defined(_WIN32)
+    char temporary_root[MAX_PATH];
+    DWORD root_length = GetTempPathA(MAX_PATH, temporary_root);
+    UINT file_length;
+    HANDLE file;
+    DWORD written = 0u;
+    assert(root_length > 0u && root_length < MAX_PATH);
+    file_length = GetTempFileNameA(temporary_root, "vlf", 0u, path);
+    assert(file_length != 0u);
+    file = CreateFileA(path, GENERIC_WRITE, 0u, NULL, CREATE_ALWAYS,
+                       FILE_ATTRIBUTE_NORMAL, NULL);
+    assert(file != INVALID_HANDLE_VALUE);
+    assert(WriteFile(file, content, (DWORD)sizeof(content), &written, NULL));
+    assert(written == sizeof(content));
+    assert(FlushFileBuffers(file));
+    CloseHandle(file);
+#else
+    int file;
+    (void)strcpy(path, "/tmp/vlf-sha256-XXXXXX");
+    file = mkstemp(path);
+    assert(file >= 0);
+    assert(write(file, content, sizeof(content)) == (ssize_t)sizeof(content));
+    assert(fsync(file) == 0);
+    assert(close(file) == 0);
+#endif
+    assert(pl_vlf_toolchain_digest(path, digest) == PL_VLF_OK);
+    assert(strcmp(digest,
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") == 0);
+#if defined(_WIN32)
+    assert(DeleteFileA(path));
+#else
+    assert(unlink(path) == 0);
+#endif
+}
+
 static void test_toolchain_discovery_and_status_names(void) {
 #if defined(_WIN32)
     static const char *candidates[] = { "cmd.exe" };
@@ -313,7 +353,8 @@ int main(void) {
     test_adapter_install_requires_conformance_and_trust();
     test_execution_admission_is_fail_closed();
     test_persistent_adapter_install_is_atomic_and_versioned();
+    test_sha256_known_answer();
     test_toolchain_discovery_and_status_names();
-    puts("VHS Language Host tests: 5 groups passed");
+    puts("VHS Language Host tests: 6 groups passed");
     return 0;
 }
