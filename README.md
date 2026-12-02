@@ -91,6 +91,8 @@ For the native Windows workstation, see the [onboarding guide](docs/ONBOARDING.m
 Start with [onboarding](docs/ONBOARDING.md), then explore [benchmark statistics](docs/BENCHMARK_STATISTICS.md), the [embedded C workbench](docs/EMBEDDED_C.md), [QCS inspection](docs/QCS_NATIVE.md) and [Reaper integration](docs/REAPER_INTEGRATION.md).
 For the native Kaskad arithmetic program, see [K3 bounded native engine v1](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md); it preserves the source theory's radix and canonical syntax while stating its finite integer domain.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Report vulnerabilities through [SECURITY.md](SECURITY.md). Pytyliki is distributed under the [MIT License](LICENSE).
+The native K3 module is adapted from Kaskad mathematical semantics and retains its separate Apache-2.0 license; see [the K3 implementation boundary](docs/KASKAD_K3_BOUNDED_NATIVE_V1.md) and [third-party notices](THIRD_PARTY_NOTICES.md). The remainder of Pytyliki is distributed under the [MIT License](LICENSE).
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Report vulnerabilities through [SECURITY.md](SECURITY.md).
 
 **Operating principle:** local by default, bounded by design, explicit at every hardware boundary.
