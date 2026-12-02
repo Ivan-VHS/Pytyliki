@@ -1,8 +1,8 @@
 # Polyglot Native Host Contract v1
 
-**Host contract:** \`pytyliki.polyglot-host.v1\`  
-**Host manifest:** \`federation/polyglot/host.v1.json\`  
-**Schema:** \`schemas/pytyliki.polyglot-host.v1.schema.json\`  
+**Host contract:** `pytyliki.polyglot-host.v1`  
+**Host manifest:** `federation/polyglot/host.v1.json`  
+**Schema:** `schemas/pytyliki.polyglot-host.v1.schema.json`  
 **Upstream catalog:** [Reaper — 55-technology catalog](https://github.com/Ivan-VHS/Reaper/blob/main/language/polyglot-toolchain-catalog.v1.json)  
 **Status:** metadata-only host declaration; no foreign adapter is executable.
 
@@ -10,11 +10,11 @@
 
 Reaper owns language semantics, typed program meaning, effect policy and application orchestration. Pytyliki owns native mechanisms: fixed-width numeric contracts, memory and buffer lifetimes, SIMD, DSP kernels, embedded targets, MMIO, DMA and IRQ-safe operations. A technology in the upstream catalog does not transfer ownership of these mechanisms.
 
-Pytyliki does not embed 55 language runtimes. The host manifest selects only a narrow group of system, DSP and proof-tool candidates that may eventually produce native artifacts or evidence. Every candidate is currently \`catalogued\` and \`disabled\`.
+Pytyliki does not embed 55 language runtimes. The host manifest selects only a narrow group of system, DSP and proof-tool candidates that may eventually produce native artifacts or evidence. Every candidate is currently `catalogued` and `disabled`.
 
 ## 2. Current executable boundary
 
-The repository currently exposes \`pytyliki_ffi\` ABI v1. The ABI is a stable C11 bootstrap boundary, not a general foreign plugin loader. This change does not modify its structs, symbols, calling convention or ownership rules.
+The repository currently exposes `pytyliki_ffi` ABI v1. The ABI is a stable C11 bootstrap boundary, not a general foreign plugin loader. This change does not modify its structs, symbols, calling convention or ownership rules.
 
 A future native artifact must satisfy all of the following before it is considered for build-time linking:
 
@@ -27,7 +27,7 @@ A future native artifact must satisfy all of the following before it is consider
 - bounded input/output sizes and explicit failure semantics;
 - native tests for malformed input, boundaries, overflow, determinism and ABI compatibility.
 
-Dynamic loading, \`dlopen\`, JIT, runtime source compilation and arbitrary script dispatch remain disabled. Candidate build tools are separate, explicitly invoked build dependencies; they are not invoked by the Pytyliki runtime.
+Dynamic loading, `dlopen`, JIT, runtime source compilation and arbitrary script dispatch remain disabled. Candidate build tools are separate, explicitly invoked build dependencies; they are not invoked by the Pytyliki runtime.
 
 ## 3. Audio, DSP and interrupt constraints
 
