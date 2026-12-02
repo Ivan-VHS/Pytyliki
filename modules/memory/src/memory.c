@@ -1,5 +1,4 @@
-#include "memory.h"
-
+#include <pytyliki/memory.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>

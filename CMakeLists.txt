@@ -45,8 +45,11 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
   endif()
 endif()
 
-add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pulse_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/locale_tag.c src/linguistic_system.c)
+add_subdirectory(modules/memory)
+
+add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/trace.c src/three_medium.c src/division.c src/atomic_quantum.c src/budget.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/locale_tag.c src/linguistic_system.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_core PUBLIC pytyliki_memory)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
 # linked into the processor workstation or the general-purpose FFI by default.
@@ -214,6 +217,18 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-neuro-suite-tests PRIVATE pytyliki_core)
   add_test(NAME neuro-framework-suite-tests COMMAND pytyliki-neuro-suite-tests)
   add_test(NAME metric-lab-cli-smoke COMMAND pytyliki-metrics --demo)
+  add_test(NAME metric-registry-list-smoke COMMAND pytyliki-metrics --list)
+  set_tests_properties(metric-registry-list-smoke PROPERTIES PASS_REGULAR_EXPRESSION "vector.dot")
+  add_test(NAME metric-registry-search-smoke COMMAND pytyliki-metrics --search variance)
+  set_tests_properties(metric-registry-search-smoke PROPERTIES PASS_REGULAR_EXPRESSION "statistics.mean_variance")
+
+  add_executable(pytyliki-snapshot-store-tests tests/test_snapshot_store.c)
+  target_link_libraries(pytyliki-snapshot-store-tests PRIVATE pytyliki_core)
+  add_test(NAME durable-snapshot-recovery COMMAND pytyliki-snapshot-store-tests)
+
+  add_executable(pytyliki-memory-tests tests/test_memory.c)
+  target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_memory)
+  add_test(NAME memory-view-arena-pool-tests COMMAND pytyliki-memory-tests)
 
   add_executable(pytyliki-division-tests tests/test_division.c)
   target_link_libraries(pytyliki-division-tests PRIVATE pytyliki_core)
@@ -520,4 +535,28 @@ if(BUILD_TESTING)
   add_executable(pytyliki-runtime-transaction-tests tests/test_runtime_transaction.c)
   target_link_libraries(pytyliki-runtime-transaction-tests PRIVATE pytyliki_core)
   add_test(NAME runtime-transaction-contract-tests COMMAND pytyliki-runtime-transaction-tests)
+endif()
+
+
+# Each public-API example is built and run by CTest on Linux and Windows.
+if(BUILD_TESTING)
+  add_executable(pytyliki-example-processor-profile examples/01_processor_profile.c)
+  target_link_libraries(pytyliki-example-processor-profile PRIVATE pytyliki_core)
+  add_test(NAME example-processor-profile COMMAND pytyliki-example-processor-profile)
+
+  add_executable(pytyliki-example-memory-arena examples/02_memory_arena.c)
+  target_link_libraries(pytyliki-example-memory-arena PRIVATE pytyliki_memory)
+  add_test(NAME example-memory-arena COMMAND pytyliki-example-memory-arena)
+
+  add_executable(pytyliki-example-metric-geometry examples/03_metric_geometry.c)
+  target_link_libraries(pytyliki-example-metric-geometry PRIVATE pytyliki_core)
+  add_test(NAME example-metric-geometry COMMAND pytyliki-example-metric-geometry)
+
+  add_executable(pytyliki-example-benchmark-stats examples/04_benchmark_stats.c)
+  target_link_libraries(pytyliki-example-benchmark-stats PRIVATE pytyliki_core)
+  add_test(NAME example-benchmark-stats COMMAND pytyliki-example-benchmark-stats)
+
+  add_executable(pytyliki-example-audio-analysis examples/05_audio_analysis.c)
+  target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
+  add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
 endif()
