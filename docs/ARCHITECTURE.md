@@ -1,5 +1,12 @@
 # Architecture
 
+## Engineering entry points
+
+- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — SSOT, verification and release rules.
+- [Architecture Decision Records](adr/README.md) — accepted module ownership and ABI decisions.
+- [Mathematical traceability](../math/README.md) — selected numeric and dependency invariants.
+- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — target module boundaries and migration gates.
+
 | Layer | Responsibility |
 |---|---|
 | CLI / Win32 GUI | arguments, interaction, reports |
