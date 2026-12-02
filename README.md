@@ -14,7 +14,7 @@ Pytyliki is a local-first processor-systems workstation for systems developers, 
 - Run bounded workloads with repeat counts, checksums and explicit integrity results.
 - Keep evidence local and structured, with clear limits around hardware access and interpretation.
 
-[First steps](docs/ONBOARDING.md) · [Capabilities](docs/FEATURES.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+[First steps](docs/ONBOARDING.md) · [Capabilities](docs/FEATURES.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Reaper native target](docs/REAPER_NATIVE_EXECUTION_TARGET_V1.md) · [Reaper stream primitives](docs/REAPER_STREAM_NATIVE_PRIMITIVES_V1.md)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
