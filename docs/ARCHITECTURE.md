@@ -23,4 +23,4 @@
 
 Flow: input → validation → bounded module → structured result → optional export. PFL consumes validated TRACE records and caller-supplied constants; its pure dependency evaluation does not poll hardware. Processor discovery and source inspection remain read-only. GUI is Windows-only; portable core availability depends on platform APIs.
 
-The leaf-target extraction is the first build-graph split. The remaining broad `pytyliki_core` still contains several responsibility families and must be decomposed using include and symbol evidence rather than by speculative file moves.
+The core now compiles through six responsibility OBJECT targets: foundations, processor, compute, measurement, flow/runtime and evolution. `pytyliki_core` remains the compatibility aggregate, while division, locale-tag and offline audio DSP remain separately linkable leaf libraries. These OBJECT targets establish compilation ownership; converting them into independent static archives still requires symbol/include graph evidence and module-local tests. See [Source Decomposition v1](SOURCE_DECOMPOSITION_V1.md).
