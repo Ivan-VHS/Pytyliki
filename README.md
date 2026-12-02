@@ -16,7 +16,9 @@
   [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/Pytyliki/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
   [![MIT](https://img.shields.io/github/license/Ivan-VHS/Pytyliki)](LICENSE)
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+**Architecture contract:** [66-rule autonomy and modularity requirements](docs/ARCHITECTURE_66.md), the [666-rule Constitution implementation profile](docs/CONSTITUTION_666_PROFILE.md), the [100-proverb engineering crosswalk](docs/CHINESE_PROVERBS_100_ENGINEERING_CROSSWALK.md), and the [MCST Elbrus E2K target profile](docs/ELBRUS_E2K.md). The proverb ledger is guidance, not implementation evidence. **AETHER-ANAS:** [staged integration profile](docs/AETHER_ANAS_INTEGRATION.md) for the C11 core, DSP, capabilities and evidence gates. **Duck Constitution:** [Pytyliki engineering profile](docs/ANATIDAE_ENGINEERING_PROFILE.md) applies the manifesto to the C11 workstation without claiming language-runtime features.
+
+## What Pytyliki does
 
 **Scope:** processor and file inspection, bounded local analysis and advisory reports. Hardware discovery is read-only; Pytyliki does not change OS scheduling, affinity, voltage, frequency or firmware.
 
@@ -109,12 +111,14 @@ ctest --test-dir build -C Release --output-on-failure
 
 ## First CLI checks
 
-```sh
-./build/pytyliki --profile
-./build/pytyliki --suite
-./build/pytyliki --partition 10000 8 256
-./build/pytyliki-metrics --demo
-./build/pytyliki-benchstats 1.8,1.7,1.9,1.8,2.4,1.8
+## CLI examples
+
+```bash
+pytyliki --improvement-plan
+pytyliki --e2k-profile
+pytyliki --evolve --evolution-rounds 8
+pytyliki --review-processor source.c
+pytyliki --json report.json
 ```
 
 ## Safety and integration boundaries

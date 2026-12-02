@@ -181,10 +181,7 @@ static void usage(void) {
     puts("Pytyliki Processor Systems Workstation 0.7.0\n"
          "Usage:\n"
          "  pytyliki [--profile] [--capabilities] [--benchmark] [--suite] [--e2k-profile]\n"
-         "           [--systems] [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--policy-check ROLE ACTION] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json FILE]\n"
-         "  pytyliki --divide INTEGER INTEGER\n"
-         "  pytyliki --partition ITEMS WORKERS [MIN_GRAIN]\n"
-         "  pytyliki --partition-auto ITEMS [MIN_GRAIN]\n"
+         "           [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--policy-check ROLE ACTION] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json FILE]\n"
          "  pytyliki --tone-out FILE.wav [--frequency HZ] [--seconds N]\n"
          "  pytyliki --audio-info FILE.wav\n"
          "  pytyliki --budget [--budget-amount UAH] [--budget-scenario weekly|groceries|transport|coffee|household|learning|reserve]\n"
@@ -459,51 +456,6 @@ static void print_e2k_profile(void) {
     puts("No fixed issue width, ALU count, register count, or cycle model is assumed.");
 }
 
-static void print_embedded_catalog(void) {
-    size_t i;
-    puts("Embedded C target profiles (metadata only):");
-    for (i = 0u; i < pl_embedded_target_count(); ++i) {
-        const pl_embedded_target *target = NULL;
-        if (pl_embedded_target_at(i, &target) == 0)
-            printf("%-20s | %-16s | %2u-bit | %-24s | %s\n",
-                   target->id, target->architecture, target->word_bits,
-                   target->compiler, target->description);
-    }
-    puts("Profiles do not imply an installed toolchain; no code is compiled, run, flashed or injected.");
-}
-static int inspect_embedded_file(const char *path) {
-    FILE *file = fopen(path, "rb");
-    long length;
-    char *source;
-    size_t read_count;
-    pl_embedded_source_report report;
-    if (file == NULL) { fprintf(stderr, "Cannot open Embedded C source: %s\n", path); return 1; }
-    if (fseek(file, 0L, SEEK_END) != 0 || (length = ftell(file)) < 0L ||
-        (unsigned long)length > (unsigned long)PL_EMBEDDED_MAX_SOURCE_BYTES ||
-        fseek(file, 0L, SEEK_SET) != 0) {
-        fclose(file); fputs("Embedded C source must be readable and no larger than 1 MiB.\n", stderr); return 2;
-    }
-    source = (char *)malloc((size_t)length + 1u);
-    if (source == NULL) { fclose(file); fputs("Out of memory while reading Embedded C source.\n", stderr); return 1; }
-    read_count = fread(source, 1u, (size_t)length, file);
-    fclose(file);
-    if (read_count != (size_t)length) { free(source); fputs("Could not read complete Embedded C source.\n", stderr); return 1; }
-    source[read_count] = '\0';
-    if (pl_embedded_inspect_source(source, read_count, &report) != 0) { free(source); return 2; }
-    free(source);
-    printf("Embedded C lexical review: %lu bytes, %lu lines, %lu include(s)\n",
-           (unsigned long)report.source_bytes, (unsigned long)report.line_count,
-           (unsigned long)report.include_count);
-    printf("Heap calls: %lu | blocking calls: %lu | register markers: %lu | host-I/O calls: %lu\n",
-           (unsigned long)report.heap_calls, (unsigned long)report.blocking_calls,
-           (unsigned long)report.register_markers, (unsigned long)report.host_io_calls);
-    if (report.warnings & PL_EMBEDDED_WARN_DYNAMIC_ALLOCATION) puts("Review: dynamic allocation detected.");
-    if (report.warnings & PL_EMBEDDED_WARN_BLOCKING_CALLS) puts("Review: blocking delay calls detected.");
-    if (report.warnings & PL_EMBEDDED_WARN_REGISTER_ACCESS) puts("Review: register-oriented code markers detected.");
-    if (report.warnings & PL_EMBEDDED_WARN_HOST_IO) puts("Review: host file or console I/O detected.");
-    puts("Advisory lexical scan only; comments and strings may affect counts. No execution or device access occurred.");
-    return 0;
-}
 static void print_profile(void) {
     pl_processor_snapshot p; if(pl_processor_scan(&p)!=0){fprintf(stderr,"Processor scan failed.\n");return;}
     printf("Architecture: %s\nCPU: %s\nVendor: %s\nLogical processors: %u\nFamily/model: %u/%u\nPhysical memory: %llu MiB | available: %llu MiB\n",
@@ -514,26 +466,7 @@ static void print_profile(void) {
     puts("AVX-family usable flags include OS-managed XCR0 vector-state validation; capability reporting does not execute SIMD instructions.");
 }
 int main(int argc,char **argv) {
-    if (argc > 1 && strcmp(argv[1], "--explain") == 0) {
-        if (argc != 3) {
-            fputs("Usage: pytyliki --explain ERROR_CODE\n", stderr);
-            return 2;
-        }
-        const pl_error_entry *entry = pl_error_find(argv[2]);
-        if (!entry) {
-            fprintf(stderr, "Unknown Pytyliki error code: %s\n", argv[2]);
-            return 2;
-        }
-        pl_error_print(stdout, entry);
-        return ferror(stdout) ? 1 : 0;
-    }
-    if (argc > 1) {
-        int division_status = pl_division_cli(argc, argv);
-        if (division_status >= 0) return division_status;
-    }
-    if (argc > 1 && strcmp(argv[1], "--embedded") == 0)
-        return pl_embedded_cli(argc - 1, argv + 1);
-    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0,systems=0,systems_lab=0,architectures=0; const char *architecture_name=NULL; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL;
+    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL;
     const char *tone_out=NULL,*audio_info=NULL,*process_in=NULL,*process_out=NULL;
     pl_pipeline_target pipeline_target=PL_TARGET_C11; pl_role policy_role=PL_ROLE_VIEWER; pl_action policy_action=PL_ACTION_READ;
     unsigned evolution_rounds=8u;
@@ -543,30 +476,8 @@ int main(int argc,char **argv) {
     int64_t budget_limit=500, budget_values[PL_BUDGET_CATEGORY_COUNT]={0};
     const char *budget_scenario="weekly";
     for(int i=1;i<argc;i++) {
-        if(!strcmp(argv[i],"--budget")) budget=1;
-        else if(!strcmp(argv[i],"--budget-amount")&&i+1<argc) {
-            if(parse_i64(argv[++i],&budget_limit)!=0) {
-                fprintf(stderr,"Invalid budget amount.\n"); return 2;
-            }
-            budget=1;
-        }
-        else if(!strcmp(argv[i],"--budget-scenario")&&i+1<argc) {
-            budget_scenario=argv[++i]; budget=1;
-        }
-        else if(!strcmp(argv[i],"--budget-set")&&i+2<argc) {
-            const int index=budget_category_index(argv[++i]);
-            int64_t value;
-            if(index<0 || parse_i64(argv[++i],&value)!=0 || value<0 || value>PL_BUDGET_MAX_UAH) {
-                fprintf(stderr,"Invalid budget category or amount.\n"); return 2;
-            }
-            budget_set[index]=1; budget_values[index]=value; budget=1;
-        }
-        else if(!strcmp(argv[i],"--profile")) profile=1;
+        if(!strcmp(argv[i],"--profile")) profile=1;
         else if(!strcmp(argv[i],"--e2k-profile")) e2k_profile=1;
-        else if(!strcmp(argv[i],"--systems")) systems=1;
-        else if(!strcmp(argv[i],"--systems-lab")) systems_lab=1;
-        else if(!strcmp(argv[i],"--architectures")) architectures=1;
-        else if(!strcmp(argv[i],"--architecture")&&i+1<argc) architecture_name=argv[++i];
         else if(!strcmp(argv[i],"--capabilities")) capabilities=1;
         else if(!strcmp(argv[i],"--benchmark")) bench=1;
         else if(!strcmp(argv[i],"--suite")) suite=1;
@@ -600,15 +511,6 @@ int main(int argc,char **argv) {
         else if(!strcmp(argv[i],"--help")){usage();return 0;}
         else {fprintf(stderr,"Unknown or incomplete option: %s\n",argv[i]);usage();return 2;}
     }
-    if(budget) {
-        pl_budget_plan plan;
-        if(pl_budget_init(&plan,budget_limit)!=0 || pl_budget_apply_scenario(&plan,budget_scenario)!=0) {
-            fprintf(stderr,"Invalid budget amount or scenario.\n");return 2;
-        }
-        for(size_t bi=0;bi<PL_BUDGET_CATEGORY_COUNT;bi++) if(budget_set[bi] && pl_budget_set_allocation(&plan,bi,budget_values[bi])!=0) return 2;
-        pl_budget_print(stdout,&plan);
-        return 0;
-    }
     if(e2k_profile) print_e2k_profile();
     if(berry_list) { print_berry_core_catalog(); if(argc==2) return 0; }
     if(berry_name) return dispatch_berry_core(berry_name,berry_core);
@@ -637,8 +539,8 @@ int main(int argc,char **argv) {
                pl_policy_role_name(role), pl_policy_action_name(action));
         if (!allowed) return 3;
     }
-    if((systems || systems_lab || architectures || architecture_name || improvement_plan || syntax_pie || trimatrix || e2k_profile) && (argc==2 || (trimatrix && argc<=3))) return 0;
-    if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!systems&&!systems_lab&&!architectures&&!architecture_name&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile){profile=1;bench=1;}
+    if((improvement_plan || syntax_pie || trimatrix || e2k_profile) && (argc==2 || (trimatrix && argc<=3))) return 0;
+    if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile){profile=1;bench=1;}
     pl_cpu_info cpu; pl_benchmark b={0}; pl_analysis a={0}; char details[8192]={0};
     if(pl_cpu_profile(&cpu)!=0)return 1;
     if((profile||capabilities))print_profile();

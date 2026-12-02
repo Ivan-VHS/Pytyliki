@@ -4,7 +4,9 @@
 
 <p align="center"><img src="assets/readme/dashboard.svg" alt="Обзор проекта Pytyliki" width="100%"></p>
 
-[Исходный код](https://github.com/Ivan-VHS/Pytyliki) · [C11 CI](.github/workflows/ci.yml) · [Сборка Windows](.github/workflows/desktop-build.yml) · [Индекс документации](docs/README.md) · [MIT](LICENSE)
+**Архитектурный контракт:** [66 правил автономности и модульности](docs/ARCHITECTURE_66.md) и [профиль Конституции на 666 правил](docs/CONSTITUTION_666_PROFILE.md). Уровень соответствия отмечен как реализованный, частичный, запланированный или неприменимый. **AETHER-ANAS:** [этапный план интеграции](docs/AETHER_ANAS_INTEGRATION.md) для ядра C11, DSP, возможностей и проверяемых критериев. **Конституция Уточек:** [инженерный профиль Pytyliki](docs/ANATIDAE_ENGINEERING_PROFILE.md) адаптирует манифест к C11-рабочей станции и отделяет планы от реализованных функций.
+
+<p align="center">
 
 ## Реальный снимок приложения
 
