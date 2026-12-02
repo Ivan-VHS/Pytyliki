@@ -121,6 +121,8 @@ static int valid_formula_contract(const pl_formula_contract_v1 *contract) {
         contract->rounding > PL_ROUND_UP) return 0;
     if (!isfinite(contract->absolute_tolerance) || contract->absolute_tolerance < 0.0) return 0;
     if (!isfinite(contract->relative_tolerance) || contract->relative_tolerance < 0.0) return 0;
+    if (contract->precision == PL_FORMULA_EXACT_INTEGER &&
+        (contract->absolute_tolerance != 0.0 || contract->relative_tolerance != 0.0)) return 0;
     return contract->deterministic == 1;
 }
 
@@ -199,10 +201,49 @@ int pl_quality_slug_valid(const char *slug) {
     return 1;
 }
 
+static int valid_text_array(const char *const *values, size_t count, size_t maximum) {
+    if (values == NULL || count == 0u || count > maximum) return 0;
+    for (size_t i = 0; i < count; ++i) {
+        if (!has_text(values[i], 256u)) return 0;
+        for (size_t j = 0; j < i; ++j) {
+            if (strcmp(values[i], values[j]) == 0) return 0;
+        }
+    }
+    return 1;
+}
+
+static int text_array_contains(const char *const *values, size_t count, const char *value) {
+    if (values == NULL || value == NULL) return 0;
+    for (size_t i = 0; i < count; ++i) {
+        if (values[i] != NULL && strcmp(values[i], value) == 0) return 1;
+    }
+    return 0;
+}
+
+int pl_quality_slug_registry_validate(const char *const *slugs, size_t count) {
+    if (slugs == NULL || count == 0u || count > 1024u) return 0;
+    for (size_t i = 0; i < count; ++i) {
+        if (!pl_quality_slug_valid(slugs[i])) return 0;
+        for (size_t j = 0; j < i; ++j) {
+            if (strcmp(slugs[i], slugs[j]) == 0) return 0;
+        }
+    }
+    return 1;
+}
+
 pl_quality_status_v1 pl_quality_profile_validate(const pl_project_quality_profile_v1 *profile) {
     if (profile == NULL) return PL_QUALITY_INVALID_ARGUMENT;
-    if (!has_text(profile->specialization_id, 96u) || profile->scope_count == 0u ||
-        profile->exclusion_count == 0u) return PL_QUALITY_INVALID_SPECIALIZATION;
+    if (!has_text(profile->specialization_id, 96u) ||
+        !valid_text_array(profile->scope_ids, profile->scope_count, 128u) ||
+        !valid_text_array(profile->exclusion_ids, profile->exclusion_count, 128u)) {
+        return PL_QUALITY_INVALID_SPECIALIZATION;
+    }
+    for (size_t i = 0; i < profile->scope_count; ++i) {
+        if (text_array_contains(profile->exclusion_ids, profile->exclusion_count,
+                                profile->scope_ids[i])) {
+            return PL_QUALITY_INVALID_SPECIALIZATION;
+        }
+    }
     if (profile->audience < PL_QUALITY_AUDIENCE_END_USER ||
         profile->audience > PL_QUALITY_AUDIENCE_DEVELOPER ||
         profile->tone < PL_QUALITY_TONE_RESPECTFUL || profile->tone > PL_QUALITY_TONE_NEUTRAL ||
@@ -210,6 +251,9 @@ pl_quality_status_v1 pl_quality_profile_validate(const pl_project_quality_profil
         profile->urgency > PL_QUALITY_URGENCY_CRITICAL ||
         profile->consent_required != 1 || profile->uncertainty_explicit != 1) {
         return PL_QUALITY_INVALID_INTERACTION;
+    }
+    if (!has_text(profile->brand_name, 128u) || !pl_quality_slug_valid(profile->name_slug)) {
+        return PL_QUALITY_INVALID_NAME;
     }
     if (profile->formula_count == 0u || profile->formula_count > PL_QUALITY_MAX_FORMULAS ||
         profile->formulas == NULL) return PL_QUALITY_INVALID_FORMULA;
@@ -221,14 +265,22 @@ pl_quality_status_v1 pl_quality_profile_validate(const pl_project_quality_profil
             }
         }
     }
-    if (!has_text(profile->brand_name, 128u) || !pl_quality_slug_valid(profile->name_slug)) {
-        return PL_QUALITY_INVALID_NAME;
-    }
-    if (profile->marketing_claim_count > 64u ||
-        profile->claim_evidence_count > 256u ||
-        profile->claim_evidence_count < profile->marketing_claim_count ||
-        (profile->marketing_claim_count > 0u && !has_text(profile->value_proposition, 512u))) {
+    if (profile->claim_count > 64u ||
+        (profile->claim_count > 0u &&
+         (!has_text(profile->value_proposition, 512u) || profile->claims == NULL))) {
         return PL_QUALITY_UNSUPPORTED_MARKETING_CLAIM;
+    }
+    for (size_t i = 0; i < profile->claim_count; ++i) {
+        const pl_marketing_claim_v1 *claim = &profile->claims[i];
+        if (!has_text(claim->id, 96u) || !has_text(claim->statement, 512u) ||
+            !valid_text_array(claim->evidence_refs, claim->evidence_count, 32u)) {
+            return PL_QUALITY_UNSUPPORTED_MARKETING_CLAIM;
+        }
+        for (size_t j = 0; j < i; ++j) {
+            if (strcmp(claim->id, profile->claims[j].id) == 0) {
+                return PL_QUALITY_UNSUPPORTED_MARKETING_CLAIM;
+            }
+        }
     }
     if (profile->recognition == PL_RECOGNITION_UNMEASURED) {
         if (profile->recognition_sample_count != 0u || profile->recognition_source_id != NULL ||
@@ -257,6 +309,11 @@ int pl_quality_formula_matches(
 ) {
     if (absolute_error != NULL) *absolute_error = 0.0;
     if (!valid_formula_contract(contract) || !isfinite(actual) || !isfinite(expected)) return 0;
+    if (contract->precision == PL_FORMULA_EXACT_INTEGER) {
+        const double exact_limit = 9007199254740991.0;
+        if (trunc(actual) != actual || trunc(expected) != expected ||
+            fabs(actual) > exact_limit || fabs(expected) > exact_limit) return 0;
+    }
     const long double actual_value = (long double)actual;
     const long double expected_value = (long double)expected;
     const long double difference = fabsl(actual_value - expected_value);
