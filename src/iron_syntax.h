@@ -8,8 +8,8 @@
 extern "C" {
 #endif
 
-#define PL_IRON_SYNTAX_SCHEMA "pytyliki.iron-syntax-ast.v1"
-#define PL_IRON_SYNTAX_VERSION "1.0.0"
+#define PL_IRON_SYNTAX_SCHEMA "pytyliki.iron-syntax-ast.v2"
+#define PL_IRON_SYNTAX_VERSION "2.0.0"
 #define PL_IRON_SYNTAX_MAX_SOURCE_BYTES (64u * 1024u)
 #define PL_IRON_SYNTAX_MAX_RECORDS 4096u
 #define PL_IRON_SYNTAX_RECORD_COUNT 20u
