@@ -14,7 +14,7 @@ Pytyliki — локальная рабочая станция для иссле�
 - Запускайте ограниченные тесты с повторами, контрольными суммами и явными результатами проверки целостности.
 - Храните структурированные данные локально и учитывайте границы аппаратного доступа и интерпретации результатов.
 
-[Первые шаги](docs/ONBOARDING.md) · [Возможности](docs/FEATURES.md) · [Границы доверия](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+[Первые шаги](docs/ONBOARDING.md) · [Возможности](docs/FEATURES.md) · [Границы доверия](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Цель нативного исполнения Reaper](docs/REAPER_NATIVE_EXECUTION_TARGET_V1.md) · [Потоковые примитивы](docs/REAPER_STREAM_NATIVE_PRIMITIVES_V1.md)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
