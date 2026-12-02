@@ -14,7 +14,9 @@ Pytyliki is a native C11 desktop workstation for processor architecture discover
 
 Run `pytyliki --improvement-plan` to print the 20 capability rows. Each row combines an engineering transformation, an optimization activity and an automation direction.
 
-The C11 API in `src/improvement.h` exposes the catalogue and an evidence-gated state machine:
+**Engineering standard:** [Unified Engineering Standard](docs/UNIFIED_ENGINEERING_STANDARD.md) — shared rules for portability, modularity, stable interfaces, evidence and safe integration.
+
+**Read this in:** [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 
 `observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine`.
 
