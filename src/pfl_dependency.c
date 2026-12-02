@@ -593,16 +593,18 @@ pl_pfl_status pl_pfl_watch_read(const pl_pfl_graph *graph, pl_pfl_watch *watch,
                                 int *changed) {
     size_t index;
     const pl_pfl_node *node;
-    if (graph == NULL || watch == NULL || value == NULL || changed == NULL ||
+    int generation_changed;
+    if (graph == NULL || watch == NULL || value == NULL ||
         !watch->active) return PL_PFL_INVALID_ARGUMENT;
     index = find_node_index(graph, watch->node_id);
     if (index == SIZE_MAX) return PL_PFL_NODE_NOT_FOUND;
     node = &graph->nodes[index];
     if (!node->evaluated) return PL_PFL_NOT_READY;
-    *changed = node->generation != watch->observed_generation;
+    generation_changed = node->generation != watch->observed_generation;
     *value = node->value;
     if (generation != NULL) *generation = node->generation;
-    if (*changed) watch->observed_generation = node->generation;
+    if (changed != NULL) *changed = generation_changed;
+    if (generation_changed) watch->observed_generation = node->generation;
     return PL_PFL_OK;
 }
 

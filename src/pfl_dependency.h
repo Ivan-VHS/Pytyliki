@@ -164,7 +164,9 @@ pl_pfl_status pl_pfl_plan_layers(
     size_t *written, size_t *layer_count
 );
 
-/* A watch is a caller-owned polling cursor, not a hidden thread or callback. */
+/* A watch is a caller-owned polling cursor, not a hidden thread or callback.
+   The value output is required; generation and changed outputs are optional.
+   A successful read advances the cursor when a new generation is observed. */
 pl_pfl_status pl_pfl_watch_open(
     const pl_pfl_graph *graph, uint64_t node_id, pl_pfl_watch *watch
 );
