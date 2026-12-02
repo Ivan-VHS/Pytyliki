@@ -11,7 +11,7 @@
 
 **Little dictionary:** rule = a safety reminder; check = a small inspection; evidence = what shows that a check really happened.
 
-> Component contract for **Pytyliki** · reviewed 2026-12-02 UTC · [Project README](../README.md)
+> Component contract for **Pytyliki** · reviewed 2026-11-27 UTC · [Project README](../README.md)
 
 This directory contains the shared repository/runtime security contract for Pytyliki.
 

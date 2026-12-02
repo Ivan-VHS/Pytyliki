@@ -6,6 +6,18 @@
 > **Editorial revision · 2026-11-28:** presentation and navigation updated; original authorship, license terms and third-party attribution are retained.
 
 
+## 🧸 Kids’ Corner
+
+**What is this?** Pytyliki is a careful helper for looking at a computer’s processor and memory, then running small, limited tests.
+
+**How do I use it?** Start with **Build and verify** above. Ask a grown-up or maintainer to help with the first build, then use only the commands listed there.
+
+**Remember:** It looks and measures; it does not change CPU settings, install drivers, flash firmware, or reconfigure devices. One benchmark is one small race, not a promise about every computer.
+
+**Little dictionary:** CPU = the computer’s calculator; RAM = its work desk; read-only = look, do not change.
+
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
 [![C11 CI](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/Pytyliki/ci.yml?branch=main&label=C11%20CI)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml) [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/Pytyliki/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml) [![MIT](https://img.shields.io/github/license/Ivan-VHS/Pytyliki)](LICENSE)
 
 > A local C11 workstation for processor discovery, bounded measurements, source diagnostics and versioned native interoperability.

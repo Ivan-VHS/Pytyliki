@@ -1,8 +1,15 @@
 # Pytyliki documentation
 
-> **Editorial revision · 2026-11-28:** Documentation navigation and editorial presentation refreshed; existing authorship, licenses and upstream notices remain unchanged.
-> **Shared editorial profile:** [Psychoporter 666 Documentation Style v1.1](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md) — presentation is shared; each repository's technical contracts and product identity remain distinct.
 
+## 🧸 Kids’ Corner
+
+**What is this?** This page is a map of Pytyliki’s manuals. It helps you find the right page without opening every file.
+
+**How do I use it?** Pick the topic you need, open its link, and follow that page’s steps from top to bottom. Start with the project README for the big picture.
+
+**Remember:** A list of features is not a promise that every planned feature is already ready. Check the status written on the page.
+
+**Little dictionary:** index = a table of contents; feature = something the program can do; limit = something it cannot do.
 
 > **Documentation review:** 2026-11-27 UTC · **CMake project:** 0.8.0 · **Core:** C11
 

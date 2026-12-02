@@ -1,5 +1,17 @@
 ![Ivan-VHS / Pytyliki](assets/ivan-vhs-brand.svg)
 
+
+## 🧸 儿童小课堂
+
+**这是什么？** Pytyliki 是一个谨慎的小助手：它读取电脑的处理器和内存信息，再运行范围有限的小测试。
+
+**怎样开始？** 先看上面的 **Build and verify**。第一次构建时请让成年人或维护者帮忙，只使用文档列出的命令。
+
+**请记住：** 它负责观察和测量，不会更改 CPU 设置、安装驱动、刷写固件或重新配置设备。一次基准测试只是一次小测试，不代表所有电脑的表现。
+
+**小词典：** CPU = 电脑的计算器；RAM = 临时工作桌；只读 = 只看，不改。
+
+
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 > **Psychoporter 666** — 架构的精确 × 探索的能量 × 可追溯的证据。[共享文档规范](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md)。  
