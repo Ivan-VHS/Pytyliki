@@ -40,7 +40,7 @@ target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sr
 
 add_library(pytyliki_core src/embedded_kernel.c src/low_level_contract.c src/native_frameworks.c src/flow_contract.c src/pfl_dependency.c src/benchmark_stats.c src/benchmark_regression.c src/concat.c src/core.c src/processor.c src/improvement.c src/hw_rules.c src/pipeline.c src/policy.c src/processor_catalog.c src/evolution.c src/apsia.c src/syntax_pie.c src/berry_core.c src/mtte.c src/ironclad_systems.c src/forge66.c src/cpu_suite.c src/trimatrix_autoforge.c src/metric_geometry.c src/compute_ops.c src/memory.c src/metric_registry.c src/architecture_atlas.c src/self_product.c src/embedded.c src/systems_accel.c src/qcs.c src/three_medium.c src/atomic_quantum.c src/runtime_transaction.c src/snapshot_store.c src/system_array.c src/workframe.c src/linguistic_system.c)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_core PUBLIC pytyliki_division pytyliki_locale_tag) pytyliki_trace pytyliki_budget
+target_link_libraries(pytyliki_core PUBLIC pytyliki_division pytyliki_locale_tag pytyliki_trace pytyliki_budget)
 set_target_properties(pytyliki_core pytyliki_division pytyliki_locale_tag pytyliki_trace pytyliki_budget PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # Standalone offline audio-analysis companion library. It is intentionally not
