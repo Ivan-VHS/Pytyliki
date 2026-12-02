@@ -14,6 +14,7 @@
 #include "metric_registry.h"
 #include "embedded.h"
 #include "ui_ux_policy.h"
+#include "mora_theme.h"
 
 #ifndef WM_DPICHANGED
 #define WM_DPICHANGED 0x02E0
@@ -64,7 +65,7 @@ static HFONT g_log_font;
 static int g_log_font_size = 14;
 static HFONT g_brand_font;
 static HBRUSH g_page_brush, g_input_brush, g_log_brush;
-static int g_dark_mode = 0;
+static int g_dark_mode = 1;
 static int g_reduce_motion = 0;
 static int g_eco_visuals = 0;
 static int g_motion_mode = 0; /* 0 Normal, 1 Expressive, 2 Reduced Motion */
@@ -73,28 +74,8 @@ static HWND g_motion_mode_combo = NULL;
 static HWND g_motion_eco_check = NULL;
 static HWND g_motion_expressive_check = NULL;
 
-static void set_log_font_size(int next_size) {
-    HFONT next_font;
-    if (next_size < 10) next_size = 10;
-    if (next_size > 20) next_size = 20;
-    if (next_size == g_log_font_size) return;
-    next_font = CreateFontA(-next_size,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,
-        DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,
-        FIXED_PITCH|FF_MODERN,"Consolas");
-    if (!next_font) return;
-    if (g_log && g_log_font) SendMessageA(g_log,WM_SETFONT,(WPARAM)next_font,TRUE);
-    if (g_log_font) DeleteObject(g_log_font);
-    g_log_font = next_font;
-    g_log_font_size = next_size;
-}
-static COLORREF page_color(void) {
-    if (g_mora_theme) return MORA_AMBER_PAGE;
-    return g_dark_mode ? MORA_DARK_PAGE : MORA_LIGHT_PAGE;
-}
-static COLORREF header_color(void) {
-    if (g_mora_theme) return MORA_AMBER_HEADER;
-    return g_dark_mode ? MORA_DARK_HEADER : MORA_LIGHT_HEADER;
-}
+static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_PAGE : RGB(250,252,255); }
+static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : RGB(30,72,132); }
 static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
     if (pl_ui_text_contrast_meets(
         GetRValue(proposed), GetGValue(proposed), GetBValue(proposed),
@@ -110,20 +91,20 @@ static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
 }
 static COLORREF text_color(void) {
     return contrast_safe_text(
-        g_dark_mode ? RGB(232,237,242) : RGB(18,44,69), page_color()
+        g_dark_mode ? MORA_IMPERIAL_TEXT : RGB(29,43,61), page_color()
     );
 }
-static COLORREF input_color(void) { return g_dark_mode ? RGB(15,42,69) : RGB(255,255,255); }
-static COLORREF log_color(void) { return g_dark_mode ? RGB(7,26,45) : RGB(15,42,69); }
-static COLORREF blue_color(void) { return g_dark_mode ? RGB(112,165,255) : RGB(0,78,152); }
-static COLORREF blue_hover_color(void) { return g_dark_mode ? RGB(138,182,255) : RGB(26,95,219); }
-static COLORREF red_color(void) { return g_dark_mode ? RGB(255,123,134) : RGB(181,18,45); }
-static COLORREF red_hover_color(void) { return g_dark_mode ? RGB(255,154,162) : RGB(156,16,38); }
-static COLORREF border_color(void) { return g_dark_mode ? RGB(49,81,111) : RGB(202,216,232); }
+static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : RGB(255,255,255); }
+static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : RGB(15,42,69); }
+static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : RGB(35,94,168); }
+static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : RGB(27,78,145); }
+static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(184,44,55); }
+static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : RGB(157,34,45); }
+static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : RGB(190,205,224); }
 static COLORREF button_ink(int primary, int danger) {
-    if (primary) return g_dark_mode ? RGB(6,26,48) : RGB(255,255,255);
-    if (danger) return g_dark_mode ? RGB(43,6,16) : RGB(255,255,255);
-    return blue_color();
+    if (primary) return g_dark_mode ? MORA_IMPERIAL_ON_BRAND : RGB(255,255,255);
+    if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_SIGNAL : RGB(255,255,255);
+    return g_dark_mode ? MORA_IMPERIAL_SECONDARY : blue_color();
 }
 static int primary_button(UINT id) {
     return id==ID_PROFILE || id==ID_SUITE || id==ID_REVIEW || id==ID_SAVE_REPORT;
@@ -505,11 +486,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         g_main=w;
         g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
-        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"DARK THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
-        add_button(w,"LOAD PCM WAV",ID_LOAD_WAV); add_button(w,"GENERATE TEST TONE",ID_TONE); add_button(w,"LOW-PASS 5 kHz",ID_LOWPASS); add_button(w,"COMPRESS 4:1",ID_COMPRESS);
-        add_button(w,"SOFT SATURATION",ID_SATURATE); add_button(w,"GAIN",ID_GAIN); add_button(w,"MEASURE AUDIO",ID_MEASURE); add_button(w,"EXPORT PCM WAV",ID_EXPORT);
-        add_label(w,"LP cutoff Hz",1201); add_label(w,"Comp threshold dB",1202); add_label(w,"Comp ratio",1203); add_label(w,"Saturation drive",1204); add_label(w,"Gain dB",1205);
-        add_edit(w,"5000",ID_CUTOFF); add_edit(w,"-12",ID_THRESHOLD); add_edit(w,"4",ID_RATIO); add_edit(w,"1.8",ID_DRIVE); add_edit(w,"-3",ID_GAIN_VALUE);
+        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
         g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
@@ -530,25 +507,58 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     case WM_CTLCOLOREDIT: {
         HDC dc=(HDC)p; HWND control=(HWND)l;
         if (control==g_log) {
-            SetTextColor(dc,RGB(229,237,247));
+            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(229,237,247));
             SetBkColor(dc,log_color()); return (LRESULT)g_log_brush;
         }
         SetTextColor(dc,text_color()); SetBkColor(dc,input_color());
         return (LRESULT)g_input_brush;
     }
+    case WM_DPICHANGED: {
+        RECT *suggested=(RECT*)l;
+        SetWindowPos(w,NULL,suggested->left,suggested->top,suggested->right-suggested->left,
+            suggested->bottom-suggested->top,SWP_NOZORDER|SWP_NOACTIVATE);
+        layout(w); InvalidateRect(w,NULL,TRUE); return 0;
+    }
+    case WM_DRAWITEM: {
+        DRAWITEMSTRUCT *item=(DRAWITEMSTRUCT*)l;
+        if(item && item->CtlType==ODT_BUTTON) {
+            UINT id=(UINT)item->CtlID;
+            int selected=(item->itemState & ODS_SELECTED)!=0;
+            int hot=(item->itemState & ODS_HOTLIGHT)!=0;
+            int danger=(id==ID_CLEAR), primary=primary_button(id);
+            COLORREF fill=danger?((selected||hot)?red_hover_color():red_color()):
+                primary?((selected||hot)?blue_hover_color():blue_color()):
+                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:RGB(217,232,255)):input_color());
+            COLORREF ink=button_ink(primary,danger);
+            HBRUSH brush=CreateSolidBrush(fill);
+            HPEN pen=CreatePen(PS_SOLID,1,danger?red_color():primary?blue_color():border_color());
+            HGDIOBJ old_brush=SelectObject(item->hDC,brush), old_pen=SelectObject(item->hDC,pen);
+            RECT rc=item->rcItem;
+            RoundRect(item->hDC,rc.left+1,rc.top+1,rc.right-1,rc.bottom-1,16,16);
+            SetBkMode(item->hDC,TRANSPARENT); SetTextColor(item->hDC,ink);
+            char label[256]={0}; GetWindowTextA(item->hwndItem,label,(int)sizeof(label));
+            InflateRect(&rc,-7,-3);
+            DrawTextA(item->hDC,label,-1,&rc,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
+            if(item->itemState & ODS_FOCUS) { InflateRect(&rc,-3,-3); DrawFocusRect(item->hDC,&rc); }
+            SelectObject(item->hDC,old_brush); SelectObject(item->hDC,old_pen);
+            DeleteObject(brush); DeleteObject(pen); return TRUE;
+        }
+        break;
+    }
     case WM_PAINT: {
         PAINTSTRUCT ps; HDC dc=BeginPaint(w,&ps); RECT r; GetClientRect(w,&r);
         FillRect(dc,&r,g_page_brush);
         RECT header={0,0,r.right,82}; HBRUSH hb=CreateSolidBrush(header_color()); FillRect(dc,&header,hb); DeleteObject(hb);
-        SetBkMode(dc,TRANSPARENT); SetTextColor(dc,g_mora_theme?MORA_AMBER_TEXT:RGB(255,255,255));
-        HFONT old=(HFONT)SelectObject(dc,g_brand_font ? g_brand_font : g_font);
-        RECT title={22,8,190,42}; DrawTextA(dc,"PYTYLIKI",-1,&title,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
-        SelectObject(dc,g_font);
-        SetTextColor(dc,g_mora_theme?MORA_AMBER_TEXT:RGB(255,255,255));
-        RECT product={190,10,r.right-20,42}; DrawTextA(dc,"PROCESSOR SYSTEMS WORKSTATION  /  IVAN-VHS",-1,&product,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
-        SetTextColor(dc,g_mora_theme?MORA_AMBER_SECONDARY:RGB(218,231,245));
-        RECT sub={23,43,r.right-20,70}; DrawTextA(dc,g_mora_theme ? "MORA AMBER    F5 scan | F6 suite | Ctrl+S report | Ctrl+M motion | Ctrl +/- text" : "WHITE / BLUE / RED    F5 scan | F6 suite | Ctrl+S report | Ctrl+M motion | Ctrl +/- text",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
-        SelectObject(dc,old); HBRUSH accent=CreateSolidBrush(red_color()); RECT line={0,82,r.right,86}; FillRect(dc,&line,accent); DeleteObject(accent);
+        SetBkMode(dc,TRANSPARENT); SetTextColor(dc,MORA_IMPERIAL_TEXT);
+        HFONT old=(HFONT)SelectObject(dc,g_font); RECT title={22,10,r.right-20,42}; DrawTextA(dc,"PYTYLIKI  /  PROCESSOR SYSTEMS WORKSTATION  /  IVAN-VHS",-1,&title,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
+        SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(218,231,245)); RECT sub={23,43,r.right-20,70}; DrawTextA(dc,"LOCAL-FIRST / READ-ONLY / EVIDENCE-LED    CPU diagnostics | metrics | source review",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
+        SelectObject(dc,old);
+        {
+            RECT accent_band = {0,82,r.right,86};
+            HBRUSH accent_brush = CreateSolidBrush(blue_color());
+            FillRect(dc,&accent_band,accent_brush);
+            DeleteObject(accent_brush);
+        }
         EndPaint(w,&ps); return 0;
     }
     case WM_COMMAND:
