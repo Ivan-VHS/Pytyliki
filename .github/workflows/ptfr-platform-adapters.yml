@@ -44,7 +44,7 @@ jobs:
   linux-c11-rust-reaper:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Configure C11 and Linux EDAC
@@ -60,7 +60,7 @@ jobs:
           ./build/pytyliki --ras-whea > build/ras-provider-report.json
           ./build/pytyliki --ras-evidence build/ras-evidence.bin
       - name: Check out pinned Reaper VM
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: c3d89dd91da880e523867bd8d0724a6edc6b3cf6
@@ -78,7 +78,7 @@ jobs:
   windows-c11-whea:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure MSVC, MASM, WHEA and CPU Sets
         run: cmake -S . -B build -DBUILD_TESTING=ON
       - name: Build native Windows targets
@@ -89,14 +89,14 @@ jobs:
   swift-report-contract:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run Swift report contract tests
         run: swift test --package-path adapters/swift
 
   typescript-report-contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
