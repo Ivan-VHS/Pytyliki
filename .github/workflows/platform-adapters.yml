@@ -49,7 +49,7 @@ jobs:
   linux-c11-assembly-rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
         with:
@@ -78,7 +78,7 @@ jobs:
   windows-whea:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure Windows WHEA adapter
         run: cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
       - name: Build PTFR, WHEA adapter and focused tests
@@ -98,7 +98,7 @@ jobs:
   typescript-evidence:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: "22.6"
@@ -109,16 +109,16 @@ jobs:
   swift-evidence:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Test Swift evidence consumer
         run: swift test --package-path adapters/swift-evidence
 
   reaper-contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check out immutable Reaper contract revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: bfc1b071eac2ad77341730e7f705b9574d1b4c1b

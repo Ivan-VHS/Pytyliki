@@ -234,7 +234,7 @@ jobs:
 
           echo "Verified exact head, independent human approval, no change request and all review threads resolved."
       - name: Check out trusted PNO evaluator from the base revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .pno-trusted
