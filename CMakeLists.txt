@@ -130,6 +130,12 @@ set_target_properties(
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
+# The 20-domain Processor Studio is a deterministic reference execution model.
+# Keep it separately linkable so the desktop and conformance tests share one ABI.
+add_library(pytyliki_processor_studio STATIC src/processor_studio.c)
+target_include_directories(pytyliki_processor_studio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_processor_studio PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 add_library(pytyliki_core
     $<TARGET_OBJECTS:pytyliki_foundation_objects>
     $<TARGET_OBJECTS:pytyliki_processor_objects>
@@ -168,7 +174,7 @@ install(FILES src/silicon_runtime.h DESTINATION include/pytyliki)
 
 if(WIN32)
   add_executable(pytyliki-gui WIN32 src/win_gui.c)
-  target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
+  target_link_libraries(pytyliki-gui PRIVATE pytyliki_core pytyliki_processor_studio comdlg32 advapi32)
   add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
@@ -659,4 +665,11 @@ if(BUILD_TESTING)
   add_executable(pytyliki-example-audio-analysis examples/05_audio_analysis.c)
   target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
   add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
+endif()
+
+
+if(BUILD_TESTING)
+  add_executable(pytyliki-processor-studio-tests tests/test_processor_studio.c)
+  target_link_libraries(pytyliki-processor-studio-tests PRIVATE pytyliki_processor_studio)
+  add_test(NAME processor-studio-20-domain-contract-tests COMMAND pytyliki-processor-studio-tests)
 endif()
