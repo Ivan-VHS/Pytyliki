@@ -29,6 +29,8 @@ The rules below have a conservative status:
 - `research`: requires validated microarchitecture, analog, physical-design or external laboratory models.
 - `implemented`: reserved for a complete, tested IDE behavior; none is claimed by this contract.
 
+The Windows C11/Win32 workstation now exposes a dedicated **20 System Domains** catalogue sourced from that native registry. Each entry shows its owner domain, objective and acceptance condition in a scrollable read-only window. This is a real desktop navigation surface, not a claim that the planned editor, simulator, physical analyzer or vendor-debug views are implemented.
+
 The twenty-entry enhancement registry is implemented, but the twenty interactive IDE workspaces are planned. Existing CPU discovery, bounded benchmarks, trace records, memory primitives, snapshot storage, embedded reference models and the low-level target contract are building blocks—not a finished IDE.
 
 ## 3. The twenty workspaces
