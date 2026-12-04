@@ -57,7 +57,15 @@ export craft chrono_weight_q15(entropy_q15) {
     when not chrono_integer(entropy_q15, 0, CHRONO_SYNAPSE_Q15_ONE) {
         yield [1, 0]
     }
-    make t := CHRONO_SYNAPSE_Q15_ONE - entropy_q15
+    make x := CHRONO_SYNAPSE_Q15_ONE - entropy_q15
+    make scaled_x := x * 100
+    when scaled_x <= (5 * CHRONO_SYNAPSE_Q15_ONE) {
+        yield [0, 0]
+    }
+    when scaled_x >= (95 * CHRONO_SYNAPSE_Q15_ONE) {
+        yield [0, CHRONO_SYNAPSE_Q15_ONE]
+    }
+    make t := (scaled_x - (5 * CHRONO_SYNAPSE_Q15_ONE)) // 90
     make numerator := t * t * ((3 * CHRONO_SYNAPSE_Q15_ONE) - (2 * t))
     make weight := numerator // (CHRONO_SYNAPSE_Q15_ONE * CHRONO_SYNAPSE_Q15_ONE)
     yield [0, weight]
@@ -70,18 +78,44 @@ export craft chrono_swing_offset_us(cadence_millihz) {
     when not chrono_integer(cadence_millihz, 0, 240000) {
         yield [1, 0]
     }
-    make fraction_ppm := ((cadence_millihz * 618034) // 1000000) % 1000000
+    make fraction_ppm := ((cadence_millihz * 618034) // 1000) % 1000000
     yield [0, (fraction_ppm * 12500) // 1000000]
 }
 
-# Stable non-cryptographic 32-bit mixer. It is not an identity or security hash.
+# FNV-1a is used only as a deterministic non-cryptographic grouping token.
+export craft chrono_fnv1a_byte(hash, byte_value) {
+    yield ((hash ^ byte_value) * 16777619) % CHRONO_SYNAPSE_HASH_MODULUS
+}
+
+export craft chrono_node_hash(period_us, device_mask) {
+    make hash := chrono_fnv1a_byte(2166136261, device_mask)
+    change hash := chrono_fnv1a_byte(hash, period_us & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 8) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 16) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 24) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 32) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 40) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 48) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 56) & 255)
+    yield hash
+}
+
 export craft chrono_cluster_hash(period_us, device_mask) {
     when not chrono_integer(period_us, 1000, 2000000) or
          not chrono_integer(device_mask, 1, 2) {
         yield [1, 0]
     }
-    make mixed := ((period_us * 16777619) + (device_mask * 2166136261))
-    yield [0, mixed % CHRONO_SYNAPSE_HASH_MODULUS]
+    make hash := 2166136261
+    change hash := chrono_fnv1a_byte(hash, period_us & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 8) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 16) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 24) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 32) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 40) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 48) & 255)
+    change hash := chrono_fnv1a_byte(hash, (period_us >> 56) & 255)
+    change hash := chrono_fnv1a_byte(hash, device_mask)
+    yield [0, hash]
 }
 
 # Node: [node_id, weight_q15, swing_offset_us, cluster_hash].
@@ -106,7 +140,7 @@ export craft chrono_resonance_node(packet, previous_timestamp_us, previous_entro
     when weight_result[0] != 0 or swing_result[0] != 0 or cluster_result[0] != 0 {
         yield [1, "node_derivation_failed"]
     }
-    make node_id := ((period_result[1] * 2246822519) + packet[3]) % CHRONO_SYNAPSE_HASH_MODULUS
+    make node_id := chrono_node_hash(period_result[1], packet[3])
     yield [0, [node_id, weight_result[1], swing_result[1], cluster_result[1]]]
 }
 
@@ -137,8 +171,8 @@ export craft chrono_fuse_nodes(desktop, mobile) {
     when fused > CHRONO_SYNAPSE_Q15_ONE {
         change fused := CHRONO_SYNAPSE_Q15_ONE
     }
-    make node_id := (desktop[0] + mobile[0]) % CHRONO_SYNAPSE_HASH_MODULUS
+    make node_id := desktop[0] ^ mobile[0]
     make swing := (desktop[2] + mobile[2]) // 2
-    make cluster := (desktop[3] + mobile[3]) % CHRONO_SYNAPSE_HASH_MODULUS
+    make cluster := desktop[3] | mobile[3]
     yield [0, [node_id, fused, swing, cluster, phase_locked]]
 }
