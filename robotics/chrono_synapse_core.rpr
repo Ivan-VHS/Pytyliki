@@ -1,0 +1,140 @@
+# CHRONO-SYNAPSE v1 — bounded, deterministic resonance math.
+# This module consumes already-authorized metadata only. It does not access
+# physical sensors, input devices, clocks, networks, storage or audio devices.
+export make CHRONO_SYNAPSE_SCHEMA := "chrono-synapse.resonance-node.v1"
+export make CHRONO_SYNAPSE_Q15_ONE := 32768
+export make CHRONO_SYNAPSE_HASH_MODULUS := 4294967296
+
+export craft chrono_integer(value, minimum, maximum) {
+    yield kind(value) == "number" and value % 1 == 0 and
+        value >= minimum and value <= maximum
+}
+
+# Packet: [timestamp_us, cadence_millihz, entropy_q15, device_mask].
+# Device mask: 1 = desktop, 2 = mobile. No key values or text are accepted.
+export craft chrono_validate_packet(packet) {
+    when kind(packet) != "list" or size(packet) != 4 {
+        yield "invalid_shape"
+    }
+    when not chrono_integer(packet[0], 1, 9223372036854775807) or
+         not chrono_integer(packet[1], 0, 240000) or
+         not chrono_integer(packet[2], 0, CHRONO_SYNAPSE_Q15_ONE) or
+         not chrono_integer(packet[3], 1, 2) {
+        yield "out_of_range"
+    }
+    yield "valid"
+}
+
+# Monotonic interval in microseconds. Values outside the declared operating
+# range are rejected; they are never silently clamped into valid evidence.
+export craft chrono_period_us(previous_timestamp_us, timestamp_us) {
+    when not chrono_integer(previous_timestamp_us, 1, 9223372036854775807) or
+         not chrono_integer(timestamp_us, 1, 9223372036854775807) or
+         timestamp_us <= previous_timestamp_us {
+        yield [1, 0]
+    }
+    make period := timestamp_us - previous_timestamp_us
+    when period < 1000 or period > 2000000 {
+        yield [2, period]
+    }
+    yield [0, period]
+}
+
+# Deterministic Q15 EMA. alpha_q15 is explicit and bounded.
+export craft chrono_ema_q15(previous_q15, sample_q15, alpha_q15) {
+    when not chrono_integer(previous_q15, 0, CHRONO_SYNAPSE_Q15_ONE) or
+         not chrono_integer(sample_q15, 0, CHRONO_SYNAPSE_Q15_ONE) or
+         not chrono_integer(alpha_q15, 1, CHRONO_SYNAPSE_Q15_ONE) {
+        yield [1, 0]
+    }
+    make delta := sample_q15 - previous_q15
+    make next := previous_q15 + ((delta * alpha_q15) // CHRONO_SYNAPSE_Q15_ONE)
+    yield [0, next]
+}
+
+# Inverted smoothstep maps low entropy drift to high resonance weight.
+export craft chrono_weight_q15(entropy_q15) {
+    when not chrono_integer(entropy_q15, 0, CHRONO_SYNAPSE_Q15_ONE) {
+        yield [1, 0]
+    }
+    make t := CHRONO_SYNAPSE_Q15_ONE - entropy_q15
+    make numerator := t * t * ((3 * CHRONO_SYNAPSE_Q15_ONE) - (2 * t))
+    make weight := numerator // (CHRONO_SYNAPSE_Q15_ONE * CHRONO_SYNAPSE_Q15_ONE)
+    yield [0, weight]
+}
+
+# Integer approximation of cadence * golden-ratio fraction, mapped to a
+# bounded 0..12500 us swing domain. This is a modulation offset, not timing
+# authority for an input or audio callback.
+export craft chrono_swing_offset_us(cadence_millihz) {
+    when not chrono_integer(cadence_millihz, 0, 240000) {
+        yield [1, 0]
+    }
+    make fraction_ppm := ((cadence_millihz * 618034) // 1000000) % 1000000
+    yield [0, (fraction_ppm * 12500) // 1000000]
+}
+
+# Stable non-cryptographic 32-bit mixer. It is not an identity or security hash.
+export craft chrono_cluster_hash(period_us, device_mask) {
+    when not chrono_integer(period_us, 1000, 2000000) or
+         not chrono_integer(device_mask, 1, 2) {
+        yield [1, 0]
+    }
+    make mixed := ((period_us * 16777619) + (device_mask * 2166136261))
+    yield [0, mixed % CHRONO_SYNAPSE_HASH_MODULUS]
+}
+
+# Node: [node_id, weight_q15, swing_offset_us, cluster_hash].
+export craft chrono_resonance_node(packet, previous_timestamp_us, previous_entropy_q15) {
+    make packet_state := chrono_validate_packet(packet)
+    when packet_state != "valid" {
+        yield [1, packet_state]
+    }
+    make period_result := chrono_period_us(previous_timestamp_us, packet[0])
+    when period_result[0] != 0 {
+        yield [period_result[0], "period_rejected"]
+    }
+    make entropy_result := chrono_ema_q15(
+        previous_entropy_q15, packet[2], 4588
+    )
+    when entropy_result[0] != 0 {
+        yield [1, "entropy_rejected"]
+    }
+    make weight_result := chrono_weight_q15(entropy_result[1])
+    make swing_result := chrono_swing_offset_us(packet[1])
+    make cluster_result := chrono_cluster_hash(period_result[1], packet[3])
+    when weight_result[0] != 0 or swing_result[0] != 0 or cluster_result[0] != 0 {
+        yield [1, "node_derivation_failed"]
+    }
+    make node_id := ((period_result[1] * 2246822519) + packet[3]) % CHRONO_SYNAPSE_HASH_MODULUS
+    yield [0, [node_id, weight_result[1], swing_result[1], cluster_result[1]]]
+}
+
+# Desktop/mobile weighted fusion: [node_id, weight_q15, swing_offset_us, cluster_hash].
+# Fusing is pure; pairing, transport, capability checks and freshness belong to
+# the DAK host and must be verified before calling this function.
+export craft chrono_fuse_nodes(desktop, mobile) {
+    when kind(desktop) != "list" or size(desktop) != 4 or
+         kind(mobile) != "list" or size(mobile) != 4 {
+        yield [1, "invalid_node_shape"]
+    }
+    when not chrono_integer(desktop[1], 0, CHRONO_SYNAPSE_Q15_ONE) or
+         not chrono_integer(mobile[1], 0, CHRONO_SYNAPSE_Q15_ONE) or
+         not chrono_integer(desktop[2], 0, 12500) or
+         not chrono_integer(mobile[2], 0, 12500) {
+        yield [1, "invalid_node_value"]
+    }
+    make fused := ((desktop[1] * 21299) + (mobile[1] * 11469)) // CHRONO_SYNAPSE_Q15_ONE
+    make phase_delta := desktop[2] - mobile[2]
+    make phase_locked := phase_delta > -1800 and phase_delta < 1800
+    when phase_locked {
+        change fused := (fused * 5) // 4
+    }
+    when fused > CHRONO_SYNAPSE_Q15_ONE {
+        change fused := CHRONO_SYNAPSE_Q15_ONE
+    }
+    make node_id := (desktop[0] + mobile[0]) % CHRONO_SYNAPSE_HASH_MODULUS
+    make swing := (desktop[2] + mobile[2]) // 2
+    make cluster := (desktop[3] + mobile[3]) % CHRONO_SYNAPSE_HASH_MODULUS
+    yield [0, [node_id, fused, swing, cluster, phase_locked]]
+}
