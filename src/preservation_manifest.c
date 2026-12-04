@@ -19,7 +19,7 @@ static int valid_media(uint32_t value) {
 }
 static int valid_digest(const char *value) {
     size_t i;
-    if (value == NULL || value[64] != '\\0') return 0;
+    if (value == NULL || value[64] != '\0') return 0;
     for (i = 0u; i < 64u; ++i) {
         const unsigned char ch = (unsigned char)value[i];
         if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) return 0;
