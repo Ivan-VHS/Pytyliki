@@ -195,6 +195,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_budget
     pytyliki_self_product
     pytyliki_architecture_atlas
+    pytyliki_memory
 )
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
