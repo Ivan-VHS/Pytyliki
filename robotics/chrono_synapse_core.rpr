@@ -144,23 +144,31 @@ export craft chrono_fnv1a_byte(hash, byte_value) {
 export craft chrono_node_hash(period_us, device_mask) {
     vary hash := 2166136261
     vary remaining := period_us
-    make first := chrono_fnv1a_byte(hash, device_mask)
-    change hash := first[1]
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    vary byte_result := chrono_fnv1a_byte(hash, device_mask)
+    change hash := byte_result[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     yield hash
 }
 
@@ -171,22 +179,31 @@ export craft chrono_cluster_hash(period_us, device_mask) {
     }
     vary hash := 2166136261
     vary remaining := period_us
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    vary byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
     change remaining := remaining // 256
-    change hash := chrono_fnv1a_byte(hash, remaining % 256)[1]
-    change hash := chrono_fnv1a_byte(hash, device_mask)[1]
+    change byte_result := chrono_fnv1a_byte(hash, remaining % 256)
+    change hash := byte_result[1]
+    change byte_result := chrono_fnv1a_byte(hash, device_mask)
+    change hash := byte_result[1]
     yield [0, hash]
 }
 
