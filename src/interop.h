@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "native_intelligence.h"
+#include "metric_registry.h"
 #if defined(_WIN32)
 #  if defined(PYTYLIKI_FFI_BUILD)
 #    define PYTYLIKI_FFI_API __declspec(dllexport)
@@ -28,6 +29,10 @@
 #else
 #  define PYTYLIKI_ABI_ALIGN8
 #endif
+
+typedef pl_metric_query_t pytyliki_metric_query_v1;
+typedef pl_metric_operation_t pytyliki_metric_operation_v1;
+typedef pl_metric_search_result_t pytyliki_metric_search_result_v1;
 
 #ifdef __cplusplus
 extern "C" {
