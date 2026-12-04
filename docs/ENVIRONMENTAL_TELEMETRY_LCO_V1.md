@@ -74,3 +74,34 @@ Publish a read-only summary for the DAK/MORA panel: freshness, sensor health, wa
 5. Keep clinical, consent and public-policy decisions outside this module.
 
 This specification does not assert that the proposed module is implemented.
+
+## Crystalline Pact / Alpha-Genesis measurement extension
+
+The scientific concept register is maintained by [Kaskad — Crystalline Pact Alpha-Genesis v1](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md). Pytyliki implements only bounded measurement kernels that can be tested against reference samples.
+
+### SASV computational profile
+
+The proposed SASV kernels cover:
+- timestamp ordering, allowed skew and sample-chain completeness;
+- unit/dimension validation and checked conversions;
+- calibration validity, range checks and detection-limit states;
+- synchronized aggregation without silently joining incompatible aliquots;
+- uncertainty propagation for declared calculations;
+- deterministic PASS / FAIL / INDETERMINATE verdict assembly;
+- stable serialization with provenance and source hashes.
+
+PASS means only that the declared research-sample acceptance profile passed. It is not evidence of True Ice, not a medical safety judgment and not authorization to freeze or preserve a human.
+
+### Floral-resonance research
+
+Spectral features may be extracted only from supplied, calibrated and provenance-preserving measurements. The pipeline must support instrument blanks, plant-free controls, biomass-free controls, temperature-matched controls, heat-inactivated controls, replicate batches and blinded labels. Any classifier returns an experimental feature score with uncertainty; it cannot assert a quantum origin or a new element/substance.
+
+### Thermation and biological metrics
+
+For thermal profiles, preserve energy input/output, thermal boundary conditions, gradients, elapsed exposure and uncertainty. Do not treat heat as disappearing or automatically becoming material strength.
+
+For cell and mitochondrial series, keep proliferation, viability, mitochondrial mass/mtDNA, respiration and network morphology as distinct measurements. Do not optimize a single count as a proxy for organism health.
+
+### Resource and safety limits
+
+The implementation remains pure numeric processing over explicitly supplied records. No body-temperature control, cryogen transfer, heater/valve actuation, clinical advice or human-enrollment decision is permitted. Before coding, audit current module ownership and add deterministic reference vectors, negative tests and held-out SASV samples.

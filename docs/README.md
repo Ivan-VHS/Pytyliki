@@ -1,5 +1,10 @@
 # Pytyliki documentation
 
+## Executable implementation
+
+- [Executable preservation and SASV kernels v1](EXECUTABLE_PRESERVATION_SASV_V1.md) — C11 fixity manifests and research-sample qualification with explicit non-authorization flags.
+
+
 > Documentation review: 2026-12-01 · CMake project: 0.8.0 · Core language: C11
 
 ## Key pages
@@ -10,6 +15,10 @@ The language-specific project README is the entry point for product scope, safet
 - [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
 
 ## Environmental measurement research
+
+- [Digital Necropolis preservation kernels v2](DIGITAL_NECROPOLIS_PRESERVATION_KERNELS_V2.md) — bounded native integrity, hashing, manifest, replica, migration, restoration and facility-measurement support.
+
+- [Crystalline Pact SASV measurement extension](ENVIRONMENTAL_TELEMETRY_LCO_V1.md#crystalline-pact--alpha-genesis-measurement-extension) — bounded water-assay synchronization and reproducible numeric evidence; central ontology: [Kaskad CP v1](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md).
 
 - [LCO environmental telemetry and measurement kernels](ENVIRONMENTAL_TELEMETRY_LCO_V1.md) — proposed bounded numeric pipeline for synchronized sensor/laboratory records, thermal profiles, water assays, low-light modalities and growth series.
 
