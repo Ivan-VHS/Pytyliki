@@ -8,7 +8,11 @@ From instruction-set availability to bounded matrix workloads, Pytyliki turns lo
 
 **Core loop:** `Observe -> Measure -> Explain`
 
-[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md)
+[Technical Atlas UI standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md) · [Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md)
+
+## Workstation visual language
+
+The native Win32 workbench follows the shared [Technical Atlas visual standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md): precise technical labels, aligned measurement surfaces, blueprint-blue navigation, readable evidence tables and explicit status semantics. This presentation layer does not change the read-only hardware-inspection boundary or benchmark methodology.
 
 ## Project quality profile
 
