@@ -1,13 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="t d">
-<title id="t">Pytyliki Processor Systems Workstation</title><desc id="d">A dark technical banner with a processor motif and four workstation pillars.</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#050505"/><stop offset=".6" stop-color="#101010"/><stop offset="1" stop-color="#070707"/></linearGradient><linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFD700"/><stop offset="1" stop-color="#79B8FF"/></linearGradient><pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#FFFFFF" stroke-opacity=".09"/></pattern></defs>
-<rect width="1600" height="520" rx="28" fill="url(#bg)"/><rect width="1600" height="520" rx="28" fill="url(#grid)"/>
-<circle cx="1280" cy="260" r="250" fill="#FFD700" opacity=".09"/><circle cx="1280" cy="260" r="190" fill="#79B8FF" opacity=".06"/>
-<g transform="translate(1125 104)" stroke="url(#glow)" stroke-width="7" fill="#181818"><rect x="65" y="65" width="180" height="180" rx="28"/><rect x="105" y="105" width="100" height="100" rx="14" fill="#101010" stroke="#D8D8D8"/><path d="M90 25v40m50-40v40m50-40v40m50-40v40M90 245v40m50-40v40m50-40v40m50-40v40M25 90h40m-40 50h40m-40 50h40m-40 50h40m180-160h40m-40 50h40m-40 50h40m-40 50h40" stroke-linecap="round"/><path d="M130 155h50M155 130v50" stroke="#FF7777" stroke-width="9" stroke-linecap="round"/></g>
-<path d="M1080 380h420" stroke="#FFD700" stroke-opacity=".7" stroke-width="2"/><circle cx="1080" cy="380" r="5" fill="#FF7777"/><circle cx="1500" cy="380" r="5" fill="#79B8FF"/>
-<text x="92" y="105" fill="#93c5fd" font-family="ui-monospace,monospace" font-size="20" letter-spacing="5">C11 / WINDOWS + LINUX / LOCAL WORKSTATION</text>
-<text x="88" y="210" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="86" font-weight="750">PYTYLIKI</text>
-<text x="94" y="265" fill="#D8D8D8" font-family="Segoe UI,Arial,sans-serif" font-size="34" font-weight="500">Processor Systems Workstation</text>
-<text x="94" y="330" fill="#a9bfd8" font-family="Segoe UI,Arial,sans-serif" font-size="23">Discover hardware. Inspect code. Process audio. Verify locally.</text>
-<g transform="translate(94 410)" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="650"><rect width="175" height="42" rx="9" fill="#FFD700"/><text x="87" y="27" text-anchor="middle" fill="#fff">CPU DIAGNOSTICS</text><rect x="190" width="158" height="42" rx="9" fill="#181818" stroke="#454545"/><text x="269" y="27" text-anchor="middle" fill="#D8D8D8">SOURCE REVIEW</text><rect x="363" width="120" height="42" rx="9" fill="#181818" stroke="#454545"/><text x="423" y="27" text-anchor="middle" fill="#D8D8D8">LOCAL DSP</text><rect x="498" width="130" height="42" rx="9" fill="#3B3000"/><text x="563" y="27" text-anchor="middle" fill="#fee2e2">CMAKE + CTEST</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+<title id="title">Pytyliki — processor systems workstation</title>
+<desc id="desc">A silicon-inspired workstation identity with a precise processor package, local measurement rails and restrained amber and blue signals.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0B1015"/><stop offset=".58" stop-color="#15212C"/><stop offset="1" stop-color="#090E13"/></linearGradient>
+ <linearGradient id="amber" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#E8A34A"/><stop offset="1" stop-color="#F4C77C"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8BC4E5"/><stop offset="1" stop-color="#4F7CA2"/></linearGradient>
+ <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#91ADC0" stroke-opacity=".08"/></pattern>
+ <pattern id="chipgrid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M13 0H0V13" stroke="#9FC4D8" stroke-opacity=".10" fill="none"/></pattern>
+</defs>
+<rect width="1600" height="520" fill="url(#bg)"/><rect width="1600" height="520" fill="url(#grid)"/>
+<path d="M880 60H1540M880 460H1540" stroke="#607889" stroke-opacity=".28"/>
+<g transform="translate(1080 84)">
+ <circle cx="210" cy="174" r="190" fill="#82B8D7" opacity=".05"/>
+ <circle cx="210" cy="174" r="152" fill="none" stroke="#7397B1" stroke-opacity=".28" stroke-width="2"/>
+ <circle cx="210" cy="174" r="127" fill="none" stroke="#E8A34A" stroke-opacity=".48" stroke-width="2" stroke-dasharray="3 9"/>
+ <rect x="88" y="52" width="244" height="244" fill="#151F28" stroke="#6F91A8" stroke-width="3"/>
+ <rect x="108" y="72" width="204" height="204" fill="url(#chipgrid)" stroke="#344A5A"/>
+ <rect x="145" y="109" width="130" height="130" fill="#0A1118" stroke="url(#amber)" stroke-width="3"/>
+ <path d="M174 174h72M210 138v72" stroke="url(#blue)" stroke-width="8" stroke-linecap="square"/>
+ <path d="M108 33v19m40-19v19m40-19v19m40-19v19m40-19v19m40-19v19M108 296v19m40-19v19m40-19v19m40-19v19m40-19v19m40-19v19M69 72h19m-19 40h19m-19 40h19m-19 40h19m-19 40h19m244-160h19m-19 40h19m-19 40h19m-19 40h19m-19 40h19" stroke="#91ADC0" stroke-width="5" stroke-linecap="square"/>
+ <path d="M332 110h112v-45h76M332 238h112v46h76M88 174H24v-70h-42" fill="none" stroke="#8BC4E5" stroke-width="2" opacity=".7"/>
+ <circle cx="520" cy="65" r="5" fill="#E8A34A"/><circle cx="520" cy="284" r="5" fill="#8BC4E5"/>
+ <g font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#91AFC4"><text x="450" y="48">LOCAL PROBE</text><text x="450" y="309">EVIDENCE RAIL</text></g>
+</g>
+<g font-family="ui-monospace,Consolas,monospace">
+ <text x="92" y="88" fill="#8BC4E5" font-size="18" letter-spacing="4">IVAN-VHS / PROCESSOR SYSTEMS / LOCAL WORKSTATION</text>
+ <text x="84" y="220" fill="#F3F6F8" font-family="Segoe UI,Arial,sans-serif" font-size="100" font-weight="800" letter-spacing="-4">PYTYLIKI</text>
+ <text x="92" y="280" fill="#D9E2E9" font-family="Segoe UI,Arial,sans-serif" font-size="30">Observe. Measure. Explain.</text>
+ <text x="92" y="344" fill="#A9BAC7" font-family="Segoe UI,Arial,sans-serif" font-size="19">Hardware discovery · bounded benchmarks · source review · offline DSP</text>
+ <rect x="92" y="393" width="470" height="54" fill="#17232D" stroke="#536A7B"/>
+ <path d="M92 393h7v54h-7" fill="url(#amber)"/>
+ <text x="120" y="426" fill="#F4C77C" font-size="16">LOCAL DATA • BOUNDED OPERATIONS • TRACEABLE OUTPUT</text>
+</g>
+<g font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#91AFC4"><text x="90" y="492">DESKTOP WORKSTATION / 1993 INSTRUMENT GEOMETRY × 2003 PANEL CLARITY × 2026 ACCESSIBILITY</text></g>
 </svg>
