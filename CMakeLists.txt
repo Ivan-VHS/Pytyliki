@@ -56,6 +56,9 @@ target_include_directories(pytyliki_division PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/
 add_library(pytyliki_k3 STATIC src/k3.c)
 target_include_directories(pytyliki_k3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+add_library(pytyliki_preservation STATIC src/preservation_manifest.c src/sha256.c)
+target_include_directories(pytyliki_preservation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
 function(pytyliki_add_core_module target)
   add_library(${target} OBJECT ${ARGN})
   target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -220,6 +223,7 @@ install(TARGETS
     pytyliki_division
     pytyliki_locale_tag
     pytyliki_k3
+    pytyliki_preservation
     pytyliki_qcs
     pytyliki_atomic_quantum
     pytyliki_trace
@@ -234,7 +238,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
+install(FILES src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -314,6 +318,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-processor-evidence-tests tests/test_processor_evidence.c)
   target_link_libraries(pytyliki-processor-evidence-tests PRIVATE pytyliki_core)
   add_test(NAME processor-platform-evidence-tests COMMAND pytyliki-processor-evidence-tests)
+
+  add_executable(pytyliki-preservation-tests tests/test_preservation_manifest.c)
+  target_link_libraries(pytyliki-preservation-tests PRIVATE pytyliki_preservation)
+  add_test(NAME preservation-manifest-v1-tests COMMAND pytyliki-preservation-tests)
 
   add_executable(pytyliki-sha256-tests tests/test_sha256.c)
   target_link_libraries(pytyliki-sha256-tests PRIVATE pytyliki_core)
