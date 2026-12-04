@@ -7,6 +7,7 @@
   "required": [
     "schema",
     "version",
+    "sample_kind",
     "site_ref",
     "node_ref",
     "observed_at",
@@ -160,6 +161,12 @@
           "const": true
         }
       }
+    },
+    "sample_kind": {
+      "enum": [
+        "synthetic_fixture",
+        "observed"
+      ]
     }
   }
 }

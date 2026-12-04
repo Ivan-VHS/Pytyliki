@@ -45,5 +45,6 @@
     "actuator_commands_allowed": false,
     "device_mutation_allowed": false,
     "export_requires_human_approval": true
-  }
+  },
+  "sample_kind": "synthetic_fixture"
 }
