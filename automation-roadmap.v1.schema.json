@@ -175,8 +175,13 @@
             "enum": [
               "active",
               "extend",
-              "planned"
+              "planned",
+              "not_applicable"
             ]
+          },
+          "not_applicable_reason": {
+            "type": "string",
+            "minLength": 25
           },
           "objective": {
             "type": "string",
@@ -211,7 +216,22 @@
             "type": "string",
             "minLength": 1
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "not_applicable"
+                }
+              },
+              "required": ["status"]
+            },
+            "then": {
+              "required": ["not_applicable_reason"]
+            }
+          }
+        ]
       }
     }
   }
