@@ -12,6 +12,7 @@ The language-specific project README is the entry point for product scope, safet
 ## Environmental measurement research
 
 - [LCO environmental telemetry and measurement kernels](ENVIRONMENTAL_TELEMETRY_LCO_V1.md) — proposed bounded numeric pipeline for synchronized sensor/laboratory records, thermal profiles, water assays, low-light modalities and growth series.
+- [Native Observation Frame v1](../schemas/pytyliki.observation-frame.v1.schema.json) and [contract](NATIVE_OBSERVATION_CONTRACTS_V1.md) — bounded read-only measurement frame with clock uncertainty, units, calibration, buffer ownership and resource limits.
 
 ## Engineering governance
 
