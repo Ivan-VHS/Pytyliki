@@ -79,9 +79,9 @@ jobs:
     steps:
       - name: Check out Pytyliki
         uses: actions/checkout@v7
-      - name: Configure native test
+      - name: Configure native C17 test
         run: cmake -S . -B build -DBUILD_TESTING=ON
-      - name: Build Reaper Robotics C11 tests
-        run: cmake --build build --target pytyliki-robotics-tests --parallel 2
-      - name: Run Reaper Robotics C11 tests
-        run: ctest --test-dir build --output-on-failure -R reaper-robotics-core-contract-tests
+      - name: Build CHRONO-SYNAPSE C17 native core and tests
+        run: cmake --build build --target pytyliki-chrono-synapse-tests --parallel 2
+      - name: Run CHRONO-SYNAPSE C17 conformance test
+        run: ctest --test-dir build --output-on-failure -R chrono-synapse-c17-fixed-point-contract
