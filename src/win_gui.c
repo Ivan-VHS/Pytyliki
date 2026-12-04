@@ -74,8 +74,8 @@ static HWND g_motion_mode_combo = NULL;
 static HWND g_motion_eco_check = NULL;
 static HWND g_motion_expressive_check = NULL;
 
-static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_PAGE : RGB(250,252,255); }
-static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : RGB(30,72,132); }
+static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_PAGE : MORA_LIGHT_PAGE; }
+static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : MORA_LIGHT_HEADER; }
 static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
     if (pl_ui_text_contrast_meets(
         GetRValue(proposed), GetGValue(proposed), GetBValue(proposed),
@@ -91,19 +91,19 @@ static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
 }
 static COLORREF text_color(void) {
     return contrast_safe_text(
-        g_dark_mode ? MORA_IMPERIAL_TEXT : RGB(29,43,61), page_color()
+        g_dark_mode ? MORA_IMPERIAL_TEXT : MORA_LIGHT_TEXT, page_color()
     );
 }
-static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : RGB(255,255,255); }
-static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : RGB(15,42,69); }
-static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : RGB(35,94,168); }
-static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : RGB(27,78,145); }
-static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(184,44,55); }
-static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : RGB(157,34,45); }
-static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : RGB(190,205,224); }
+static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : MORA_LIGHT_SURFACE; }
+static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : MORA_LIGHT_LOG; }
+static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : MORA_LIGHT_BRAND; }
+static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : MORA_LIGHT_BRAND_HOVER; }
+static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(170,69,65); }
+static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(142,53,50); }
+static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : MORA_LIGHT_BORDER; }
 static COLORREF button_ink(int primary, int danger) {
-    if (primary) return g_dark_mode ? MORA_IMPERIAL_ON_BRAND : RGB(255,255,255);
-    if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_SIGNAL : RGB(255,255,255);
+    if (primary) return g_dark_mode ? MORA_IMPERIAL_ON_BRAND : MORA_LIGHT_ON_BRAND;
+    if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_ERROR : RGB(255,255,255);
     return g_dark_mode ? MORA_IMPERIAL_SECONDARY : blue_color();
 }
 static int primary_button(UINT id) {
