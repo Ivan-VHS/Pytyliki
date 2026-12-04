@@ -9,6 +9,7 @@
 #include <math.h>
 #include "core.h"
 #include "processor.h"
+#include "processor_studio.h"
 #include "dsp.h"
 #include "metric_geometry.h"
 #include "metric_registry.h"
@@ -37,6 +38,7 @@
 #define ID_EMBEDDED 1015
 #define ID_THEME 1016
 #define ID_MOTION 1017
+#define ID_PROCESSOR_STUDIO 1018
 #define ID_CUTOFF 1101
 #define ID_THRESHOLD 1102
 #define ID_RATIO 1103
@@ -439,6 +441,36 @@ static void export_wav(void) {
     else log_format("[DSP VECTOR EXPORT] Write failed: %s\r\n",path);
 }
 
+static void show_processor_studio(void) {
+    size_t count = 0u;
+    size_t index;
+    const pl_processor_studio_domain_descriptor *catalog = pl_processor_studio_catalog(&count);
+    if (catalog == NULL || count != PL_PROCESSOR_STUDIO_DOMAIN_COUNT) {
+        log_text("\\r\\n[PROCESSOR STUDIO] The 20-domain catalogue is unavailable or invalid.\\r\\n");
+        return;
+    }
+
+    log_format("\\r\\n[PROCESSOR STUDIO] %u-domain architecture catalogue\\r\\n",
+               (unsigned)count);
+    for (index = 0u; index < count; ++index) {
+        const pl_processor_studio_domain_descriptor *domain = &catalog[index];
+        log_format("%02u | %-24s | focus: %-22s | layer: %u / %s\\r\\n"
+                   "     environment: %s | transform: %s | rotation: %u | seed: 0x%016llX\\r\\n"
+                   "     organization: %s\\r\\n",
+            (unsigned)domain->id,
+            domain->layer_name != NULL ? domain->layer_name : "unnamed",
+            domain->engineering_focus != NULL ? domain->engineering_focus : "unspecified",
+            (unsigned)domain->layer,
+            domain->organization != NULL ? domain->organization : "unspecified",
+            domain->environment != NULL ? domain->environment : "unspecified",
+            pl_processor_studio_transform_name((pl_processor_studio_transform)domain->transform),
+            (unsigned)domain->rotation,
+            (unsigned long long)domain->seed,
+            domain->organization != NULL ? domain->organization : "unspecified");
+    }
+    log_text("Reference execution model only: this catalogue does not map physical memory, issue MMIO/DMA, spawn workers or access firmware.\\r\\n");
+}
+
 static void show_embedded_profiles(void) {
     size_t i;
     log_text("\r\n[EMBEDDED C] Native MCU profile catalogue\r\n");
@@ -459,11 +491,11 @@ static void layout(HWND w) {
     RECT r; GetClientRect(w,&r);
     int width=r.right-r.left, height=r.bottom-r.top;
     int margin=width<900?16:22, gap=8, button_height=44, y=98;
-    int top_ids[]={ID_PROFILE,ID_SUITE,ID_REVIEW,ID_METRIC_LAB,ID_EMBEDDED,ID_THEME,ID_MOTION};
-    int top_columns=width>=1480?7:4;
-    int top_rows=(7+top_columns-1)/top_columns;
+    int top_ids[]={ID_PROFILE,ID_SUITE,ID_REVIEW,ID_METRIC_LAB,ID_EMBEDDED,ID_PROCESSOR_STUDIO,ID_THEME,ID_MOTION};
+    int top_columns=width>=1680?8:4;
+    int top_rows=(8+top_columns-1)/top_columns;
     int top_width=(width-2*margin-(top_columns-1)*gap)/top_columns;
-    for(int i=0;i<7;i++) {
+    for(int i=0;i<8;i++) {
         int row=i/top_columns, column=i%top_columns;
         MoveWindow(GetDlgItem(w,top_ids[i]),margin+column*(top_width+gap),y+row*(button_height+gap),top_width,button_height,TRUE);
     }
@@ -486,7 +518,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         g_main=w;
         g_font=CreateFontA(-32,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
-        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
+        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"PROCESSOR STUDIO / 20 DOMAINS",ID_PROCESSOR_STUDIO); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
         g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
@@ -576,6 +608,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_REVIEW: review_source(); break;
             case ID_METRIC_LAB: show_metric_lab(); break;
             case ID_EMBEDDED: show_embedded_profiles(); break;
+            case ID_PROCESSOR_STUDIO: show_processor_studio(); break;
             case ID_MOTION: show_motion_settings(); break;
             case ID_LOAD_WAV: load_wav(); break;
             case ID_TONE: generate_tone(); break;
