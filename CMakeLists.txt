@@ -240,7 +240,7 @@ if(UNIX)
 endif()
 
 target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
-install(FILES src/silicon_runtime.h src/silicon_atomic.h DESTINATION include/pytyliki)
+install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
   add_executable(pytyliki-gui WIN32 src/win_gui.c)
