@@ -118,13 +118,17 @@ export craft chrono_fuse_nodes(desktop, mobile) {
          kind(mobile) != "list" or size(mobile) != 4 {
         yield [1, "invalid_node_shape"]
     }
-    when not chrono_integer(desktop[1], 0, CHRONO_SYNAPSE_Q15_ONE) or
+    when not chrono_integer(desktop[0], 0, 4294967295) or
+         not chrono_integer(mobile[0], 0, 4294967295) or
+         not chrono_integer(desktop[1], 0, CHRONO_SYNAPSE_Q15_ONE) or
          not chrono_integer(mobile[1], 0, CHRONO_SYNAPSE_Q15_ONE) or
          not chrono_integer(desktop[2], 0, 12500) or
-         not chrono_integer(mobile[2], 0, 12500) {
+         not chrono_integer(mobile[2], 0, 12500) or
+         not chrono_integer(desktop[3], 0, 4294967295) or
+         not chrono_integer(mobile[3], 0, 4294967295) {
         yield [1, "invalid_node_value"]
     }
-    make fused := ((desktop[1] * 21299) + (mobile[1] * 11469)) // CHRONO_SYNAPSE_Q15_ONE
+    vary fused := ((desktop[1] * 21299) + (mobile[1] * 11469)) // CHRONO_SYNAPSE_Q15_ONE
     make phase_delta := desktop[2] - mobile[2]
     make phase_locked := phase_delta > -1800 and phase_delta < 1800
     when phase_locked {
