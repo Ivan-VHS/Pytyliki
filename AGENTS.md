@@ -32,7 +32,6 @@ See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
 
 Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
 
-
 ## ASCII-first source syntax
 
 - First-party DSL syntax, identifiers and keywords that users type must use ASCII words and ordinary keyboard punctuation only.
@@ -47,3 +46,7 @@ For every non-trivial coding, architecture, debugging, migration, research-tooli
 ## NEXT-10 is an execution loop, not a prediction-only plan
 
 For every requested substantial task, immediately execute the first ready forecast stage, verify it, inspect the resulting repository state, regenerate the next ten stages, and execute the newly ready work. Repeat this cycle in the same task until the requested outcome is delivered or a genuine blocker / safety boundary / execution limit is reached. Do not stop after writing a forecast or after one stage merely because the horizon was refreshed. Implement predicted work, run checks, repair failures and reforecast from evidence. Report implementation and verification truthfully. Ordinary reversible repo edits are within the user's requested work; destructive, release, deployment, publishing, credential-sensitive or risky hardware actions still require appropriate approval.
+
+## Quality, clarity and diagnostic integrity
+
+Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to native mechanisms, measurements, memory, buffers and DSP. Verify units, limits, overflow, ownership, determinism and signal integrity with exact reference vectors. Preserve the Reaper/Pytyliki language boundary; do not add third-language validators or runtime dependencies to automate this standard.
