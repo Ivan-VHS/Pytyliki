@@ -1,6 +1,6 @@
 #include "low_level_contract.h"
 
-#include <stdatomic.h>
+#include "portable_atomic.h"
 #include <string.h>
 
 #define PL_LL_REGION_KNOWN_FLAGS (PL_LL_REGION_READ | PL_LL_REGION_WRITE | \
@@ -224,7 +224,7 @@ pl_ll_status pl_ll_bus_read(pl_ll_bus *bus, uint64_t address,
                               width_bytes, &value) != 0)
             status = PL_LL_BACKEND_ERROR;
         else if ((region->flags & PL_LL_REGION_DEVICE) == 0u)
-            atomic_thread_fence(memory_order_acquire);
+            pl_atomic_thread_fence(PL_ATOMIC_ORDER_ACQUIRE);
     }
     if (status == PL_LL_OK && (region->flags & PL_LL_REGION_DEVICE) != 0u &&
         bus->backend.fence(bus->backend.context) != 0)
@@ -248,7 +248,7 @@ pl_ll_status pl_ll_bus_write(pl_ll_bus *bus, uint64_t address,
     }
     if (status == PL_LL_OK) {
         if ((region->flags & PL_LL_REGION_DEVICE) == 0u)
-            atomic_thread_fence(memory_order_release);
+            pl_atomic_thread_fence(PL_ATOMIC_ORDER_RELEASE);
         if (bus->backend.write(bus->backend.context, address, width_bytes,
                                value & width_mask(width_bytes)) != 0)
             status = PL_LL_BACKEND_ERROR;
