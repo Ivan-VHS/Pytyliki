@@ -11,6 +11,8 @@ The language-specific project README is the entry point for product scope, safet
 
 ## Environmental measurement research
 
+- [Crystalline Pact SASV measurement extension](ENVIRONMENTAL_TELEMETRY_LCO_V1.md#crystalline-pact--alpha-genesis-measurement-extension) — bounded water-assay synchronization and reproducible numeric evidence; central ontology: [Kaskad CP v1](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md).
+
 - [LCO environmental telemetry and measurement kernels](ENVIRONMENTAL_TELEMETRY_LCO_V1.md) — proposed bounded numeric pipeline for synchronized sensor/laboratory records, thermal profiles, water assays, low-light modalities and growth series.
 
 ## Engineering governance
