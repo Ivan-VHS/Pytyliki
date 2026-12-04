@@ -88,7 +88,7 @@ export craft chrono_fnv1a_byte(hash, byte_value) {
 }
 
 export craft chrono_node_hash(period_us, device_mask) {
-    make hash := chrono_fnv1a_byte(2166136261, device_mask)
+    vary hash := chrono_fnv1a_byte(2166136261, device_mask)
     change hash := chrono_fnv1a_byte(hash, period_us & 255)
     change hash := chrono_fnv1a_byte(hash, (period_us >> 8) & 255)
     change hash := chrono_fnv1a_byte(hash, (period_us >> 16) & 255)
@@ -105,7 +105,7 @@ export craft chrono_cluster_hash(period_us, device_mask) {
          not chrono_integer(device_mask, 1, 2) {
         yield [1, 0]
     }
-    make hash := 2166136261
+    vary hash := 2166136261
     change hash := chrono_fnv1a_byte(hash, period_us & 255)
     change hash := chrono_fnv1a_byte(hash, (period_us >> 8) & 255)
     change hash := chrono_fnv1a_byte(hash, (period_us >> 16) & 255)
