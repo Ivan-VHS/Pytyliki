@@ -17,6 +17,7 @@ static pl_observation_frame valid_frame(void) {
     (void)memset(&frame, 0, sizeof frame);
     frame.schema_version = PL_OBSERVATION_FRAME_V1;
     (void)strcpy(frame.frame_id, "frame-0001");
+    (void)strcpy(frame.captured_at_utc, "2026-12-05T00:00:00Z");
     (void)strcpy(frame.adapter_id, "adapter.simulator.v1");
     (void)strcpy(frame.device_id, "sensor.reference.1");
     frame.source_mode = PL_OBS_SOURCE_READ_ONLY;
@@ -24,6 +25,7 @@ static pl_observation_frame valid_frame(void) {
     frame.clock.sync_state = PL_OBS_SYNC_SYNCHRONIZED;
     frame.clock.observed_at_ns = 1000000000u;
     frame.clock.uncertainty_ns = 1000u;
+    frame.clock.has_estimated_drift = 1u;
     frame.clock.estimated_drift_ppm = 0.0;
     frame.measurement_count = 1u;
     (void)strcpy(frame.measurements[0].channel_id, "temperature.main");
