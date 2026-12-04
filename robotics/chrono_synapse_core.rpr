@@ -94,9 +94,11 @@ export craft chrono_xor32(left, right) {
     vary place := 1
     vary result := 0
     vary bit_index := 0
+    vary a_bit := 0
+    vary b_bit := 0
     loop while bit_index < 32 {
-        make a_bit := a % 2
-        make b_bit := b % 2
+        change a_bit := a % 2
+        change b_bit := b % 2
         when a_bit != b_bit {
             change result := result + place
         }
@@ -118,9 +120,11 @@ export craft chrono_or32(left, right) {
     vary place := 1
     vary result := 0
     vary bit_index := 0
+    vary a_bit := 0
+    vary b_bit := 0
     loop while bit_index < 32 {
-        make a_bit := a % 2
-        make b_bit := b % 2
+        change a_bit := a % 2
+        change b_bit := b % 2
         when a_bit != 0 or b_bit != 0 {
             change result := result + place
         }
