@@ -245,6 +245,24 @@ target_sources(pytyliki_core PRIVATE
   src/processor_silicon.c
   src/virtual_programmer.c
   src/processor_thread_recovery.c
+  src/processor_topology.c
+  src/processor_placement.c
+  src/processor_fabric.c
+  src/processor_evidence.c
+  src/ptfr_evidence_link.c
+  src/sha256.c
+  src/processor_affinity.c
+  src/platform_windows_whea.c
+  src/abi_layout.c
+  src/kremniy_elf64.c
+  src/hardware_syntax.c
+  src/godra.c
+  src/layout_contract.c
+  src/errors.c
+  src/system_sigil.c
+  src/neuro_suite.c
+  src/pulse_contract.c
+  src/project_quality.c
 )
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
