@@ -239,7 +239,12 @@ if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
 
-target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
+target_sources(pytyliki_core PRIVATE
+  src/silicon_runtime.c
+  src/silicon_runtime_integrity.c
+  src/processor_silicon.c
+  src/virtual_programmer.c
+)
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
