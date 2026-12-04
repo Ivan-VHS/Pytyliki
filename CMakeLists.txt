@@ -50,6 +50,9 @@ add_subdirectory(modules/memory)
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+add_library(pytyliki_division STATIC src/division.c src/division.h)
+target_include_directories(pytyliki_division PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
 add_library(pytyliki_k3 STATIC src/k3.c)
 target_include_directories(pytyliki_k3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
@@ -59,11 +62,23 @@ function(pytyliki_add_core_module target)
   set_target_properties(${target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 endfunction()
 
-add_library(pytyliki_budget STATIC src/budget.c)
-target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+# Object groups own implementation sources exactly once. Public leaf modules
+# remain independently buildable and are linked into the compatibility aggregate.
+pytyliki_add_core_module(pytyliki_foundation_objects
+    src/embedded_kernel.c
+    src/low_level_contract.c
+    src/native_frameworks.c
+    src/core.c
+    src/concat.c
+    src/embedded.c
+)
 
-add_library(pytyliki_qcs STATIC src/qcs.c)
-target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+pytyliki_add_core_module(pytyliki_processor_objects
+    src/processor.c
+    src/processor_catalog.c
+    src/cpu_suite.c
+    src/hw_rules.c
+)
 
 pytyliki_add_core_module(pytyliki_compute_objects
     src/compute_ops.c
@@ -76,13 +91,19 @@ pytyliki_add_core_module(pytyliki_compute_objects
 pytyliki_add_core_module(pytyliki_measurement_objects
     src/benchmark_stats.c
     src/benchmark_regression.c
-    src/trace.c
     src/trace_ledger.c
-    src/budget.c
 )
 
-add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
-target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+pytyliki_add_core_module(pytyliki_flow_runtime_objects
+    src/flow_contract.c
+    src/pfl_dependency.c
+    src/pipeline.c
+    src/policy.c
+    src/runtime_transaction.c
+    src/snapshot_store.c
+    src/system_array.c
+    src/workframe.c
+)
 
 pytyliki_add_core_module(pytyliki_evolution_objects
     src/improvement.c
@@ -124,13 +145,36 @@ target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_D
 add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
 target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+add_library(pytyliki_vhs_language_host STATIC src/vhs_language_host.c src/vhs_language_host.h)
+target_include_directories(pytyliki_vhs_language_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_vhs_ir STATIC src/vhs_ir_verify.c src/vhs_ir_verify.h)
+target_include_directories(pytyliki_vhs_ir PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_json_output STATIC src/json_output.c src/json_output.h)
+target_include_directories(pytyliki_json_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_audio_dsp STATIC
+    src/audio_dsp.c
+    src/audio_dsp.h
+    src/audio_genre.c
+    src/audio_genre.h
+)
+target_include_directories(pytyliki_audio_dsp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(UNIX)
+    target_link_libraries(pytyliki_audio_dsp PUBLIC m)
+endif()
+
 set_target_properties(
+  pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
+  pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
+  pytyliki_audio_dsp
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
-add_library(pytyliki_core
+add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_foundation_objects>
     $<TARGET_OBJECTS:pytyliki_processor_objects>
     $<TARGET_OBJECTS:pytyliki_compute_objects>
@@ -139,9 +183,17 @@ add_library(pytyliki_core
     $<TARGET_OBJECTS:pytyliki_evolution_objects>
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_core PUBLIC
+    pytyliki_division
+    pytyliki_locale_tag
+    pytyliki_qcs
+    pytyliki_atomic_quantum
+    pytyliki_trace
+    pytyliki_budget
+    pytyliki_self_product
+    pytyliki_architecture_atlas
+)
 
-add_library(pytyliki_k3 STATIC src/k3.c)
-target_include_directories(pytyliki_k3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
 endif()
@@ -157,8 +209,27 @@ if(REAPER_SOURCE_DIR)
   target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_WITH_REAPER=1)
 endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
-install(TARGETS pytyliki_ffi pytyliki_k3 RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h DESTINATION include/pytyliki)
+install(TARGETS
+    pytyliki_ffi
+    pytyliki_core
+    pytyliki_division
+    pytyliki_locale_tag
+    pytyliki_k3
+    pytyliki_qcs
+    pytyliki_atomic_quantum
+    pytyliki_trace
+    pytyliki_budget
+    pytyliki_self_product
+    pytyliki_architecture_atlas
+    pytyliki_vhs_language_host
+    pytyliki_vhs_ir
+    pytyliki_json_output
+    pytyliki_audio_dsp
+    RUNTIME DESTINATION bin
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+)
+install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
