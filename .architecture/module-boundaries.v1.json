@@ -6,6 +6,21 @@
   "aggregate_target": "pytyliki_core",
   "modules": [
     {
+      "id": "memory",
+      "target": "pytyliki_memory",
+      "kind": "STATIC",
+      "path": "modules/memory",
+      "sources": [
+        "modules/memory/src/memory.c",
+        "modules/memory/include/pytyliki/memory.h"
+      ],
+      "tests": [
+        "tests/test_memory.c"
+      ],
+      "role": "Standalone bounded memory views, checked slices, arenas, rewind checkpoints and fixed-block pools; no processor discovery or UI dependencies.",
+      "depends_on": []
+    },
+    {
       "id": "division",
       "target": "pytyliki_division",
       "kind": "STATIC",
@@ -147,7 +162,6 @@
       "kind": "OBJECT",
       "sources": [
         "src/compute_ops.c",
-        "src/memory.c",
         "src/metric_geometry.c",
         "src/metric_registry.c",
         "src/systems_accel.c",
@@ -266,7 +280,8 @@
         "compute-group",
         "measurement-group",
         "flow-runtime-group",
-        "evolution-group"
+        "evolution-group",
+        "memory"
       ]
     },
     {
@@ -331,7 +346,8 @@
     "pytyliki_trace",
     "pytyliki_budget",
     "pytyliki_self_product",
-    "pytyliki_architecture_atlas"
+    "pytyliki_architecture_atlas",
+    "pytyliki_memory"
   ],
   "dependency_rules": [
     "Static leaf modules do not depend on pytyliki_core.",
