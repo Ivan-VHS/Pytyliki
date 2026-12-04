@@ -20,5 +20,7 @@
     "tenant-scoped-compute-policy",
     "bounded-local-compute",
     "explicit-user-approval"
-  ]
+  ],
+  "theme_file": "mora/theme.json",
+  "design_system_version": 3
 }
