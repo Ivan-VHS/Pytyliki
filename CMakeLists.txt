@@ -178,6 +178,18 @@ if(UNIX)
     target_link_libraries(pytyliki_audio_dsp PUBLIC m)
 endif()
 
+# Allocation-free, fixed-point CHRONO-SYNAPSE core. This target is kept
+# separate from the workstation aggregate so platform hosts can link it
+# without importing sensors, audio devices, network or storage.
+add_library(pytyliki_chrono_synapse STATIC src/chrono_synapse.c src/chrono_synapse.h)
+target_include_directories(pytyliki_chrono_synapse PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_chrono_synapse PROPERTIES
+  C_STANDARD 17
+  C_STANDARD_REQUIRED ON
+  C_EXTENSIONS OFF
+  POSITION_INDEPENDENT_CODE ON
+)
+
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
@@ -241,11 +253,12 @@ install(TARGETS
     pytyliki_vhs_ir
     pytyliki_json_output
     pytyliki_audio_dsp
+    pytyliki_chrono_synapse
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
+install(FILES src/chrono_synapse.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -277,6 +290,15 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-chrono-synapse-tests tests/test_chrono_synapse.c)
+  target_link_libraries(pytyliki-chrono-synapse-tests PRIVATE pytyliki_chrono_synapse)
+  set_target_properties(pytyliki-chrono-synapse-tests PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+  )
+  add_test(NAME chrono-synapse-c17-fixed-point-contract COMMAND pytyliki-chrono-synapse-tests)
+
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
   add_test(NAME vhs-language-host-v1-tests COMMAND pytyliki-vhs-language-host-tests)
