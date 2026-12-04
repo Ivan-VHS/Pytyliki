@@ -3,9 +3,9 @@ name: Pytyliki SaaS compute policy conformance
 on:
   push:
     branches: [main, "feat/**"]
-    paths: ["automation/reaper/saas_compute_policy.rpr", "automation/reaper/saas_compute_policy_tests.rpr", ".github/workflows/reaper-saas-compute-policy.yml", "mora/theme.json", "src/mora_theme.h", "src/ui_theme.h", "src/win_gui.c", "docs/MORA_DESIGN_SYSTEM.md", ".ecosystem/component.json"]
+    paths: ["automation/reaper/saas_compute_policy.rpr", "automation/reaper/saas_compute_policy_tests.rpr", ".github/workflows/reaper-saas-compute-policy.yml", "mora/theme.json", "src/mora_theme.h", "src/ui_theme.h", "src/win_gui.c", "docs/MORA_DESIGN_SYSTEM.md", ".ecosystem/component.json", "assets/identity/mora-icons.svg", "docs/MORA_ICONOGRAPHY.md"]
   pull_request:
-    paths: ["automation/reaper/saas_compute_policy.rpr", "automation/reaper/saas_compute_policy_tests.rpr", ".github/workflows/reaper-saas-compute-policy.yml", "mora/theme.json", "src/mora_theme.h", "src/ui_theme.h", "src/win_gui.c", "docs/MORA_DESIGN_SYSTEM.md", ".ecosystem/component.json"]
+    paths: ["automation/reaper/saas_compute_policy.rpr", "automation/reaper/saas_compute_policy_tests.rpr", ".github/workflows/reaper-saas-compute-policy.yml", "mora/theme.json", "src/mora_theme.h", "src/ui_theme.h", "src/win_gui.c", "docs/MORA_DESIGN_SYSTEM.md", ".ecosystem/component.json", "assets/identity/mora-icons.svg", "docs/MORA_ICONOGRAPHY.md"]
   workflow_dispatch:
 
 permissions:
