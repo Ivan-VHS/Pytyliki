@@ -1,9 +1,12 @@
 {
   "schema": "pytyliki.chrono-synapse-native.v1",
   "version": 1,
-  "status": "bounded-pure-core",
+  "status": "bounded-pure-core-with-c17-implementation",
   "owner": "Pytyliki",
   "source_language": "Reaper",
+  "native_implementation": "src/chrono_synapse.c",
+  "native_header": "src/chrono_synapse.h",
+  "native_language_standard": "C17",
   "module": "robotics/chrono_synapse_core.rpr",
   "access": {
     "physical_sensors": false,
@@ -21,7 +24,7 @@
     "cadence": "millihertz, 0..240000",
     "swing_offset": "microseconds, 0..12500",
     "entropy": "unsigned Q15, 0..32768",
-    "hash": "32-bit deterministic non-cryptographic mixer; never an identity or security primitive"
+    "hash": "32-bit FNV-1a grouping token; deterministic and non-cryptographic, never an identity or security primitive"
   },
   "limits": {
     "period_min_us": 1000,
