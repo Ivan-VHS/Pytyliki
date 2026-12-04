@@ -100,9 +100,6 @@ pytyliki_add_core_module(pytyliki_evolution_objects
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
 # Standalone native contracts; these do not depend on workstation implementation symbols.
-add_library(pytyliki_qcs STATIC src/qcs.c)
-target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
 add_library(pytyliki_atomic_quantum STATIC src/atomic_quantum.c)
 target_include_directories(pytyliki_atomic_quantum PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(UNIX)
@@ -115,14 +112,8 @@ if(UNIX)
   target_link_libraries(pytyliki_trace PUBLIC m)
 endif()
 
-add_library(pytyliki_budget STATIC src/budget.c)
-target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
 add_library(pytyliki_self_product STATIC src/self_product.c)
 target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
-add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
-target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 set_target_properties(
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
@@ -140,8 +131,6 @@ add_library(pytyliki_core
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_k3 STATIC src/k3.c)
-target_include_directories(pytyliki_k3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
 endif()
