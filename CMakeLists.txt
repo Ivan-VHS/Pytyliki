@@ -180,7 +180,7 @@ set_target_properties(
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
-  pytyliki_audio_dsp
+  pytyliki_audio_dsp pytyliki_observation_frame
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
@@ -203,6 +203,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_self_product
     pytyliki_architecture_atlas
     pytyliki_memory
+    pytyliki_observation_frame
 )
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
