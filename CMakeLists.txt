@@ -645,8 +645,6 @@ if(BUILD_TESTING)
   add_test(NAME system-sigil-cli-ast COMMAND pytyliki-system-sigil --ast-json "systemArray ^>==!")
   set_tests_properties(system-sigil-cli-ast PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.system-sigil-ast.v1.*hardware_access_performed.*false")
 
-  add_executable(pytyliki-hardware-syntax-tests tests/test_hardware_syntax.c)
-  target_link_libraries(pytyliki-hardware-syntax-tests PRIVATE pytyliki_core)
   add_test(NAME hardware-construct-syntax-tests COMMAND pytyliki-hardware-syntax-tests)
   add_test(NAME hardware-construct-catalog COMMAND pytyliki-hw-syntax --catalog)
   set_tests_properties(hardware-construct-catalog PROPERTIES PASS_REGULAR_EXPRESSION "trace_script")
