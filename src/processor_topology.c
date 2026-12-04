@@ -1,12 +1,12 @@
 #define _POSIX_C_SOURCE 200809L
 #include "processor_topology.h"
+#include "portable_atomic.h"
 
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <stdatomic.h>
 
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -19,7 +19,7 @@
 #include <sys/stat.h>
 #endif
 
-static atomic_uint_least32_t topology_generation = ATOMIC_VAR_INIT(1u);
+static pl_atomic_u32 topology_generation = 1u;
 
 static void set_unknown_topology(pl_processor_topology_snapshot *snapshot) {
     uint32_t index;
@@ -568,11 +568,9 @@ pl_topology_status pl_processor_topology_collect(
     if (cpu_profile == NULL) cpu_profile = &local_cpu;
     if (pl_processor_scan(cpu_profile) != 0) return PL_TOPOLOGY_IO_ERROR;
     copy_cpu_profile(out, cpu_profile);
-    out->generation = atomic_fetch_add_explicit(
-        &topology_generation, 1u, memory_order_relaxed);
+    out->generation = pl_atomic_u32_fetch_add(&topology_generation, 1u, PL_ATOMIC_ORDER_RELAXED);
     if (out->generation == 0u)
-        out->generation = atomic_fetch_add_explicit(
-            &topology_generation, 1u, memory_order_relaxed);
+        out->generation = pl_atomic_u32_fetch_add(&topology_generation, 1u, PL_ATOMIC_ORDER_RELAXED);
     set_timestamp(out->captured_at);
 #if defined(_WIN32)
     status = collect_windows(out);
