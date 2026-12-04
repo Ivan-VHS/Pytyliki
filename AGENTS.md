@@ -39,3 +39,7 @@ Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code
 - Prefer lower-case English words and space-separated phrases; do not require Unicode glyphs, mathematical symbols, case-only distinctions or punctuation sequences such as ^^^ or //*.
 - UTF-8 remains allowed in comments, documentation, UI labels and quoted text where the format supports it.
 - A syntax version change must update the parser, AST schema, examples, tests, bridge validators and downstream consumers together.
+
+## NEXT-10 Development Forecast (mandatory)
+
+For every non-trivial coding, architecture, debugging, migration, research-tooling or release task, follow [NEXT-10 Development Forecast](NEXT10_DEVELOPMENT_FORECAST.md). Before writing, forecast ten evidence-backed, project-specific next stages; execute only ready work; refresh the rolling horizon after discoveries and milestones. Track dependencies, acceptance gates, confidence, risks and Known/Inferred/Unknown. Never present predictions as completed work or fabricate verification. Preserve this repository's existing domain, language, architecture and safety rules.
