@@ -4,12 +4,12 @@
 #include <string.h>
 
 static const pl_sasv_acceptance_rule rules[] = {
-    {"ph",6.5,8.5},
-    {"conductivity",0.0,500.0}
+    {"ph","pH",6.5,8.5},
+    {"conductivity","uS/cm",0.0,500.0}
 };
 static pl_sasv_measurement good[] = {
-    {"ph",7.2,100000u,1.0,PL_SASV_QUALITY_VALID,PL_SASV_CALIBRATION_VALID},
-    {"conductivity",210.0,100100u,1.0,PL_SASV_QUALITY_VALID,PL_SASV_CALIBRATION_VALID}
+    {"ph","pH",7.2,100000u,1.0,PL_SASV_QUALITY_VALID,PL_SASV_CALIBRATION_VALID},
+    {"conductivity","uS/cm",210.0,100100u,1.0,PL_SASV_QUALITY_VALID,PL_SASV_CALIBRATION_VALID}
 };
 
 int main(void) {
@@ -22,6 +22,18 @@ int main(void) {
     assert(result.clinical_authorization==0u);
     assert(result.human_subject_authorization==0u);
     assert(result.cryogenic_equipment_authorization==0u);
+
+    memcpy(values,good,sizeof(good));
+    values[1].unit[0]='m';
+    values[1].unit[1]='S';
+    values[1].unit[2]='/';
+    values[1].unit[3]='c';
+    values[1].unit[4]='m';
+    values[1].unit[5]='\\0';
+    assert(pl_sasv_evaluate(PL_SASV_ORIGIN_ENVIRONMENTAL_WATER,
+        rules,2u,values,2u,500.0,&result)==0);
+    assert(result.verdict==PL_SASV_INDETERMINATE);
+    assert((result.reason_mask&PL_SASV_REASON_UNIT_MISMATCH)!=0u);
 
     memcpy(values,good,sizeof(good));
     values[0].value=9.0;
