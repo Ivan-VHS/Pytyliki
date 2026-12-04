@@ -244,6 +244,7 @@ target_sources(pytyliki_core PRIVATE
   src/silicon_runtime_integrity.c
   src/processor_silicon.c
   src/virtual_programmer.c
+  src/processor_thread_recovery.c
 )
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
@@ -526,6 +527,10 @@ if(BUILD_TESTING)
   set_tests_properties(apsia-cli-plugin-without-wasm PROPERTIES WILL_FAIL TRUE)
   add_test(NAME apsia-cli-sandbox-without-wasm COMMAND pytyliki-apsia cpu 2.0 0.05 0.10 0 0 0 1)
   set_tests_properties(apsia-cli-sandbox-without-wasm PROPERTIES WILL_FAIL TRUE)
+
+  add_executable(pytyliki-processor-thread-recovery-tests tests/test_processor_thread_recovery.c)
+  target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-thread-recovery-tests COMMAND pytyliki-processor-thread-recovery-tests)
 
   add_executable(pytyliki-processor-silicon-tests tests/test_processor_silicon.c)
   target_link_libraries(pytyliki-processor-silicon-tests PRIVATE pytyliki_core)
