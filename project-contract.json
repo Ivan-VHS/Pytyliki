@@ -66,7 +66,7 @@
       "status": "implemented",
       "summary": "Typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.",
       "evidence": [
-        "src/memory.c",
+        "modules/memory/src/memory.c",
         "docs/MEMORY_ARENA.md"
       ]
     },
