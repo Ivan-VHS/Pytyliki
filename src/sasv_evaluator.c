@@ -19,14 +19,14 @@ static int valid_origin(uint32_t origin) {
 }
 static int valid_unit(const char *value) {
     size_t i;
-    if (value == NULL || value[0] == '\\0') return 0;
-    for (i=0u; i<PL_SASV_UNIT_MAX && value[i]!='\\0'; ++i) {
+    if (value == NULL || value[0] == '\0') return 0;
+    for (i=0u; i<PL_SASV_UNIT_MAX && value[i]!='\0'; ++i) {
         const unsigned char c=(unsigned char)value[i];
         if (!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||
               (c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'||
               c=='/'||c=='^'||c=='%')) return 0;
     }
-    return i>0u && i<PL_SASV_UNIT_MAX && value[i]=='\\0';
+    return i>0u && i<PL_SASV_UNIT_MAX && value[i]=='\0';
 }
 
 int pl_sasv_evaluate(
