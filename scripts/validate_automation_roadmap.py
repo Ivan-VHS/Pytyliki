@@ -37,6 +37,20 @@ REQUIRED_FIELDS = (
     "target", "trigger", "current_controls", "guardrails", "acceptance",
 )
 
+def validate_task_status(task: dict) -> list[str]:
+    """Validate explicit roadmap states, including reasoned not-applicable tasks."""
+    task_id = str(task.get("id", "<missing-id>"))
+    status = task.get("status")
+    if status in {"active", "extend", "planned"}:
+        return []
+    if status == "not_applicable":
+        reason = task.get("not_applicable_reason")
+        if isinstance(reason, str) and len(reason.strip()) >= 20:
+            return []
+        return [f"{task_id}: not_applicable status must explain why (at least 20 characters)"]
+    return [f"{task_id}: invalid status {status!r}"]
+
+
 def fail(message: str) -> None:
     print(f"ERROR: {message}", file=sys.stderr)
     raise SystemExit(1)
@@ -90,8 +104,9 @@ def main() -> int:
         missing = [field for field in REQUIRED_FIELDS if field not in task]
         if missing:
             fail(f"task {index:02d} is missing fields: {', '.join(missing)}")
-        if task["status"] not in {"active", "extend", "planned"}:
-            fail(f"task {task['id']} has an invalid status")
+        status_errors = validate_task_status(task)
+        if status_errors:
+            fail(status_errors[0])
         if task["priority"] not in {"P0", "P1", "P2"}:
             fail(f"task {task['id']} has an invalid priority")
         for field in ("automation", "trigger", "current_controls", "guardrails"):

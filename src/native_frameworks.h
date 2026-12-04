@@ -5,7 +5,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <stdatomic.h>
+#include "portable_atomic.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -433,7 +433,7 @@ typedef enum {
 } pl_nf_memory_order;
 
 typedef struct {
-    atomic_uint_least64_t value;
+    pl_atomic_u64 value;
 } pl_nf_atomic_u64;
 
 void pl_nf_atomic_init(pl_nf_atomic_u64 *value, uint64_t initial);
