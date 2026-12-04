@@ -535,6 +535,17 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             HGDIOBJ old_brush=SelectObject(item->hDC,brush), old_pen=SelectObject(item->hDC,pen);
             RECT rc=item->rcItem;
             RoundRect(item->hDC,rc.left+1,rc.top+1,rc.right-1,rc.bottom-1,16,16);
+            /* Raised XP-like bevel; pressed state reverses the edge luminance. */
+            HPEN edge_top=CreatePen(PS_SOLID,1,selected?MORA_IMPERIAL_BORDER:MORA_IMPERIAL_SECONDARY);
+            HPEN edge_bottom=CreatePen(PS_SOLID,1,selected?MORA_IMPERIAL_SECONDARY:MORA_IMPERIAL_BORDER);
+            HGDIOBJ previous_pen=SelectObject(item->hDC,edge_top);
+            MoveToEx(item->hDC,rc.left+6,rc.top+2,NULL);
+            LineTo(item->hDC,rc.right-7,rc.top+2);
+            SelectObject(item->hDC,edge_bottom);
+            MoveToEx(item->hDC,rc.left+6,rc.bottom-3,NULL);
+            LineTo(item->hDC,rc.right-7,rc.bottom-3);
+            SelectObject(item->hDC,previous_pen);
+            DeleteObject(edge_top); DeleteObject(edge_bottom);
             SetBkMode(item->hDC,TRANSPARENT); SetTextColor(item->hDC,ink);
             char label[256]={0}; GetWindowTextA(item->hwndItem,label,(int)sizeof(label));
             InflateRect(&rc,-7,-3);
