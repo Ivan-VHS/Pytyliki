@@ -31,13 +31,27 @@ static int sha256_valid(const char *value) {
     return 1;
 }
 
+static int utc_timestamp_valid(const char *value, size_t capacity) {
+    size_t index;
+    if (bounded_length(value, capacity) != 20u || value[4] != '-' ||
+        value[7] != '-' || value[10] != 'T' || value[13] != ':' ||
+        value[16] != ':' || value[19] != 'Z') return 0;
+    for (index = 0u; index < 19u; ++index) {
+        if (index == 4u || index == 7u || index == 10u ||
+            index == 13u || index == 16u) continue;
+        if (value[index] < '0' || value[index] > '9') return 0;
+    }
+    return 1;
+}
+
 static int enum_valid(const pl_observation_frame *frame) {
     const pl_observation_clock *clock = &frame->clock;
     if (frame->source_mode != PL_OBS_SOURCE_READ_ONLY) return 0;
     if (clock->domain < PL_OBS_CLOCK_UTC || clock->domain > PL_OBS_CLOCK_EXTERNAL) return 0;
     if (clock->sync_state < PL_OBS_SYNC_SYNCHRONIZED ||
         clock->sync_state > PL_OBS_SYNC_UNKNOWN) return 0;
-    if (!isfinite(clock->estimated_drift_ppm)) return 0;
+    if (clock->has_estimated_drift > 1u) return 0;
+    if (clock->has_estimated_drift != 0u && !isfinite(clock->estimated_drift_ppm)) return 0;
     return 1;
 }
 
@@ -78,6 +92,7 @@ pl_observation_status pl_observation_frame_v1_validate(const pl_observation_fram
 
     if (frame == NULL || frame->schema_version != PL_OBSERVATION_FRAME_V1 ||
         !text_valid(frame->frame_id, sizeof frame->frame_id) ||
+        !utc_timestamp_valid(frame->captured_at_utc, sizeof frame->captured_at_utc) ||
         !text_valid(frame->adapter_id, sizeof frame->adapter_id) ||
         !text_valid(frame->device_id, sizeof frame->device_id) ||
         !enum_valid(frame) || frame->clock.observed_at_ns == 0u ||
