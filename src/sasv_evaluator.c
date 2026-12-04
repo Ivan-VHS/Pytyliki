@@ -17,6 +17,17 @@ static int valid_origin(uint32_t origin) {
     return origin>=PL_SASV_ORIGIN_ENVIRONMENTAL_WATER &&
            origin<=PL_SASV_ORIGIN_NON_HUMAN_MATERIAL;
 }
+static int valid_unit(const char *value) {
+    size_t i;
+    if (value == NULL || value[0] == '\\0') return 0;
+    for (i=0u; i<PL_SASV_UNIT_MAX && value[i]!='\\0'; ++i) {
+        const unsigned char c=(unsigned char)value[i];
+        if (!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||
+              (c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'||
+              c=='/'||c=='^'||c=='%')) return 0;
+    }
+    return i>0u && i<PL_SASV_UNIT_MAX && value[i]=='\\0';
+}
 
 int pl_sasv_evaluate(
     uint32_t sample_origin,
@@ -50,7 +61,7 @@ int pl_sasv_evaluate(
     output->supplied_count=(uint32_t)measurement_count;
 
     for (i=0u; i<rule_count; ++i) {
-        if (!valid_id(rules[i].assay_id) ||
+        if (!valid_id(rules[i].assay_id) || !valid_unit(rules[i].unit) ||
             !isfinite(rules[i].minimum) || !isfinite(rules[i].maximum) ||
             rules[i].minimum>rules[i].maximum) {
             output->reason_mask|=PL_SASV_REASON_INVALID_PROFILE;
@@ -68,7 +79,7 @@ int pl_sasv_evaluate(
         size_t found=0u;
         const pl_sasv_measurement *match=NULL;
         for (j=0u; j<measurement_count; ++j) {
-            if (!valid_id(measurements[j].assay_id)) {
+            if (!valid_id(measurements[j].assay_id) || !valid_unit(measurements[j].unit)) {
                 output->reason_mask|=PL_SASV_REASON_INVALID_PROFILE;
                 return 0;
             }
@@ -88,6 +99,10 @@ int pl_sasv_evaluate(
             continue;
         }
         output->matched_count++;
+        if (strcmp(match->unit, rules[i].unit) != 0) {
+            output->reason_mask|=PL_SASV_REASON_UNIT_MISMATCH;
+            continue;
+        }
         if (match->quality!=PL_SASV_QUALITY_VALID &&
             match->quality!=PL_SASV_QUALITY_QUALIFIED) {
             output->reason_mask|=PL_SASV_REASON_INVALID_QUALITY;
