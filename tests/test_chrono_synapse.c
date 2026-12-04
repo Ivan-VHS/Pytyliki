@@ -45,8 +45,11 @@ static void test_node_derivation(void)
     assert(node.weight_q15 <= CHRONO_SYNAPSE_Q15_ONE);
     assert(node.swing_offset_us == expected_swing);
     assert(node.swing_offset_us <= CHRONO_SYNAPSE_SWING_MAX_US);
-    assert(node.node_id != 0u);
-    assert(node.cluster_hash != 0u);
+    /* Canonical vector shared with the Reaper reference contract. */
+    assert(node.node_id == UINT32_C(29449272));
+    assert(node.weight_q15 == UINT16_C(28632));
+    assert(node.swing_offset_us == UINT32_C(5964));
+    assert(node.cluster_hash == UINT32_C(891290364));
 
     {
         const chrono_synapse_state_v1 before = state;
