@@ -24,6 +24,10 @@ assert(weight_low_drift[0] == 0 and weight_low_drift[1] == 32768, "zero drift ma
 assert(weight_high_drift[0] == 0 and weight_high_drift[1] == 0, "maximum drift produces zero Q15 weight")
 assert(swing[0] == 0 and swing[1] >= 0 and swing[1] <= 12500, "swing remains in declared range")
 assert(desktop[0] == 0, "valid packet creates deterministic node")
+assert(desktop[1][0] == 29449272, "canonical node FNV-1a id")
+assert(desktop[1][1] == 28632, "canonical Q15 inverse-smoothstep weight")
+assert(desktop[1][2] == 5964, "canonical millihertz-to-swing conversion")
+assert(desktop[1][3] == 891290364, "canonical cluster FNV-1a hash")
 assert(malformed[0] == 1, "invalid packet cannot create node")
 assert(fused[0] == 0 and fused[1][1] <= 32768, "fusion is bounded")
 
