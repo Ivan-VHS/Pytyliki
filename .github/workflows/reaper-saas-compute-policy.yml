@@ -3,7 +3,7 @@ name: Pytyliki SaaS compute policy conformance
 on:
   push:
     branches: [main, "feat/**"]
-    paths: ["automation/reaper/saas_compute_policy.rpr", "automation/reaper/saas_compute_policy_tests.rpr", ".github/workflows/reaper-saas-compute-policy.yml"]
+    paths: ["automation/reaper/saas_compute_policy.rpr", "automation/reaper/saas_compute_policy_tests.rpr", ".github/workflows/reaper-saas-compute-policy.yml", ".ecosystem/component.json"]
   pull_request:
     paths: ["automation/reaper/saas_compute_policy.rpr", "automation/reaper/saas_compute_policy_tests.rpr", ".github/workflows/reaper-saas-compute-policy.yml"]
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Reaper
-          ref: f484b49161c744ace4e41bcf323b051f0ef88b1d
+          ref: 078861783000f4c5cf943b208faf6ad43679e757
           path: _deps/Reaper
       - uses: actions/setup-python@v5
         with:
