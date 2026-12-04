@@ -59,6 +59,19 @@ int main(void) {
             "unknown clock without timing uncertainty must be rejected");
 
     frame = valid_frame();
+    frame.measurements[0].quality = PL_OBS_VALUE_UNAVAILABLE;
+    frame.measurements[0].has_value = 0u;
+    frame.measurements[0].uncertainty_kind = PL_OBS_UNCERTAINTY_UNKNOWN;
+    require(pl_observation_frame_v1_validate(&frame) == PL_OBSERVATION_OK,
+            "unavailable measurements must remain explicit and must not be coerced to zero");
+
+    frame = valid_frame();
+    frame.measurements[0].quality = PL_OBS_VALUE_UNAVAILABLE;
+    frame.measurements[0].has_value = 1u;
+    require(pl_observation_frame_v1_validate(&frame) == PL_OBSERVATION_INVALID,
+            "unavailable measurements must not carry an invented numeric value");
+
+    frame = valid_frame();
     frame.measurements[0].value = NAN;
     require(pl_observation_frame_v1_validate(&frame) == PL_OBSERVATION_INVALID,
             "non-finite measurement must be rejected");
