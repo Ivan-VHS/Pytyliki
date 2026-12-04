@@ -10,15 +10,15 @@ int main(void) {
     assert(pl_ui_text_contrast_meets(255,255,255,0,57,166,0));
     assert(pl_ui_text_contrast_meets(128,128,128,255,255,255,1));
     assert(!pl_ui_text_contrast_meets(128,128,128,255,255,255,0));
-    /* Mora Amber: strong body text and legible action/critical surfaces. */
-    assert(pl_ui_contrast_ratio_rgb(255,255,255,5,5,5) >= 7.0);
-    assert(pl_ui_contrast_ratio_rgb(166,166,166,5,5,5) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(8,8,8,255,215,0) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(255,255,255,196,58,69) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(8,8,8,46,173,104) >= 4.5);
+    /* MORA Dark: mineral surfaces, gold command action and distinct status roles. */
+    assert(pl_ui_contrast_ratio_rgb(245,245,245,5,5,5) >= 7.0);
+    assert(pl_ui_contrast_ratio_rgb(151,155,164,5,5,5) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(7,7,7,255,215,0) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(255,255,255,180,35,50) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(7,7,7,34,197,94) >= 4.5);
     assert(pl_ui_contrast_ratio_rgb(255,215,0,5,5,5) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(255,107,114,5,5,5) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(108,168,255,5,5,5) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(239,68,68,5,5,5) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(96,165,250,5,5,5) >= 4.5);
     assert(pl_ui_preferred_target_px() == 44u);
     assert(pl_ui_clamp_font_size(14) == 14);
     assert(pl_ui_clamp_font_size(5) == 10);
