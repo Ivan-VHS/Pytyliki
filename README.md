@@ -104,7 +104,7 @@ ctest --test-dir build --output-on-failure
 ./build/pytyliki --profile --suite --repeat 3 --json
 ./build/pytyliki-k3 parse 50k0k
 ./build/pytyliki-k3 add 999k999 1
-```
+~~~
 
 ### Windows (MSVC)
 
@@ -205,7 +205,7 @@ Try the command-line tools:
 ./build/pytyliki-k3 parse 50k0k
 ./build/pytyliki-k3 add 999k999 1
 ./build/pytyliki-k3 mul 50k0k 25
-```
+~~~
 
 For GCC and Clang, enable AddressSanitizer and UndefinedBehaviorSanitizer with -DPYTYLIKI_ENABLE_SANITIZERS=ON.
 
