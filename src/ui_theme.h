@@ -24,5 +24,9 @@
 #define PL_UI_SELECTION       RGB(61,44,23)
 #define PL_UI_BEVEL_LIGHT     RGB(60,54,46)
 #define PL_UI_BEVEL_DARK      RGB(0,0,0)
+#define PL_UI_MINIMUM_TARGET_PX 44
+#define PL_UI_FOCUS_RING_WIDTH_PX 2
+#define PL_UI_BEVEL_TOP        RGB(255,255,255)
+#define PL_UI_BEVEL_BOTTOM     RGB(0,0,0)
 
 #endif /* PYTYLIKI_UI_THEME_H */
