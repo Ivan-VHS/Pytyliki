@@ -125,6 +125,11 @@ chrono_synapse_status chrono_synapse_derive_node_v1(
         return CHRONO_SYNAPSE_INVALID_ARGUMENT;
     }
     if (state->initialized != 1u) return CHRONO_SYNAPSE_NOT_INITIALIZED;
+    if (state->previous_timestamp_us == 0u ||
+        state->previous_timestamp_us > INT64_MAX ||
+        state->entropy_ema_q15 > CHRONO_SYNAPSE_Q15_ONE) {
+        return CHRONO_SYNAPSE_INVALID_ARGUMENT;
+    }
     if (chrono_synapse_validate_packet_v1(packet) != CHRONO_SYNAPSE_OK ||
         packet->timestamp_us <= state->previous_timestamp_us) {
         return CHRONO_SYNAPSE_INVALID_ARGUMENT;
