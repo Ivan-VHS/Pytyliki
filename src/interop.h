@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "native_intelligence.h"
+#include "metric_registry.h"
 #if defined(_WIN32)
 #  if defined(PYTYLIKI_FFI_BUILD)
 #    define PYTYLIKI_FFI_API __declspec(dllexport)
@@ -41,7 +42,12 @@ enum {
     PYTYLIKI_ABI_NOT_FOUND = -4,
     PYTYLIKI_ABI_LIMIT_EXCEEDED = -5,
     PYTYLIKI_ABI_NON_FINITE_INPUT = -6,
-    PYTYLIKI_ABI_NUMERIC_OVERFLOW = -7
+    PYTYLIKI_ABI_NUMERIC_OVERFLOW = -7,
+    PYTYLIKI_ABI_BACKEND_UNAVAILABLE = -8,
+    PYTYLIKI_ABI_NATIVE_ERROR = -9,
+    PYTYLIKI_ABI_STALE_GENERATION = -10,
+    PYTYLIKI_ABI_ACCESS_DENIED = -11,
+    PYTYLIKI_ABI_INVALID_STATE = -12
 };
 
 #define PYTYLIKI_DIAGNOSTICS_ABI_VERSION 1u
@@ -56,7 +62,9 @@ typedef enum {
     PYTYLIKI_DIAG_UNSUPPORTED_ABI = 1003,
     PYTYLIKI_DIAG_LIMIT_EXCEEDED = 1004,
     PYTYLIKI_DIAG_NON_FINITE_INPUT = 1005,
-    PYTYLIKI_DIAG_NUMERIC_OVERFLOW = 1006
+    PYTYLIKI_DIAG_NUMERIC_OVERFLOW = 1006,
+    PYTYLIKI_DIAG_NOT_FOUND = 1007,
+    PYTYLIKI_DIAG_INTERNAL = 1008
 } pytyliki_diagnostic_code_v1;
 
 typedef enum {
@@ -308,8 +316,14 @@ PYTYLIKI_FFI_API int32_t pytyliki_v1_native_dma_transition(
 PYTYLIKI_FFI_API int32_t pytyliki_v1_native_dma_cpu_access_validate(
     const pl_dma_resource *resource, uint64_t expected_generation);
 
-/* Typed metric catalogue query. Strings are NUL-terminated fixed buffers;
- * limit is 1..4096 and result_capacity is caller-owned. No pointers are retained. */
+/* The v1 API is an in-process C ABI. Input pointers are borrowed for the
+ * duration of the call; returned descriptor text is immutable registry storage. */
+typedef pl_metric_query_t pytyliki_metric_query_v1;
+typedef pl_metric_operation_t pytyliki_metric_operation_v1;
+typedef pl_metric_search_result_t pytyliki_metric_search_result_v1;
+
+/* Search is bounded by query.limit and caller-owned result_capacity. */
+
 /* Optional reciprocal PytyRe bridge to Reaper's native C17 ABI.
  * A default build reports BACKEND_UNAVAILABLE; no runtime search is attempted.
  * Reaper status codes (ReaperAbiStatus) are forwarded unchanged by eval/lookup. */
