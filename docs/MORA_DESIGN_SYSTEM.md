@@ -1,38 +1,28 @@
-# Mora Revival · Pytyliki
+# MORA · Pytyliki Processor Lab
 
-Pytyliki's Win32 workstation reads its desktop page, surface, header, log, selection, border and primary-action colors from `src/mora_theme.h`. The shared neutral surfaces align with DuckOS Imperial Noir & Glass; the processor/telemetry layer keeps its specialist cyan measurement identity.
+Pytyliki uses MORA 2026 for the Win32 workstation. The surface language is dense and tactile, while measurements remain calm, exact and easy to compare.
 
-## Semantic surfaces
+## Screens and component hierarchy
 
-| Role | Dark | Warm light |
-|---|---|---|
-| Workspace | `#050505` | `#F7F1E6` |
-| Header | `#070707` | walnut `#231911` |
-| Panel | `#101010` | `#FFFDF8` |
-| Main text | `#FFFFFF` | `#2B2118` |
-| Supporting text | `#D8D8D8` | `#514334` |
-| Metadata | `#A3A3A3` | `#6D5E4E` |
-| Primary action | `#FFD700` | `#805400` |
-| Hover / focus | `#FFE36E` | `#966B24` |
-| Critical | `#FF7777` | `#A63D36` |
-| Structural edge | `#343434` | `#D6C6AE` |
+- **Processor Lab:** processor identity, topology, memory, supported ISA and source-of-truth provenance.
+- **Benchmark Desk:** bounded CPU, memory and matrix suites; run status, warm-up/repeat controls, checksum/integrity and explicit result units.
+- **Diagnostics:** static source diagnostics and QCS checks; inspected code is not executed or rewritten.
+- **Memory & Numerics:** bounded native memory views, arenas, pools and numerical tools.
+- **Audio Lab:** local-buffer DSP analysis and audio evidence only.
+- **Evidence / Reports:** TRACE history, compatible-run comparison and JSON export.
 
-## Visual foundation
+The existing C11 core owns measurements and typed result records. The Win32 layer owns window composition, native controls, DPI handling, keyboard actions and display state. Theme adapters are presentation-only and cannot call hardware, worker, benchmark or DSP functions.
 
-The current default maps to near-black canvas/header, graphite work surfaces, white content and gold focus/primary action. Success, warning, error and information roles remain distinct and are always accompanied by explicit labels or symbols. Legacy `MORA_AMBER_*` macro names remain in place to avoid breaking native call sites; their values now represent the current desktop foundation.
+## MORA Light / Dark
 
-## Implementation map
+The common base is smoked charcoal / warm porcelain, walnut headers, brushed-gold actions and a cool muted telemetry signal. Product telemetry keeps its cyan identity; it is not reused as a decorative status color. Statuses always show a word and a shape as well as color.
 
-| Surface | Mora token |
-|---|---|
-| Main page | dark/light page |
-| Window header | dark/light header |
-| Input panels | dark/light surface |
-| Log output | dark/light log |
-| Primary actions | gold brand |
-| Hover and keyboard selection | brand hover / selection |
-| Borders | shared semantic border |
+The workbench uses the 8 px grid, 44 px minimum targets, two-pixel focus, stable Consolas output and visible pressed/hover states. Native DPI behavior and text scaling remain OS-controlled.
 
-## Behavior and safety
+## Motion and safety
 
-The CPU measurement paths, benchmarks, reports, C11 execution, worker behavior, command IDs, source review and read-only safety boundaries are unchanged. Theme and motion remain presentation-only. Do not add browser blur, parallax or animation to precision controls or processor operations. Preserve native keyboard, DPI and text scaling.
+Uptown easing is limited to navigation, selection and non-critical panel transitions. No bounce, blur or animated easing is applied to processor measurement, benchmark, memory, DSP or source-validation paths. Reduced-motion and eco-visual settings remain available.
+
+## Verification
+
+Build and run the existing C11 / Win32 test targets, especially `test_ui_ux_40026`, core/benchmark tests and the native desktop build. The color token update does not change benchmark parameters, CPU feature detection, evidence identity, DSP buffers or the read-only source-review boundary.
