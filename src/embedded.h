@@ -1,23 +1,35 @@
 #ifndef PYTYLIKI_EMBEDDED_H
 #define PYTYLIKI_EMBEDDED_H
+
 #include <stddef.h>
 #include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+
 #define PL_EMBEDDED_MAX_SOURCE_BYTES (1024u * 1024u)
+#define PL_EMBEDDED_PROFILE_ID_MAX 40u
+#define PL_EMBEDDED_COMPILER_MAX 40u
+#define PL_EMBEDDED_FLAGS_MAX 96u
+#define PL_EMBEDDED_REGION_NAME_MAX 24u
+#define PL_EMBEDDED_REGISTER_NAME_MAX 32u
+#define PL_EMBEDDED_MAX_REGISTERS 32u
+
 enum {
     PL_EMBEDDED_CAP_FREESTANDING = 1u << 0,
     PL_EMBEDDED_CAP_HARVARD = 1u << 1,
     PL_EMBEDDED_CAP_RTOS_COMMON = 1u << 2,
     PL_EMBEDDED_CAP_SANDBOXED = 1u << 3
 };
+
 enum {
     PL_EMBEDDED_WARN_DYNAMIC_ALLOCATION = 1u << 0,
     PL_EMBEDDED_WARN_BLOCKING_CALLS = 1u << 1,
     PL_EMBEDDED_WARN_REGISTER_ACCESS = 1u << 2,
     PL_EMBEDDED_WARN_HOST_IO = 1u << 3
 };
+
 typedef struct {
     const char *id;
     const char *architecture;
@@ -27,6 +39,14 @@ typedef struct {
     uint32_t word_bits;
     uint32_t capabilities;
 } pl_embedded_target;
+
+/* Planning metadata only; addresses must be checked against the exact board. */
+typedef struct {
+    char name[PL_EMBEDDED_REGION_NAME_MAX];
+    uint32_t base;
+    uint64_t size_bytes;
+} pl_embedded_region;
+
 typedef struct {
     char id[PL_EMBEDDED_PROFILE_ID_MAX];
     char architecture[24];
@@ -73,6 +93,10 @@ typedef struct {
     size_t count;
 } pl_embedded_register_bank;
 
+size_t pl_embedded_target_count(void);
+int pl_embedded_target_at(size_t index, const pl_embedded_target **out);
+int pl_embedded_target_find(const char *id, const pl_embedded_target **out);
+
 size_t pl_embedded_profile_count(void);
 const pl_embedded_profile *pl_embedded_profile_at(size_t index);
 const pl_embedded_profile *pl_embedded_profile_find(const char *id);
@@ -94,5 +118,9 @@ int pl_embedded_register_write(pl_embedded_register_bank *bank,
 
 int pl_embedded_template_write(const char *path);
 int pl_embedded_cli(int argc, char **argv);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
