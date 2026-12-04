@@ -63,12 +63,14 @@ typedef struct {
     pl_observation_sync_state sync_state;
     uint64_t observed_at_ns;
     uint64_t uncertainty_ns;
+    uint8_t has_estimated_drift;
     double estimated_drift_ppm;
 } pl_observation_clock;
 
 typedef struct {
     uint32_t schema_version;
     char frame_id[64];
+    char captured_at_utc[32];
     char adapter_id[64];
     char device_id[64];
     pl_observation_source_mode source_mode;
