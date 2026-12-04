@@ -8,6 +8,7 @@ extern "C" {
 #define PL_SASV_MAX_REQUIRED_ASSAYS 64u
 #define PL_SASV_MAX_MEASUREMENTS 128u
 #define PL_SASV_ASSAY_ID_MAX 40u
+#define PL_SASV_UNIT_MAX 24u
 
 typedef enum {
     PL_SASV_ORIGIN_ENVIRONMENTAL_WATER = 1,
@@ -39,17 +40,20 @@ enum {
     PL_SASV_REASON_RANGE_VIOLATION = 1u << 6,
     PL_SASV_REASON_INVALID_PROFILE = 1u << 7,
     PL_SASV_REASON_UNSUPPORTED_ORIGIN = 1u << 8,
-    PL_SASV_REASON_INVALID_TIMESTAMP = 1u << 9
+    PL_SASV_REASON_INVALID_TIMESTAMP = 1u << 9,
+    PL_SASV_REASON_UNIT_MISMATCH = 1u << 10
 };
 
 typedef struct {
     char assay_id[PL_SASV_ASSAY_ID_MAX];
+    char unit[PL_SASV_UNIT_MAX];
     double minimum;
     double maximum;
 } pl_sasv_acceptance_rule;
 
 typedef struct {
     char assay_id[PL_SASV_ASSAY_ID_MAX];
+    char unit[PL_SASV_UNIT_MAX];
     double value;
     uint64_t observed_epoch_ms;
     double clock_uncertainty_ms;
