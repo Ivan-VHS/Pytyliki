@@ -1,0 +1,48 @@
+name: Agentic spatial experience-shell contracts
+
+on:
+  pull_request:
+    paths:
+      - "automation/reaper/workstation_shell.rpr"
+      - "automation/reaper/workstation_shell_tests.rpr"
+      - ".github/workflows/agentic-experience-shell.yml"
+  push:
+    branches: ["main", "feat/**"]
+    paths:
+      - "automation/reaper/workstation_shell.rpr"
+      - "automation/reaper/workstation_shell_tests.rpr"
+      - ".github/workflows/agentic-experience-shell.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-contract:
+    name: Validate Pytyliki shell contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out shell project
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out pinned Reaper reference runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 88de1d041bf89e95978daa3ebd1fca30fbfe4a09
+          path: reaper-toolchain
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check and execute Reaper conformance fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/reaper-toolchain"
+          python -m reaper --check "automation/reaper/workstation_shell.rpr"
+          python -m reaper --check "automation/reaper/workstation_shell_tests.rpr"
+          python -m reaper "automation/reaper/workstation_shell_tests.rpr" | tee shell-contract.txt
+          grep -qx "PYTYLIKI_REAPER_WORKSTATION_SHELL:PASS" shell-contract.txt
