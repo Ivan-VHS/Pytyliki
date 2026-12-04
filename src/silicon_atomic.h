@@ -30,4 +30,16 @@ static inline void pl_silicon_atomic_store_release(
     pl_atomic_u32_store(object, value, PL_ATOMIC_ORDER_RELEASE);
 }
 
+
+static inline int pl_silicon_atomic_is_lock_free(
+    const pl_silicon_atomic_uint *object) {
+    if (object == NULL) return 0;
+#if defined(_MSC_VER) && !defined(__clang__)
+    /* Aligned 32-bit Win32 Interlocked operations are hardware lock-free. */
+    return (((uintptr_t)object % (uintptr_t)sizeof(long)) == 0u);
+#else
+    return atomic_is_lock_free(object);
+#endif
+}
+
 #endif
