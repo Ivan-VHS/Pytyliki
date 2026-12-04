@@ -1055,10 +1055,10 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
     pl_processor_fabric_edge *edges, size_t edge_capacity, size_t *edge_count,
     pl_processor_fabric_error *error
 ) {
-    topology_node_map_entry packages[PL_TOPOLOGY_MAX_LOGICAL_CPUS];
-    topology_node_map_entry dies[PL_TOPOLOGY_MAX_LOGICAL_CPUS];
-    topology_node_map_entry cores[PL_TOPOLOGY_MAX_LOGICAL_CPUS];
-    topology_node_map_entry groups[PL_TOPOLOGY_MAX_LOGICAL_CPUS];
+    topology_node_map_entry packages[PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS];
+    topology_node_map_entry dies[PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS];
+    topology_node_map_entry cores[PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS];
+    topology_node_map_entry groups[PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS];
     topology_node_map_entry numa[PL_TOPOLOGY_MAX_NUMA_NODES];
     size_t package_count = 0u, die_count = 0u, core_count = 0u;
     size_t group_count = 0u, numa_count = 0u;
@@ -1089,25 +1089,21 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
     memset(groups, 0, sizeof(groups));
     memset(numa, 0, sizeof(numa));
 
-    for (size_t i = 0u; i < topology->logical_cpu_count; ++i) {
-        const pl_topology_logical_cpu *cpu = &topology->logical_cpus[i];
+    for (size_t i = 0u; i < topology->logical_processor_count; ++i) {
+        const pl_topology_logical_processor *cpu = &topology->logical_processors[i];
         uint32_t package_id = 0u, die_id = 0u, core_id = 0u;
         uint32_t group_id = 0u, numa_id = 0u;
-        uint64_t feature_mask = 0u;
+        uint64_t feature_mask = (uint64_t)topology->isa_os_usable;
         uint32_t cpu_node_id;
         pl_processor_fabric_node_state cpu_state =
             cpu->online != 0u ? PL_PROCESSOR_FABRIC_AVAILABLE
                               : PL_PROCESSOR_FABRIC_DISABLED;
 
-        if (cpu->logical_id >= PL_TOPOLOGY_MAX_LOGICAL_CPUS)
+        if (cpu->logical_id >= PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS)
             return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED,
                         cpu->logical_id, 0u, 0u,
                         "logical processor ID exceeds the PPF v2 affinity width");
-        for (uint32_t feature = 0u; feature < PL_TOPOLOGY_ISA_FEATURE_COUNT; ++feature)
-            if (topology->isa[feature].os_usable == 1)
-                feature_mask |= UINT64_C(1) << feature;
-
-        if (cpu->package_id != PL_TOPOLOGY_UNKNOWN) {
+        if (cpu->package_id != PL_TOPOLOGY_UNKNOWN_ID) {
             package_id = find_topology_node(packages, package_count, cpu->package_id, 0u, 0u);
             if (package_id == 0u) {
                 package_id = add_topology_node(nodes, node_capacity, &used_nodes,
@@ -1119,8 +1115,8 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
                 packages[package_count++] = (topology_node_map_entry){cpu->package_id, 0u, 0u, package_id};
             }
         }
-        if (cpu->package_id != PL_TOPOLOGY_UNKNOWN &&
-            cpu->die_id != PL_TOPOLOGY_UNKNOWN) {
+        if (cpu->package_id != PL_TOPOLOGY_UNKNOWN_ID &&
+            cpu->die_id != PL_TOPOLOGY_UNKNOWN_ID) {
             die_id = find_topology_node(dies, die_count, cpu->package_id, cpu->die_id, 0u);
             if (die_id == 0u) {
                 die_id = add_topology_node(nodes, node_capacity, &used_nodes,
@@ -1132,9 +1128,9 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
                 dies[die_count++] = (topology_node_map_entry){cpu->package_id, cpu->die_id, 0u, die_id};
             }
         }
-        if (cpu->package_id != PL_TOPOLOGY_UNKNOWN &&
-            cpu->die_id != PL_TOPOLOGY_UNKNOWN &&
-            cpu->core_id != PL_TOPOLOGY_UNKNOWN) {
+        if (cpu->package_id != PL_TOPOLOGY_UNKNOWN_ID &&
+            cpu->die_id != PL_TOPOLOGY_UNKNOWN_ID &&
+            cpu->core_id != PL_TOPOLOGY_UNKNOWN_ID) {
             /* Core IDs are scoped by their observed package and die identifiers. */
             uint32_t key = cpu->core_id;
             core_id = find_topology_node(cores, core_count,
@@ -1162,7 +1158,7 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
         nodes[used_nodes - 1u].affinity_mask[cpu->logical_id / 64u] =
             UINT64_C(1) << (cpu->logical_id % 64u);
 
-        if (cpu->group_id != PL_TOPOLOGY_UNKNOWN) {
+        if (cpu->group_id != PL_TOPOLOGY_UNKNOWN_ID) {
             group_id = find_topology_node(groups, group_count, cpu->group_id, 0u, 0u);
             if (group_id == 0u) {
                 group_id = add_topology_node(nodes, node_capacity, &used_nodes,
@@ -1178,7 +1174,7 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
                 return fail(error, PL_PROCESSOR_FABRIC_OUTPUT_TOO_SMALL,
                             cpu_node_id, cpu_node_id, group_id, "edge buffer exhausted at processor group");
         }
-        if (cpu->numa_node_id != PL_TOPOLOGY_UNKNOWN) {
+        if (cpu->numa_node_id != PL_TOPOLOGY_UNKNOWN_ID) {
             numa_id = find_topology_node(numa, numa_count, cpu->numa_node_id, 0u, 0u);
             if (numa_id == 0u) {
                 {
@@ -1228,8 +1224,19 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
         nodes[cache_node - 1u].resource_level = cache->level;
         nodes[cache_node - 1u].resource_type = (uint32_t)cache->kind;
         nodes[cache_node - 1u].resource_granularity_bytes = cache->line_bytes;
-        nodes[cache_node - 1u].resource_association_count = cache->sharing_count;
-        for (uint32_t cpu = 0u; cpu < PL_TOPOLOGY_MAX_LOGICAL_CPUS; ++cpu) {
+        {
+            uint32_t word;
+            uint32_t sharing_count = 0u;
+            for (word = 0u; word < PL_TOPOLOGY_MASK_WORDS; ++word) {
+                uint64_t bits = cache->sharing_mask[word];
+                while (bits != 0u) {
+                    sharing_count += (uint32_t)(bits & UINT64_C(1));
+                    bits >>= 1u;
+                }
+            }
+            nodes[cache_node - 1u].resource_association_count = sharing_count;
+        }
+        for (uint32_t cpu = 0u; cpu < PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS; ++cpu) {
             if ((cache->sharing_mask[cpu / 64u] & (UINT64_C(1) << (cpu % 64u))) != 0u) {
                 for (size_t n = 0u; n < used_nodes; ++n) {
                     if (nodes[n].kind == PL_PROCESSOR_FABRIC_LOGICAL_PROCESSOR &&
