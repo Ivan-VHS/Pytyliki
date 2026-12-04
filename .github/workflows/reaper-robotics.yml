@@ -58,6 +58,22 @@ jobs:
           python -m reaper robotics/robotics_core.rpr | tee robotics-result.txt
           grep -qx "PYTYLIKI_REAPER_ROBOTICS:PASS" robotics-result.txt
 
+      - name: Validate CHRONO-SYNAPSE fixed-point source and fixtures
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          jq -e '.schema == "pytyliki.chrono-synapse-native.v1" and .limits.period_min_us == 1000 and .limits.period_max_us == 2000000 and .limits.phase_lock_tolerance_us == 1800' robotics/chrono_synapse_contract.v1.json
+          python -m reaper --check robotics/chrono_synapse_core.rpr
+          python -m reaper --check robotics/chrono_synapse_core_tests.rpr
+      - name: Execute CHRONO-SYNAPSE fixed-point conformance fixtures
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper robotics/chrono_synapse_core_tests.rpr | tee chrono-synapse-result.txt
+          grep -qx "CHRONO_SYNAPSE_FIXED_POINT:PASS" chrono-synapse-result.txt
+
   native-c11:
     runs-on: ubuntu-latest
     steps:
