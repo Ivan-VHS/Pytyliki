@@ -17,6 +17,15 @@ static int valid_id(const char *id) {
 static int valid_media(uint32_t value) {
     return value >= PL_PRESERVATION_FILE && value <= PL_PRESERVATION_DATASET;
 }
+static int valid_digest(const char *value) {
+    size_t i;
+    if (value == NULL || value[64] != '\\0') return 0;
+    for (i = 0u; i < 64u; ++i) {
+        const unsigned char ch = (unsigned char)value[i];
+        if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) return 0;
+    }
+    return 1;
+}
 static const char *media_name(uint32_t value) {
     switch (value) {
     case PL_PRESERVATION_FILE: return "file";
@@ -47,7 +56,7 @@ int pl_preservation_verify(const pl_preservation_record *record,
     char digest[PL_TR_SHA256_HEX_SIZE];
     if (record == NULL || !valid_id(record->asset_id) ||
         !valid_media(record->media_class) || (data == NULL && size != 0u) ||
-        record->byte_size != (uint64_t)size ||
+        record->byte_size != (uint64_t)size || !valid_digest(record->sha256) ||
         pl_tr_sha256_hex(data, size, digest) != 0) return -1;
     return strcmp(digest, record->sha256) == 0 ? 0 : 1;
 }
