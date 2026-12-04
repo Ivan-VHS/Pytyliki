@@ -147,6 +147,9 @@ target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SO
 
 add_library(pytyliki_vhs_language_host STATIC src/vhs_language_host.c src/vhs_language_host.h)
 target_include_directories(pytyliki_vhs_language_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(WIN32)
+    target_link_libraries(pytyliki_vhs_language_host PUBLIC userenv advapi32)
+endif()
 
 add_library(pytyliki_vhs_ir STATIC src/vhs_ir_verify.c src/vhs_ir_verify.h)
 target_include_directories(pytyliki_vhs_ir PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
