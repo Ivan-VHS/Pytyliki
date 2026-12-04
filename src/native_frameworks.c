@@ -911,7 +911,7 @@ pl_nf_status pl_nf_atomic_load(const pl_nf_atomic_u64 *value,
 
 pl_nf_status pl_nf_atomic_store(pl_nf_atomic_u64 *value, uint64_t desired,
                                 pl_nf_memory_order order) {
-    memory_order native_order;
+    pl_atomic_memory_order native_order;
     if (value == NULL || !store_order_valid(order) ||
         !map_memory_order(order, &native_order)) {
         return PL_NF_INVALID_ARGUMENT;
@@ -923,7 +923,7 @@ pl_nf_status pl_nf_atomic_store(pl_nf_atomic_u64 *value, uint64_t desired,
 pl_nf_status pl_nf_atomic_fetch_add(pl_nf_atomic_u64 *value, uint64_t amount,
                                     pl_nf_memory_order order,
                                     uint64_t *out_previous) {
-    memory_order native_order;
+    pl_atomic_memory_order native_order;
     if (value == NULL || out_previous == NULL ||
         !map_memory_order(order, &native_order)) {
         return PL_NF_INVALID_ARGUMENT;
