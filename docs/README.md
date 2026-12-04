@@ -16,6 +16,8 @@ The language-specific project README is the entry point for product scope, safet
 
 ## Environmental measurement research
 
+- [AETHER-PULSE measurement bridge v1](AETHER_PULSE_MEASUREMENT_BRIDGE_V1.md) — proposed caller-owned export boundary for explicit local measurements; no background polling or remote telemetry.
+
 - [Digital Necropolis preservation kernels v2](DIGITAL_NECROPOLIS_PRESERVATION_KERNELS_V2.md) — bounded native integrity, hashing, manifest, replica, migration, restoration and facility-measurement support.
 
 - [Crystalline Pact SASV measurement extension](ENVIRONMENTAL_TELEMETRY_LCO_V1.md#crystalline-pact--alpha-genesis-measurement-extension) — bounded water-assay synchronization and reproducible numeric evidence; central ontology: [Kaskad CP v1](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md).
