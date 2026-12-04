@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <stdatomic.h>
+#include "silicon_atomic.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -191,9 +191,9 @@ typedef struct {
 
 typedef struct {
     pl_silicon_fault_event events[PL_SILICON_FAULT_RING_CAP];
-    atomic_uint head;
-    atomic_uint tail;
-    atomic_uint dropped;
+    pl_silicon_atomic_uint head;
+    pl_silicon_atomic_uint tail;
+    pl_silicon_atomic_uint dropped;
 } pl_silicon_fault_ring;
 
 typedef struct {
