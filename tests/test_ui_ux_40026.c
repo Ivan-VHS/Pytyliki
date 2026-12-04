@@ -3,6 +3,11 @@
 #include <assert.h>
 #include <math.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#include "../src/mora_theme.h"
+#endif
+
 int main(void) {
     assert(pl_ui_contrast_ratio_rgb(255,255,255,10,30,70) >= 7.0);
     assert(pl_ui_contrast_ratio_rgb(255,255,255,0,57,166) >= 4.5);
@@ -24,5 +29,16 @@ int main(void) {
     assert(pl_ui_clamp_font_size(5) == 10);
     assert(pl_ui_clamp_font_size(50) == 20);
     assert(isfinite(pl_ui_contrast_ratio_rgb(0,0,0,0,0,0)));
+#ifdef _WIN32
+    /* Theme owner must define the complete MORA palette used by win_gui.c. */
+    assert(MORA_IMPERIAL_PAGE != MORA_LIGHT_PAGE);
+    assert(MORA_IMPERIAL_HEADER != MORA_LIGHT_HEADER);
+    assert(MORA_IMPERIAL_SURFACE != MORA_LIGHT_SURFACE);
+    assert(MORA_IMPERIAL_BRAND != MORA_LIGHT_BRAND);
+    assert(MORA_IMPERIAL_ERROR != MORA_LIGHT_ERROR);
+    assert(MORA_IMPERIAL_BORDER != MORA_LIGHT_BORDER);
+    assert(MORA_AMBER_PAGE == MORA_IMPERIAL_PAGE);
+    assert(MORA_DARK_BRAND == MORA_IMPERIAL_BRAND);
+#endif
     return 0;
 }
