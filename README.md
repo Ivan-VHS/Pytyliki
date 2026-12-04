@@ -8,7 +8,9 @@ From instruction-set availability to bounded matrix workloads, Pytyliki turns lo
 
 **Core loop:** `Observe -> Measure -> Explain`
 
-[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md)
+<p align="center"><img src="assets/pytyliki-hero.svg" alt="Pytyliki processor systems workstation: observe, measure and explain" width="100%"></p>
+
+[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md) · [Visual profile](docs/VISUAL_PROFILE_1993_2026.md)
 
 ## Project quality profile
 
