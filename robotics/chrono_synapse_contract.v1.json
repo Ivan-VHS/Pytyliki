@@ -1,0 +1,75 @@
+{
+  "schema": "pytyliki.chrono-synapse-native.v1",
+  "version": 1,
+  "status": "bounded-pure-core",
+  "owner": "Pytyliki",
+  "source_language": "Reaper",
+  "module": "robotics/chrono_synapse_core.rpr",
+  "access": {
+    "physical_sensors": false,
+    "keyboard_content": false,
+    "pointer_coordinates": false,
+    "system_hooks": false,
+    "network": false,
+    "storage": false,
+    "audio_device": false,
+    "allocates_during_pure_transform": false
+  },
+  "numeric_model": {
+    "time": "microseconds at API boundaries; monotonic source required",
+    "weight": "unsigned Q15, 0..32768",
+    "cadence": "millihertz, 0..240000",
+    "swing_offset": "microseconds, 0..12500",
+    "entropy": "unsigned Q15, 0..32768",
+    "hash": "32-bit deterministic non-cryptographic mixer; never an identity or security primitive"
+  },
+  "limits": {
+    "period_min_us": 1000,
+    "period_max_us": 2000000,
+    "swing_max_us": 12500,
+    "phase_lock_tolerance_us": 1800,
+    "ema_alpha_q15": 4588,
+    "packet_fields": 4,
+    "node_fields": 4
+  },
+  "packet": [
+    "timestamp_us",
+    "cadence_millihz",
+    "entropy_q15",
+    "device_mask"
+  ],
+  "device_masks": {
+    "desktop": 1,
+    "mobile": 2
+  },
+  "operations": [
+    {
+      "id": "chrono.validate_packet.v1",
+      "effect": "pure",
+      "rejects": ["malformed_shape", "out_of_range", "unknown_device_mask"]
+    },
+    {
+      "id": "chrono.quantize_period.v1",
+      "effect": "pure",
+      "rejects": ["non_monotonic_timestamp", "period_below_minimum", "period_above_maximum"]
+    },
+    {
+      "id": "chrono.derive_node.v1",
+      "effect": "pure",
+      "output": ["node_id", "weight_q15", "swing_offset_us", "cluster_hash"]
+    },
+    {
+      "id": "chrono.fuse_nodes.v1",
+      "effect": "pure",
+      "weight_mix": [0.65, 0.35],
+      "phase_lock_tolerance_us": 1800,
+      "weight_gain_when_locked": 1.25,
+      "weight_clamp_q15": [0, 32768]
+    }
+  ],
+  "input_policy": {
+    "permitted": ["monotonic_interaction_intervals", "motion_magnitude", "angular_velocity_magnitude", "scroll_intervals"],
+    "forbidden": ["key_codes", "typed_text", "clipboard", "raw_pointer_coordinates", "screen_content", "contact_lists", "location"]
+  },
+  "retirement_gate": "Replace this bounded Reaper reference surface only after a native Pytyliki implementation has byte-for-byte vector parity and target-specific allocator/latency evidence."
+}
