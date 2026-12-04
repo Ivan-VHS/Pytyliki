@@ -553,7 +553,7 @@ int pl_lockless_ring_buffer_pop(pl_lockless_ring_buffer *queue, void *item) {
     if (tail == head) return 1;
     memcpy(item, queue->storage + (tail % queue->capacity) * queue->item_size,
            queue->item_size);
-    pl_atomic_size_store(&queue->tail, tail + 1u, PL_ATOMIC_ORDER_RELEASE;
+    pl_atomic_size_store(&queue->tail, tail + 1u, PL_ATOMIC_ORDER_RELEASE);
     return 0;
 }
 
