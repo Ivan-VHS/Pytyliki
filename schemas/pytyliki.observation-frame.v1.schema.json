@@ -129,7 +129,10 @@
             "maxLength": 160
           },
           "value": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "unit_ucum": {
             "type": "string",
@@ -232,7 +235,51 @@
             "type": "string",
             "maxLength": 160
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "quality": {
+                  "const": "not_available"
+                }
+              },
+              "required": [
+                "quality"
+              ]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "quality": {
+                  "enum": [
+                    "valid",
+                    "suspect",
+                    "invalid"
+                  ]
+                }
+              },
+              "required": [
+                "quality"
+              ]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "buffer_contract": {
