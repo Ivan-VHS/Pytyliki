@@ -108,3 +108,7 @@ Describe behavior from source, build configuration, schemas, tests and CI eviden
 - [system_array syntax v2](SYSTEM_ARRAY_SYNTAX.md) — one canonical mobile-friendly directive spelling.
 
 - [QCS source syntax v2](QCS_SOURCE_SYNTAX_V2.md) — ASCII keyword frames, simple attributes and mobile-friendly examples.
+
+## Human continuity research
+
+- [HC-CRG Facility Telemetry Contract v1](HC_CRG_FACILITY_TELEMETRY_V1.md) — bounded local-only read-only facility measurements; no actuator, clinical or cryogenic control path.
