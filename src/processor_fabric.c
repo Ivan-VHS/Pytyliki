@@ -308,7 +308,7 @@ pl_processor_fabric_status pl_processor_fabric_validate(
                 node->kind == PL_PROCESSOR_FABRIC_LOGICAL_PROCESSOR &&
                 node->state == PL_PROCESSOR_FABRIC_DISABLED &&
                 node->capacity_basis_points == 0u;
-            if (node->logical_id >= PL_TOPOLOGY_MAX_LOGICAL_CPUS ||
+            if (node->logical_id >= PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS ||
                 (!offline_logical_cpu &&
                  (node->capacity_basis_points == 0u ||
                   node->capacity_basis_points > PL_PROCESSOR_FABRIC_BASIS_POINTS)) ||
@@ -544,7 +544,7 @@ static int affinity_is_unrestricted(const uint64_t mask[PL_TOPOLOGY_MASK_WORDS])
 
 static int affinity_allows(const uint64_t mask[PL_TOPOLOGY_MASK_WORDS],
                            uint32_t logical_id) {
-    if (logical_id >= PL_TOPOLOGY_MAX_LOGICAL_CPUS) return 0;
+    if (logical_id >= PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS) return 0;
     return (mask[logical_id / 64u] &
             (UINT64_C(1) << (logical_id % 64u))) != 0u;
 }
@@ -851,7 +851,11 @@ pl_processor_fabric_status pl_processor_fabric_build_host_model(
                             0u, 0u, "PPF logical processor nodes exceed caller capacity");
             nodes[node_count - 1u].logical_id = cpu->logical_id;
             nodes[node_count - 1u].feature_mask = topology->isa_os_usable;
-            nodes[node_count - 1u].affinity_mask = UINT64_C(1) << cpu->logical_id;
+            if (cpu->logical_id >= PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS)
+                return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT, cpu->logical_id,
+                            0u, 0u, "logical processor ID exceeds the affinity mask domain");
+            nodes[node_count - 1u].affinity_mask[cpu->logical_id / 64u] =
+                UINT64_C(1) << (cpu->logical_id % 64u);
             nodes[node_count - 1u].capacity_basis_points = cpu->online
                 ? PL_PROCESSOR_FABRIC_BASIS_POINTS : 0u;
         }
@@ -1030,7 +1034,7 @@ static uint32_t add_topology_node(
         ? PL_PROCESSOR_FABRIC_DOMAIN_HOST : 0u;
     node->feature_mask = feature_mask;
     node->logical_id = kind == PL_PROCESSOR_FABRIC_LOGICAL_PROCESSOR
-        ? logical_id : PL_TOPOLOGY_UNKNOWN;
+        ? logical_id : PL_TOPOLOGY_UNKNOWN_ID;
     node->hardware_local_id = logical_id;
     node->capacity_basis_points = capacity_basis_points;
     ++(*count);
