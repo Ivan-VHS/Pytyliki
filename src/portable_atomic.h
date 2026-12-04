@@ -15,6 +15,9 @@ typedef enum pl_atomic_memory_order {
 } pl_atomic_memory_order;
 
 #if defined(_MSC_VER) && !defined(__clang__)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
