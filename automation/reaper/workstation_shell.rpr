@@ -1,3 +1,4 @@
+import "../../integrations/reaper/saas_common.rpr" as saas
 # Pytyliki workstation shell — Reaper policy for bounded, read-only evidence.
 # Hardware probes and numerical kernels remain owned by the native C11 core.
 # This module never writes hardware, installs drivers or executes reviewed source.
@@ -112,4 +113,26 @@ export craft report_disposition(has_source_trace, measurements_valid, claims_bou
     when claims_bounded != true { yield "deny-unbounded-claim" }
     when has_source_trace != true { yield "deny-missing-provenance" }
     yield "admit-evidence-report"
+}
+
+
+# SaaS Common v1 adapters for local workstation evidence and bounded workloads.
+# These functions do not persist, upload, bill, modify hardware or execute source.
+export craft saas_evidence_metadata_valid(snapshot, required_keys) {
+    make validation := saas["validate_required_fields"](snapshot, required_keys)
+    yield result_is_ok(validation)
+}
+export craft saas_evidence_label(raw_text) {
+    yield saas["sanitize_text"](raw_text)
+}
+export craft saas_evidence_page(records, page, page_size) {
+    make active := saas["filter_active_records"](records)
+    yield saas["paginate_items"](active, page, page_size)
+}
+export craft saas_public_evidence(snapshot, allowed_fields) {
+    yield saas["pick_public_fields"](snapshot, allowed_fields)
+}
+export craft saas_benchmark_budget(used_units, budget_limit) {
+    make decision := saas["check_quota_usage"](used_units, budget_limit)
+    yield decision.allowed and not (decision.invalid ?? false)
 }
