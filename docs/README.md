@@ -1,5 +1,10 @@
 # Pytyliki documentation
 
+## Executable implementation
+
+- [Executable preservation and SASV kernels v1](EXECUTABLE_PRESERVATION_SASV_V1.md) — C11 fixity manifests and research-sample qualification with explicit non-authorization flags.
+
+
 > Documentation review: 2026-12-01 · CMake project: 0.8.0 · Core language: C11
 
 ## Key pages
