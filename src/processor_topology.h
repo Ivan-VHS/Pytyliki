@@ -100,6 +100,11 @@ typedef enum {
 } pl_topology_status;
 
 /* Read-only OS inventory. Unsupported fields remain PL_TOPOLOGY_UNKNOWN_ID. */
+/* Structural validation of a collected or deserialized topology snapshot. */
+pl_topology_status pl_processor_topology_validate(
+    const pl_processor_topology_snapshot *snapshot
+);
+
 pl_topology_status pl_processor_topology_collect(
     pl_processor_topology_snapshot *out,
     pl_processor_snapshot *cpu_profile

@@ -1,12 +1,12 @@
 #define _POSIX_C_SOURCE 200809L
 #include "processor_topology.h"
+#include "portable_atomic.h"
 
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <stdatomic.h>
 
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -19,7 +19,7 @@
 #include <sys/stat.h>
 #endif
 
-static atomic_uint_least32_t topology_generation = ATOMIC_VAR_INIT(1u);
+static pl_atomic_u32 topology_generation = 1u;
 
 static void set_unknown_topology(pl_processor_topology_snapshot *snapshot) {
     uint32_t index;
@@ -568,11 +568,9 @@ pl_topology_status pl_processor_topology_collect(
     if (cpu_profile == NULL) cpu_profile = &local_cpu;
     if (pl_processor_scan(cpu_profile) != 0) return PL_TOPOLOGY_IO_ERROR;
     copy_cpu_profile(out, cpu_profile);
-    out->generation = atomic_fetch_add_explicit(
-        &topology_generation, 1u, memory_order_relaxed);
+    out->generation = pl_atomic_u32_fetch_add(&topology_generation, 1u, PL_ATOMIC_ORDER_RELAXED);
     if (out->generation == 0u)
-        out->generation = atomic_fetch_add_explicit(
-            &topology_generation, 1u, memory_order_relaxed);
+        out->generation = pl_atomic_u32_fetch_add(&topology_generation, 1u, PL_ATOMIC_ORDER_RELAXED);
     set_timestamp(out->captured_at);
 #if defined(_WIN32)
     status = collect_windows(out);
@@ -583,6 +581,72 @@ pl_topology_status pl_processor_topology_collect(
 #endif
     if (status != PL_TOPOLOGY_OK) return status;
     if (out->numa_node_count == 0u || out->cache_count == 0u) out->complete = 0u;
+    return PL_TOPOLOGY_OK;
+}
+
+pl_topology_status pl_processor_topology_validate(
+    const pl_processor_topology_snapshot *snapshot
+) {
+    uint32_t online = 0u;
+    if (snapshot == NULL || snapshot->generation == 0u ||
+        snapshot->logical_processor_count == 0u ||
+        snapshot->logical_processor_count > PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS ||
+        snapshot->online_logical_processor_count > snapshot->logical_processor_count ||
+        snapshot->cache_count > PL_TOPOLOGY_MAX_CACHES ||
+        snapshot->numa_node_count > PL_TOPOLOGY_MAX_NUMA_NODES)
+        return PL_TOPOLOGY_INVALID_ARGUMENT;
+
+    for (uint32_t i = 0u; i < snapshot->logical_processor_count; ++i) {
+        const pl_topology_logical_processor *cpu = &snapshot->logical_processors[i];
+        if (cpu->logical_id >= PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS ||
+            cpu->evidence > PL_TOPOLOGY_EVIDENCE_OBSERVED)
+            return PL_TOPOLOGY_INVALID_ARGUMENT;
+        if (cpu->online != 0u) ++online;
+        for (uint32_t j = i + 1u; j < snapshot->logical_processor_count; ++j) {
+            if (cpu->logical_id == snapshot->logical_processors[j].logical_id ||
+                cpu->os_id == snapshot->logical_processors[j].os_id)
+                return PL_TOPOLOGY_INVALID_ARGUMENT;
+        }
+    }
+    if (online != snapshot->online_logical_processor_count)
+        return PL_TOPOLOGY_INVALID_ARGUMENT;
+
+    for (uint32_t i = 0u; i < snapshot->cache_count; ++i) {
+        const pl_topology_cache *cache = &snapshot->caches[i];
+        if (cache->level == 0u || cache->size_bytes == 0u ||
+            cache->line_bytes == 0u ||
+            cache->kind > PL_TOPOLOGY_CACHE_TRACE ||
+            cache->evidence > PL_TOPOLOGY_EVIDENCE_OBSERVED)
+            return PL_TOPOLOGY_INVALID_ARGUMENT;
+        for (uint32_t j = i + 1u; j < snapshot->cache_count; ++j)
+            if (cache->cache_id == snapshot->caches[j].cache_id)
+                return PL_TOPOLOGY_INVALID_ARGUMENT;
+        for (uint32_t word = 0u; word < PL_TOPOLOGY_MASK_WORDS; ++word) {
+            uint64_t valid_mask = UINT64_MAX;
+            if (word == PL_TOPOLOGY_MASK_WORDS - 1u &&
+                (snapshot->logical_processor_count % 64u) != 0u)
+                valid_mask = (UINT64_C(1) <<
+                    (snapshot->logical_processor_count % 64u)) - 1u;
+            if ((cache->sharing_mask[word] & ~valid_mask) != 0u)
+                return PL_TOPOLOGY_INVALID_ARGUMENT;
+        }
+    }
+
+    for (uint32_t i = 0u; i < snapshot->numa_node_count; ++i) {
+        const pl_topology_numa_node *node = &snapshot->numa_nodes[i];
+        if (node->evidence > PL_TOPOLOGY_EVIDENCE_OBSERVED ||
+            (node->has_memory_available && !node->has_memory_total) ||
+            (node->has_memory_total && node->has_memory_available &&
+             node->memory_available_bytes > node->memory_total_bytes))
+            return PL_TOPOLOGY_INVALID_ARGUMENT;
+        for (uint32_t j = i + 1u; j < snapshot->numa_node_count; ++j)
+            if (node->node_id == snapshot->numa_nodes[j].node_id)
+                return PL_TOPOLOGY_INVALID_ARGUMENT;
+    }
+
+    if ((snapshot->isa_os_usable & ~snapshot->isa_hardware_present) != 0u ||
+        (snapshot->isa_os_usable & ~snapshot->isa_os_known) != 0u)
+        return PL_TOPOLOGY_INVALID_ARGUMENT;
     return PL_TOPOLOGY_OK;
 }
 

@@ -559,16 +559,16 @@ int pl_silicon_fault_snapshot_validate(const pl_silicon_fault_snapshot *snapshot
 void pl_silicon_trace_ring_init(pl_silicon_trace_ring *ring) {
     if (ring == NULL) return;
     memset(ring->events, 0, sizeof(ring->events));
-    atomic_init(&ring->head, 0u);
-    atomic_init(&ring->tail, 0u);
-    atomic_init(&ring->dropped, 0u);
+    pl_silicon_atomic_init(&ring->head, 0u);
+    pl_silicon_atomic_init(&ring->tail, 0u);
+    pl_silicon_atomic_init(&ring->dropped, 0u);
 }
 
 bool pl_silicon_trace_ring_is_lock_free(const pl_silicon_trace_ring *ring) {
     if (ring == NULL) return false;
-    return atomic_is_lock_free(&ring->head) &&
-           atomic_is_lock_free(&ring->tail) &&
-           atomic_is_lock_free(&ring->dropped);
+    return pl_silicon_atomic_is_lock_free(&ring->head) &&
+           pl_silicon_atomic_is_lock_free(&ring->tail) &&
+           pl_silicon_atomic_is_lock_free(&ring->dropped);
 }
 
 int pl_silicon_trace_ring_push(pl_silicon_trace_ring *ring,
@@ -576,14 +576,14 @@ int pl_silicon_trace_ring_push(pl_silicon_trace_ring *ring,
     uint_least32_t head;
     uint_least32_t tail;
     if (ring == NULL || event == NULL) return PL_SILICON_INVALID_ARGUMENT;
-    head = atomic_load_explicit(&ring->head, memory_order_relaxed);
-    tail = atomic_load_explicit(&ring->tail, memory_order_acquire);
+    head = pl_silicon_atomic_load_relaxed(&ring->head);
+    tail = pl_silicon_atomic_load_acquire(&ring->tail);
     if ((uint_least32_t)(head - tail) >= PL_SILICON_TRACE_CAPACITY) {
-        (void)atomic_fetch_add_explicit(&ring->dropped, 1u, memory_order_relaxed);
+        (void)pl_silicon_atomic_fetch_add_relaxed(&ring->dropped, 1u);
         return PL_SILICON_FULL;
     }
     ring->events[head & PL_SILICON_TRACE_MASK] = *event;
-    atomic_store_explicit(&ring->head, head + 1u, memory_order_release);
+    pl_silicon_atomic_store_release(&ring->head, head + 1u);
     return PL_SILICON_OK;
 }
 
@@ -592,15 +592,15 @@ int pl_silicon_trace_ring_pop(pl_silicon_trace_ring *ring,
     uint_least32_t head;
     uint_least32_t tail;
     if (ring == NULL || out_event == NULL) return PL_SILICON_INVALID_ARGUMENT;
-    tail = atomic_load_explicit(&ring->tail, memory_order_relaxed);
-    head = atomic_load_explicit(&ring->head, memory_order_acquire);
+    tail = pl_silicon_atomic_load_relaxed(&ring->tail);
+    head = pl_silicon_atomic_load_acquire(&ring->head);
     if (tail == head) return PL_SILICON_EMPTY;
     *out_event = ring->events[tail & PL_SILICON_TRACE_MASK];
-    atomic_store_explicit(&ring->tail, tail + 1u, memory_order_release);
+    pl_silicon_atomic_store_release(&ring->tail, tail + 1u);
     return PL_SILICON_OK;
 }
 
 uint32_t pl_silicon_trace_ring_dropped(const pl_silicon_trace_ring *ring) {
     if (ring == NULL) return 0u;
-    return (uint32_t)atomic_load_explicit(&ring->dropped, memory_order_relaxed);
+    return (uint32_t)pl_silicon_atomic_load_relaxed(&ring->dropped);
 }
