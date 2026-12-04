@@ -487,9 +487,7 @@ if(BUILD_TESTING)
   add_test(NAME system-enhancement-cli-smoke COMMAND pytyliki --systems)
   set_tests_properties(system-enhancement-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "Twenty-system engineering contract catalogue")
 
-  add_executable(pytyliki-dsp-engine-tests tests/test_dsp_engine.c)
-  target_link_libraries(pytyliki-dsp-engine-tests PRIVATE pytyliki_core)
-  add_test(NAME dsp-engine-tests COMMAND pytyliki-dsp-engine-tests)
+  # Superseded by the focused audio DSP/genre/boundary tests above.
 
   add_executable(pytyliki-forge66-tests tests/test_forge66.c)
   target_link_libraries(pytyliki-forge66-tests PRIVATE pytyliki_core)
