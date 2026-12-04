@@ -2,7 +2,7 @@
   "schema": "pytyliki.module-boundaries.v2",
   "version": 2,
   "repository": "Ivan-VHS/Pytyliki",
-  "status": "static-leaf-and-object-group-decomposition-staged",
+  "status": "native-module-graph-and-single-owner-targets-staged-ci-pending",
   "aggregate_target": "pytyliki_core",
   "modules": [
     {
@@ -207,9 +207,16 @@
       "kind": "STATIC",
       "sources": [
         "src/audio_dsp.c",
-        "src/audio_genre.c"
+        "src/audio_dsp.h",
+        "src/audio_genre.c",
+        "src/audio_genre.h"
       ],
-      "depends_on": []
+      "depends_on": [],
+      "tests": [
+        "tests/test_audio_dsp.c",
+        "tests/test_audio_genre.c",
+        "tests/test_genreflow_audio_boundary.c"
+      ]
     },
     {
       "id": "ffi",
@@ -220,7 +227,7 @@
         "src/diagnostics_abi.c"
       ],
       "depends_on": [
-        "pytyliki_core"
+        "core"
       ]
     },
     {
@@ -232,8 +239,88 @@
         "src/division_cli.c"
       ],
       "depends_on": [
-        "pytyliki_core"
+        "core",
+        "json-output"
       ]
+    },
+    {
+      "id": "core",
+      "target": "pytyliki_core",
+      "kind": "STATIC",
+      "sources": [
+        "src/silicon_runtime.c",
+        "src/silicon_runtime_integrity.c"
+      ],
+      "role": "Compatibility aggregate over single-owner subsystem leaf libraries and compile-only object groups; no presentation implementation is embedded.",
+      "depends_on": [
+        "division",
+        "locale-tag",
+        "qcs",
+        "atomic-quantum",
+        "trace",
+        "budget",
+        "self-product",
+        "architecture-atlas",
+        "foundation-group",
+        "processor-group",
+        "compute-group",
+        "measurement-group",
+        "flow-runtime-group",
+        "evolution-group"
+      ]
+    },
+    {
+      "id": "k3",
+      "target": "pytyliki_k3",
+      "kind": "STATIC",
+      "sources": [
+        "src/k3.c",
+        "src/k3.h"
+      ],
+      "tests": [
+        "tests/test_k3.c"
+      ],
+      "role": "Standalone K3 system language and runtime contract.",
+      "depends_on": []
+    },
+    {
+      "id": "vhs-language-host",
+      "target": "pytyliki_vhs_language_host",
+      "kind": "STATIC",
+      "sources": [
+        "src/vhs_language_host.c",
+        "src/vhs_language_host.h"
+      ],
+      "tests": [
+        "tests/test_vhs_language_host.c"
+      ],
+      "role": "Host boundary for the VHS language runtime, isolated from workstation presentation.",
+      "depends_on": []
+    },
+    {
+      "id": "vhs-ir-verifier",
+      "target": "pytyliki_vhs_ir",
+      "kind": "STATIC",
+      "sources": [
+        "src/vhs_ir_verify.c",
+        "src/vhs_ir_verify.h"
+      ],
+      "tests": [
+        "tests/test_vhs_ir_verify.c"
+      ],
+      "role": "Independent validation of the versioned VHS intermediate representation.",
+      "depends_on": []
+    },
+    {
+      "id": "json-output",
+      "target": "pytyliki_json_output",
+      "kind": "STATIC",
+      "sources": [
+        "src/json_output.c",
+        "src/json_output.h"
+      ],
+      "role": "Bounded machine-readable CLI output serialization.",
+      "depends_on": []
     }
   ],
   "core_dependencies": [
@@ -252,7 +339,10 @@
     "pytyliki_core remains the compatibility aggregate and composes the object groups plus leaf libraries.",
     "Processor and GUI/CLI clients consume public contracts; native modules do not import presentation code.",
     "TRACE and atomic quantum declare their own UNIX math dependency.",
-    "Audio DSP remains independent of processor core and FFI."
+    "Audio DSP remains independent of processor core and FFI.",
+    "Every CMake target referenced by a consumer or focused test must have one explicit owner declaration; no target may be declared twice.",
+    "VHS language host, VHS IR verifier, JSON output and offline audio DSP are independent static leaves; they do not import presentation or the pytyliki_core aggregate.",
+    "Object-group source ownership excludes implementations already owned by independently linkable leaf libraries."
   ],
   "remaining_hotspots": [
     "processor object group and target-specific platform probes",
