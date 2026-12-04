@@ -19,3 +19,12 @@
 | 8 | Update visual design documentation | Link new standard from current owner docs | Avoid conflicting white/blue/red and Mora overlays | High | Predicted |
 | 9 | Run build/tests and diff review | Relevant C tests and project CI | Build tools may be unavailable through connector | Medium | Predicted |
 | 10 | Open review PR and refresh NEXT-10 | Branch, commit, CI and limitations reported | Do not merge with pending checks | High | Predicted |
+
+
+## Implementation evidence
+- `src/mora_theme.h` now defines the MORA dark/Imperial and explicit light/XP semantic token families, metal details and complete legacy aliases.
+- `src/win_gui.c` resolves the existing Win32 color helper functions from these tokens rather than repeating the light palette as raw RGB values.
+- `tests/test_ui_ux_40026.c` includes a Windows-only check for the theme families and source-compatible aliases.
+- `docs/MORA_DESIGN_SYSTEM.md` and `docs/DAK_DESKTOP_DESIGN_SYSTEM.md` define the layered design boundary while preserving white/blue/red action semantics and the read-only measurement boundary.
+
+**Verification boundary:** Linux C11 tests can verify the shared UX helper; the new Win32 macro checks require a Windows build. No physical DPI/4K/8K screenshot QA has been performed here.
