@@ -45,6 +45,18 @@
     "desktop": 1,
     "mobile": 2
   },
+  "canonical_vector": {
+    "previous_timestamp_us": 2000000,
+    "previous_entropy_q15": 8192,
+    "packet": [2500000, 93000, 8192, 1],
+    "expected_node": {
+      "node_id": 29449272,
+      "weight_q15": 28632,
+      "swing_offset_us": 5964,
+      "cluster_hash": 891290364
+    },
+    "parity": ["robotics/chrono_synapse_core_tests.rpr", "tests/test_chrono_synapse.c"]
+  },
   "operations": [
     {
       "id": "chrono.validate_packet.v1",
@@ -74,5 +86,5 @@
     "permitted": ["monotonic_interaction_intervals", "motion_magnitude", "angular_velocity_magnitude", "scroll_intervals"],
     "forbidden": ["key_codes", "typed_text", "clipboard", "raw_pointer_coordinates", "screen_content", "contact_lists", "location"]
   },
-  "retirement_gate": "Replace this bounded Reaper reference surface only after a native Pytyliki implementation has byte-for-byte vector parity and target-specific allocator/latency evidence."
+  "retirement_gate": "The native C17 implementation must pass the canonical Reaper vector and target-specific allocator/latency evidence before it can become the release path."
 }
