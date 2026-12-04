@@ -118,8 +118,7 @@ chrono_synapse_status chrono_synapse_derive_node_v1(
     chrono_synapse_node_v1 *out_node)
 {
     chrono_synapse_node_v1 next_node;
-    const uint64_t period_us = packet != NULL && state != NULL
-        ? packet->timestamp_us - state->previous_timestamp_us : 0u;
+    uint64_t period_us;
     uint16_t next_entropy;
 
     if (state == NULL || packet == NULL || out_node == NULL) {
@@ -130,6 +129,7 @@ chrono_synapse_status chrono_synapse_derive_node_v1(
         packet->timestamp_us <= state->previous_timestamp_us) {
         return CHRONO_SYNAPSE_INVALID_ARGUMENT;
     }
+    period_us = packet->timestamp_us - state->previous_timestamp_us;
     if (period_us < CHRONO_SYNAPSE_PERIOD_MIN_US ||
         period_us > CHRONO_SYNAPSE_PERIOD_MAX_US) {
         return CHRONO_SYNAPSE_PERIOD_OUT_OF_RANGE;
