@@ -4,18 +4,18 @@ Pytyliki's Win32 workstation reads its desktop page, surface, header, log, selec
 
 ## Semantic surfaces
 
-| Role | Dark | Warm light |
+| Role | Dark / Imperial | Light / XP-inspired |
 |---|---|---|
-| Workspace | `#050505` | `#F7F1E6` |
-| Header | `#070707` | walnut `#231911` |
-| Panel | `#101010` | `#FFFDF8` |
-| Main text | `#FFFFFF` | `#2B2118` |
-| Supporting text | `#D8D8D8` | `#514334` |
-| Metadata | `#A3A3A3` | `#6D5E4E` |
-| Primary action | `#FFD700` | `#805400` |
-| Hover / focus | `#FFE36E` | `#966B24` |
-| Critical | `#FF7777` | `#A63D36` |
-| Structural edge | `#343434` | `#D6C6AE` |
+| Workspace | `#050505` | `#F2F6FA` |
+| Header | `#0B1118` | `#1E4884` |
+| Panel | `#131C26` | `#FFFFFF` |
+| Main text | `#F8FAFC` | `#172B3E` |
+| Supporting text | `#D3DDE7` | `#3D5368` |
+| Metadata | `#97A6B5` | `#687D91` |
+| Primary action | `#FFD700` | `#2C6BA5` |
+| Hover / focus | `#FFE45C` | `#4789C2` |
+| Critical | `#FF6B72` | `#B83F54` |
+| Structural edge | `#364554` | `#C7D5E1` |
 
 ## Visual foundation
 
