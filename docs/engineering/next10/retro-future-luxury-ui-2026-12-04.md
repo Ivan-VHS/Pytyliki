@@ -28,3 +28,8 @@
 - `docs/MORA_DESIGN_SYSTEM.md` and `docs/DAK_DESKTOP_DESIGN_SYSTEM.md` define the layered design boundary while preserving white/blue/red action semantics and the read-only measurement boundary.
 
 **Verification boundary:** Linux C11 tests can verify the shared UX helper; the new Win32 macro checks require a Windows build. No physical DPI/4K/8K screenshot QA has been performed here.
+
+
+## CI observation — Windows build
+
+The current Windows desktop job failed at CMake configure before compilation. The log reports repeated declarations of existing targets `pytyliki_qcs`, `pytyliki_budget`, `pytyliki_architecture_atlas`, `pytyliki_k3` and `pytyliki-hardware-syntax-tests` in the repository's CMakeLists. This visual branch does not modify the CMake build file, so the Win32 UI/theme code has not yet been compiled by that job. Keep this pre-existing build-graph conflict as a separate blocker; do not treat the failed configure as a failure of the visual token patch itself.
