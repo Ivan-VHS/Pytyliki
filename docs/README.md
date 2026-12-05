@@ -51,6 +51,7 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Feature matrix](FEATURES.md) — implemented behavior and explicit boundaries.
 - [Architecture](ARCHITECTURE.md) — component ownership and data flow.
 - [PFL dependency language core v1](PFL_DEPENDENCY_LANGUAGE_V1.md) — native C11 typed measurement graph, atomic generations, provenance explanations and bounded observation.
+- [Pytyliki language and DSL evolution v1](PYTYLIKI_LANGUAGE_DSL_EVOLUTION_V1.md) — maps workflow ideas across PFL, .shw, Iron Syntax, QCS, memory, SIMD and ABI without creating a general-purpose source language.
 - [Engineering gates](ENGINEERING.md) — build, quality and safety checks.
 - [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
 - [NTSR / КНФ-20 scientific corpus review](https://github.com/Ivan-VHS/DAK/blob/main/docs/SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) — provenance, terminology, dimensional consistency, reproducibility and semantic compaction for hardware, diagnostics and measurable claims (dependency: DAK #282).
