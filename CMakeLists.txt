@@ -46,6 +46,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
 endif()
 
 add_subdirectory(modules/memory)
+add_subdirectory(modules/physics2d)
 
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -410,6 +411,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-memory-tests tests/test_memory.c)
   target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_memory)
   add_test(NAME memory-view-arena-pool-tests COMMAND pytyliki-memory-tests)
+
+  add_executable(pytyliki-physics2d-tests tests/test_physics2d.c)
+  target_link_libraries(pytyliki-physics2d-tests PRIVATE pytyliki_physics2d)
+  add_test(NAME physics2d-aabb-broadphase-v1 COMMAND pytyliki-physics2d-tests)
 
   add_executable(pytyliki-k3-tests tests/test_k3.c)
   target_link_libraries(pytyliki-k3-tests PRIVATE pytyliki_k3)
