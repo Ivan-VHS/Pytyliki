@@ -28,7 +28,7 @@ static void test_stable_pairs_and_symmetric_filters(void) {
     pl_physics2d_body_t bodies[5] = {
         body(10u, 0, 0, 2, 2, 1u, 2u),
         body(20u, 1, 1, 3, 3, 2u, 1u),
-        body(30u, 2, 1, 4, 3, 2u, 1u),
+        body(30u, 2, 1, 4, 3, 1u, 2u),
         body(40u, 8, 8, 9, 9, 1u, 2u),
         body(50u, 0, 0, 2, 2, 1u, 2u)
     };
