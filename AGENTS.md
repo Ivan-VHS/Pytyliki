@@ -17,6 +17,17 @@ Write code that reads like careful, idiomatic work maintained by a person.
 
 See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
 
+## VHS three-workstream routing (mandatory)
+
+Use the [VHS Language Work Router v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md) and its [machine-readable registry](https://github.com/Ivan-VHS/Reaper/blob/main/.vhs/language-work-router.v1.json) before every non-trivial cross-language or hardware task.
+
+- Classify the task as exactly one primary workstream: Language Engineering, Hardware & Native Engineering, or Domain & Integration Engineering. Add another stream only for a concrete, versioned cross-repository boundary.
+- For a broad request such as “улучшить железо”, Pytyliki is the default primary repository and native implementation target. Refine the target from source and evidence before changing code.
+- Keep Reaper as owner of general policy, compiler semantics and cross-project orchestration. Route read-only device/driver/package evidence to OPlague; route offline audio DSP to VentuSample; route decision snapshots and durable rationale to Ynifed.
+- A Pytyliki language/toolchain proposal, parser slice, fake backend or schema is not evidence of a complete compiler or physical hardware backend. Check the live feature matrix and tests.
+- Keep hardware discovery read-only by default. MMIO, DMA, firmware and privileged writes require separate capability, authorization and recovery contracts.
+- Treat registry path anchors as navigation hints. Preserve module ownership, public ABI and existing migration/compatibility gates; do not mass-move files to create artificial workstream directories.
+
 ## Reaper + Pytyliki-only target
 
 - Pytyliki is the target language for native systems, processor, device, memory and compute behavior. Reaper owns application/domain policy and orchestration.
