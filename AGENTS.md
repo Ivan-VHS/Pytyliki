@@ -50,3 +50,13 @@ For every requested substantial task, immediately execute the first ready foreca
 ## Quality, clarity and diagnostic integrity
 
 Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to native mechanisms, measurements, memory, buffers and DSP. Verify units, limits, overflow, ownership, determinism and signal integrity with exact reference vectors. Preserve the Reaper/Pytyliki language boundary; do not add third-language validators or runtime dependencies to automate this standard.
+
+## AutoForge native-mechanism hardening
+
+Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the Pytyliki section only; keep Reaper policy and DAK OS ownership outside this repository.
+
+- Specify ownership, widths, alignment, capacity, errors and versioning for every public native ABI boundary.
+- Validate ISA support separately from OS-enabled execution state. Never execute unsupported hardware instructions as part of discovery.
+- Use checked bounds, explicit numerical/overflow semantics, deterministic reference vectors and reproducible benchmark evidence.
+- Keep hardware read-only by default; require separate explicit capabilities and recovery plans for write, erase, firmware and protection operations.
+- Treat the current C11/Python compatibility code as migration scaffolding until a Pytyliki replacement passes ABI and behavior parity.
