@@ -34,7 +34,10 @@ int pl_division_euclidean(int64_t dividend, int64_t divisor,
                           pl_division_result *out);
 int pl_division_is_exact(int64_t dividend, int64_t divisor, int *out);
 
-/* Balanced contiguous ranges. Earlier ranges receive the extra items. */
+/* Balanced contiguous ranges. Earlier ranges receive the extra items.
+ * The public plan is validated on every range query; malformed or stale
+ * derived fields are rejected. On error, offset/count outputs are untouched.
+ * The two output pointers must refer to distinct objects. */
 int pl_partition_plan_create(uint64_t item_count, uint64_t partition_count,
                              pl_partition_plan *out);
 int pl_partition_plan_range(const pl_partition_plan *plan, uint64_t index,
