@@ -57,3 +57,14 @@ jobs:
           ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: ctest --test-dir build-sanitized --output-on-failure
+
+  verified-runtime-transaction:
+    name: Verified runtime transaction C11 contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the runtime transaction and full native contract fixture
+        run: cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Isrc src/runtime_transaction.c tests/test_runtime_transaction.c -o "$RUNNER_TEMP/runtime-transaction-tests"
+      - name: Run existing and verified-commit regression cases
+        run: "$RUNNER_TEMP/runtime-transaction-tests"
