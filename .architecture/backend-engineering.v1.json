@@ -73,14 +73,20 @@
     {
       "id": "concurrency-backpressure",
       "title": "Concurrency, scheduling and backpressure",
-      "status": "not_assessed",
-      "assessment": "The repository has local pipelines and embedded components, but a verified bounded worker scheduler, queue backpressure and concurrent cancellation contract have not been established.",
+      "status": "partial",
+      "assessment": "The new C11 bootstrap runtime provides caller-owned bounded task admission, explicit full-queue rejection, weighted priority/FIFO cooperative dispatch, deadlines, between-step cancellation and drain/cancel shutdown. Focused tests cover admission, yield ordering, deadline expiry, cancellation, terminal-slot retention, reentrancy rejection and shutdown.",
       "evidence": [
-        "src/pipeline.c"
+        "src/backend_runtime.h",
+        "src/backend_runtime.c",
+        "docs/BACKEND_RUNTIME_V1.md"
       ],
-      "verification": [],
+      "verification": [
+        "tests/test_backend_runtime.c"
+      ],
       "limitations": [
-        "No load, race, saturation or worker-shutdown tests currently prove general concurrency behavior."
+        "Execution is single-thread-confined and cooperative: a running callback cannot be preempted, cancelled concurrently or bounded by the runtime while it is executing.",
+        "No parallel worker pool, race/saturation test, process isolation, persistent job queue or network transport is implemented.",
+        "The C11 implementation is a bootstrap compatibility surface; a compiled Pytyliki source implementation and parity gate remain future work."
       ]
     },
     {
