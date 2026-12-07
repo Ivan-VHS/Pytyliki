@@ -10,7 +10,7 @@ From instruction-set availability to bounded matrix workloads, Pytyliki turns lo
 
 <p align="center"><img src="assets/pytyliki-hero.svg" alt="Pytyliki processor systems workstation: observe, measure and explain" width="100%"></p>
 
-[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md) · [Visual profile](docs/VISUAL_PROFILE_1993_2026.md)
+[Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Backend Runtime v1](docs/BACKEND_RUNTIME_V1.md) · [Backend function catalogue](docs/BACKEND_FUNCTION_CATALOG_V1.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md) · [Visual profile](docs/VISUAL_PROFILE_1993_2026.md)
 
 ## Project quality profile
 
@@ -24,6 +24,7 @@ Iron Syntax v2 is the canonical keyboard-first source surface for bounded struct
 - **Check usable vector state.** AVX-family reporting accounts for OS-managed XCR0 state; capability reporting does not execute SIMD instructions.
 - **Run bounded workloads.** Execute CPU, memory and matrix suites with repeat counts, warm-up separation, checksums and integrity flags.
 - **Keep measurement history.** The bounded TRACE ledger stores validated measurements, assigns run order, rejects conflicting identities and compares the latest compatible pair without polling hardware or writing files.
+- **Schedule bounded local work.** The cooperative backend runtime admits tasks into caller-owned fixed-capacity storage, enforces deadlines and cancellation between steps, and drains safely without creating hidden threads or network activity.
 - **Inspect source safely.** Run static diagnostics and QCS syntax checks without executing or rewriting the inspected program.
 - **Use native building blocks.** Work with typed memory views, bounded arenas, pools and numerical primitives.
 - **Compute with Kaskad K3.** Use the standalone `pytyliki-k3` C11 program for strict radix-1000 parsing, canonical formatting and checked signed arithmetic; its exact domain is explicitly bounded to `int64`.

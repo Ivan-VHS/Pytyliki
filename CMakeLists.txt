@@ -104,6 +104,7 @@ pytyliki_add_core_module(pytyliki_measurement_objects
 )
 
 pytyliki_add_core_module(pytyliki_flow_runtime_objects
+    src/backend_runtime.c
     src/flow_contract.c
     src/pfl_dependency.c
     src/pipeline.c
@@ -245,7 +246,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -406,6 +407,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-snapshot-store-tests tests/test_snapshot_store.c)
   target_link_libraries(pytyliki-snapshot-store-tests PRIVATE pytyliki_core)
   add_test(NAME durable-snapshot-recovery COMMAND pytyliki-snapshot-store-tests)
+
+  add_executable(pytyliki-backend-runtime-tests tests/test_backend_runtime.c)
+  target_link_libraries(pytyliki-backend-runtime-tests PRIVATE pytyliki_core)
+  add_test(NAME backend-runtime-cooperative-v1-tests COMMAND pytyliki-backend-runtime-tests)
 
   add_executable(pytyliki-memory-tests tests/test_memory.c)
   target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_memory)
