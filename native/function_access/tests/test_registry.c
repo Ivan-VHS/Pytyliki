@@ -5,6 +5,7 @@
 #include "ivh/function_access.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -37,7 +38,15 @@ int main(void)
     assert(strstr(output, "CPU Suite Pro: 78 registered descriptors") != NULL);
     assert(fa_registry_execute("processor-benchmark", "", output, sizeof(output)) == FA_ACTION_OK);
     assert(strstr(output, "Checksum:") != NULL);
-    assert(fa_registry_execute("processor-studio-catalog", "", output, sizeof(output)) == FA_ACTION_OK);
+    {
+        const fa_action_result result = fa_registry_execute(
+            "processor-studio-catalog", "", output, sizeof(output));
+        if (result != FA_ACTION_OK) {
+            (void)fprintf(stderr, "Processor Studio catalog returned %s: %s\\n",
+                fa_action_result_name(result), output);
+        }
+        assert(result == FA_ACTION_OK);
+    }
     assert(strstr(output, "Processor Studio: 20 native logical domains") != NULL);
     assert(fa_registry_execute("processor-studio-run", "", output, sizeof(output)) == FA_ACTION_OK);
     assert(strstr(output, "transaction: committed") != NULL);
