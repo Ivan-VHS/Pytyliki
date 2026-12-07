@@ -15,28 +15,48 @@ int main(void) {
     assert(pl_ui_text_contrast_meets(255,255,255,0,57,166,0));
     assert(pl_ui_text_contrast_meets(128,128,128,255,255,255,1));
     assert(!pl_ui_text_contrast_meets(128,128,128,255,255,255,0));
-    /* Mora Amber: strong body text and legible action/critical surfaces. */
-    assert(pl_ui_contrast_ratio_rgb(255,255,255,5,5,5) >= 7.0);
-    assert(pl_ui_contrast_ratio_rgb(166,166,166,5,5,5) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(8,8,8,255,215,0) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(255,255,255,196,58,69) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(8,8,8,46,173,104) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(255,215,0,5,5,5) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(255,107,114,5,5,5) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(108,168,255,5,5,5) >= 4.5);
+    /* Warm Atelier: light and dark text, action and semantic tokens stay legible. */
+    assert(pl_ui_contrast_ratio_rgb(245,239,230,59,44,36) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(225,218,200,59,44,36) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(191,166,144,59,44,36) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(45,33,27,208,154,133) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(45,33,27,177,148,123) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(217,129,118,59,44,36) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(149,182,154,59,44,36) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(226,182,122,59,44,36) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(166,191,202,59,44,36) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(45,33,27,251,248,241) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(110,90,78,251,248,241) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(255,255,255,97,45,34) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(255,255,255,150,56,47) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(55,98,71,251,248,241) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(129,92,46,251,248,241) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(53,94,112,251,248,241) >= 4.5);
     assert(pl_ui_preferred_target_px() == 44u);
     assert(pl_ui_clamp_font_size(14) == 14);
     assert(pl_ui_clamp_font_size(5) == 10);
     assert(pl_ui_clamp_font_size(50) == 20);
     assert(isfinite(pl_ui_contrast_ratio_rgb(0,0,0,0,0,0)));
 #ifdef _WIN32
-    /* Theme owner must define the complete MORA palette used by win_gui.c. */
+    /* Theme owner must define contrast-safe Warm Atelier roles for win_gui.c. */
     assert(MORA_IMPERIAL_PAGE != MORA_LIGHT_PAGE);
     assert(MORA_IMPERIAL_HEADER != MORA_LIGHT_HEADER);
     assert(MORA_IMPERIAL_SURFACE != MORA_LIGHT_SURFACE);
     assert(MORA_IMPERIAL_BRAND != MORA_LIGHT_BRAND);
     assert(MORA_IMPERIAL_ERROR != MORA_LIGHT_ERROR);
     assert(MORA_IMPERIAL_BORDER != MORA_LIGHT_BORDER);
+    assert(pl_ui_contrast_ratio_rgb(
+        GetRValue(MORA_IMPERIAL_TEXT), GetGValue(MORA_IMPERIAL_TEXT), GetBValue(MORA_IMPERIAL_TEXT),
+        GetRValue(MORA_IMPERIAL_SURFACE), GetGValue(MORA_IMPERIAL_SURFACE), GetBValue(MORA_IMPERIAL_SURFACE)
+    ) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(
+        GetRValue(MORA_IMPERIAL_ON_BRAND), GetGValue(MORA_IMPERIAL_ON_BRAND), GetBValue(MORA_IMPERIAL_ON_BRAND),
+        GetRValue(MORA_IMPERIAL_BRAND), GetGValue(MORA_IMPERIAL_BRAND), GetBValue(MORA_IMPERIAL_BRAND)
+    ) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(
+        GetRValue(MORA_LIGHT_MUTED), GetGValue(MORA_LIGHT_MUTED), GetBValue(MORA_LIGHT_MUTED),
+        GetRValue(MORA_LIGHT_SURFACE), GetGValue(MORA_LIGHT_SURFACE), GetBValue(MORA_LIGHT_SURFACE)
+    ) >= 4.5);
     assert(MORA_AMBER_PAGE == MORA_IMPERIAL_PAGE);
     assert(MORA_DARK_BRAND == MORA_IMPERIAL_BRAND);
 #endif
