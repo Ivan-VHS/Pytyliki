@@ -130,6 +130,8 @@ fa_action_result fa_project_action(const char *id, const char *request,
         const uint32_t rights = PL_PROCESSOR_STUDIO_RIGHT_ALL;
         const uint32_t mask = PL_PROCESSOR_STUDIO_DOMAIN_MASK;
         size_t assignment_count = 0u;
+        uint32_t committed_domains = 0u;
+        uint32_t mask_scan;
 
         pl_processor_studio_default_config(&config);
         status = pl_processor_studio_init(&studio, &config, &error);
@@ -157,7 +159,7 @@ fa_action_result fa_project_action(const char *id, const char *request,
             "Sweep digest: 0x%016" PRIx64 "\nTournament value: 0x%016" PRIx64 "\n"
             "Physical memory accessed: %s\nMMIO accessed: %s\nDMA submitted: %s\n"
             "Threads spawned: %s\n",
-            (unsigned)__builtin_popcount(report.committed_domain_mask),
+            (unsigned)committed_domains,
             (unsigned)PL_PROCESSOR_STUDIO_DOMAIN_COUNT, assignment_count,
             report.generation, report.domain_fold, report.matrix_fold,
             report.sweep_digest, report.tournament_value,
@@ -171,7 +173,7 @@ studio_failed:
         (void)snprintf(output, output_capacity,
             "Processor Studio operation failed: %s (%s)",
             pl_processor_studio_status_name(status),
-            error.message[0] != '\\0' ? error.message : "no additional detail");
+            error.message[0] != '\0' ? error.message : "no additional detail");
         return FA_ACTION_FAILED;
     }
 
