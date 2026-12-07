@@ -9,7 +9,7 @@ int main(void)
     size_t count = 0u;
     const fa_item *items = fa_registry_items(&count);
     const fa_item *matches[8];
-    char output[128];
+    char output[16384];
 
     assert(fa_registry_validate());
     assert(items != NULL);
@@ -29,6 +29,12 @@ int main(void)
     assert(fa_registry_execute("ivh-id-that-does-not-exist", "", output,
                                sizeof(output)) == FA_ACTION_NOT_FOUND);
     assert(strstr(output, "Unknown function ID") != NULL);
+    assert(fa_registry_execute("cpu-suite-pro-78", "", output, sizeof(output)) == FA_ACTION_OK);
+    assert(strstr(output, "CPU Suite Pro: 78 registered descriptors") != NULL);
+    assert(fa_registry_execute("processor-benchmark", "", output, sizeof(output)) == FA_ACTION_OK);
+    assert(strstr(output, "Checksum:") != NULL);
+    assert(fa_registry_execute("processor-studio-catalog", "", output, sizeof(output)) == FA_ACTION_OK);
+    assert(strstr(output, "Processor Studio: 20 native logical domains") != NULL);
     assert(fa_registry_execute("processor-studio-run", "", output, sizeof(output)) == FA_ACTION_OK);
     assert(strstr(output, "transaction: committed") != NULL);
     assert(fa_registry_execute("neuro-suite-contract-check", "", output, sizeof(output)) == FA_ACTION_OK);
