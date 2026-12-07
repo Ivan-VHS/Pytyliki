@@ -756,3 +756,6 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
   add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
 endif()
+
+# C11 access catalogue and registry consistency test.
+add_subdirectory(native/function_access)
