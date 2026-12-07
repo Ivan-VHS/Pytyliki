@@ -9,7 +9,8 @@ const fa_item fa_project_items[] = {
     {"embedded-mcu", "Embedded MCU profile catalogue", "Embedded", FA_STATUS_C_NATIVE, FA_ROUTE_GUI, "src/embedded.c + Win32 GUI", "Profiles are advisory; flashing and target-specific hardware mutation are not provided."},
     {"json-reports", "Diagnostic JSON reports", "Diagnostics", FA_STATUS_C_NATIVE, FA_ROUTE_GUI, "src/json_output.c and report modules", "Reports are bounded local artifacts; no remote upload is implied."},
     {"source-review", "Source review", "Diagnostics", FA_STATUS_C_NATIVE, FA_ROUTE_GUI, "src/analysis modules + Win32 GUI", "Findings are review prompts rather than a security verdict."},
-    {"legacy-audio", "Legacy DSP test-vector controls", "Compatibility", FA_STATUS_PARTIAL, FA_ROUTE_GUI, "src/audio_dsp.c and win_gui.c", "Creative audio production belongs to VentuSample; retain only test-vector conformance needed by Pytyliki."},
+    {"processor-benchmark", "Bounded native processor benchmark", "Processor", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "src/processor.c · pl_processor_benchmark_suite", "Uses a fixed bounded workload; output is comparative evidence, not certification."},
+    {"legacy-audio", "Legacy DSP test-vector controls", "Compatibility", FA_STATUS_PARTIAL, FA_ROUTE_GUI, "src/audio_dsp.c and win_gui.c", "Creative audio production belongs to VentuSample; retain only test-vector conformance needed by Pytyliki."}
 };
 
 const size_t fa_project_item_count = sizeof(fa_project_items) / sizeof(fa_project_items[0]);
