@@ -36,6 +36,31 @@ else()
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+# Opt-in strict C diagnostics. Keep this switch explicit until the existing
+# source tree has been verified under the full set on each supported compiler.
+option(PYTYLIKI_STRICT_WARNINGS
+  "Enable the repository's extended ISO C11 warning policy (GCC/Clang)" OFF)
+
+if(PYTYLIKI_STRICT_WARNINGS)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(
+      -Werror
+      -Wshadow
+      -Wconversion
+      -Wsign-conversion
+      -Wformat=2
+      -Wundef
+      -Wnull-dereference
+      -Wdouble-promotion
+    )
+  elseif(MSVC)
+    add_compile_options(/WX)
+  else()
+    message(FATAL_ERROR
+      "PYTYLIKI_STRICT_WARNINGS is not configured for this C compiler")
+  endif()
+endif()
+
 if(PYTYLIKI_ENABLE_SANITIZERS)
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
