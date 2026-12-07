@@ -94,8 +94,9 @@ fa_action_result fa_project_action(const char *id, const char *request,
 
 
     if (strcmp(id, "processor-studio-catalog") == 0) {
-        const pl_processor_studio_domain_descriptor *domains;
-        const size_t count = pl_processor_studio_catalog(&domains);
+        size_t count = 0u;
+        const pl_processor_studio_domain_descriptor *domains =
+            pl_processor_studio_catalog(&count);
         size_t index;
         size_t used;
         if (domains == NULL || count != PL_PROCESSOR_STUDIO_DOMAIN_COUNT) {
