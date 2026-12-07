@@ -1,7 +1,7 @@
 #ifndef PYTYLIKI_UI_THEME_H
 #define PYTYLIKI_UI_THEME_H
 
-/* Mora Revival semantic tokens for native Win32 workstation surfaces.
+/* Warm Atelier semantic tokens for native Win32 workstation surfaces.
  * Keep measurement-specific telemetry colors in their domain adapter. */
 #define PL_UI_WINDOW_BG RGB(33,26,22)
 #define PL_UI_PANEL_BG RGB(59,44,36)
