@@ -20,7 +20,7 @@
 | `pytyliki_budget` | Deterministic budget plans | Static leaf |
 | `pytyliki_self_product` | Bounded matrix self-composition | Static leaf |
 | `pytyliki_architecture_atlas` | Read-only architecture profile catalogue | Static leaf
-| `pytyliki_core` | Processor discovery, bounded tests, metrics and systems contracts | Publicly aggregates the two leaf contracts for compatibility |
+| `pytyliki_flow_runtime_objects` | PFL dependencies, compiler pipeline, transactions, snapshots, workframes and cooperative backend task runtime | OBJECT target aggregated by `pytyliki_core`; bounded local execution only |\n| `pytyliki_core` | Processor discovery, bounded tests, metrics, systems contracts and flow/runtime APIs | Publicly aggregates the two leaf contracts for compatibility |
 | `pytyliki_audio_dsp` | Standalone offline audio-analysis and genre kernels | Independent of core and FFI |
 | `pytyliki_ffi` | Versioned native ABI and diagnostics adapter | Depends on core |
 | CLI / Win32 GUI | Arguments, interaction and reports | Clients of public core interfaces |
@@ -35,10 +35,11 @@ The workstation preserves explicit safety boundaries between read-only discovery
 | TRACE | Context-bound measurement records, cadence analysis and deterministic comparison |
 | PFL dependency core | Bounded typed measurement graph, provenance and pure derivation |
 | Workframe planner | Bounded C11 node plans, caller-owned buffers and deterministic replica reconciliation |
+| Backend Runtime | Fixed-capacity local task admission, cooperative stepping, weighted priority, deadline and shutdown lifecycle |
 | Tests | Unit, regression, ABI, offline-analysis and platform checks |
 
 Flow: input → validation → bounded module → structured result → optional export. PFL consumes validated TRACE records and caller-supplied constants; its pure dependency evaluation does not poll hardware. Processor discovery and source inspection remain read-only. GUI is Windows-only; portable core availability depends on platform APIs.
 
-Safety boundaries are enforced at each public entry point: caller-owned buffers have explicit capacities, numeric operations report overflow, hardware inspection stays read-only, and no leaf module receives implicit device-write or process-launch authority.
+Backend Runtime v1 is single-thread-confined and cooperative: task callbacks define their own yield points, and the runtime makes no thread-safety or preemption claim.\n\nSafety boundaries are enforced at each public entry point: caller-owned buffers have explicit capacities, numeric operations report overflow, hardware inspection stays read-only, and no leaf module receives implicit device-write or process-launch authority.
 
 The core now compiles through six responsibility OBJECT targets: foundations, processor, compute, measurement, flow/runtime and evolution. `pytyliki_core` remains the compatibility aggregate, while division, locale-tag and offline audio DSP remain separately linkable leaf libraries. These OBJECT targets establish compilation ownership; converting them into independent static archives still requires symbol/include graph evidence and module-local tests. See [Source Decomposition v1](SOURCE_DECOMPOSITION_V1.md).
