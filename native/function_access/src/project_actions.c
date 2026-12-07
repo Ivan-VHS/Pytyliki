@@ -152,6 +152,10 @@ fa_action_result fa_project_action(const char *id, const char *request,
         if (status != PL_PROCESSOR_STUDIO_OK) goto studio_failed;
         status = pl_processor_studio_get_report(&studio, rights, &report, &error);
         if (status != PL_PROCESSOR_STUDIO_OK) goto studio_failed;
+        for (mask_scan = report.committed_domain_mask;
+             mask_scan != 0u; mask_scan >>= 1u) {
+            committed_domains += mask_scan & 1u;
+        }
         (void)snprintf(output, output_capacity,
             "Processor Studio transaction: committed.\n"
             "Domains committed: %u / %u\nAssignments: %zu\nGeneration: %u\n"
