@@ -1,7 +1,7 @@
 #ifndef PYTYLIKI_PROCESSOR_SILICON_H
 #define PYTYLIKI_PROCESSOR_SILICON_H
 
-#include <stdatomic.h>
+#include "silicon_atomic.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -132,9 +132,9 @@ typedef struct {
 
 typedef struct {
     pl_silicon_trace_event events[PL_SILICON_TRACE_CAPACITY];
-    atomic_uint_least32_t head;
-    atomic_uint_least32_t tail;
-    atomic_uint_least32_t dropped;
+    pl_silicon_atomic_uint head;
+    pl_silicon_atomic_uint tail;
+    pl_silicon_atomic_uint dropped;
 } pl_silicon_trace_ring;
 
 /* Compile-target identity only; use pl_processor_scan for host CPU inventory. */

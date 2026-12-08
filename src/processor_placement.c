@@ -47,7 +47,7 @@ static uint64_t assigned_bandwidth_on_node(const assigned_task *assigned,
 }
 
 static uint64_t assigned_working_set_on_cache(
-    const pl_processor_placement_input *input,
+    const pl_placement_input *input,
     const assigned_task *assigned, size_t assigned_count,
     const pl_topology_cache *cache
 ) {

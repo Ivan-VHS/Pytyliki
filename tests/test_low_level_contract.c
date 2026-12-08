@@ -8,13 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdlib.h>
 
-static void copy_name(char *destination, size_t capacity, const char *source) {
-    const size_t length = strlen(source);
-    if (length >= capacity) abort();
-    memcpy(destination, source, length + 1u);
-}
 
 typedef struct {
     unsigned char ram[256];
