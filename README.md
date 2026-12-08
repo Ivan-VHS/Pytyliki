@@ -2,10 +2,6 @@
 
 Pytyliki is a C11 diagnostic toolkit for inspecting processor capabilities and running bounded, repeatable CPU, memory, and numerical measurements. Its verified user interface is the command-line tool; a Win32 GUI source target is present but is not currently buildable because its audio controls depend on an unavailable `src/dsp.h` API.
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop Build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
-
 ## What Pytyliki does
 
 Pytyliki collects local processor facts, executes bounded diagnostic workloads, and reports the conditions and integrity information needed to interpret each result. It is designed for engineers who need inspectable measurements rather than universal hardware rankings.
