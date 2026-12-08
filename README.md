@@ -1,6 +1,6 @@
 # Pytyliki
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS — Pytyliki" width="100%"></p>
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — Pytyliki" width="100%"></p>
 
 **Know your machine. Measure it carefully. Keep every result explainable.**
 
