@@ -128,6 +128,40 @@ pytyliki_add_core_module(pytyliki_evolution_objects
     src/linguistic_system.c
 )
 
+
+pytyliki_add_core_module(pytyliki_native_contract_objects
+    src/abi_layout.c
+    src/errors.c
+    src/evidence_record.c
+    src/godra.c
+    src/hardware_resource.c
+    src/hardware_resources.c
+    src/hardware_syntax.c
+    src/hmga_v3.c
+    src/kremniy_elf64.c
+    src/kremniy_frontend.c
+    src/layout_contract.c
+    src/neuro_suite.c
+    src/processor_affinity.c
+    src/processor_arch.c
+    src/processor_control.c
+    src/processor_evidence.c
+    src/processor_fabric.c
+    src/processor_ide.c
+    src/processor_placement.c
+    src/processor_silicon.c
+    src/processor_studio.c
+    src/processor_thread_recovery.c
+    src/processor_topology.c
+    src/project_quality.c
+    src/ptfr_evidence_link.c
+    src/pulse_contract.c
+    src/research_math.c
+    src/semantic_hardware.c
+    src/system_sigil.c
+    src/virtual_programmer.c
+)
+
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
 # Standalone native contracts; these do not depend on workstation implementation symbols.
@@ -195,6 +229,7 @@ add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_measurement_objects>
     $<TARGET_OBJECTS:pytyliki_flow_runtime_objects>
     $<TARGET_OBJECTS:pytyliki_evolution_objects>
+    $<TARGET_OBJECTS:pytyliki_native_contract_objects>
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(pytyliki_core PUBLIC
@@ -207,6 +242,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_self_product
     pytyliki_architecture_atlas
     pytyliki_memory
+    pytyliki_preservation
 )
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
