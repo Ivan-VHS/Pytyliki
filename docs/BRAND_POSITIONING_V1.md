@@ -3,7 +3,7 @@
 **Brand status:** existing product name retained; positioning refinement  
 **Canonical spelling:** Pytyliki  
 **Repository:** Ivan-VHS/Pytyliki  
-**Portfolio standard:** [Ivan=VHS Brand, Naming and Market Communication Standard v1](https://github.com/Ivan-VHS/DAK/blob/main/docs/BRAND_MARKET_STANDARD_V1.md)  
+**Portfolio standard:** [Ivan-VHS Brand, Naming and Market Communication Standard v1](https://github.com/Ivan-VHS/DAK/blob/main/docs/BRAND_MARKET_STANDARD_V1.md)  
 **Category:** native processor-systems workstation for read-only discovery, bounded measurements and local diagnostics
 
 ## Brand statement
