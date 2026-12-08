@@ -1,5 +1,7 @@
 # Pytyliki
 
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS — Pytyliki" width="100%"></p>
+
 **看清你的机器。精准测量。让每一项结果都可解释。**
 
 Pytyliki 是一款基于精简 C11 核心的本地处理器系统工作站。它将硬件信息发现、可重复的 CPU 与内存测量、源码诊断和数值工具整合到一个清晰的工作环境中，让你不再停留于规格表，而是直接研究手中这台机器的真实证据。
