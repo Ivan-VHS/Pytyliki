@@ -57,9 +57,9 @@ Pytyliki is a local processor-systems workstation built around a native C11 core
 
 It turns machine-specific observations into structured results. It does not turn one run into a universal performance claim.
 
-![Pytyliki Win32 workstation](assets/screenshots/pytyliki-workstation.png)
+![Pytyliki enlarged-type vector workstation preview](assets/readme/screenshots/workbench-preview.svg)
 
-*Native Win32 workstation. The desktop application is Windows-only.*
+*Vector design preview for the native workstation, not a live benchmark capture. The desktop application is Windows-only; displayed values are illustrative.*
 
 ### Example CLI output
 
