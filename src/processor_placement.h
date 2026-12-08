@@ -78,6 +78,11 @@ typedef struct {
     size_t task_count;
 } pl_placement_input;
 
+typedef struct {
+    uint32_t generation;
+    pl_placement_input input;
+} pl_placement_pressure;
+
 typedef enum {
     PL_PLACEMENT_OK = 0,
     PL_PLACEMENT_INVALID_ARGUMENT,
