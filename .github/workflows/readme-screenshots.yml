@@ -23,11 +23,9 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - name: Configure C11 workstation
-        run: cmake -S . -B build -DBUILD_TESTING=ON
-      - name: Build native workstation and CLI
-        run: cmake --build build --config Release --parallel 2
-      - name: Run CTest
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: cmake -S . -B build -DBUILD_TESTING=OFF
+      - name: Build the native Win32 GUI target
+        run: cmake --build build --config Release --target pytyliki-gui --parallel 2
       - name: Capture the running workstation
         shell: pwsh
         run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "build/Release/pytyliki-gui.exe" -OutputPath "assets/screenshots/pytyliki-workstation.png" -StartupSeconds 12
