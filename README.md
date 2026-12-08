@@ -43,6 +43,18 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ./build/pytyliki --profile
+./build/pytyliki --suite --repeat 3
+./build/pytyliki --profile --suite --repeat 3 --json
+./build/pytyliki-k3 parse 50k0k
+./build/pytyliki-k3 add 999k999 1
+~~~
+
+### Windows (MSVC)
+
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
 ~~~
 
 For Visual Studio or another multi-configuration generator, the Windows executable is under build/Release.
@@ -56,23 +68,11 @@ For Visual Studio or another multi-configuration generator, the Windows executab
 - **Reports:** machine-readable JSON envelopes with versioned schemas.
 - **Developer tools:** source inspection, diagnostics, trace and hardware-lab workflows.
 
-Example commands after building:
-
-~~~sh
-./build/pytyliki --profile --suite --repeat 3
-./build/pytyliki --profile --suite --repeat 3 --json
-./build/pytyliki --partition 10000 8 256
-~~~
+Example commands after building are included in the Quick Start commands above.
 
 ## Build and verify
 
-Sanitizer build on GCC or Clang:
-
-~~~sh
-cmake -S . -B build-sanitized -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPYTYLIKI_ENABLE_SANITIZERS=ON
-cmake --build build-sanitized --parallel
-ctest --test-dir build-sanitized --output-on-failure
-~~~
+The CMake project also supports AddressSanitizer and UndefinedBehaviorSanitizer on GCC and Clang through the PYTYLIKI_ENABLE_SANITIZERS option. See the CMake configuration and onboarding guide for the sanitizer build profile.
 
 The C11 CI, native desktop build and CodeQL badges above link to live Actions results. At the latest checked mainline run on 2026-12-08, C11 CI and the desktop build were failing while CodeQL completed successfully. The Win32 screenshot workflow also failed at the native GUI build step; the saved screenshot above is therefore not described as a fresh capture.
 
