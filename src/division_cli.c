@@ -73,65 +73,108 @@ static int parse_fraction(const char *text, double *out) {
     return 0;
 }
 
-static int print_partition(uint64_t items, uint64_t available_workers,
-                           uint64_t minimum_grain) {
-    int64_t counts[PL_DIVISION_CLI_MAX_WORKERS];
-    uint64_t offset = 0u;
-    uint64_t workers;
-    if (minimum_grain == 0u || available_workers == 0u) {
-        fputs("Partition request rejected: workers and minimum grain must be positive.\n", stderr);
+static int print_partition(
+    uint64_t items,
+    uint64_t available_workers,
+    uint64_t minimum_grain,
+    int show_stats,
+    uint64_t alignment_items,
+    double serial_fraction,
+    const char *csv_path
+) {
+    pl_partition_plan plan;
+    pl_partition_stats stats;
+    uint64_t workers = 0u;
+    FILE *csv = NULL;
+
+    if (minimum_grain == 0u || available_workers == 0u ||
+        alignment_items == 0u || (show_stats != 0 && show_stats != 1) ||
+        !isfinite(serial_fraction) || serial_fraction < 0.0 ||
+        serial_fraction > 1.0) {
+        fputs("Partition request rejected: invalid worker, grain, alignment or statistics option.\\n",
+              stderr);
         return 2;
     }
     if (items == 0u) {
         puts("No work items: no partitions required.");
+        if (csv_path != NULL) {
+            csv = fopen(csv_path, "wb");
+            if (csv == NULL) {
+                fprintf(stderr, "Could not open CSV report: %s\\n", csv_path);
+                return 1;
+            }
+            if (fputs("partition,offset,count\\n", csv) < 0 || fclose(csv) != 0) {
+                fprintf(stderr, "Could not finish CSV report: %s\\n", csv_path);
+                return 1;
+            }
+            printf("CSV report written: %s\\n", csv_path);
+        }
         return 0;
     }
-    if (items > (uint64_t)INT64_MAX) {
-        fputs("Partition request exceeds the signed 64-bit balanced-split limit.\n", stderr);
+
+    if (pl_division_recommend_workers(items, available_workers, minimum_grain,
+                                      &workers) != 0 ||
+        workers == 0u ||
+        pl_partition_plan_create(items, workers, &plan) != 0) {
+        fputs("Partition plan could not be created.\\n", stderr);
+        return 2;
+    }
+    if (pl_partition_plan_analyze(&plan, alignment_items, serial_fraction,
+                                  &stats) != 0) {
+        fputs("Partition statistics could not be calculated.\\n", stderr);
         return 2;
     }
 
-    workers = items / minimum_grain + (items % minimum_grain != 0u ? 1u : 0u);
-    if (workers == 0u) workers = 1u;
-    if (workers > available_workers) workers = available_workers;
-    if (workers > PL_DIVISION_CLI_MAX_WORKERS) workers = PL_DIVISION_CLI_MAX_WORKERS;
-    if (pl_division_split_evenly((int64_t)items, (size_t)workers,
-                                 counts, PL_DIVISION_CLI_MAX_WORKERS) != 0) {
-        fputs("Partition plan could not be created.\n", stderr);
-        return 2;
+    if (csv_path != NULL) {
+        csv = fopen(csv_path, "wb");
+        if (csv == NULL) {
+            fprintf(stderr, "Could not open CSV report: %s\\n", csv_path);
+            return 1;
+        }
+        if (fputs("partition,offset,count\\n", csv) < 0) {
+            (void)fclose(csv);
+            return 1;
+        }
     }
 
     printf("Balanced partition plan: items=%" PRIu64
            " available-workers=%" PRIu64 " minimum-grain=%" PRIu64
-           " recommended-workers=%" PRIu64 "\n",
+           " recommended-workers=%" PRIu64 "\\n",
            items, available_workers, minimum_grain, workers);
-    for (uint64_t i = 0u; i < workers; ++i) {
-        const uint64_t count = (uint64_t)counts[i];
-        printf("  worker-%" PRIu64 ": offset=%" PRIu64 " count=%" PRIu64 "\n",
-               i, offset, count);
-        if (UINT64_MAX - offset < count) {
-            fputs("Partition offset overflow.\n", stderr);
-            return 2;
+    for (uint64_t index = 0u; index < workers; ++index) {
+        uint64_t offset = 0u;
+        uint64_t count = 0u;
+        if (pl_partition_plan_range(&plan, index, &offset, &count) != 0) {
+            if (csv != NULL) (void)fclose(csv);
+            fputs("Partition range validation failed.\\n", stderr);
+            return 1;
         }
-        offset += count;
+        printf("  worker-%" PRIu64 ": offset=%" PRIu64 " count=%" PRIu64 "\\n",
+               index, offset, count);
+        if (csv != NULL &&
+            fprintf(csv, "%" PRIu64 ",%" PRIu64 ",%" PRIu64 "\\n",
+                    index, offset, count) < 0) {
+            (void)fclose(csv);
+            fprintf(stderr, "Could not write CSV report: %s\\n", csv_path);
+            return 1;
+        }
     }
-    if (offset != items) {
-        fputs("Partition plan failed its total-work invariant.\n", stderr);
-        return 1;
+
+    if (csv != NULL) {
+        if (fclose(csv) != 0) {
+            fprintf(stderr, "Could not finish CSV report: %s\\n", csv_path);
+            return 1;
+        }
     }
-    if (csv != NULL && fclose(csv) != 0) {
-        fprintf(stderr, "Could not finish CSV report: %s\n", csv_path);
-        return 1;
-    }
-    if (show_stats || csv_path != NULL) {
+    if (show_stats != 0 || csv_path != NULL) {
         printf("Partition statistics: min=%" PRIu64 " max=%" PRIu64
                " imbalance-ratio=%.6f unaligned=%" PRIu64
-               " tail-fraction=%.6f amdahl-speedup-bound=%.6f\n",
+               " tail-fraction=%.6f amdahl-speedup-bound=%.6f\\n",
                stats.minimum_count, stats.maximum_count,
                stats.load_imbalance_ratio, stats.unaligned_partitions,
                stats.tail_fraction, stats.amdahl_speedup_bound);
     }
-    if (csv_path != NULL) printf("CSV report written: %s\n", csv_path);
+    if (csv_path != NULL) printf("CSV report written: %s\\n", csv_path);
     puts("Planning only: no threads are spawned and CPU affinity is unchanged.");
     return 0;
 }
