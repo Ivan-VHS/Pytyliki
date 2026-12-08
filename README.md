@@ -1,5 +1,7 @@
 # Pytyliki
 
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS — Pytyliki" width="100%"></p>
+
 **Know your machine. Measure it carefully. Keep every result explainable.**
 
 Pytyliki is a local processor-systems workstation built around a focused C11 core. It brings hardware discovery, repeatable CPU and memory measurements, source diagnostics and numerical tools into one deliberate workspace—so you can move beyond a spec sheet and work with evidence from the machine in front of you.
