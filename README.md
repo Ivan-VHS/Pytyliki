@@ -10,6 +10,12 @@ From instruction-set availability to bounded matrix workloads, Pytyliki turns lo
 
 <p align="center"><img src="assets/pytyliki-hero.svg" alt="Pytyliki processor systems workstation: observe, measure and explain" width="100%"></p>
 
+## Workbench visual preview
+
+<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="Pytyliki vector workstation preview with larger benchmark labels, memory and diagnostics panels" width="100%"></p>
+
+<sub>Visual design concept, not a live benchmark capture. Numeric values and charts in the mockup are illustrative.</sub>
+
 [Quick start](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Backend Runtime v1](docs/BACKEND_RUNTIME_V1.md) · [Backend function catalogue](docs/BACKEND_FUNCTION_CATALOG_V1.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md) · [Visual profile](docs/VISUAL_PROFILE_1993_2026.md)
 
 ## Project quality profile
@@ -51,9 +57,7 @@ Pytyliki is a local processor-systems workstation built around a native C11 core
 
 It turns machine-specific observations into structured results. It does not turn one run into a universal performance claim.
 
-![Pytyliki Win32 workstation](assets/screenshots/pytyliki-workstation.png)
-
-*Native Win32 workstation. The desktop application is Windows-only.*
+The desktop application is Windows-only. The vector workstation preview near the top of this README is a design concept, not a live benchmark capture; displayed values are illustrative.
 
 ### Example CLI output
 
