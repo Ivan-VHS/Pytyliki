@@ -326,3 +326,22 @@ int32_t pytyliki_v1_plugin_find(const char *id_or_name, pytyliki_plugin_descript
     copy_plugin_descriptor(out, plugin);
     return PYTYLIKI_ABI_OK;
 }
+
+int32_t pytyliki_v1_metric_registry_search(
+    const pytyliki_metric_query_v1 *query,
+    pytyliki_metric_operation_v1 *results,
+    uint64_t result_capacity,
+    pytyliki_metric_search_result_v1 *out_result
+) {
+    size_t capacity = 0u;
+    if (query == NULL || out_result == NULL ||
+        (results == NULL && result_capacity != 0u) ||
+        count_to_size(result_capacity, &capacity) != PYTYLIKI_ABI_OK) {
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    }
+    if (pl_metric_registry_search_ex(query, results, capacity, out_result) !=
+        PL_METRIC_QUERY_OK) {
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    }
+    return PYTYLIKI_ABI_OK;
+}
