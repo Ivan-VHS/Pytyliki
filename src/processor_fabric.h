@@ -233,8 +233,8 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
     const pl_processor_fabric_model *model,
     const pl_processor_topology_snapshot *topology,
     const pl_placement_task *tasks, size_t task_count,
-    pl_placement_pressure *pressure,
-    pl_placement_result *out,
+    const pl_placement_pressure *pressure,
+    pl_placement_result *out, size_t out_capacity, size_t *out_count,
     pl_processor_fabric_workspace *workspace,
     pl_processor_fabric_summary *summary,
     pl_processor_fabric_error *error);
