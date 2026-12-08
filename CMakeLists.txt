@@ -148,6 +148,8 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_evidence.c
     src/processor_fabric.c
     src/processor_ide.c
+    src/native_intelligence.c
+    src/platform_windows_whea.c
     src/processor_placement.c
     src/processor_silicon.c
     src/processor_studio.c
