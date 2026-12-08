@@ -1,6 +1,6 @@
 # Pytyliki
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS — Pytyliki" width="100%"></p>
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — Pytyliki" width="100%"></p>
 
 **Знай свою систему. Вимірюй точно. Працюй із результатами, які можна перевірити.**
 
