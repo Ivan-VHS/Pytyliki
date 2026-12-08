@@ -1,4 +1,7 @@
 # Pytyliki
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS engineering portfolio — Pytyliki" width="100%"></p>
+
+[ Ivan=VHS brand standard ](https://github.com/Ivan-VHS/Reaper/blob/brand/ivan-vhs-identity-2026-12-08/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
 
 **Know your machine. Measure it carefully. Keep every result explainable.**
 
