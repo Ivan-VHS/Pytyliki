@@ -432,22 +432,29 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
     pl_processor_fabric_error *error
 ) {
     pl_placement_task normalized[PL_PLACEMENT_MAX_TASKS];
+    pl_placement_input placement_input;
+    size_t placement_count = 0u;
     pl_processor_fabric_status status;
     pl_placement_status placement_status;
 
     clear_error(error);
     if (model == NULL || topology == NULL || pressure == NULL || out == NULL ||
-        workspace == NULL || summary == NULL ||
+        out_count == NULL || workspace == NULL || summary == NULL ||
         (task_count != 0u && tasks == NULL))
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
-                    0u, 0u, 0u, "graph, topology, task and output buffers are required");
+                    0u, 0u, 0u, "graph, topology, tasks and bounded output are required");
+    *out_count = 0u;
     if (task_count > PL_PLACEMENT_MAX_TASKS)
         return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED,
                     0u, 0u, 0u, "placement task count exceeds the v2 bound");
+    if (out_capacity < task_count)
+        return fail(error, PL_PROCESSOR_FABRIC_OUTPUT_TOO_SMALL,
+                    0u, 0u, 0u, "placement output capacity is too small");
     if (model->generation != topology->generation ||
         pressure->generation != topology->generation)
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_GENERATION,
-                    0u, 0u, 0u, "PPF graph, topology and pressure generations must match");
+                    0u, 0u, 0u, "PPF graph, topology and placement generations must match");
+    placement_input = pressure->input;
 
     status = pl_processor_fabric_validate(model, workspace, summary, error);
     if (status != PL_PROCESSOR_FABRIC_OK) return status;
@@ -473,12 +480,12 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
         normalized[i] = tasks[i];
         normalized[i].task_id = process->id;
         normalized[i].required_isa_mask = (uint32_t)process->feature_mask;
-        memcpy(normalized[i].affinity_mask, process->affinity_mask,
-               sizeof(normalized[i].affinity_mask));
+        memcpy(normalized[i].allowed_logical_mask, process->affinity_mask,
+               sizeof(normalized[i].allowed_logical_mask));
         normalized[i].requested_load_basis_points = process->requested_load_basis_points;
         normalized[i].priority = process->priority;
-        normalized[i].dependencies_pending =
-            (uint8_t)has_pending_dependency(model, process->id);
+        normalized[i].dependencies_ready =
+            has_pending_dependency(model, process->id) ? 0u : 1u;
     }
     for (size_t i = 0u; i < task_count; ++i) {
         for (size_t j = i + 1u; j < task_count; ++j) {
@@ -489,18 +496,20 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
         }
     }
 
+    placement_input.tasks = normalized;
+    placement_input.task_count = task_count;
     placement_status = pl_processor_placement_plan(
-        topology, normalized, task_count, pressure, out);
-    if (placement_status != PL_PLACEMENT_OK) {
-        if (placement_status == PL_PLACEMENT_STALE_GENERATION)
-            return fail(error, PL_PROCESSOR_FABRIC_INVALID_GENERATION,
-                        0u, 0u, 0u, "placement input generation is stale");
-        if (placement_status == PL_PLACEMENT_LIMIT_EXCEEDED)
-            return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED,
-                        0u, 0u, 0u, "placement input exceeds bounded limits");
+        &placement_input, out, out_capacity, &placement_count);
+    if (placement_status == PL_PLACEMENT_LIMIT_EXCEEDED)
+        return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED,
+                    0u, 0u, 0u, "placement input exceeds bounded limits");
+    if (placement_status == PL_PLACEMENT_OUTPUT_TOO_SMALL)
+        return fail(error, PL_PROCESSOR_FABRIC_OUTPUT_TOO_SMALL,
+                    0u, 0u, 0u, "placement output capacity is too small");
+    if (placement_status != PL_PLACEMENT_OK)
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
                     0u, 0u, 0u, "placement rejected invalid topology or task fields");
-    }
+    *out_count = placement_count;
     return PL_PROCESSOR_FABRIC_OK;
 }
 
