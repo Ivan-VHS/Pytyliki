@@ -425,8 +425,8 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
     const pl_processor_fabric_model *model,
     const pl_processor_topology_snapshot *topology,
     const pl_placement_task *tasks, size_t task_count,
-    pl_placement_pressure *pressure,
-    pl_placement_result *out,
+    const pl_placement_pressure *pressure,
+    pl_placement_result *out, size_t out_capacity, size_t *out_count,
     pl_processor_fabric_workspace *workspace,
     pl_processor_fabric_summary *summary,
     pl_processor_fabric_error *error
@@ -707,7 +707,7 @@ static uint32_t add_host_fabric_node(
     node->kind = kind;
     node->state = state;
     node->domain_mask = PL_PROCESSOR_FABRIC_DOMAIN_HOST;
-    node->logical_id = PL_TOPOLOGY_UNKNOWN_ID_ID;
+    node->logical_id = PL_TOPOLOGY_UNKNOWN_ID;
     ++(*count);
     return node->id;
 }
@@ -729,10 +729,9 @@ pl_processor_fabric_status pl_processor_fabric_build_host_model(
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT, 0u, 0u, 0u,
                     "topology snapshot, node buffer and model are required");
     if (topology->logical_processor_count > PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS ||
-        topology->logical_processor_count > 64u ||
         node_capacity > PL_PROCESSOR_FABRIC_MAX_NODES)
         return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED, 0u, 0u, 0u,
-                    "host graph currently supports up to 64 logical processors and bounded PPF nodes");
+                    "host graph exceeds the bounded topology or PPF node capacity");
     memset(model, 0, sizeof(*model));
     memset(packages, 0, sizeof(packages));
     memset(dies, 0, sizeof(dies));
@@ -748,7 +747,7 @@ pl_processor_fabric_status pl_processor_fabric_build_host_model(
             return fail(error, PL_PROCESSOR_FABRIC_INVALID_GENERATION, cpu->logical_id,
                         0u, 0u, "logical CPU evidence has an invalid ID, generation or online flag");
 
-        if (cpu->package_id != PL_TOPOLOGY_UNKNOWN_ID_ID) {
+        if (cpu->package_id != PL_TOPOLOGY_UNKNOWN_ID) {
             for (i = 0u; i < package_count; ++i)
                 if (packages[i].hardware_id == cpu->package_id) {
                     package_node = packages[i].node_id;
@@ -767,7 +766,7 @@ pl_processor_fabric_status pl_processor_fabric_build_host_model(
             }
         }
 
-        if (package_node != 0u && cpu->die_id != PL_TOPOLOGY_UNKNOWN_ID_ID) {
+        if (package_node != 0u && cpu->die_id != PL_TOPOLOGY_UNKNOWN_ID) {
             for (i = 0u; i < die_count; ++i)
                 if (dies[i].package_id == cpu->package_id &&
                     dies[i].hardware_die_id == cpu->die_id) {
@@ -788,9 +787,9 @@ pl_processor_fabric_status pl_processor_fabric_build_host_model(
             }
         }
 
-        if (package_node != 0u && cpu->core_id != PL_TOPOLOGY_UNKNOWN_ID_ID) {
+        if (package_node != 0u && cpu->core_id != PL_TOPOLOGY_UNKNOWN_ID) {
             const uint32_t parent = die_node != 0u ? die_node : package_node;
-            const uint32_t die_key = die_node != 0u ? cpu->die_id : PL_TOPOLOGY_UNKNOWN_ID_ID;
+            const uint32_t die_key = die_node != 0u ? cpu->die_id : PL_TOPOLOGY_UNKNOWN_ID;
             for (i = 0u; i < core_count; ++i)
                 if (cores[i].package_id == cpu->package_id &&
                     cores[i].die_id == die_key &&
@@ -828,7 +827,8 @@ pl_processor_fabric_status pl_processor_fabric_build_host_model(
                             0u, 0u, "PPF logical processor nodes exceed caller capacity");
             nodes[node_count - 1u].logical_id = cpu->logical_id;
             nodes[node_count - 1u].feature_mask = topology->isa_os_usable;
-            nodes[node_count - 1u].affinity_mask = UINT64_C(1) << cpu->logical_id;
+            nodes[node_count - 1u].affinity_mask[cpu->logical_id / 64u] =
+                UINT64_C(1) << (cpu->logical_id % 64u);
             nodes[node_count - 1u].capacity_basis_points = cpu->online
                 ? PL_PROCESSOR_FABRIC_BASIS_POINTS : 0u;
         }
