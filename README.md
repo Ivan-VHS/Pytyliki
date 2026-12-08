@@ -113,3 +113,8 @@ A measurement is evidence about one machine, one build and one run. Record the w
 ## Contributing and license
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing the C ABI, measurement behavior or benchmark contracts. Pytyliki is distributed under [Apache-2.0](LICENSE).
+
+
+## Native C11 + Swift reports
+
+The optional [`native-swift`](native-swift/README.md) Swift 6 package calls the existing C11 benchmark-statistics implementation through a narrow ABI bridge. It provides validated summaries without starting benchmark workloads or probing hardware. Run `swift test --package-path native-swift`.
