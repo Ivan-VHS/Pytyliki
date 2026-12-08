@@ -12,7 +12,7 @@ From instruction-set availability to bounded matrix workloads, Pytyliki turns lo
 
 ## Workbench visual preview
 
-<p align="center"><img src="assets/readme/screenshots/workbench-preview.jpg" alt="Pytyliki processor workstation design preview with CPU benchmark, memory and diagnostics panels" width="100%"></p>
+<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="Pytyliki vector workstation preview with larger benchmark labels, memory and diagnostics panels" width="100%"></p>
 
 <sub>Visual design concept, not a live benchmark capture. Numeric values and charts in the mockup are illustrative.</sub>
 
