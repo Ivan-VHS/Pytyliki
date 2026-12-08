@@ -48,7 +48,7 @@ static int parse_u64(const char *text, uint64_t *out) {
 
 static int print_division(int64_t dividend, int64_t divisor) {
     pl_division_result result;
-    if (pl_euclidean_divmod(dividend, divisor, &result) != 0) {
+    if (pl_division_euclidean(dividend, divisor, &result) != 0) {
         fputs("Division rejected: zero divisor or signed 64-bit overflow.\n", stderr);
         return 2;
     }
@@ -71,6 +71,18 @@ static int parse_fraction(const char *text, double *out) {
     }
     *out = value;
     return 0;
+}
+
+
+static FILE *open_csv_file(const char *path) {
+#if defined(_MSC_VER)
+    FILE *file = NULL;
+    if (path == NULL || fopen_s(&file, path, "wb") != 0) return NULL;
+    return file;
+#else
+    if (path == NULL) return NULL;
+    return fopen(path, "wb");
+#endif
 }
 
 static int print_partition(
@@ -98,7 +110,7 @@ static int print_partition(
     if (items == 0u) {
         puts("No work items: no partitions required.");
         if (csv_path != NULL) {
-            csv = fopen(csv_path, "wb");
+            csv = open_csv_file(csv_path);
             if (csv == NULL) {
                 fprintf(stderr, "Could not open CSV report: %s\n", csv_path);
                 return 1;
@@ -126,7 +138,7 @@ static int print_partition(
     }
 
     if (csv_path != NULL) {
-        csv = fopen(csv_path, "wb");
+        csv = open_csv_file(csv_path);
         if (csv == NULL) {
             fprintf(stderr, "Could not open CSV report: %s\n", csv_path);
             return 1;
