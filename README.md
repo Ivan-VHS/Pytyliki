@@ -1,6 +1,6 @@
 # Pytyliki — C11 processor diagnostics and measurement workstation
 
-Pytyliki is a native C11 workstation for inspecting processor capabilities and running bounded, repeatable CPU, memory, and numerical measurements. It provides a command-line interface and a separate Windows desktop application for local hardware evidence and report generation.
+Pytyliki is a C11 diagnostic toolkit for inspecting processor capabilities and running bounded, repeatable CPU, memory, and numerical measurements. Its verified user interface is the command-line tool; a Win32 GUI source target is present but is not currently buildable because its audio controls depend on an unavailable `src/dsp.h` API.
 
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
 [![Desktop Build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
@@ -21,7 +21,7 @@ Pytyliki collects local processor facts, executes bounded diagnostic workloads, 
 | Developer diagnostics | Source inspection and diagnostic output | Does not silently compile, execute or rewrite inspected source |
 | Embedded contracts | MCU profiles and register/MMIO examples | Fake/test backend; no physical register access |
 
-The core and CLI are portable C11 targets. The Win32 workstation is a separate desktop target.
+The core and CLI are built as C11 targets. The current Win32 GUI source target is not included in the verified build path: `src/win_gui.c` references the unavailable `src/dsp.h` API, while the implemented offline analysis interface is exposed by `src/audio_dsp.h`. No screenshot is published for an application that cannot currently be built.
 
 ## Architecture
 
