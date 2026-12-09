@@ -86,14 +86,13 @@ cmake --build build --target pytyliki-workbench-cli
 ./build/pytyliki-workbench-cli --suite --repeat 3 --json
 ~~~
 
-The separate historical multi-command executable (`src/cli.c`) is retained for API reconciliation and is not used by the desktop release path. Do not use it as the workbench backend.
+The separate historical multi-command executable (src/cli.c) is retained for API reconciliation and is not used by the desktop release path. Do not use it as the workbench backend.
 
 ## Workbench commands
 
-- `--profile --json`: read-only CPU identity, memory and ISA capability report.
-- `--suite --repeat 1..10 --json`: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
-- JSON output uses the `pytyliki.report.v1` envelope.
-
+- --profile --json: read-only CPU identity, memory and ISA capability report.
+- --suite --repeat 1..10 --json: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
+- JSON output uses the pytyliki.report.v1 envelope.
 
 ## Build options
 
@@ -111,6 +110,7 @@ Optional peer integrations are not downloaded automatically. Supply a trusted lo
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix and implementation boundaries](docs/FEATURES.md)
+- [Processor Engineering Workbench v1](docs/PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor-target, Embedded C, toolchain, binary and hardware-provider direction.
 - [First build and result interpretation](docs/ONBOARDING.md)
 - [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
 - [Documentation index](docs/README.md)
@@ -120,4 +120,4 @@ Pytyliki is distributed under [Apache-2.0](LICENSE).
 
 ## Shared visual system
 
-This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with python design-system/validate_palette.py.
