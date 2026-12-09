@@ -151,6 +151,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_ide.c
     src/native_intelligence.c
     src/platform_windows_whea.c
+    src/platform_linux_edac.c
     src/processor_placement.c
     src/processor_silicon.c
     src/processor_studio.c
@@ -235,6 +236,57 @@ add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_native_contract_objects>
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# Optional bounded Rust implementation of the Linux EDAC sysfs reader.
+# The C wrapper remains present in every build and reports -10 when this adapter
+# is disabled. The default workstation build never enables host probing.
+if(PYTYLIKI_ENABLE_RUST_EDAC)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC is supported only on Linux")
+  endif()
+
+  find_program(PYTYLIKI_CARGO_EXECUTABLE NAMES cargo)
+  if(NOT PYTYLIKI_CARGO_EXECUTABLE)
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC requires cargo on PATH")
+  endif()
+
+  set(PYTYLIKI_RUST_EDAC_MANIFEST
+      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml")
+  set(PYTYLIKI_RUST_EDAC_TARGET_DIR
+      "${CMAKE_CURRENT_BINARY_DIR}/rust-linux-edac")
+  set(PYTYLIKI_RUST_EDAC_ARCHIVE
+      "${PYTYLIKI_RUST_EDAC_TARGET_DIR}/release/${CMAKE_STATIC_LIBRARY_PREFIX}pytyliki_edac${CMAKE_STATIC_LIBRARY_SUFFIX}")
+
+  add_custom_command(
+    OUTPUT "${PYTYLIKI_RUST_EDAC_ARCHIVE}"
+    COMMAND "${CMAKE_COMMAND}" -E env
+            "CARGO_TARGET_DIR=${PYTYLIKI_RUST_EDAC_TARGET_DIR}"
+            "${PYTYLIKI_CARGO_EXECUTABLE}" build
+            --release --manifest-path "${PYTYLIKI_RUST_EDAC_MANIFEST}"
+    DEPENDS
+      "${PYTYLIKI_RUST_EDAC_MANIFEST}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/src/lib.rs"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    COMMENT "Building the optional bounded Rust Linux EDAC adapter"
+    VERBATIM
+  )
+  add_custom_target(pytyliki_rust_linux_edac_build
+                  DEPENDS "${PYTYLIKI_RUST_EDAC_ARCHIVE}")
+  add_library(pytyliki_rust_linux_edac STATIC IMPORTED GLOBAL)
+  set_target_properties(pytyliki_rust_linux_edac PROPERTIES
+    IMPORTED_LOCATION "${PYTYLIKI_RUST_EDAC_ARCHIVE}")
+
+  target_compile_definitions(pytyliki_native_contract_objects
+                             PRIVATE PYTYLIKI_HAVE_RUST_EDAC=1)
+  find_package(Threads REQUIRED)
+  add_dependencies(pytyliki_core pytyliki_rust_linux_edac_build)
+  target_link_libraries(pytyliki_core PUBLIC
+    pytyliki_rust_linux_edac
+    Threads::Threads
+    ${CMAKE_DL_LIBS}
+  )
+  install(FILES "${PYTYLIKI_RUST_EDAC_ARCHIVE}" DESTINATION lib)
+endif()
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
     pytyliki_locale_tag
@@ -326,6 +378,13 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  if(PYTYLIKI_ENABLE_RUST_EDAC)
+    add_executable(pytyliki-linux-edac-integration-tests
+                   tests/test_platform_linux_edac.c)
+    target_link_libraries(pytyliki-linux-edac-integration-tests PRIVATE pytyliki_core)
+    add_test(NAME rust-linux-edac-c-abi-integration
+             COMMAND pytyliki-linux-edac-integration-tests)
+  endif()
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
   add_test(NAME vhs-language-host-v1-tests COMMAND pytyliki-vhs-language-host-tests)
