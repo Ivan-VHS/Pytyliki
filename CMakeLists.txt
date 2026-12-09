@@ -284,6 +284,10 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_memory
     pytyliki_preservation
 )
+if(WIN32)
+  # WHEA event collection is part of the native core on Windows.
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
