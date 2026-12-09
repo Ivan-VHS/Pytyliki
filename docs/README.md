@@ -14,7 +14,6 @@ The language-specific project README is the entry point for product scope, safet
 
 - [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
 - [Processor Engineering Workbench v1](PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor target/board/provider model and staged Embedded C application workflow; roadmap, not shipped capability.
-- [Processor Engineering Workbench v1](PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor target/board/provider model and staged Embedded C application workflow; roadmap, not shipped capability.
 
 ## Environmental measurement research
 
@@ -42,7 +41,7 @@ The language-specific project README is the entry point for product scope, safet
 
 ## Maturity and evidence
 
-Use DONE, PARTIAL, STUB, MISSING and DEPRECATED as implementation states, not promotional labels. A DONE claim requires shipped source plus relevant verification; a reference contract or roadmap item is not enough. Keep fake/test hardware backends, analysis-only DSP, platform-specific builds and opt-in native loading visibly scoped. The root README provides the concise capability summary; focused contracts remain authoritative for details.
+Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation states, not promotional labels. A `DONE` claim requires shipped source plus relevant verification; a reference contract or roadmap item is not enough. Keep fake/test hardware backends, analysis-only DSP, platform-specific builds and opt-in native loading visibly scoped. The root README provides the concise capability summary; focused contracts remain authoritative for details.
 
 - [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — audience, product promise, naming and evidence-led promotion.
 
@@ -79,8 +78,8 @@ Use DONE, PARTIAL, STUB, MISSING and DEPRECATED as implementation states, not pr
 - [Embedded C](EMBEDDED_C.md) — reference MCU profiles and simulated hardware descriptions.
 - [Virtual MCU programmer v1](EMBEDDED_VIRTUAL_PROGRAMMER_V1.md) — bounded C11 Flash model, protected regions, page writes and read-back verification.
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
-- [Pytyliki / KREMNIY Spec v1](SPEC-PYTYLIKI_V1.md)
-- [KREMNIY v1 quick start](KREMNIY_QUICKSTART.md) — build, run .ptl fixtures and inspect the deterministic ELF64 probe. — x86_64 SysV64 LP64 source subset, address domains, layout contracts, diagnostics and ELF64 probe status.
+- [Pytyliki / KREMNIY Spec v1](SPEC_PYTYLIKI_V1.md)
+- [KREMNIY v1 quick start](KREMNIY_QUICKSTART.md) — build, run `.ptl` fixtures and inspect the deterministic ELF64 probe. — x86_64 SysV64 LP64 source subset, address domains, layout contracts, diagnostics and ELF64 probe status.
 - [RFC template](RFC_TEMPLATE.md) — review process for language, ABI, target and cross-repository changes.
 - [Native hardware frameworks v1](NATIVE_HARDWARE_FRAMEWORKS_V1.md) — twenty named framework contracts, shared C11 reference API, fake-backend tests, hardware safety boundaries and Pytyliki migration gates.
 - [Hardware rule engine](HARDWARE_RULE_ENGINE.md) — evidence-backed hardware findings and explicit action boundaries.
@@ -92,7 +91,7 @@ Use DONE, PARTIAL, STUB, MISSING and DEPRECATED as implementation states, not pr
 - [Reaper Stream Native Primitives v1](REAPER_STREAM_NATIVE_PRIMITIVES_V1.md) — target bounded C11 kernels for stream processing, numerical stability and weighted projection; specified only.
 - [Reaper + Pytyliki native implementation target](REAPER_PYTYLIKI_ONLY_TARGET.md) — Pytyliki ownership, current bootstrap baseline and native-language retirement gates.
 - [Audio genre-envelope analysis v1](AUDIO_GENRE_FINGERPRINT_V1.md) — read-only matching of spectral, crest and stereo envelopes.
-- [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — separate bounded audio-analysis library and its documented scope.
+- [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — separate bounded analysis library and its documented scope.
 - [GENREFLOW optional audio-analysis boundary v1](GENREFLOW_AUDIO_ANALYSIS_BOUNDARY_V1.md) — strict separation between Reaper genre/compiler ownership, VentuSample offline DSP and Pytyliki read-only rendered-buffer analysis.
 
 ## Browse by topic
