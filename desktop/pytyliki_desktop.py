@@ -53,6 +53,7 @@ class PytylikiWorkbench(tk.Tk):
         self._busy = False
         self._last_json: object | None = None
         self._build_ui()
+        self._apply_theme()
         self.after(100, self._poll_results)
         if not self._cli:
             self._append(
@@ -72,7 +73,7 @@ class PytylikiWorkbench(tk.Tk):
         )
         actions = ttk.Frame(root)
         actions.pack(fill="x", pady=(16, 12))
-        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile)
+        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Primary.TButton")
         self.profile_button.pack(side="left")
         self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite)
         self.suite_button.pack(side="left", padx=8)
@@ -91,6 +92,55 @@ class PytylikiWorkbench(tk.Tk):
         foot.pack(fill="x", pady=(10, 0))
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
         ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
+
+    def _apply_theme(self) -> None:
+        """Apply the shared MORA black / yellow / white palette to the Tk shell."""
+        colors = {
+            "black_1": "#050507",
+            "black_2": "#101116",
+            "black_3": "#1E2028",
+            "yellow_1": "#FFD600",
+            "yellow_2": "#FFF07A",
+            "yellow_3": "#B88600",
+            "white_1": "#FFFFFF",
+            "white_2": "#F2F3F5",
+            "white_3": "#A1A6B3",
+        }
+        self.configure(background=colors["black_1"])
+        style = ttk.Style(self)
+        try:
+            style.theme_use("clam")
+        except tk.TclError:
+            pass
+        style.configure(".", background=colors["black_1"], foreground=colors["white_2"],
+                        font=("Segoe UI", 10))
+        style.configure("TFrame", background=colors["black_1"])
+        style.configure("TLabel", background=colors["black_1"], foreground=colors["white_2"])
+        style.configure("TButton", background=colors["black_2"], foreground=colors["white_2"],
+                        bordercolor=colors["black_3"], padding=(12, 8), focusthickness=2,
+                        focuscolor=colors["yellow_1"])
+        style.map("TButton",
+                  background=[("disabled", colors["black_3"]), ("pressed", colors["yellow_3"]),
+                              ("active", colors["black_3"])],
+                  foreground=[("disabled", colors["white_3"]), ("pressed", colors["black_1"]),
+                              ("active", colors["white_1"])])
+        style.configure("Primary.TButton", background=colors["yellow_1"],
+                        foreground=colors["black_1"], bordercolor=colors["yellow_1"],
+                        padding=(14, 8), font=("Segoe UI Semibold", 10))
+        style.map("Primary.TButton",
+                  background=[("disabled", colors["black_3"]), ("pressed", colors["yellow_3"]),
+                              ("active", colors["yellow_2"])],
+                  foreground=[("disabled", colors["white_3"]), ("!disabled", colors["black_1"])])
+        style.configure("TEntry", fieldbackground=colors["black_2"],
+                        foreground=colors["white_1"], bordercolor=colors["black_3"])
+        style.configure("TLabelFrame", background=colors["black_1"],
+                        foreground=colors["white_1"], bordercolor=colors["black_3"])
+        self.output.configure(
+            background=colors["black_2"], foreground=colors["white_2"],
+            insertbackground=colors["white_1"], selectbackground=colors["yellow_3"],
+            selectforeground=colors["black_1"], highlightbackground=colors["black_3"],
+            highlightcolor=colors["yellow_1"], highlightthickness=1,
+        )
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
