@@ -543,11 +543,18 @@ class PytylikiWorkbench(tk.Tk):
                 ),
             )
         if memory.get("status") == "analyzed":
-            summary = "All configured regions fit." if memory.get("all_regions_fit") else "One or more memory regions overflow."
+            summary = (
+                "All configured regions fit."
+                if memory.get("all_regions_fit")
+                else "A region overflowed or one or more mapped sections fall outside their declared address range."
+            )
             unmapped = memory.get("unmapped_sections", [])
+            misplaced = sum(len(region.get("misplaced_sections", [])) for region in regions)
             if unmapped:
-                summary += f" Unmapped output sections: {len(unmapped)} (inspect build report)."
-            self.memory_summary.set(summary)
+                summary += f" Unmapped output sections: {len(unmapped)}."
+            if misplaced:
+                summary += f" Sections outside declared region ranges: {misplaced}."
+            self.memory_summary.set(summary + " Inspect the build report for section addresses.")
         elif memory.get("status") == "map_unavailable":
             self.memory_summary.set("Link succeeded, but the selected toolchain did not produce a linker map. Memory usage is unknown.")
         elif memory.get("status") == "map_unrecognized":
