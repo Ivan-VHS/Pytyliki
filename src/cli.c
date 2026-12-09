@@ -3,7 +3,7 @@
 #include "division.h"
 #include "division_cli.h"
 #include "processor.h"
-#include "dsp.h"
+#include "audio_dsp.h"
 #include "improvement.h"
 #include "hw_rules.h"
 #include "processor_catalog.h"

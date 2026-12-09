@@ -74,7 +74,7 @@ static HWND g_motion_mode_combo = NULL;
 static HWND g_motion_eco_check = NULL;
 static HWND g_motion_expressive_check = NULL;
 
-static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_PAGE : MORA_LIGHT_PAGE; }
+static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_TONIC : MORA_LIGHT_PAGE; }
 static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : MORA_LIGHT_HEADER; }
 static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
     if (pl_ui_text_contrast_meets(
@@ -96,7 +96,7 @@ static COLORREF text_color(void) {
 }
 static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : MORA_LIGHT_SURFACE; }
 static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : MORA_LIGHT_LOG; }
-static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : MORA_LIGHT_BRAND; }
+static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_DOMINANT : MORA_LIGHT_BRAND; }
 static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : MORA_LIGHT_BRAND_HOVER; }
 static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : MORA_LIGHT_ERROR; }
 static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : MORA_LIGHT_SIGNAL; }
@@ -484,13 +484,13 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     switch(m) {
     case WM_CREATE: {
         g_main=w;
-        g_font=CreateFontA(-32,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
+        g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
         add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
         g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
-        g_log_font=CreateFontA(-28,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,FIXED_PITCH|FF_MODERN,"Consolas");
+        g_log_font=CreateFontA(-14,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,FIXED_PITCH|FF_MODERN,"Consolas");
         if (g_log_font) SendMessageA(g_log,WM_SETFONT,(WPARAM)g_log_font,TRUE); else apply_font(g_log);
         return 0;
     }
@@ -507,7 +507,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     case WM_CTLCOLOREDIT: {
         HDC dc=(HDC)p; HWND control=(HWND)l;
         if (control==g_log) {
-            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : MORA_LIGHT_SECONDARY);
+            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_MEDIANT : MORA_LIGHT_SECONDARY);
             SetBkColor(dc,log_color()); return (LRESULT)g_log_brush;
         }
         SetTextColor(dc,text_color()); SetBkColor(dc,input_color());

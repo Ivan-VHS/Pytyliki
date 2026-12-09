@@ -200,6 +200,12 @@ pl_ll_status pl_ll_bus_init(pl_ll_bus *bus, const pl_ll_target *target,
                             uint64_t capabilities,
                             const pl_ll_bus_backend *backend,
                             pl_ll_audit_fn audit, void *audit_context);
+pl_ll_status pl_ll_dma_span_validate(
+    const pl_ll_bus *bus, uint64_t address, uint64_t size,
+    pl_ll_dma_direction direction, uint32_t alignment,
+    size_t *out_region_index
+);
+
 pl_ll_status pl_ll_bus_read(pl_ll_bus *bus, uint64_t address,
                             uint8_t width_bytes, uint64_t *out_value);
 pl_ll_status pl_ll_bus_write(pl_ll_bus *bus, uint64_t address,

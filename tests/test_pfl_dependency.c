@@ -214,7 +214,6 @@ static void test_boolean_invariants_and_watch_cursor(void) {
     int changed = 0;
     size_t written = 0u;
     uint64_t ids[4];
-    int changed = 0;
 
     assert(pl_pfl_graph_init(&graph, storage, 4u) == PL_PFL_OK);
     assert(pl_pfl_add_constant(&graph, 1u, &yes, "") == PL_PFL_OK);
