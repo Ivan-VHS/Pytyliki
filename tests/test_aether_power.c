@@ -36,6 +36,7 @@ static void test_snapshot_contract(void) {
     snapshot = make_snapshot(PL_AETHER_FLAG_AC_ONLINE | PL_AETHER_FLAG_ON_BATTERY);
     assert(pl_aether_snapshot_validate(&snapshot) == PL_AETHER_INVALID_SNAPSHOT);
     snapshot = make_snapshot(PL_AETHER_FLAG_ON_BATTERY |
+                             PL_AETHER_FLAG_BATTERY_PRESENT |
                              PL_AETHER_FLAG_DISCHARGE_POWER_VALID);
     assert(pl_aether_snapshot_validate(&snapshot) == PL_AETHER_INVALID_SNAPSHOT);
     snapshot.valid_metrics = PL_AETHER_METRIC_BATTERY_DISCHARGE;
