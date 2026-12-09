@@ -29,6 +29,7 @@ endif()
 
 option(PYTYLIKI_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(PYTYLIKI_ENABLE_RUST_EDAC "Build the optional read-only Linux EDAC adapter with Rust" OFF)
+option(PYTYLIKI_BUILD_LEGACY_WIN32_GUI "Build the superseded Win32 GUI source (not part of the verified workstation)" OFF)
 
 if(MSVC)
   add_compile_options(/W4 /sdl)
@@ -293,8 +294,12 @@ target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_i
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
-  add_executable(pytyliki-gui WIN32 src/win_gui.c)
-  target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
+  # The historical src/win_gui.c still consumes a removed DSP interface.
+  # The supported desktop UI is desktop/pytyliki_desktop.py over the verified CLI.
+  if(PYTYLIKI_BUILD_LEGACY_WIN32_GUI)
+    add_executable(pytyliki-gui WIN32 src/win_gui.c)
+    target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
+  endif()
   add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
