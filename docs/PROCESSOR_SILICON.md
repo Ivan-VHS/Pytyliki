@@ -98,3 +98,10 @@ On architectures where the selected barrier is unsupported, the access fails bef
 The module is part of pytyliki_core; its public header is installed under include/pytyliki. Run the normal CMake/CTest suite. The focused tests use RAM-backed fake registers and counters: they prove bounds checks and API behavior, not access to a physical board.
 
 A real board validation still requires the exact MCU/SoC, compiler, board memory map, linker script, startup code, CMSIS/vendor headers and hardware test evidence. These host-side tests do not validate register side effects, clock-tree setup, interrupt entry, cache coherency, electrical behavior or timing guarantees on silicon.
+
+
+## Host ISA capability inventory
+
+The processor inventory reports x86 capabilities from CPUID plus the operating-system extended-state bits required by AVX-family instructions. On Linux ARM targets it reads the process-visible `AT_HWCAP` set and reports NEON/ASIMD, ARM AES and SVE independently. ARM64 records its mandatory NEON baseline even when an optional HWCAP query is unavailable.
+
+Optional ARM features absent from HWCAP are reported as **OS-unusable** while physical hardware presence remains **unknown**; a kernel may withhold a feature from userspace. This is evidence for later runtime dispatch, not permission to execute a vector kernel. The scanner does not execute AVX, NEON or SVE instructions and does not write processor state.
