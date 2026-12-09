@@ -640,12 +640,12 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         RECT header;
         RECT accent;
         RECT card;
-        HBRUSH background = CreateSolidBrush(RGB(248, 250, 253));
-        HBRUSH navy = CreateSolidBrush(RGB(20, 55, 105));
-        HBRUSH blue = CreateSolidBrush(RGB(36, 105, 190));
-        HBRUSH red = CreateSolidBrush(RGB(210, 40, 55));
-        HBRUSH white = CreateSolidBrush(RGB(255, 255, 255));
-        HBRUSH border = CreateSolidBrush(RGB(215, 225, 238));
+        HBRUSH background = CreateSolidBrush(page_color());
+        HBRUSH navy = CreateSolidBrush(header_color());
+        HBRUSH blue = CreateSolidBrush(blue_color());
+        HBRUSH red = CreateSolidBrush(red_color());
+        HBRUSH white = CreateSolidBrush(input_color());
+        HBRUSH border = CreateSolidBrush(border_color());
         char *details = (char *)GetWindowLongPtrA(window, GWLP_USERDATA);
 
         GetClientRect(window, &client);
@@ -655,16 +655,16 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         accent.left = 0; accent.top = 92; accent.right = client.right; accent.bottom = 98;
         FillRect(dc, &accent, red);
 
-        draw_text(dc, "PYTYLIKI", 28, 19, 320, 38, -31, FW_BOLD, RGB(255, 255, 255));
-        draw_text(dc, "CPU LAB  |  NATIVE C11", 30, 58, 360, 24, -15, FW_NORMAL, RGB(220, 235, 255));
+        draw_text(dc, "PYTYLIKI", 28, 19, 320, 38, -31, FW_BOLD, text_color());
+        draw_text(dc, "CPU LAB  |  NATIVE C11", 30, 58, 360, 24, -15, FW_NORMAL, active_palette()->secondary);
 
         card.left = 24; card.top = 120; card.right = client.right - 24; card.bottom = client.bottom - 24;
         FillRect(dc, &card, white);
         FrameRect(dc, &card, border);
-        draw_text(dc, "SYSTEM PROFILE", 44, 138, 280, 26, -18, FW_BOLD, RGB(36, 105, 190));
+        draw_text(dc, "SYSTEM PROFILE", 44, 138, 280, 26, -18, FW_BOLD, blue_color());
         draw_text(dc, details != NULL ? details : "CPU profile unavailable.",
                   44, 174, client.right - 88, client.bottom - 205,
-                  -16, FW_NORMAL, RGB(38, 48, 62));
+                  -16, FW_NORMAL, text_color());
 
         {
             RECT footer;
