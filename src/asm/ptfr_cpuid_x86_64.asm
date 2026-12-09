@@ -31,7 +31,7 @@ pl_tr_asm_cpuid_leaf1 PROC FRAME
 no_leaf_one:
     mov DWORD PTR [r8], 0
     mov DWORD PTR [r9], 0
-    mov eax, -1
+    mov eax, -3
     pop rbx
     ret
 pl_tr_asm_cpuid_leaf1 ENDP
