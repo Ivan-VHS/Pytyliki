@@ -13,7 +13,7 @@ Pytyliki inspects host processor capabilities and runs bounded CPU, memory and n
 
 [**Download Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
 
-The portable release contains the desktop workbench and its native CLI dependency. Version tags (v*) build the ZIP and attach it to the GitHub Release. The supported desktop path is a focused C11 adapter over the processor profile and bounded measurement APIs; it does not pull in the unreconciled historical all-command CLI.
+The portable release contains the desktop workbench and its native CLI dependency. Version tags (v*) build the ZIP and attach it to the GitHub Release. The supported desktop path is a focused C11 adapter over processor inventory, scoped thread-affinity and bounded measurement APIs; it does not pull in the unreconciled historical all-command CLI.
 
 Build the native workbench backend and run the desktop UI from source:
 
@@ -30,14 +30,15 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 |---|---|---|
 | Processor profile | Identity, logical topology, memory and reported ISA capabilities | Read-only host inspection |
 | Measurement suites | Bounded CPU, memory and numerical workloads | Results apply to the recorded host and run |
+| Scoped CPU placement | Explicit per-thread affinity for a bounded benchmark run | OS-permitted CPUs only; previous thread affinity is restored |
 | Result envelope | Versioned pytyliki.report.v1 JSON | Evidence record, not a universal ranking |
 | Memory primitives | Checked views, slices, arenas and pools | Explicit bounds and caller-owned lifetimes |
 | Source diagnostics | Inspect source and report diagnostics | Does not silently compile, run or rewrite inspected input |
 | Embedded examples | MCU, register and MMIO contracts | Fake/test backend; no physical device access |
 
-Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
+Processor discovery remains read-only. A user may explicitly pin the calling benchmark thread to one logical processor already permitted by the operating system; the native lease saves and restores that thread's previous affinity. This does not change the process-wide CPU set or any other thread. Embedded MMIO and DMA examples remain test models; they do not access physical hardware.
 
-The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
+The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection, bounded measurements and optional scoped thread placement. It does not tune clocks, voltage, power limits, fans, firmware or device registers.
 
 ## Data flow
 
@@ -92,6 +93,8 @@ The separate historical multi-command executable (`src/cli.c`) is retained for A
 
 - `--profile --json`: read-only CPU identity, memory and ISA capability report.
 - `--suite --repeat 1..10 --json`: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
+- `--suite --repeat 1..10 --affinity-group N --affinity-cpu N --json`: run the suite on a CPU selected from the current thread's allowed set; the prior affinity is restored before success is reported.
+- `--profile --json` includes `profile.thread_affinity.allowed_processors`; choose only a listed processor.
 - JSON output uses the `pytyliki.report.v1` envelope.
 
 
