@@ -87,8 +87,9 @@ A missing CPUID leaf has a distinct status, separate from invalid arguments.
 CI can require a selected Assembly backend so it cannot silently pass by
 building only the portable C fallback. The CPU-relax hint is selected for
 x86-64, AArch64, ARM Thumb-2 or RISC-V64 when a matching assembler target is
-configured. These source units are compile/link tested, not proof of privileged
-instruction access or physical hardware support.
+configured. The conformance workflow includes a Windows x64 MSVC/MASM build as
+well as Linux and cross-assembler checks. These source units are compile/link
+tested, not proof of privileged instruction access or physical hardware support.
 
 The embedded C fixture is freestanding-compatible and performs no allocation,
 filesystem, network or privileged operation. The Cortex-M4 barrier fixture is
