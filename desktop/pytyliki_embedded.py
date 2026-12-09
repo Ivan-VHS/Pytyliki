@@ -783,13 +783,18 @@ def build_project(
     if linker_script and not linker_script.is_file():
         raise WorkbenchError(f"Linker script does not exist: {linker_script}")
 
-    build_dir = _resolve_project_path(root, manifest["build_dir"])
-    object_dir = build_dir / "obj"
-    output_dir = build_dir / "bin"
+    build_relative = manifest["build_dir"]
+    build_dir = _resolve_project_path(root, build_relative)
+    object_dir = _resolve_project_path(root, f"{build_relative}/obj")
+    output_dir = _resolve_project_path(root, f"{build_relative}/bin")
+    output_path = _resolve_project_path(root, f"{build_relative}/bin/{manifest['output_name']}")
+    map_relative = f"{build_relative}/bin/{Path(manifest['output_name']).stem}.map"
+    map_path = _resolve_project_path(root, map_relative)
+    report_path = _resolve_project_path(root, f"{build_relative}/build-report.json")
     object_dir.mkdir(parents=True, exist_ok=True)
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / manifest["output_name"]
-    map_path = output_dir / (output_path.stem + ".map")
+    output_path.unlink(missing_ok=True)
+    map_path.unlink(missing_ok=True)
     include_args: list[str] = []
     for include in manifest["include_dirs"]:
         include_path = _resolve_project_path(root, include)
@@ -833,7 +838,9 @@ def build_project(
         if not source_path.is_file():
             raise WorkbenchError(f"Source file does not exist: {source_relative}")
         digest = hashlib.sha256(source_relative.encode("utf-8")).hexdigest()[:12]
-        object_path = object_dir / f"{index:03d}-{digest}.o"
+        object_relative = f"{build_relative}/obj/{index:03d}-{digest}.o"
+        object_path = _resolve_project_path(root, object_relative)
+        object_path.unlink(missing_ok=True)
         source_compile_flags = list(compile_flags)
         if source_path.suffix.lower() == ".c" and standard_flag:
             source_compile_flags.append(standard_flag)
@@ -928,7 +935,6 @@ def build_project(
     report["duration_seconds"] = round(
         sum(step["elapsed_seconds"] for step in report["steps"]), 6
     )
-    report_path = build_dir / "build-report.json"
     _write_json_atomic(report_path, report)
     return report
 
