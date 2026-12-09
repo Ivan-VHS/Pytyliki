@@ -314,6 +314,12 @@ target_sources(pytyliki PRIVATE
     src/ras_evidence.c
     src/processor_thread_recovery_cli.c
 )
+if(WIN32)
+  target_sources(pytyliki PRIVATE src/ras_provider_windows.c)
+  target_link_libraries(pytyliki PRIVATE wevtapi)
+else()
+  target_sources(pytyliki PRIVATE src/ras_provider_stub.c)
+endif()
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
