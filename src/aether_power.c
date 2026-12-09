@@ -19,9 +19,15 @@
 
 #define AETHER_KNOWN_FLAGS \
     (PL_AETHER_FLAG_AC_ONLINE | PL_AETHER_FLAG_ON_BATTERY | \
+     PL_AETHER_FLAG_DISPLAY_ON | PL_AETHER_FLAG_LID_CLOSED | \
      PL_AETHER_FLAG_BATTERY_PRESENT | \
      PL_AETHER_FLAG_BATTERY_PERCENT_VALID | \
      PL_AETHER_FLAG_DISCHARGE_POWER_VALID | PL_AETHER_FLAG_CPU_COUNT_VALID)
+
+#define AETHER_KNOWN_METRICS \
+    (PL_AETHER_METRIC_PACKAGE_POWER | PL_AETHER_METRIC_BATTERY_DISCHARGE | \
+     PL_AETHER_METRIC_PACKAGE_C10 | PL_AETHER_METRIC_CORE_C6 | \
+     PL_AETHER_METRIC_GPU_RC6 | PL_AETHER_METRIC_NVME_PS4)
 
 #define AETHER_KNOWN_CONTEXT_FLAGS \
     (PL_AETHER_CONTEXT_INTERACTIVE | PL_AETHER_CONTEXT_AUDIO_ACTIVE | \
@@ -49,7 +55,7 @@ pl_aether_status pl_aether_snapshot_validate(const pl_aether_snapshot *snapshot)
         return PL_AETHER_INVALID_ABI;
     if (snapshot->sample_monotonic_ns == 0U ||
         (snapshot->flags & ~AETHER_KNOWN_FLAGS) != 0U ||
-        snapshot->reserved != 0U)
+        (snapshot->valid_metrics & ~AETHER_KNOWN_METRICS) != 0U)
         return PL_AETHER_INVALID_SNAPSHOT;
     if ((snapshot->flags & PL_AETHER_FLAG_AC_ONLINE) != 0U &&
         (snapshot->flags & PL_AETHER_FLAG_ON_BATTERY) != 0U)
@@ -62,7 +68,23 @@ pl_aether_status pl_aether_snapshot_validate(const pl_aether_snapshot *snapshot)
         snapshot->online_cpu_count == 0U)
         return PL_AETHER_INVALID_SNAPSHOT;
     if ((snapshot->flags & PL_AETHER_FLAG_DISCHARGE_POWER_VALID) != 0U &&
-        (snapshot->flags & PL_AETHER_FLAG_ON_BATTERY) == 0U)
+        ((snapshot->flags & PL_AETHER_FLAG_ON_BATTERY) == 0U ||
+         (snapshot->valid_metrics & PL_AETHER_METRIC_BATTERY_DISCHARGE) == 0U))
+        return PL_AETHER_INVALID_SNAPSHOT;
+    if ((snapshot->valid_metrics & PL_AETHER_METRIC_BATTERY_DISCHARGE) != 0U &&
+        (snapshot->flags & PL_AETHER_FLAG_DISCHARGE_POWER_VALID) == 0U)
+        return PL_AETHER_INVALID_SNAPSHOT;
+    if ((snapshot->valid_metrics & PL_AETHER_METRIC_PACKAGE_C10) != 0U &&
+        snapshot->package_c10_basis_points > 10000U)
+        return PL_AETHER_INVALID_SNAPSHOT;
+    if ((snapshot->valid_metrics & PL_AETHER_METRIC_CORE_C6) != 0U &&
+        snapshot->core_c6_basis_points > 10000U)
+        return PL_AETHER_INVALID_SNAPSHOT;
+    if ((snapshot->valid_metrics & PL_AETHER_METRIC_GPU_RC6) != 0U &&
+        snapshot->gpu_rc6_basis_points > 10000U)
+        return PL_AETHER_INVALID_SNAPSHOT;
+    if ((snapshot->valid_metrics & PL_AETHER_METRIC_NVME_PS4) != 0U &&
+        snapshot->nvme_ps4_basis_points > 10000U)
         return PL_AETHER_INVALID_SNAPSHOT;
     return PL_AETHER_OK;
 }
@@ -145,16 +167,21 @@ static void collect_linux_power_supply(pl_aether_snapshot *out) {
                                    entry->d_name);
                 if (written >= 0 && (size_t)written < sizeof path &&
                     read_u64_file(path, &value)) {
-                    out->battery_discharge_uw = value;
+                    out->power_battery_discharge_uw = value;
                     out->flags |= PL_AETHER_FLAG_DISCHARGE_POWER_VALID;
+                    out->valid_metrics |= PL_AETHER_METRIC_BATTERY_DISCHARGE;
                 }
             }
         }
     }
     (void)closedir(directory);
 
-    if ((out->flags & PL_AETHER_FLAG_AC_ONLINE) != 0U)
-        out->flags &= ~PL_AETHER_FLAG_ON_BATTERY;
+    if ((out->flags & PL_AETHER_FLAG_AC_ONLINE) != 0U) {
+        out->flags &= ~(PL_AETHER_FLAG_ON_BATTERY |
+                        PL_AETHER_FLAG_DISCHARGE_POWER_VALID);
+        out->valid_metrics &= ~PL_AETHER_METRIC_BATTERY_DISCHARGE;
+        out->power_battery_discharge_uw = 0U;
+    }
 }
 #endif
 
