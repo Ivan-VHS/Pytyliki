@@ -79,7 +79,7 @@ The v1 intrinsic registry assigns stable numeric IDs in pytyliki_source_intrinsi
 | Bits | bits.extract_u64, bits.insert_u64, bits.rotate_left_u64 | Fixed-width unsigned operands; constant extract/insert ranges must satisfy 1 <= width <= 64 and offset + width <= 64 |
 | Safe arithmetic | checked.add_u64, checked.sub_u64, checked.mul_u64, checked.div_u64 | Return result_u64; overflow and divide-by-zero are represented by the result contract, never implicit wrapping |
 | Strings | string.validate_utf8, string.byte_length | UTF-8 validation reads the byte view; byte length is not a character count |
-| Concurrency | atomic.load_u32, atomic.store_u32, atomic.fetch_add_u32, atomic.compare_exchange_u32, concurrency.fence | memory_order is explicit; load/store order subsets and compare-exchange failure-order constraints are checked |
+| Concurrency | atomic.load_u32, atomic.store_u32, atomic.fetch_add_u32, atomic.compare_exchange_u32, concurrency.fence | memory_order is explicit and must be a compile-time constant in v1; load/store order subsets and compare-exchange failure-order constraints are checked |
 | I/O | io.read, io.write, io.flush | Explicit host handle and read/write effects; no implicit filesystem, socket, device, or console access |
 | Telemetry | telemetry.counter, telemetry.event | Explicit sink and telemetry effect; the host owns storage, privacy, retention and delivery |
 | Compile time | comptime.sizeof, comptime.alignof, comptime.repeat_u8 | Compile-time only; static layout queries and bounded repeated-byte output; maximum generated payload is 256 bytes |
@@ -92,7 +92,7 @@ The parser accepts at most 65,536 source bytes, 16 functions per module, 12 para
 
 The current verifier rejects unknown types/calls, duplicate names/effects, mismatched argument/result types, missing effects, invalid atomic memory orders, out-of-range constant bit slices, recursive call graphs, unsupported targets, missing/floating returns, and compile-time/runtime effect mixing. Function calls must form an acyclic graph. This is an intentional v1 execution bound, not a claim that recursion is unsafe in every implementation.
 
-The x86_64 sizeof/alignof table is a frontend target contract for the listed scalar and view types. It is not a general ABI layout engine and cannot replace the existing KREMNIY layout validator. The only generated data form is a fixed repeated-byte array; arbitrary code generation, macro expansion, reflection, and user-defined compile-time evaluation are not supported.
+The x86_64 usize width and sizeof/alignof table are target contracts independent of the host compiler's sizeof(size_t); the table covers the listed scalar and view types. It is not a general ABI layout engine and cannot replace the existing KREMNIY layout validator. The only generated data form is a fixed repeated-byte array; arbitrary code generation, macro expansion, reflection, and user-defined compile-time evaluation are not supported.
 
 ## 6. CLI and verification
 
