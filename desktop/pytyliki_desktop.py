@@ -127,6 +127,7 @@ class PytylikiWorkbench(tk.Tk):
         self._toolbar_button(toolbar, "Import target profile", self.import_target)
         self._toolbar_button(toolbar, "Configure toolchain", self.configure_toolchain)
         self._toolbar_button(toolbar, "Import provider", self.import_provider)
+        self._toolbar_button(toolbar, "Set linker script", self.select_linker_script)
         ttk.Label(toolbar, text="C mode").pack(side="left", padx=(4, 4))
         self.standard_var = tk.StringVar(value="c11")
         self.standard_box = ttk.Combobox(
@@ -141,6 +142,7 @@ class PytylikiWorkbench(tk.Tk):
         self.cancel_button.configure(state="disabled")
         self._toolbar_button(toolbar, "Inspect host CPU", self.inspect_profile)
         self._toolbar_button(toolbar, "Run CPU suite", self.run_suite)
+        self._toolbar_button(toolbar, "Save host report", self.save_report)
 
         self.project_context = tk.StringVar(value="No Embedded C project open")
         ttk.Label(root, textvariable=self.project_context, foreground=self._palette["accent"]).pack(
@@ -316,6 +318,15 @@ class PytylikiWorkbench(tk.Tk):
             self.project_tree.insert(target_id, "end", text=self._project_manifest["target_profile"], values=("target",))
         else:
             self.project_tree.insert(target_id, "end", text="No target selected", values=("empty",))
+        linker_script = self._project_manifest.get("linker_script")
+        if not linker_script and self._project_manifest.get("target_profile"):
+            try:
+                target = embedded.load_project_target(self._project_root, self._project_manifest)
+                linker_script = target.get("linker_script") or None
+            except embedded.WorkbenchError:
+                linker_script = None
+        if linker_script:
+            self.project_tree.insert(root_id, "end", text=f"Linker script · {linker_script}", values=("linker", linker_script))
         self.project_tree.item(root_id, open=True)
 
     def create_project(self) -> None:
@@ -353,7 +364,7 @@ class PytylikiWorkbench(tk.Tk):
                 self._open_source(embedded._resolve_project_path(self._project_root, self._project_manifest["sources"][0]))
             self._refresh_project_state()
             self.status.set("Project opened")
-        except embedded.WorkbenchError as exc:
+        except (embedded.WorkbenchError, OSError) as exc:
             messagebox.showerror("Cannot open project", str(exc))
 
     def import_target(self) -> None:
@@ -428,6 +439,41 @@ class PytylikiWorkbench(tk.Tk):
         except embedded.WorkbenchError as exc:
             messagebox.showerror("Cannot update C language mode", str(exc))
 
+    def select_linker_script(self) -> None:
+        if not self._project_root or not self._project_manifest:
+            messagebox.showinfo("Open a project first", "Create or open an Embedded C project before selecting its linker script.")
+            return
+        selected = filedialog.askopenfilename(
+            title="Select target linker script",
+            filetypes=(
+                ("Linker scripts", "*.ld *.lds *.icf *.sct"),
+                ("All files", "*.*"),
+            ),
+        )
+        if not selected:
+            return
+        source_path = Path(selected)
+        relative = Path("linker") / source_path.name
+        destination = (self._project_root / relative).resolve()
+        try:
+            destination.relative_to(self._project_root.resolve())
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if destination.exists() and not messagebox.askyesno(
+                "Replace linker script?",
+                f"{relative.as_posix()} already exists. Replace it?",
+            ):
+                return
+            shutil.copy2(source_path, destination)
+            self._project_manifest["linker_script"] = relative.as_posix()
+            embedded.save_project(self._project_root, self._project_manifest)
+            _, self._project_manifest = embedded.load_project(self._project_root)
+            self._refresh_tree()
+            self._refresh_project_state()
+            self._open_source(destination)
+            self.status.set(f"Linker script selected · {relative.as_posix()}")
+        except (OSError, ValueError, embedded.WorkbenchError) as exc:
+            messagebox.showerror("Cannot set linker script", str(exc))
+
     def add_source(self) -> None:
         if not self._project_root or not self._project_manifest:
             messagebox.showinfo("Open a project first", "Create or open a project before adding source files.")
@@ -450,10 +496,10 @@ class PytylikiWorkbench(tk.Tk):
         if not selected:
             return
         values = self.project_tree.item(selected[0], "values")
-        if len(values) >= 2 and values[0] == "source" and self._project_root:
+        if len(values) >= 2 and values[0] in ("source", "linker") and self._project_root:
             try:
                 self._open_source(embedded._resolve_project_path(self._project_root, values[1]))
-            except embedded.WorkbenchError as exc:
+            except (embedded.WorkbenchError, OSError) as exc:
                 messagebox.showerror("Cannot open source", str(exc))
 
     def _open_source(self, path: Path) -> None:
@@ -469,9 +515,9 @@ class PytylikiWorkbench(tk.Tk):
         self.source_label.set(str(path.relative_to(self._project_root)) if self._project_root else str(path))
         self.tabs.select(0)
 
-    def save_source(self) -> None:
+    def save_source(self) -> bool:
         if not self._project_root or not self._source_path:
-            return
+            return False
         try:
             self._source_path.relative_to(self._project_root.resolve())
             source = self.source_editor.get("1.0", "end-1c")
@@ -479,22 +525,27 @@ class PytylikiWorkbench(tk.Tk):
                 raise embedded.WorkbenchError("Source file exceeds the 8 MiB editor limit")
             self._source_path.write_text(source, encoding="utf-8", newline="\n")
             self.status.set(f"Saved source · {self._source_path.name}")
+            return True
         except (ValueError, OSError, embedded.WorkbenchError) as exc:
             messagebox.showerror("Cannot save source", str(exc))
+            return False
 
     def start_build(self) -> None:
         if not self._project_root:
             return
         if self._build_busy:
             return
-        self.save_source()
+        if self._source_path and not self.save_source():
+            return
         try:
             embedded.load_project(self._project_root)
         except embedded.WorkbenchError as exc:
             messagebox.showerror("Project validation failed", str(exc))
             return
+        project_root = self._project_root
+        cancel_event = threading.Event()
         self._build_busy = True
-        self._build_cancel = threading.Event()
+        self._build_cancel = cancel_event
         self.build_button.configure(state="disabled")
         self.cancel_button.configure(state="normal")
         self.status.set("Building Embedded C project…")
@@ -502,7 +553,7 @@ class PytylikiWorkbench(tk.Tk):
 
         def worker() -> None:
             try:
-                report = embedded.build_project(self._project_root, cancel_event=self._build_cancel)
+                report = embedded.build_project(project_root, cancel_event=cancel_event)
                 self._embedded_results.put(("build", report))
             except (embedded.WorkbenchError, OSError) as exc:
                 self._embedded_results.put(("build_error", str(exc)))
