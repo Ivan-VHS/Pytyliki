@@ -88,6 +88,27 @@ jobs:
             -c src/arch/armv7m/ptfr_cpu_relax.S \
             -o "$RUNNER_TEMP/ptfr-armv7m.o"
 
+  windows-x64-masm:
+    name: Windows x64 MASM and C ABI
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure MSVC x64 Assembly backend
+        run: >-
+          cmake -S . -B build/pytyliki
+          -A x64
+          -DBUILD_TESTING=ON
+          -DPYTYLIKI_ENABLE_ASSEMBLY=ON
+          -DPYTYLIKI_REQUIRE_ASSEMBLY=ON
+
+      - name: Build MASM bridge test
+        run: cmake --build build/pytyliki --config Release --target pytyliki-processor-arch-tests --parallel 2
+
+      - name: Verify Windows x64 MASM bridge
+        run: ctest --test-dir build/pytyliki -C Release -R "^processor-arch-assembly$" --output-on-failure
+
   swift-6:
     name: Swift 6, SwiftPM and C ABI interoperability
     runs-on: macos-latest
