@@ -1,7 +1,7 @@
 # Native & Polyglot Toolchain v1
 
 **Repository:** `Ivan-VHS/Pytyliki`  
-**Status:** root-integrated, build-tested native Assembly and interoperability layer  
+**Status:** root-integrated native Assembly and interoperability layer; CI verification pending  
 **C fixture standard:** C11  
 **Swift package mode:** Swift 6  
 **Primary workstream:** hardware-native-engineering
