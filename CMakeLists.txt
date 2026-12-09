@@ -365,6 +365,16 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-processor-evidence-tests PRIVATE pytyliki_core)
   add_test(NAME processor-platform-evidence-tests COMMAND pytyliki-processor-evidence-tests)
 
+  add_executable(pytyliki-processor-control-tests tests/test_processor_control.c)
+  target_include_directories(pytyliki-processor-control-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  target_link_libraries(pytyliki-processor-control-tests PRIVATE pytyliki_core)
+  set_target_properties(pytyliki-processor-control-tests PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+  )
+  add_test(NAME processor-control-plan-v1-tests COMMAND pytyliki-processor-control-tests)
+
   add_executable(pytyliki-sasv-tests tests/test_sasv_evaluator.c)
   target_link_libraries(pytyliki-sasv-tests PRIVATE pytyliki_sasv)
   add_test(NAME sasv-research-sample-tests COMMAND pytyliki-sasv-tests)
