@@ -401,7 +401,9 @@ static void test_memory_map_find_rejects_corrupt_entries(void) {
     corrupted = map;
     corrupted.address_bits = 64u;
     corrupted.regions[0].size = UINT64_MAX;
-    assert(pl_ll_memory_map_find(&corrupted, UINT64_MAX - 3u, 4u,
+    assert(pl_ll_memory_map_find(&corrupted, UINT64_MAX - 4096u, 1u,
+                                 PL_LL_REGION_READ) == NULL);
+    assert(pl_ll_memory_map_find(&map, UINT64_MAX - 3u, 4u,
                                  PL_LL_REGION_READ) == NULL);
 
     corrupted = map;
