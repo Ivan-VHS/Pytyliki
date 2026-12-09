@@ -53,7 +53,7 @@ static void test_lookup_and_parse_all_operators(void) {
 
         assert(info != NULL);
         assert(info->kind == (pl_system_sigil_kind)cases[index].marker_id);
-        (void)snprintf(input, sizeof(input), "{]+/* systemArray %s", cases[index].token);
+        (void)snprintf(input, sizeof(input), "system_array %s", cases[index].token);
         assert(pl_system_sigil_parse(input, &directive, &error));
         assert(directive.kind == info->kind);
         assert(directive.system_array.suffix_marker == cases[index].marker_id);
