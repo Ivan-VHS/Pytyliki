@@ -92,7 +92,7 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 
 ## Shared rules
 
-- [Documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md)
+- [Unified Documentation and Semantics Standard](UNIFIED_DOCUMENTATION_STANDARD.md)
 - [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md)
 - [Repository evolution directives](REPOSITORY_EVOLUTION_DIRECTIVES.md)
 
