@@ -133,19 +133,60 @@ const pl_ll_memory_region *pl_ll_memory_map_find(
     const pl_ll_memory_map *memory_map, uint64_t address, uint64_t size,
     uint32_t required_flags) {
     size_t index;
+    uint64_t request_end;
+
     if (memory_map == NULL || size == 0u || required_flags == 0u ||
-        memory_map->count > PL_LL_MAX_REGIONS) return NULL;
+        (required_flags & ~PL_LL_REGION_KNOWN_FLAGS) != 0u ||
+        memory_map->address_bits == 0u || memory_map->address_bits > 64u ||
+        memory_map->count > PL_LL_MAX_REGIONS ||
+        !range_end(address, size, &request_end))
+        return NULL;
+
+    if (memory_map->address_bits < 64u) {
+        const uint64_t address_limit =
+            UINT64_C(1) << memory_map->address_bits;
+        if (request_end > address_limit) return NULL;
+    }
+
     for (index = 0u; index < memory_map->count; ++index) {
         const pl_ll_memory_region *region = &memory_map->regions[index];
-        uint64_t offset;
-        if (address < region->base) continue;
-        offset = address - region->base;
-        if (region->access_alignment != 0u &&
-            is_power_of_two_u32(region->access_alignment) &&
-            offset <= region->size && size <= region->size - offset &&
-            (region->flags & required_flags) == required_flags &&
-            (address % region->access_alignment) == 0u)
-            return region;
+        uint64_t region_end;
+        const char *terminator;
+        const uint32_t access_flags =
+            region->flags & (PL_LL_REGION_READ | PL_LL_REGION_WRITE |
+                             PL_LL_REGION_EXECUTE);
+
+        terminator = (const char *)memchr(region->name, '\\0',
+                                           sizeof(region->name));
+        if (terminator == NULL || terminator == region->name ||
+            region->flags == 0u ||
+            (region->flags & ~PL_LL_REGION_KNOWN_FLAGS) != 0u ||
+            access_flags == 0u ||
+            !is_power_of_two_u32(region->access_alignment) ||
+            (region->base % region->access_alignment) != 0u ||
+            ((region->flags & PL_LL_REGION_DEVICE) != 0u &&
+             (region->flags & (PL_LL_REGION_EXECUTE |
+                               PL_LL_REGION_CACHEABLE)) != 0u) ||
+            ((region->flags & (PL_LL_REGION_WRITE | PL_LL_REGION_EXECUTE)) ==
+             (PL_LL_REGION_WRITE | PL_LL_REGION_EXECUTE)) ||
+            ((region->flags & PL_LL_REGION_DMA) != 0u &&
+             (region->flags & (PL_LL_REGION_READ | PL_LL_REGION_WRITE)) == 0u) ||
+            !range_end(region->base, region->size, &region_end))
+            continue;
+
+        if (memory_map->address_bits < 64u) {
+            const uint64_t address_limit =
+                UINT64_C(1) << memory_map->address_bits;
+            if (region_end > address_limit) continue;
+        }
+
+        if (address < region->base || request_end > region_end)
+            continue;
+        if ((region->flags & required_flags) != required_flags ||
+            (address % region->access_alignment) != 0u)
+            continue;
+
+        return region;
     }
     return NULL;
 }
