@@ -1,6 +1,12 @@
 #include "aether_power.h"
 
+_Static_assert(sizeof(pl_aether_snapshot) == 64U, "AETHER telemetry ABI must be 64 bytes");
+_Static_assert(offsetof(pl_aether_snapshot, power_package_uw) == 24U, "AETHER package power offset mismatch");
+_Static_assert(offsetof(pl_aether_snapshot, battery_percent) == 56U, "AETHER battery offset mismatch");
+_Static_assert(offsetof(pl_aether_snapshot, online_cpu_count) == 60U, "AETHER CPU count offset mismatch");
+
 #include <assert.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
