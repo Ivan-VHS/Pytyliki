@@ -33,11 +33,13 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 | Result envelope | Versioned pytyliki.report.v1 JSON | Evidence record, not a universal ranking |
 | Memory primitives | Checked views, slices, arenas and pools | Explicit bounds and caller-owned lifetimes |
 | Source diagnostics | Inspect source and report diagnostics | Does not silently compile, run or rewrite inspected input |
+| Embedded C Workbench | Projects, source editing, imported processor targets, toolchain providers, compile/link and build reports | External compiler required; no debugger or physical programmer bundled |
+| Embedded memory analysis | GNU-style linker map sections, FLASH/RAM section budgets and overflow reporting | Requires region patterns and a map emitted by the selected linker |
 | Embedded examples | MCU, register and MMIO contracts | Fake/test backend; no physical device access |
 
 Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
 
-The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
+The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it provides local Embedded C project management and external-toolchain builds, alongside native host processor inspection and bounded measurements. It does not connect to or program physical devices.
 
 ## Data flow
 
@@ -111,6 +113,7 @@ Optional peer integrations are not downloaded automatically. Supply a trusted lo
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Processor Engineering Workbench v1](docs/PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor-target, Embedded C, toolchain, binary and hardware-provider direction.
+- [Embedded C Workbench v1](docs/EMBEDDED_WORKBENCH_V1.md) — current project, target-import, toolchain/build and linker-memory workflow.
 - [Feature matrix and implementation boundaries](docs/FEATURES.md)
 - [First build and result interpretation](docs/ONBOARDING.md)
 - [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
