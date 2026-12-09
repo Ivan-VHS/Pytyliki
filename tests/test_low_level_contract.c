@@ -372,6 +372,44 @@ static void test_bus_capabilities_and_mmio_fences(void) {
     assert(pl_ll_bus_read(&bus, UINT64_C(0x4000), 4u, &value) == PL_LL_UNSUPPORTED);
 }
 
+static void test_memory_map_find_rejects_corrupt_entries(void) {
+    pl_ll_memory_map map;
+    pl_ll_memory_region region;
+    pl_ll_memory_map corrupted;
+
+    assert(pl_ll_memory_map_init(&map, 32u) == PL_LL_OK);
+    memset(&region, 0, sizeof(region));
+    copy_name(region.name, sizeof(region.name), "RAM");
+    region.base = UINT64_C(0x1000);
+    region.size = 256u;
+    region.flags = PL_LL_REGION_READ | PL_LL_REGION_WRITE;
+    region.access_alignment = 1u;
+    assert(pl_ll_memory_map_add(&map, &region) == PL_LL_OK);
+
+    assert(pl_ll_memory_map_find(&map, UINT64_C(0x1010), 4u,
+                                 PL_LL_REGION_READ) == &map.regions[0]);
+    assert(pl_ll_memory_map_find(&map, UINT64_C(0x1010), 4u,
+                                 PL_LL_REGION_READ | (UINT32_C(1) << 31)) == NULL);
+    assert(pl_ll_memory_map_find(&map, UINT64_C(0x100000000), 4u,
+                                 PL_LL_REGION_READ) == NULL);
+
+    corrupted = map;
+    corrupted.regions[0].flags |= UINT32_C(1) << 31;
+    assert(pl_ll_memory_map_find(&corrupted, UINT64_C(0x1010), 4u,
+                                 PL_LL_REGION_READ) == NULL);
+
+    corrupted = map;
+    corrupted.address_bits = 64u;
+    corrupted.regions[0].size = UINT64_MAX;
+    assert(pl_ll_memory_map_find(&corrupted, UINT64_MAX - 3u, 4u,
+                                 PL_LL_REGION_READ) == NULL);
+
+    corrupted = map;
+    corrupted.address_bits = 0u;
+    assert(pl_ll_memory_map_find(&corrupted, UINT64_C(0x1010), 4u,
+                                 PL_LL_REGION_READ) == NULL);
+}
+
 static void test_interrupt_contract(void) {
     pl_ll_irq_registry registry;
     pl_ll_irq_result result = PL_LL_IRQ_UNHANDLED;
@@ -407,6 +445,7 @@ static void test_interrupt_contract(void) {
 int main(void) {
     test_target_and_memory_map();
     test_bus_capabilities_and_mmio_fences();
+    test_memory_map_find_rejects_corrupt_entries();
     test_interrupt_contract();
     puts("Pytyliki low-level hardware contract tests passed");
     return 0;
