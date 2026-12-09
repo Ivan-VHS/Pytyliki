@@ -4,6 +4,8 @@ import PytylikiCore
 public enum BenchmarkSummaryError: Error, Equatable {
     case emptySampleSet
     case invalidSampleCount
+    case nonFiniteSample(Int)
+    case negativeSample(Int)
     case nonFiniteMetric(String)
     case negativeMetric(String)
     case inconsistentRange
@@ -67,11 +69,19 @@ public struct BenchmarkSummary: Codable, Equatable, Sendable {
 
     /// Uses the exact C11 benchmark core for analysis, then validates the returned evidence.
     public static func analyze(samples: [Double]) throws -> Self {
+        guard !samples.isEmpty else { throw BenchmarkSummaryError.emptySampleSet }
+        guard samples.count <= 100_000 else { throw BenchmarkSummaryError.invalidSampleCount }
+        for (index, sample) in samples.enumerated() {
+            guard sample.isFinite else { throw BenchmarkSummaryError.nonFiniteSample(index) }
+            guard sample >= 0 else { throw BenchmarkSummaryError.negativeSample(index) }
+        }
+
         var native = PytylikiBenchmarkStats()
         let status = samples.withUnsafeBufferPointer { buffer in
             pytyliki_benchmark_analyze(buffer.baseAddress, buffer.count, &native)
         }
         guard status == 0 else { throw BenchmarkSummaryError.cAnalysisFailed }
+
         let summary = Self(
             sampleCount: Int(native.sample_count), minimum: native.minimum, maximum: native.maximum,
             mean: native.mean, median: native.median, p90: native.p90, p95: native.p95, p99: native.p99,
