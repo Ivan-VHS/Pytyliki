@@ -48,7 +48,7 @@ int pl_tr_linux_edac_collect(const char *sysfs_root,
     *events_added = 0u;
     return -10; /* Optional Rust adapter is not enabled in this build. */
 }
+#endif
 #else
 typedef int pytyliki_linux_edac_adapter_not_built;
-#endif
 #endif
