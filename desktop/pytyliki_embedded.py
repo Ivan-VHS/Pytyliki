@@ -420,16 +420,18 @@ def validate_toolchain_profile(data: dict[str, Any]) -> dict[str, Any]:
         "toolchain.linker_script_args",
         maximum_items=32,
     )
+    target_args = _string_list(data.get("target_args"), "toolchain.target_args", maximum_items=64)
     known_placeholders = {
         "compiler", "linker", "source", "object", "output", "objects",
         "compile_flags", "include_args", "define_args", "link_flags",
-        "linker_script", "linker_script_args", "map_args", "map_file",
+        "target_args", "target_triple", "linker_script", "linker_script_args",
+        "map_args", "map_file",
     }
     list_placeholders = {
         "objects", "compile_flags", "include_args", "define_args",
         "link_flags", "linker_script_args", "map_args",
     }
-    for token in compile_args + link_args + map_args + linker_script_args:
+    for token in compile_args + link_args + map_args + linker_script_args + target_args:
         placeholders = PLACEHOLDER_PATTERN.findall(token)
         for placeholder in placeholders:
             if placeholder not in known_placeholders:
@@ -450,6 +452,7 @@ def validate_toolchain_profile(data: dict[str, Any]) -> dict[str, Any]:
         "link_args": link_args,
         "map_args": map_args,
         "linker_script_args": linker_script_args,
+        "target_args": target_args,
         "language_standard_flag": str(data.get("language_standard_flag", "-std={standard}" if driver == "gcc-compatible" else ""))[:256],
         "compile_flags": _string_list(data.get("compile_flags"), "toolchain.compile_flags"),
         "link_flags": _string_list(data.get("link_flags"), "toolchain.link_flags"),
@@ -626,6 +629,7 @@ def _build_arguments(
     link_flags: list[str] | None = None,
     linker_script: str = "",
     map_file: str = "",
+    target_triple: str = "",
     phase: str,
 ) -> list[str]:
     script_args = _expand_arguments(
@@ -643,6 +647,11 @@ def _build_arguments(
         "include_args": include_args or [],
         "define_args": define_args or [],
         "link_flags": link_flags or [],
+        "target_triple": target_triple,
+        "target_args": _expand_arguments(
+            provider["target_args"],
+            {"target_triple": target_triple},
+        ) if target_triple else [],
         "linker_script_args": script_args,
         "map_file": map_file,
         "map_args": _expand_arguments(provider["map_args"], {"map_file": map_file}) if map_file else [],
@@ -831,6 +840,7 @@ def build_project(
         "project_name": manifest["name"],
         "target_id": target["id"],
         "target_architecture": target["architecture"],
+        "target_triple": target["triple"],
         "language_standard": manifest["language_standard"],
         "toolchain_id": provider["id"],
         "toolchain_version": provider.get("version", "not recorded"),
@@ -856,6 +866,7 @@ def build_project(
         argv = _build_arguments(
             provider, compiler=compiler, linker=linker,
             source=str(source_path), obj=str(object_path),
+            target_triple=target["triple"],
             compile_flags=source_compile_flags, include_args=include_args,
             define_args=define_args, phase="compile",
         )
@@ -883,6 +894,7 @@ def build_project(
         argv = _build_arguments(
             effective_provider, compiler=compiler, linker=linker,
             output=str(output_path), objects=objects, link_flags=link_flags,
+            target_triple=target["triple"],
             linker_script=str(linker_script) if linker_script else "",
             map_file=str(map_path), phase="link",
         )
