@@ -110,7 +110,8 @@ static int read_u64_file(const char *path, uint64_t *out) {
     char buffer[64];
     char *end = NULL;
     unsigned long long value;
-    if (out == NULL || !read_text_file(path, buffer, sizeof buffer)) return 0;
+    if (out == NULL || !read_text_file(path, buffer, sizeof buffer) ||
+        buffer[0] == '-') return 0;
     errno = 0;
     value = strtoull(buffer, &end, 10);
     if (errno != 0 || end == buffer || *end != '\0') return 0;
