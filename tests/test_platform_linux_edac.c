@@ -31,7 +31,6 @@ static void write_counter(const char *path, const char *value) {
 int main(void) {
     char root_template[] = "/tmp/pytyliki-rust-edac-XXXXXX";
     char *root = mkdtemp(root_template);
-    char path[1024];
     char mc[1024];
     char mc0[1024];
     char dimm0[1024];
@@ -81,7 +80,7 @@ int main(void) {
             assert(event->counter_total == 3u);
             saw_dimm_ce = 1;
         } else {
-            assert(!"unexpected EDAC source identity");
+            assert(0 && "unexpected EDAC source identity");
         }
     }
 
@@ -94,6 +93,5 @@ int main(void) {
     assert(rmdir(mc0) == 0);
     assert(rmdir(mc) == 0);
     assert(rmdir(root) == 0);
-    (void)path;
     return 0;
 }
