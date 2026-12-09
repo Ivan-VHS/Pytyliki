@@ -892,8 +892,8 @@ static int integer_fits_type(uint64_t value,
         case PYTYLIKI_TYPE_U8: return value <= UINT8_MAX;
         case PYTYLIKI_TYPE_U16: return value <= UINT16_MAX;
         case PYTYLIKI_TYPE_U32: return value <= UINT32_MAX;
-        case PYTYLIKI_TYPE_U64: return 1;
-        case PYTYLIKI_TYPE_USIZE: return value <= (uint64_t)SIZE_MAX;
+        case PYTYLIKI_TYPE_U64:
+        case PYTYLIKI_TYPE_USIZE: return 1;
         default: return 0;
     }
 }
@@ -942,14 +942,26 @@ static int validate_atomic_order(parser *state,
     uint64_t success_order;
     uint64_t failure_order;
     if (intrinsic->id == INTRINSIC_ATOMIC_LOAD_U32) {
-        uint64_t order = operation->arguments[1].integer;
+        uint64_t order;
+        if (operation->arguments[1].kind != PYTYLIKI_VALUE_MEMORY_ORDER) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
+                              "atomic load requires a compile-time memory-order value in v1");
+            return 0;
+        }
+        order = operation->arguments[1].integer;
         if (!memory_order_is_valid(order) || order == 3u || order == 4u) {
             (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
                               "atomic load requires relaxed, consume, acquire or seq_cst");
             return 0;
         }
     } else if (intrinsic->id == INTRINSIC_ATOMIC_STORE_U32) {
-        uint64_t order = operation->arguments[2].integer;
+        uint64_t order;
+        if (operation->arguments[2].kind != PYTYLIKI_VALUE_MEMORY_ORDER) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
+                              "atomic store requires a compile-time memory-order value in v1");
+            return 0;
+        }
+        order = operation->arguments[2].integer;
         if (!memory_order_is_valid(order) || order == 1u || order == 2u ||
             order == 4u) {
             (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
@@ -957,6 +969,12 @@ static int validate_atomic_order(parser *state,
             return 0;
         }
     } else if (intrinsic->id == INTRINSIC_ATOMIC_COMPARE_EXCHANGE_U32) {
+        if (operation->arguments[3].kind != PYTYLIKI_VALUE_MEMORY_ORDER ||
+            operation->arguments[4].kind != PYTYLIKI_VALUE_MEMORY_ORDER) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
+                              "compare_exchange requires compile-time memory-order values in v1");
+            return 0;
+        }
         success_order = operation->arguments[3].integer;
         failure_order = operation->arguments[4].integer;
         if (!memory_order_is_valid(success_order) ||
