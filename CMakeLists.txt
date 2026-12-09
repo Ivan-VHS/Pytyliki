@@ -140,6 +140,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/hardware_syntax.c
     src/hmga_v3.c
     src/kremniy_elf64.c
+    src/kremniy_x86_64.c
     src/kremniy_frontend.c
     src/layout_contract.c
     src/neuro_suite.c
@@ -285,7 +286,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
+install(FILES src/kremniy_x86_64.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -410,6 +411,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-kremniy-elf64-tests tests/test_kremniy_elf64.c)
   target_link_libraries(pytyliki-kremniy-elf64-tests PRIVATE pytyliki_core)
   add_test(NAME kremniy-elf64-writer-v1-tests COMMAND pytyliki-kremniy-elf64-tests)
+
+  add_executable(pytyliki-kremniy-x86-64-tests tests/test_kremniy_x86_64.c)
+  target_link_libraries(pytyliki-kremniy-x86-64-tests PRIVATE pytyliki_core)
+  add_test(NAME kremniy-x86-64-encoder-v1-tests COMMAND pytyliki-kremniy-x86-64-tests)
 
 
   add_executable(pytyliki-self-product-tests tests/test_self_product.c)
