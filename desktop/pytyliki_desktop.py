@@ -187,5 +187,61 @@ class PytylikiWorkbench(tk.Tk):
         self.status.set(f"Saved {Path(target).name}")
 
 
+def run_package_smoke_test() -> int:
+    """Verify the frozen desktop package can execute its bundled native CLI."""
+    cli = find_cli()
+    if not cli:
+        print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: native CLI is missing", file=sys.stderr)
+        return 1
+
+    commands = (
+        ("processor profile", ["--profile", "--json"]),
+        ("bounded measurement suite", ["--suite", "--repeat", "3", "--json"]),
+    )
+    for label, arguments in commands:
+        try:
+            completed = subprocess.run(
+                [cli, *arguments],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=120,
+                check=False,
+                shell=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label}: {exc}", file=sys.stderr)
+            return 1
+        if completed.returncode != 0:
+            print(
+                f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} exited {completed.returncode}: "
+                f"{completed.stderr[-2000:]}",
+                file=sys.stderr,
+            )
+            return 1
+        try:
+            report = json.loads(completed.stdout)
+        except json.JSONDecodeError as exc:
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned invalid JSON: {exc}", file=sys.stderr)
+            return 1
+        if report.get("schema") != "pytyliki.report.v1":
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned an unknown report schema", file=sys.stderr)
+            return 1
+        if label == "processor profile" and not report.get("profile", {}).get("architecture"):
+            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: processor architecture is missing", file=sys.stderr)
+            return 1
+        if label == "bounded measurement suite":
+            suite = report.get("suite", {})
+            if suite.get("measured_runs") != 3 or suite.get("integrity_ok") is not True:
+                print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
+                return 1
+
+    print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")
+    return 0
+
+
 if __name__ == "__main__":
+    if "--smoke-test" in sys.argv:
+        raise SystemExit(run_package_smoke_test())
     PytylikiWorkbench().mainloop()
