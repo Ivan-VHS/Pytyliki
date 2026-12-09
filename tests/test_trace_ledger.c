@@ -47,7 +47,7 @@ int main(void) {
     assert(pl_trace_ledger_compare_latest(&ledger, "memory.bandwidth", "profile:idle", &comparison) == 0);
 
     second.value = 15.0;
-    assert(pl_trace_ledger_append(&ledger, &second, NULL) == PL_TRACE_LEDGER_DUPLICATE);
+    assert(pl_trace_ledger_append(&ledger, &second, NULL) == PL_TRACE_LEDGER_CONFLICT);
     second.source_sha256[0] = 'z';
     assert(pl_trace_ledger_append(&ledger, &second, NULL) == PL_TRACE_LEDGER_INVALID_RECORD);
     assert(strcmp(pl_trace_ledger_status_name(PL_TRACE_LEDGER_OK), "ok") == 0);

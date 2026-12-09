@@ -29,7 +29,6 @@ endif()
 
 option(PYTYLIKI_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(PYTYLIKI_ENABLE_RUST_EDAC "Build the optional read-only Linux EDAC adapter with Rust" OFF)
-option(PYTYLIKI_BUILD_LEGACY_WIN32_GUI "Build the superseded Win32 GUI source (not part of the verified workstation)" OFF)
 
 if(MSVC)
   add_compile_options(/W4 /sdl)
@@ -205,23 +204,12 @@ target_link_libraries(pytyliki_vhs_language_host PUBLIC pytyliki_vhs_ir)
 add_library(pytyliki_json_output STATIC src/json_output.c src/json_output.h)
 target_include_directories(pytyliki_json_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_audio_dsp STATIC
-    src/audio_dsp.c
-    src/audio_dsp.h
-    src/audio_genre.c
-    src/audio_genre.h
-)
-target_include_directories(pytyliki_audio_dsp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-if(UNIX)
-    target_link_libraries(pytyliki_audio_dsp PUBLIC m)
-endif()
 
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
-  pytyliki_audio_dsp
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
@@ -235,6 +223,9 @@ add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_native_contract_objects>
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(WIN32)
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
     pytyliki_locale_tag
@@ -280,12 +271,11 @@ install(TARGETS
     pytyliki_vhs_language_host
     pytyliki_vhs_ir
     pytyliki_json_output
-    pytyliki_audio_dsp
-    RUNTIME DESTINATION bin
+      RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -294,19 +284,26 @@ target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_i
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
-  # The historical src/win_gui.c still consumes a removed DSP interface.
-  # The supported desktop UI is desktop/pytyliki_desktop.py over the verified CLI.
-  if(PYTYLIKI_BUILD_LEGACY_WIN32_GUI)
-    add_executable(pytyliki-gui WIN32 src/win_gui.c)
-    target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
-  endif()
+
   add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 endif()
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
-target_sources(pytyliki PRIVATE src/division_cli.c)
+target_sources(pytyliki PRIVATE
+    src/division_cli.c
+    src/processor_languages.c
+    src/processor_languages_cli.c
+    src/ras_provider_cli.c
+    src/ras_evidence.c
+    src/processor_thread_recovery_cli.c
+)
+if(WIN32)
+  target_sources(pytyliki PRIVATE src/ras_provider_windows.c)
+else()
+  target_sources(pytyliki PRIVATE src/ras_provider_stub.c)
+endif()
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
@@ -324,6 +321,20 @@ add_executable(pytyliki-k3 src/k3_cli.c)
 target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
+# Dedicated syntax/evidence frontends are real executables, not CTest-only names.
+add_executable(pytyliki-hw-syntax src/hardware_syntax_cli.c)
+target_link_libraries(pytyliki-hw-syntax PRIVATE pytyliki_core)
+add_executable(pytyliki-system-array src/system_array_cli.c)
+target_link_libraries(pytyliki-system-array PRIVATE pytyliki_core)
+add_executable(pytyliki-fabric src/processor_fabric_cli.c)
+target_link_libraries(pytyliki-fabric PRIVATE pytyliki_core)
+add_executable(pytyliki-topology src/processor_topology_cli.c)
+target_link_libraries(pytyliki-topology PRIVATE pytyliki_core)
+add_executable(pytyliki-system-sigil src/system_sigil_cli.c)
+target_link_libraries(pytyliki-system-sigil PRIVATE pytyliki_core)
+install(TARGETS pytyliki-hw-syntax pytyliki-system-array pytyliki-fabric
+        pytyliki-topology pytyliki-system-sigil RUNTIME DESTINATION bin)
+
 include(CTest)
 if(BUILD_TESTING)
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
@@ -337,15 +348,6 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
 
-  add_executable(pytyliki-audio-dsp-tests tests/test_audio_dsp.c)
-  target_link_libraries(pytyliki-audio-dsp-tests PRIVATE pytyliki_audio_dsp)
-  add_test(NAME offline-audio-analysis-v1-tests COMMAND pytyliki-audio-dsp-tests)
-  add_executable(pytyliki-audio-genre-tests tests/test_audio_genre.c)
-  target_link_libraries(pytyliki-audio-genre-tests PRIVATE pytyliki_audio_dsp)
-  add_test(NAME offline-audio-genre-v1-tests COMMAND pytyliki-audio-genre-tests)
-  add_executable(pytyliki-genreflow-audio-boundary-tests tests/test_genreflow_audio_boundary.c)
-  target_link_libraries(pytyliki-genreflow-audio-boundary-tests PRIVATE pytyliki_audio_dsp)
-  add_test(NAME genreflow-rendered-pcm-analysis-boundary COMMAND pytyliki-genreflow-audio-boundary-tests)
 
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
@@ -359,9 +361,9 @@ if(BUILD_TESTING)
   add_test(NAME processor-suite-repeat-json COMMAND pytyliki --suite --repeat 3 --json)
   set_tests_properties(processor-suite-repeat-json PROPERTIES
     PASS_REGULAR_EXPRESSION "\"measured_runs\":2")
-  add_test(NAME wav-info-cli-option COMMAND pytyliki --help)
-  set_tests_properties(wav-info-cli-option PROPERTIES
-    PASS_REGULAR_EXPRESSION "--wav-info")
+  add_test(NAME processor-catalog-cli-option COMMAND pytyliki --help)
+  set_tests_properties(processor-catalog-cli-option PROPERTIES
+    PASS_REGULAR_EXPRESSION "--processor-catalog")
 
   endif()
   add_executable(pytyliki-ui-ux-40026-tests tests/test_ui_ux_40026.c)
@@ -561,8 +563,6 @@ if(BUILD_TESTING)
   add_test(NAME system-enhancement-cli-smoke COMMAND pytyliki --systems)
   set_tests_properties(system-enhancement-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "Twenty-system engineering contract catalogue")
 
-  # Superseded by the focused audio DSP/genre/boundary tests above.
-
   add_executable(pytyliki-forge66-tests tests/test_forge66.c)
   target_link_libraries(pytyliki-forge66-tests PRIVATE pytyliki_core)
   add_test(NAME forge66-tests COMMAND pytyliki-forge66-tests)
@@ -582,13 +582,13 @@ if(BUILD_TESTING)
   add_test(NAME apsia-cli-plugin COMMAND pytyliki-apsia plugin 1.0 0.0 0.0 0 0 0 0)
   set_tests_properties(apsia-cli-plugin PROPERTIES WILL_FAIL TRUE)
   add_test(NAME apsia-cli-gpu COMMAND pytyliki-apsia gpu 2.0 0.1 0.0 8 1 0 0)
-  set_tests_properties(apsia-cli-gpu PROPERTIES PASS_REGULAR_EXPRESSION "Language candidate: CUDA")
+  set_tests_properties(apsia-cli-gpu PROPERTIES PASS_REGULAR_EXPRESSION "Language: CUDA")
   add_test(NAME apsia-cli-gpu-without-declared-backend COMMAND pytyliki-apsia gpu 2.0 0.05 0.10 8 0 0 0)
-  set_tests_properties(apsia-cli-gpu-without-declared-backend PROPERTIES PASS_REGULAR_EXPRESSION "Language candidate: host")
+  set_tests_properties(apsia-cli-gpu-without-declared-backend PROPERTIES PASS_REGULAR_EXPRESSION "Language: host")
   add_test(NAME apsia-cli-gpu-capabilities-gpu-first COMMAND pytyliki-apsia gpu 2.0 0.05 0.10 8 1 0 0)
-  set_tests_properties(apsia-cli-gpu-capabilities-gpu-first PROPERTIES PASS_REGULAR_EXPRESSION "Language candidate: CUDA")
+  set_tests_properties(apsia-cli-gpu-capabilities-gpu-first PROPERTIES PASS_REGULAR_EXPRESSION "Language: CUDA")
   add_test(NAME apsia-cli-gpu-capabilities-list-first COMMAND pytyliki-apsia gpu 2.0 0.05 0.10 24 1 0 0)
-  set_tests_properties(apsia-cli-gpu-capabilities-list-first PROPERTIES PASS_REGULAR_EXPRESSION "Language candidate: CUDA")
+  set_tests_properties(apsia-cli-gpu-capabilities-list-first PROPERTIES PASS_REGULAR_EXPRESSION "Language: CUDA")
   add_test(NAME apsia-cli-plugin-without-wasm COMMAND pytyliki-apsia plugin 1.0 0.0 0.0 0 0 0 0)
   set_tests_properties(apsia-cli-plugin-without-wasm PROPERTIES WILL_FAIL TRUE)
   add_test(NAME apsia-cli-sandbox-without-wasm COMMAND pytyliki-apsia cpu 2.0 0.05 0.10 0 0 0 1)
@@ -668,7 +668,7 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-hardware-syntax-tests PRIVATE pytyliki_core)
   add_test(NAME hardware-syntax-catalog-tests COMMAND pytyliki-hardware-syntax-tests)
   add_test(NAME hardware-syntax-catalog-json COMMAND pytyliki-hw-syntax --catalog --json)
-  set_tests_properties(hardware-syntax-catalog-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.hardware-construct-ast.v1")
+  set_tests_properties(hardware-syntax-catalog-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.hardware-construct-catalog.v1")
   add_test(NAME hardware-syntax-physical-model-example COMMAND pytyliki-hw-syntax --check ${CMAKE_CURRENT_SOURCE_DIR}/examples/hardware-constructs/21_physical_model.syntax)
   set(PYTYLIKI_PROCESSOR_DOMAIN_EXAMPLES
     01_target_contract
@@ -714,10 +714,15 @@ if(BUILD_TESTING)
 
   add_executable(pytyliki-system-sigil-tests tests/test_system_sigil.c)
   target_link_libraries(pytyliki-system-sigil-tests PRIVATE pytyliki_core)
+  if(MSVC)
+    target_compile_options(pytyliki-system-sigil-tests PRIVATE /UNDEBUG)
+  else()
+    target_compile_options(pytyliki-system-sigil-tests PRIVATE -UNDEBUG)
+  endif()
   add_test(NAME system-sigil-registry-tests COMMAND pytyliki-system-sigil-tests)
   add_test(NAME system-sigil-catalog COMMAND pytyliki-system-sigil --catalog-json)
   set_tests_properties(system-sigil-catalog PROPERTIES PASS_REGULAR_EXPRESSION "logic.equal_with_validity.*operator_execution_performed.*false")
-  add_test(NAME system-sigil-cli-ast COMMAND pytyliki-system-sigil --ast-json "systemArray ^>==!")
+  add_test(NAME system-sigil-cli-ast COMMAND pytyliki-system-sigil --ast-json "system_array ^>==!")
   set_tests_properties(system-sigil-cli-ast PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.system-sigil-ast.v1.*hardware_access_performed.*false")
 
   add_test(NAME hardware-construct-syntax-tests COMMAND pytyliki-hardware-syntax-tests)
@@ -800,7 +805,4 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-example-benchmark-stats PRIVATE pytyliki_core)
   add_test(NAME example-benchmark-stats COMMAND pytyliki-example-benchmark-stats)
 
-  add_executable(pytyliki-example-audio-analysis examples/05_audio_analysis.c)
-  target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
-  add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
 endif()
