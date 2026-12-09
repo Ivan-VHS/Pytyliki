@@ -153,6 +153,7 @@ def validate_target_profile(data: dict[str, Any]) -> dict[str, Any]:
         "address_bits": address_bits,
         "byte_order": byte_order,
         "freestanding": freestanding,
+        "allow_memory_region_overlap": bool(data.get("allow_memory_region_overlap", False)),
         "compiler_flags": _string_list(data.get("compiler_flags"), "target.compiler_flags"),
         "linker_flags": _string_list(data.get("linker_flags"), "target.linker_flags"),
         "linker_script": str(data.get("linker_script", ""))[:512],
@@ -304,6 +305,12 @@ def create_project(project_dir: str | Path, name: str) -> tuple[Path, dict[str, 
     (root / "include").mkdir(exist_ok=True)
     (root / "targets").mkdir(exist_ok=True)
     (root / "build").mkdir(exist_ok=True)
+    (root / ".pytyliki").mkdir(exist_ok=True)
+    (root / ".gitignore").write_text(
+        "build/\n.pytyliki/toolchain.local.json\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     starter = (
         "/* Pytyliki Embedded C starter. Select a target and configure its toolchain. */\n"
         "int main(void)\n"
@@ -421,6 +428,11 @@ def validate_toolchain_profile(data: dict[str, Any]) -> dict[str, Any]:
         "compile_args": compile_args,
         "link_args": link_args,
         "map_args": map_args,
+        "linker_script_args": _string_list(
+            data.get("linker_script_args", ["-T", "{linker_script}"]),
+            "toolchain.linker_script_args",
+            maximum_items=32,
+        ),
         "language_standard_flag": str(data.get("language_standard_flag", "-std={standard}" if driver == "gcc-compatible" else ""))[:256],
         "compile_flags": _string_list(data.get("compile_flags"), "toolchain.compile_flags"),
         "link_flags": _string_list(data.get("link_flags"), "toolchain.link_flags"),
@@ -599,7 +611,10 @@ def _build_arguments(
     map_file: str = "",
     phase: str,
 ) -> list[str]:
-    script_args = ["-T", linker_script] if linker_script else []
+    script_args = _expand_arguments(
+        provider["linker_script_args"],
+        {"linker_script": linker_script},
+    ) if linker_script else []
     values: dict[str, Any] = {
         "compiler": compiler,
         "linker": linker,
