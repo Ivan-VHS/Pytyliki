@@ -53,6 +53,7 @@ class RemoteIdentityTests(unittest.TestCase):
                 "https://github.com/Ivan-VHS/Reaper.git",
                 "https://github.com/Ivan-VHS/Reaper.git",
                 "Ivan-VHS/Reaper",
+                "git.internal.example",
             )
 
     def test_mirror_host_must_match_manifest(self):
@@ -76,6 +77,7 @@ class RemoteIdentityTests(unittest.TestCase):
                         "https://github.com/Ivan-VHS/Reaper.git",
                         target,
                         "Ivan-VHS/Reaper",
+                        "git.internal.example",
                     )
 
     def test_owner_repository_mismatch_is_rejected(self):
