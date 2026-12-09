@@ -849,8 +849,27 @@ def build_project(
                 "sha256": digest.hexdigest(),
             }
             if map_path.is_file():
-                sections = parse_gnu_linker_map(map_path)
-                report["memory"] = analyze_memory(target, sections)
+                try:
+                    sections = parse_gnu_linker_map(map_path)
+                    if sections:
+                        report["memory"] = analyze_memory(target, sections)
+                    else:
+                        report["memory"] = {
+                            "status": "map_unrecognized",
+                            "regions": [],
+                            "unmapped_sections": [],
+                            "all_regions_fit": None,
+                            "section_count": 0,
+                        }
+                except WorkbenchError as exc:
+                    report["memory"] = {
+                        "status": "analysis_error",
+                        "error": str(exc),
+                        "regions": [],
+                        "unmapped_sections": [],
+                        "all_regions_fit": None,
+                        "section_count": 0,
+                    }
             else:
                 report["memory"] = {
                     "status": "map_unavailable",
