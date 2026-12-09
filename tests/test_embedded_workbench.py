@@ -51,6 +51,21 @@ def target_descriptor() -> dict:
     }
 
 
+def host_build_target_descriptor() -> dict:
+    descriptor = target_descriptor()
+    descriptor["memory_regions"] = [
+        {
+            "id": "host-address-space",
+            "name": "Host linker address space",
+            "kind": "other",
+            "origin": "0x0",
+            "size_bytes": 18446744073709551616,
+            "section_patterns": ["*"],
+        }
+    ]
+    return descriptor
+
+
 class TargetProfileTests(unittest.TestCase):
     def test_custom_architecture_is_not_limited_to_builtin_enum(self) -> None:
         descriptor = target_descriptor()
@@ -236,7 +251,7 @@ class ToolchainBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root, manifest = embedded.create_project(Path(temporary) / "firmware", "Build smoke")
             target_path = Path(temporary) / "target.json"
-            target_path.write_text(json.dumps(target_descriptor()), encoding="utf-8")
+            target_path.write_text(json.dumps(host_build_target_descriptor()), encoding="utf-8")
             embedded.import_target_profile(root, target_path)
             provider = embedded.configure_toolchain(root, compiler)
             self.assertTrue(provider["version"])
