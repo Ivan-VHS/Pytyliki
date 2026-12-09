@@ -6,6 +6,12 @@
 #include <string.h>
 
 #if defined(_WIN32)
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0601
+#endif
+#ifndef WINVER
+#define WINVER _WIN32_WINNT
+#endif
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #elif defined(__linux__)
@@ -68,7 +74,9 @@ pl_aether_status pl_aether_snapshot_validate(const pl_aether_snapshot *snapshot)
         snapshot->online_cpu_count == 0U)
         return PL_AETHER_INVALID_SNAPSHOT;
     if ((snapshot->flags & PL_AETHER_FLAG_DISCHARGE_POWER_VALID) != 0U &&
-        ((snapshot->flags & PL_AETHER_FLAG_ON_BATTERY) == 0U ||
+        ((snapshot->flags & (PL_AETHER_FLAG_ON_BATTERY |
+                             PL_AETHER_FLAG_BATTERY_PRESENT)) !=
+         (PL_AETHER_FLAG_ON_BATTERY | PL_AETHER_FLAG_BATTERY_PRESENT) ||
          (snapshot->valid_metrics & PL_AETHER_METRIC_BATTERY_DISCHARGE) == 0U))
         return PL_AETHER_INVALID_SNAPSHOT;
     if ((snapshot->valid_metrics & PL_AETHER_METRIC_BATTERY_DISCHARGE) != 0U &&
