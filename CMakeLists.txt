@@ -116,43 +116,6 @@ pytyliki_add_core_module(pytyliki_flow_runtime_objects
     src/workframe.c
 )
 
-if(PYTYLIKI_ENABLE_RUST_EDAC)
-  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC is supported on Linux only")
-  endif()
-
-  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo)
-  if(NOT PYTYLIKI_CARGO_EXECUTABLE)
-    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC requires Cargo")
-  endif()
-  find_package(Threads REQUIRED)
-
-  target_sources(pytyliki_native_contract_objects PRIVATE src/platform_linux_edac.c)
-  target_compile_definitions(pytyliki_native_contract_objects PRIVATE
-    PYTYLIKI_HAVE_RUST_EDAC=1)
-
-  set(PYTYLIKI_EDAC_MANIFEST
-    "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml")
-  set(PYTYLIKI_EDAC_LIBRARY
-    "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/target/release/libpytyliki_edac.a")
-  add_custom_command(
-    OUTPUT "${PYTYLIKI_EDAC_LIBRARY}"
-    COMMAND "${PYTYLIKI_CARGO_EXECUTABLE}" build
-      --manifest-path "${PYTYLIKI_EDAC_MANIFEST}" --release
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac"
-    DEPENDS
-      "${PYTYLIKI_EDAC_MANIFEST}"
-      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/src/lib.rs"
-    COMMENT "Building the read-only Rust EDAC adapter"
-    VERBATIM)
-  add_custom_target(pytyliki-edac-rust-build
-    DEPENDS "${PYTYLIKI_EDAC_LIBRARY}")
-  add_library(pytyliki_edac_rust STATIC IMPORTED GLOBAL)
-  set_target_properties(pytyliki_edac_rust PROPERTIES
-    IMPORTED_LOCATION "${PYTYLIKI_EDAC_LIBRARY}")
-  add_dependencies(pytyliki_edac_rust pytyliki-edac-rust-build)
-endif()
-
 pytyliki_add_core_module(pytyliki_evolution_objects
     src/improvement.c
     src/evolution.c
@@ -201,6 +164,43 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/system_sigil.c
     src/virtual_programmer.c
 )
+
+if(PYTYLIKI_ENABLE_RUST_EDAC)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC is supported on Linux only")
+  endif()
+
+  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo)
+  if(NOT PYTYLIKI_CARGO_EXECUTABLE)
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC requires Cargo")
+  endif()
+  find_package(Threads REQUIRED)
+
+  target_sources(pytyliki_native_contract_objects PRIVATE src/platform_linux_edac.c)
+  target_compile_definitions(pytyliki_native_contract_objects PRIVATE
+    PYTYLIKI_HAVE_RUST_EDAC=1)
+
+  set(PYTYLIKI_EDAC_MANIFEST
+    "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml")
+  set(PYTYLIKI_EDAC_LIBRARY
+    "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/target/release/libpytyliki_edac.a")
+  add_custom_command(
+    OUTPUT "${PYTYLIKI_EDAC_LIBRARY}"
+    COMMAND "${PYTYLIKI_CARGO_EXECUTABLE}" build
+      --manifest-path "${PYTYLIKI_EDAC_MANIFEST}" --release
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac"
+    DEPENDS
+      "${PYTYLIKI_EDAC_MANIFEST}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/src/lib.rs"
+    COMMENT "Building the read-only Rust EDAC adapter"
+    VERBATIM)
+  add_custom_target(pytyliki-edac-rust-build
+    DEPENDS "${PYTYLIKI_EDAC_LIBRARY}")
+  add_library(pytyliki_edac_rust STATIC IMPORTED GLOBAL)
+  set_target_properties(pytyliki_edac_rust PROPERTIES
+    IMPORTED_LOCATION "${PYTYLIKI_EDAC_LIBRARY}")
+  add_dependencies(pytyliki_edac_rust pytyliki-edac-rust-build)
+endif()
 
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
