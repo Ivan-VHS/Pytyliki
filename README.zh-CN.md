@@ -1,43 +1,39 @@
-# Pytyliki — C11 处理器系统工作站与硬件诊断工具
+# Pytyliki
 
-Pytyliki 是面向开发者的 C11 工作站，用于检查计算机、测量有界工作负载并保存可重复的结果。它结合了原生核心与 CLI，可查看 CPU 拓扑、ISA、内存和数值诊断，并提供独立的 Windows 桌面界面。
+**基于 C11 的处理器诊断与可重复测量工具集。**
 
-## 深入了解你的系统
+Pytyliki 读取主机处理器能力，并运行有界 CPU、内存和数值工作负载。每次结果都附带机器配置、运行参数和校验信息。当前已验证的主要用户入口是命令行工具。
 
-**观察 → 测量 → 解释。** Pytyliki 面向可重复的本地测量，而不是通用硬件排行榜。
+[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
+[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
 
-- 读取处理器型号、逻辑拓扑、内存和可用 ISA。
-- 执行带重复次数和 checksum 的有界 CPU、内存与数值工作负载。
-- 输出供后续分析使用的 pytyliki.report.v1 JSON 报告。
-- 检查源码与诊断信息，不会隐式启动外部工具。
-- 提供可移植 C11 核心和 CLI；Win32 工作站是独立桌面目标。
+## 能力与边界
 
-## 为可控探索而设计
+| 子系统 | 当前职责 | 边界 |
+|---|---|---|
+| 处理器配置 | 处理器身份、逻辑拓扑、内存和 ISA 能力标记 | 只读主机信息 |
+| 测量套件 | 有界 CPU、内存和数值负载 | 结果仅适用于记录的主机与运行 |
+| 报告格式 | 版本化 pytyliki.report.v1 JSON | 测量证据，不是通用性能排名 |
+| 内存原语 | 已检查的视图、切片、arena 和 pool | 显式边界 |
+| 源码诊断 | 检查源码并报告诊断 | 不会暗中编译、执行或改写输入 |
+| 嵌入式示例 | MCU、寄存器和 MMIO 契约 | fake/test 后端，不访问真实设备 |
 
-Pytyliki 对主机处理器和固件采用只读策略：
+处理器探测不会修改寄存器、频率、电压、亲和性、调度、固件或外设。MMIO 与 DMA 示例是测试模型。
 
-- 不更改 CPU 寄存器、affinity、调度、电压或频率。
-- 不安装驱动、不刷写 firmware，也不修改设备设置。
-- MMIO、寄存器和 DMA 示例使用 fake/test backend，不访问真实硬件。
-- 结果取决于机器、构建、运行条件和负载，不构成实时保证或通用排名。
-- 不声称已认证 ARM64 或未经验证的平台。
+仓库中保留 Win32 GUI 源码，但该 GUI 不属于已验证构建路径：src/win_gui.c 引用了当前不可用的 src/dsp.h 接口。已实现的离线 DSP 接口是 src/audio_dsp.h。不要将 GUI 源码描述为已发布的桌面应用。
 
-## 开始使用
+## 构建与测试
 
-**要求：** CMake 3.16+、C11 编译器（MSVC、GCC 或 Clang）以及 Git。
+需要 CMake 3.16+、C11 编译器和 Git。
 
 ~~~sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-./build/pytyliki --profile
-./build/pytyliki --suite --repeat 3
-./build/pytyliki --profile --suite --repeat 3 --json
-./build/pytyliki-k3 parse 50k0k
-./build/pytyliki-k3 add 999k999 1
 ~~~
 
-### Windows (MSVC)
+Windows/MSVC：
 
 ~~~powershell
 cmake -S . -B build -DBUILD_TESTING=ON
@@ -45,28 +41,39 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ~~~
 
-## 功能
+## 运行诊断
 
-- **CPU：** 处理器识别、拓扑、ISA 和操作系统 extended-state 检查。
-- **Benchmarks：** 可重复测试、warm-up、checksums 和完整性报告。
-- **Memory：** 有界分配和内存工作负载诊断。
-- **Numerics：** 具有明确表示范围的算术工具。
-- **Reports：** 带版本化 schema 的结构化 JSON envelope。
-- **Developer tools：** 源码检查、诊断、trace 和硬件实验工作流。
+Linux：
 
-## 构建与验证
+~~~sh
+./build/pytyliki --profile
+./build/pytyliki --suite --repeat 3
+./build/pytyliki --profile --suite --repeat 3 --json
+~~~
 
-在 GCC 或 Clang 上可通过 PYTYLIKI_ENABLE_SANITIZERS 选项启用 AddressSanitizer 和 UndefinedBehaviorSanitizer。上方 CI、native desktop 和 CodeQL 徽章链接到实时 Actions 结果。2026-12-08 最近一次检查中，C11 CI 和桌面构建失败，而 CodeQL 成功完成。Win32 截图工作流也在 GUI 构建步骤失败，因此上方保存的图像不是最新 capture。
+Windows：
 
-## 深入探索工具集
+~~~powershell
+.\build\Release\pytyliki.exe --profile
+.\build\Release\pytyliki.exe --suite --repeat 3
+.\build\Release\pytyliki.exe --profile --suite --repeat 3 --json
+~~~
 
-- [入门指南](docs/ONBOARDING.md) · [功能矩阵](docs/FEATURES.md)
-- [架构](docs/ARCHITECTURE.md) · [安全与信任边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
-- [Backend Runtime v1](docs/BACKEND_RUNTIME_V1.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md)
-- [工程治理](docs/ENGINEERING_GOVERNANCE_V1.md) · [文档索引](docs/README.md)
+文档化的 benchmark 流程将第一次重复作为预热。发布报告时应保留运行元数据与校验信息。
 
-## 工程原则
+## 配置与文档
 
-只测量工具确实能够观察到的内容。限制每一个工作负载。将运行条件和 checksums 与结果一同保存。区分模拟硬件契约与真实设备访问。
+- PYTYLIKI_ENABLE_SANITIZERS：使用 GCC/Clang 启用 ASan 与 UBSan。
+- PYTYLIKI_ENABLE_RUST_EDAC：可选的只读 Linux EDAC adapter。
+- REAPER_SOURCE_DIR：为可选 PytyRe bridge 指定本地 Reaper checkout。
 
-修改 C ABI、数值行为或 benchmark 契约前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。Pytyliki 使用 [Apache-2.0](LICENSE) 许可证。
+外部仓库不会自动下载；启用集成时必须明确提供可信的本地路径。
+
+- [架构](docs/ARCHITECTURE.md)
+- [功能矩阵](docs/FEATURES.md)
+- [首次构建与结果解释](docs/ONBOARDING.md)
+- [安全边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+- [文档索引](docs/README.md)
+- [贡献指南](CONTRIBUTING.md)
+
+许可证：[Apache-2.0](LICENSE)。

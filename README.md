@@ -1,115 +1,118 @@
-# Pytyliki — C11 processor diagnostics and measurement workstation
+# Pytyliki
 
-Pytyliki is a C11 diagnostic toolkit for inspecting processor capabilities and running bounded, repeatable CPU, memory, and numerical measurements. Its verified user interface is the command-line tool; a Win32 GUI source target is present but is not currently buildable because its audio controls depend on an unavailable `src/dsp.h` API.
+**C11 processor diagnostics and repeatable measurement toolkit.**
+
+Pytyliki inspects host processor capabilities and runs bounded CPU, memory and numerical workloads. It records machine facts, run configuration and result evidence. The verified user workflow is the command-line application.
 
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop Build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
 [![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
 
-## What Pytyliki does
+## Capabilities and limits
 
-Pytyliki collects local processor facts, executes bounded diagnostic workloads, and reports the conditions and integrity information needed to interpret each result. It is designed for engineers who need inspectable measurements rather than universal hardware rankings.
-
-## Capabilities
-
-| Area | Implemented scope | Boundary |
+| Subsystem | Current responsibility | Boundary |
 |---|---|---|
 | Processor profile | Identity, logical topology, memory and reported ISA capabilities | Read-only host inspection |
-| Measurements | CPU, memory and numerical workload suites | Bounded local runs with repeat metadata and checksums |
-| Reports | Versioned `pytyliki.report.v1` JSON envelope | Describes the observed machine and run |
-| Memory | Checked views, slices, arenas and pools | Explicit bounds |
-| Developer diagnostics | Source inspection and diagnostic output | Does not silently compile, execute or rewrite inspected source |
-| Embedded contracts | MCU profiles and register/MMIO examples | Fake/test backend; no physical register access |
+| Measurement suites | Bounded CPU, memory and numerical workloads | Results apply to the recorded host and run |
+| Result envelope | Versioned pytyliki.report.v1 JSON | Evidence record, not a universal ranking |
+| Memory primitives | Checked views, slices, arenas and pools | Explicit bounds and caller-owned lifetimes |
+| Source diagnostics | Inspect source and report diagnostics | Does not silently compile, run or rewrite inspected input |
+| Embedded examples | MCU, register and MMIO contracts | Fake/test backend; no physical device access |
 
-The core and CLI are built as C11 targets. The current Win32 GUI source target is not included in the verified build path: `src/win_gui.c` references the unavailable `src/dsp.h` API, while the implemented offline analysis interface is exposed by `src/audio_dsp.h`. No screenshot is published for an application that cannot currently be built.
+Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
 
-## Architecture
+The repository contains Win32 GUI source, but the GUI target is not part of the verified build path: src/win_gui.c references an unavailable src/dsp.h interface. The implemented offline DSP interface is src/audio_dsp.h. Do not treat the GUI source as a released desktop application.
 
-```text
-Host processor
-    │
-    ▼
-Read-only profile ──► bounded measurement suites
-                           │
-                           ▼
-                    checksums and statistics
-                           │
-                           ▼
-                pytyliki.report.v1 JSON
-```
+## Data flow
 
-Processor discovery does not change CPU registers, affinity, scheduling, voltage, frequency, firmware or devices. The project does not install drivers or flash firmware. Embedded MMIO, register and DMA examples use fake/test backends. Results depend on the machine, compiler, operating conditions and workload; they are not real-time guarantees or universal rankings.
+~~~text
+host processor
+     |
+     v
+read-only profile
+     |
+     +----> bounded measurement suites
+                    |
+                    v
+             statistics + checksums
+                    |
+                    v
+             pytyliki.report.v1
+~~~
+
+A measurement is evidence about one host, build, workload and run. Record repeat settings when comparing results. An ISA capability report does not prove that every reported instruction was executed.
 
 ## Requirements
 
 - CMake 3.16 or newer.
-- A C11 compiler: MSVC, GCC or Clang.
+- A C11 compiler: GCC, Clang or MSVC.
 - Git.
-- Windows for the native Win32 desktop target.
+- Windows is required only for the native Win32 GUI target.
 
 ## Build and test
 
-### Linux and single-configuration generators
+Linux or another single-configuration CMake generator:
 
-```sh
+~~~sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-```
+~~~
 
-### Windows with MSVC
+Windows with MSVC:
 
-```powershell
+~~~powershell
 cmake -S . -B build -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
-```
+~~~
 
-For Visual Studio and other multi-configuration generators, executables are under `build/Release`.
+Sanitizer build with GCC or Clang:
+
+~~~sh
+cmake -S . -B build-asan -DPYTYLIKI_ENABLE_SANITIZERS=ON -DBUILD_TESTING=ON
+cmake --build build-asan --parallel
+ctest --test-dir build-asan --output-on-failure
+~~~
 
 ## Run a diagnostic session
 
-On Linux:
+Linux:
 
-```sh
+~~~sh
 ./build/pytyliki --profile
 ./build/pytyliki --suite --repeat 3
 ./build/pytyliki --profile --suite --repeat 3 --json
-```
+~~~
 
-On Windows:
+Windows:
 
-```powershell
+~~~powershell
 .\build\Release\pytyliki.exe --profile
 .\build\Release\pytyliki.exe --suite --repeat 3
 .\build\Release\pytyliki.exe --profile --suite --repeat 3 --json
-```
+~~~
 
-The profile command reports the detected processor identity, logical topology, memory and ISA flags. Repeated suites include run metadata and checksums; the first repetition is used as warm-up in the documented benchmark workflow.
+The first repetition is treated as warm-up in the documented benchmark workflow. Keep run metadata and checksums with any report you publish.
 
 ## Build options
 
-| CMake option | Default | Purpose |
+| Option | Default | Purpose |
 |---|---:|---|
-| `BUILD_TESTING` | Project default | Configure test targets |
-| `PYTYLIKI_ENABLE_SANITIZERS` | `OFF` | Enable AddressSanitizer and UndefinedBehaviorSanitizer with GCC or Clang |
-| `PYTYLIKI_ENABLE_RUST_EDAC` | `OFF` | Enable the optional read-only Linux EDAC adapter |
-| `REAPER_SOURCE_DIR` | Empty | Explicit local Reaper source checkout for the optional PytyRe native bridge |
+| BUILD_TESTING | Project default | Configure test targets |
+| PYTYLIKI_ENABLE_SANITIZERS | OFF | Enable ASan and UBSan with GCC or Clang |
+| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional read-only Linux EDAC adapter |
+| REAPER_SOURCE_DIR | Empty | Explicit local Reaper checkout for the optional PytyRe bridge |
 
-For sanitizer builds, use GCC or Clang and configure with `-DPYTYLIKI_ENABLE_SANITIZERS=ON`. Optional peer integrations are not fetched automatically; provide a local source path only when intentionally enabling that integration.
+Optional peer integrations are not downloaded automatically. Supply a trusted local source path when enabling one.
 
-## Read the results correctly
+## Architecture and documentation
 
-A measurement is evidence about one machine, one build and one run. Record the workload and repeat settings when comparing results. ISA reporting includes operating-system extended-state checks; reporting a capability does not mean that every corresponding instruction was executed.
-
-## Documentation
-
-- [First build and result interpretation](docs/ONBOARDING.md)
+- [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix and implementation boundaries](docs/FEATURES.md)
-- [Architecture and data flow](docs/ARCHITECTURE.md)
+- [First build and result interpretation](docs/ONBOARDING.md)
 - [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
 - [Documentation index](docs/README.md)
+- [Contributing](CONTRIBUTING.md)
 
-## Contributing and license
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing the C ABI, measurement behavior or benchmark contracts. Pytyliki is distributed under [Apache-2.0](LICENSE).
+Pytyliki is distributed under [Apache-2.0](LICENSE).

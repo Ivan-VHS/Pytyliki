@@ -1,43 +1,39 @@
-# Pytyliki — C11 рабочая станция процессорных систем и диагностики оборудования
+# Pytyliki
 
-Pytyliki — среда на C11 для разработчиков, которым нужно исследовать компьютер, измерять ограниченные нагрузки и сохранять воспроизводимые результаты. Она объединяет нативное ядро и CLI с данными о топологии CPU, ISA, памяти и числовой диагностикой, а также отдельный Windows desktop.
+**Набор средств диагностики процессора и повторяемых измерений на C11.**
 
-## Система — под увеличением
+Pytyliki считывает характеристики процессора хоста и запускает ограниченные CPU-, memory- и численные тесты. Результаты сопровождаются профилем машины, настройками запуска и контрольными суммами. Основной подтверждённый пользовательский интерфейс проекта — CLI.
 
-**Наблюдай → Измеряй → Объясняй.** Pytyliki предназначена для повторяемых локальных измерений, а не для универсальных рейтингов оборудования.
+[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
+[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
 
-- Определение модели процессора, логической топологии, памяти и доступных ISA.
-- Ограниченные CPU-, memory- и numerical workloads с повторами и checksum.
-- JSON-отчёты pytyliki.report.v1 для дальнейшего анализа.
-- Проверка исходного кода и диагностики без скрытого запуска внешних инструментов.
-- Переносимое ядро C11 и CLI; Win32 workstation является отдельной desktop-целью.
+## Возможности и границы
 
-## Инженерия с понятными границами
+| Подсистема | Назначение | Ограничение |
+|---|---|---|
+| Профиль процессора | Идентификатор, логическая топология, память и доступные ISA-флаги | Только чтение данных хоста |
+| Наборы измерений | Ограниченные CPU-, memory- и численные нагрузки | Результат относится к конкретной машине и запуску |
+| Формат отчёта | Версионированный JSON pytyliki.report.v1 | Свидетельство измерения, не универсальный рейтинг |
+| Память | Проверяемые views, slices, arenas и pools | Явные границы доступа |
+| Диагностика исходников | Инспекция текста и диагностика | Не компилирует, не запускает и не переписывает входные файлы скрытно |
+| Embedded-примеры | Контракты MCU, регистров и MMIO | Fake/test backend, без доступа к физическим устройствам |
 
-Pytyliki работает в режиме чтения по отношению к процессору и прошивке:
+Инвентаризация процессора не изменяет регистры, частоту, напряжение, affinity, планирование, firmware или устройства. Примеры MMIO и DMA работают как тестовые модели.
 
-- Не меняет регистры CPU, affinity, планирование, напряжение или частоту.
-- Не устанавливает драйверы, не прошивает firmware и не меняет настройки устройств.
-- Примеры MMIO, регистров и DMA используют fake/test backends, а не физический доступ к оборудованию.
-- Результаты зависят от машины, сборки, условий и нагрузки; это не гарантии реального времени и не универсальный рейтинг.
-- ARM64 и непроверенные платформы не заявляются как сертифицированные.
+Исходный код Win32 GUI присутствует, но GUI не входит в подтверждённый путь сборки: src/win_gui.c ссылается на отсутствующий интерфейс src/dsp.h. Реализованный offline DSP-интерфейс находится в src/audio_dsp.h. Не считайте GUI выпущенным desktop-приложением.
 
-## Начало работы
+## Сборка и тесты
 
-**Требования:** CMake 3.16+, компилятор C11 (MSVC, GCC или Clang) и Git.
+Требуются CMake 3.16+, компилятор C11 и Git.
 
 ~~~sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-./build/pytyliki --profile
-./build/pytyliki --suite --repeat 3
-./build/pytyliki --profile --suite --repeat 3 --json
-./build/pytyliki-k3 parse 50k0k
-./build/pytyliki-k3 add 999k999 1
 ~~~
 
-### Windows (MSVC)
+Windows/MSVC:
 
 ~~~powershell
 cmake -S . -B build -DBUILD_TESTING=ON
@@ -45,28 +41,43 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ~~~
 
-## Возможности
+## Запуск диагностики
 
-- **CPU:** идентификация процессора, топология, ISA и проверки extended-state ОС.
-- **Benchmarks:** повторяемые серии, warm-up, checksums и integrity reporting.
-- **Memory:** ограниченная диагностика распределения и memory workloads.
-- **Numerics:** арифметические инструменты с явными границами представления.
-- **Reports:** структурированные JSON-конверты с версионированными схемами.
-- **Developer tools:** инспекция исходного кода, диагностика, trace и hardware-lab workflows.
+Linux:
 
-## Сборка и проверка
+~~~sh
+./build/pytyliki --profile
+./build/pytyliki --suite --repeat 3
+./build/pytyliki --profile --suite --repeat 3 --json
+~~~
 
-На GCC или Clang можно включить AddressSanitizer и UndefinedBehaviorSanitizer через опцию PYTYLIKI_ENABLE_SANITIZERS. Текущие CI и native desktop badges ведут к актуальным workflow. Последний проверенный mainline запуск 2026-12-08 показывал ошибку C11 CI и desktop build, тогда как CodeQL завершился успешно. Win32 screenshot workflow также завершился ошибкой при сборке GUI; сохранённый скриншот не является новым capture.
+Windows:
 
-## Исследуйте инструментарий
+~~~powershell
+.\build\Release\pytyliki.exe --profile
+.\build\Release\pytyliki.exe --suite --repeat 3
+.\build\Release\pytyliki.exe --profile --suite --repeat 3 --json
+~~~
 
-- [Начало работы](docs/ONBOARDING.md) · [Матрица возможностей](docs/FEATURES.md)
-- [Архитектура](docs/ARCHITECTURE.md) · [Границы безопасности и доверия](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
-- [Backend Runtime v1](docs/BACKEND_RUNTIME_V1.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md)
-- [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Индекс документации](docs/README.md)
+Первый повтор в документированном benchmark workflow используется как прогрев. Сохраняйте метаданные запуска и контрольные суммы вместе с отчётом.
 
-## Принципы разработки
+## Ключевые настройки
 
-Измеряйте только то, что инструмент действительно может наблюдать. Ограничивайте каждую нагрузку. Сохраняйте условия и checksums вместе с результатом. Отличайте симулированные аппаратные контракты от физического доступа.
+| Опция | Назначение |
+|---|---|
+| PYTYLIKI_ENABLE_SANITIZERS | ASan и UBSan для GCC/Clang |
+| PYTYLIKI_ENABLE_RUST_EDAC | Неизменяющий Linux EDAC adapter |
+| REAPER_SOURCE_DIR | Явный локальный checkout Reaper для дополнительного PytyRe bridge |
 
-Перед изменением C ABI, числового поведения или benchmark-контрактов прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Лицензия Pytyliki — [Apache-2.0](LICENSE).
+Внешние репозитории автоматически не загружаются. Для интеграции указывается доверенный локальный путь.
+
+## Документация
+
+- [Архитектура](docs/ARCHITECTURE.md)
+- [Матрица функций и границы реализации](docs/FEATURES.md)
+- [Первый запуск и интерпретация результатов](docs/ONBOARDING.md)
+- [Границы безопасности](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+- [Индекс документации](docs/README.md)
+- [Участие в разработке](CONTRIBUTING.md)
+
+Лицензия: [Apache-2.0](LICENSE).
