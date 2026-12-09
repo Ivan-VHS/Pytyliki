@@ -11,7 +11,6 @@ from datetime import datetime, timezone
 import fnmatch
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -139,6 +138,9 @@ def validate_target_profile(data: dict[str, Any]) -> dict[str, Any]:
     freestanding = data.get("freestanding", True)
     if not isinstance(freestanding, bool):
         raise WorkbenchError("target.freestanding must be a boolean")
+    allow_overlap = data.get("allow_memory_region_overlap", False)
+    if not isinstance(allow_overlap, bool):
+        raise WorkbenchError("target.allow_memory_region_overlap must be a boolean")
     normalized: dict[str, Any] = {
         "schema": TARGET_SCHEMA,
         "id": target_id,
@@ -153,7 +155,7 @@ def validate_target_profile(data: dict[str, Any]) -> dict[str, Any]:
         "address_bits": address_bits,
         "byte_order": byte_order,
         "freestanding": freestanding,
-        "allow_memory_region_overlap": bool(data.get("allow_memory_region_overlap", False)),
+        "allow_memory_region_overlap": allow_overlap,
         "compiler_flags": _string_list(data.get("compiler_flags"), "target.compiler_flags"),
         "linker_flags": _string_list(data.get("linker_flags"), "target.linker_flags"),
         "linker_script": str(data.get("linker_script", ""))[:512],
@@ -229,7 +231,11 @@ def validate_project_manifest(data: dict[str, Any]) -> dict[str, Any]:
     if language_standard not in ("c11", "c17", "gnu11", "gnu17", "none"):
         raise WorkbenchError("project.language_standard must be c11, c17, gnu11, gnu17 or none")
     output_name = _require_string(data.get("output_name", "firmware.elf"), "project.output_name", maximum=128)
-    if Path(output_name).name != output_name or output_name in (".", ".."):
+    if (
+        Path(output_name).name != output_name
+        or output_name in (".", "..")
+        or any(separator in output_name for separator in ("/", "\\", ":"))
+    ):
         raise WorkbenchError("project.output_name must be a file name, not a path")
     for item in sources + includes + ([target_profile] if target_profile else []) + ([linker_script] if linker_script else []) + [build_dir]:
         _validate_relative_path(item, "project path")
@@ -408,12 +414,17 @@ def validate_toolchain_profile(data: dict[str, Any]) -> dict[str, Any]:
     if map_args is None:
         map_args = ["-Wl,-Map,{map_file}"] if driver == "gcc-compatible" else []
     map_args = _string_list(map_args, "toolchain.map_args", maximum_items=64)
+    linker_script_args = _string_list(
+        data.get("linker_script_args", ["-T", "{linker_script}"]),
+        "toolchain.linker_script_args",
+        maximum_items=32,
+    )
     known_placeholders = {
         "compiler", "linker", "source", "object", "output", "objects",
         "compile_flags", "include_args", "define_args", "link_flags",
-        "linker_script_args", "map_args", "map_file",
+        "linker_script", "linker_script_args", "map_args", "map_file",
     }
-    for token in compile_args + link_args + map_args:
+    for token in compile_args + link_args + map_args + linker_script_args:
         for placeholder in PLACEHOLDER_PATTERN.findall(token):
             if placeholder not in known_placeholders:
                 raise WorkbenchError(f"Unknown toolchain command placeholder: {{{placeholder}}}")
@@ -428,11 +439,7 @@ def validate_toolchain_profile(data: dict[str, Any]) -> dict[str, Any]:
         "compile_args": compile_args,
         "link_args": link_args,
         "map_args": map_args,
-        "linker_script_args": _string_list(
-            data.get("linker_script_args", ["-T", "{linker_script}"]),
-            "toolchain.linker_script_args",
-            maximum_items=32,
-        ),
+        "linker_script_args": linker_script_args,
         "language_standard_flag": str(data.get("language_standard_flag", "-std={standard}" if driver == "gcc-compatible" else ""))[:256],
         "compile_flags": _string_list(data.get("compile_flags"), "toolchain.compile_flags"),
         "link_flags": _string_list(data.get("link_flags"), "toolchain.link_flags"),
