@@ -154,6 +154,19 @@ class ToolchainProviderTests(unittest.TestCase):
         )
         self.assertIn("experimental-vliw-unknown-elf", command)
 
+    def test_target_argument_template_rejects_nested_placeholders(self) -> None:
+        with self.assertRaisesRegex(embedded.WorkbenchError, "may only reference"):
+            embedded.validate_toolchain_profile({
+                "schema": embedded.TOOLCHAIN_SCHEMA,
+                "id": "bad-target-provider",
+                "name": "Bad target provider",
+                "driver": "argv-template",
+                "compiler": "compiler",
+                "target_args": ["--flags={compile_flags}"],
+                "compile_args": ["{target_args}", "--compile", "{source}", "-o", "{object}"],
+                "link_args": ["--link", "{target_args}", "{objects}", "-o", "{output}"]
+            })
+
     def test_custom_argv_provider_rejects_embedded_list_placeholder(self) -> None:
         with self.assertRaisesRegex(embedded.WorkbenchError, "must occupy a complete argument"):
             embedded.validate_toolchain_profile({
