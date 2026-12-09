@@ -254,18 +254,19 @@ pl_aether_status pl_aether_policy_evaluate(
     decision->background_quantum_ms = 0U;
     decision->flags = 0U;
 
-    if (context->thermal_state == PL_AETHER_THERMAL_CRITICAL) {
+    if ((context->flags & (PL_AETHER_CONTEXT_INTERACTIVE |
+                           PL_AETHER_CONTEXT_AUDIO_ACTIVE |
+                           PL_AETHER_CONTEXT_REALTIME_NETWORK)) != 0U ||
+        context->input_idle_ms < 500U ||
+        context->p95_input_latency_us > PL_AETHER_INTERACTIVE_LATENCY_US) {
+        decision->profile = context->thermal_state == PL_AETHER_THERMAL_CRITICAL
+            ? PL_AETHER_PROFILE_QUIET : PL_AETHER_PROFILE_BALANCED;
+    } else if (context->thermal_state == PL_AETHER_THERMAL_CRITICAL) {
         decision->profile = PL_AETHER_PROFILE_QUIET;
         decision->tier = PL_AETHER_TIER_BACKGROUND_ACTIVE;
         decision->wake_window_ms = 50U;
         decision->background_quantum_ms = 50U;
         decision->flags = PL_AETHER_DECISION_BATCH_BACKGROUND;
-    } else if ((context->flags & (PL_AETHER_CONTEXT_INTERACTIVE |
-                                  PL_AETHER_CONTEXT_AUDIO_ACTIVE |
-                                  PL_AETHER_CONTEXT_REALTIME_NETWORK)) != 0U ||
-               context->input_idle_ms < 500U ||
-               context->p95_input_latency_us > PL_AETHER_INTERACTIVE_LATENCY_US) {
-        decision->profile = PL_AETHER_PROFILE_BALANCED;
     } else if ((context->flags & PL_AETHER_CONTEXT_PERFORMANCE_REQUESTED) != 0U ||
                (snapshot->flags & PL_AETHER_FLAG_AC_ONLINE) != 0U) {
         decision->profile = (context->flags &
