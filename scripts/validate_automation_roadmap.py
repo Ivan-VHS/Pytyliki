@@ -165,7 +165,7 @@ def main() -> int:
     print(
         f"Validated {len(tasks)} workstreams for {project['repository']}: "
         f"{states['active']} active, {states['extend']} to extend, "
-        f"{states['planned']} planned. Evidence and safety gates are present."
+        f"{states['planned']} planned, {states['not_applicable']} not applicable. Evidence and safety gates are present."
     )
     return 0
 
