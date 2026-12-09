@@ -14,6 +14,7 @@ The language-specific project README is the entry point for product scope, safet
 
 - [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
 - [Processor Engineering Workbench v1](PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor target/board/provider model and staged Embedded C application workflow; roadmap, not shipped capability.
+- [Processor Engineering Workbench v1](PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor target/board/provider model and staged Embedded C application workflow; roadmap, not shipped capability.
 
 ## Environmental measurement research
 
