@@ -26,3 +26,16 @@ assert(shell["dsp_execution_decision"]("audio_callback", true, true) == "deny-no
 assert(shell["report_disposition"](true, true, true) == "admit-evidence-report", "source-traceable report admitted")
 assert(shell["report_disposition"](false, true, true) == "deny-missing-provenance", "report requires provenance")
 emit "PYTYLIKI_REAPER_WORKSTATION_SHELL:PASS"
+
+
+# SaaS Common v1 policy adapters for local processor evidence only.
+assert(shell["saas_evidence_metadata_valid"]({trace_id:"trace-1", revision:"v1"}, ["trace_id", "revision"]), "trace metadata validates")
+assert(not shell["saas_evidence_metadata_valid"]({trace_id:""}, ["trace_id"]), "empty trace metadata is rejected")
+assert(shell["saas_evidence_label"]("<processor>&snapshot") == "&lt;processor&gt;&amp;snapshot", "evidence label is safe for display")
+make evidence_page := shell["saas_evidence_page"]([{id:"a"}, {id:"b", archived:true}, {id:"c"}], 1, 1)
+assert(evidence_page.total == 2 and evidence_page.items[0].id == "a", "evidence listing uses shared bounded pagination")
+make public_snapshot := shell["saas_public_evidence"]({trace_id:"trace-1", cpu:"cpu0", secret:"hidden"}, ["trace_id", "cpu"])
+assert(has_key(public_snapshot, "trace_id") and not has_key(public_snapshot, "secret"), "evidence projection is allowlist-only")
+assert(shell["saas_benchmark_budget"](3, 5), "bounded local benchmark budget is accepted")
+assert(not shell["saas_benchmark_budget"](6, 5), "local benchmark budget rejects overrun")
+emit "PYTYLIKI_SAAS_COMMON_V1:PASS"
