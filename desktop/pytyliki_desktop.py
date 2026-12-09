@@ -593,12 +593,15 @@ class PytylikiWorkbench(tk.Tk):
                     ("N/A" if not region.get("accounted") else ("FITS" if region["fits"] else "OVERFLOW")),
                 ),
             )
-        if memory.get("status") == "analyzed":
-            summary = (
-                "All configured regions fit."
-                if memory.get("all_regions_fit")
-                else "A region overflowed or one or more mapped sections fall outside their declared address range."
-            )
+        if memory.get("status") in ("analyzed", "partial"):
+            if memory.get("status") == "partial":
+                summary = "Memory accounting is incomplete; one or more output sections are not assigned to a region."
+            else:
+                summary = (
+                    "All configured regions fit."
+                    if memory.get("all_regions_fit")
+                    else "A region overflowed or one or more mapped sections fall outside their declared address range."
+                )
             unmapped = memory.get("unmapped_sections", [])
             misplaced = sum(len(region.get("misplaced_sections", [])) for region in regions)
             if unmapped:
