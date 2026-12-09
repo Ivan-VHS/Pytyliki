@@ -4,6 +4,19 @@
 #include <stdio.h>
 #include <string.h>
 
+
+static void test_arm_capability_scan_is_bounded(void) {
+    pl_processor_arm_capabilities capabilities;
+    assert(pl_processor_arm_scan(&capabilities) == 0);
+    assert(capabilities.neon_known <= 1u);
+    assert(capabilities.neon <= 1u);
+    assert(capabilities.arm_aes_known <= 1u);
+    assert(capabilities.arm_aes <= 1u);
+    assert(capabilities.sve_known <= 1u);
+    assert(capabilities.sve <= 1u);
+    assert(pl_processor_arm_scan(NULL) != 0);
+}
+
 static void test_collector_is_read_only_and_bounded(void) {
     pl_processor_topology_snapshot snapshot;
     pl_processor_snapshot cpu;
@@ -111,6 +124,7 @@ static void test_arm_feature_evidence_preserves_unknown_hardware(void) {
 }
 
 int main(void) {
+    test_arm_capability_scan_is_bounded();
     test_collector_is_read_only_and_bounded();
     test_json_envelope_and_unknown_values();
     test_arm_feature_evidence_preserves_unknown_hardware();
