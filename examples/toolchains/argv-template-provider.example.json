@@ -8,8 +8,8 @@
   "version_args": ["--version"],
   "target_args": ["--target", "{target_triple}"],
   "compile_args": [
-    "--compile", "{source}", "-o", "{object}",
-    "{target_args}", "{compile_flags}", "{include_args}", "{define_args}"
+    "{target_args}", "--compile", "{source}", "-o", "{object}",
+    "{compile_flags}", "{include_args}", "{define_args}"
   ],
   "link_args": [
     "--link", "{target_args}", "{objects}", "{link_flags}",
