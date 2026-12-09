@@ -223,6 +223,10 @@ add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_native_contract_objects>
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(WIN32)
+  # platform_windows_whea.c calls the Windows Event Log API directly.
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
     pytyliki_locale_tag
