@@ -54,7 +54,8 @@ A measurement is evidence about one host, build, workload and run. Record repeat
 - CMake 3.16 or newer.
 - A C11 compiler: GCC, Clang or MSVC.
 - Git.
-- Windows is required only for the native Win32 GUI target.
+- Python 3.10+ and Tkinter for the desktop workbench (Tkinter ships with standard Windows Python distributions).
+- Windows is the currently published standalone desktop package target.
 
 ## Build and test
 
@@ -109,6 +110,7 @@ The first repetition is treated as warm-up in the documented benchmark workflow.
 | BUILD_TESTING | Project default | Configure test targets |
 | PYTYLIKI_ENABLE_SANITIZERS | OFF | Enable ASan and UBSan with GCC or Clang |
 | PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional read-only Linux EDAC adapter |
+| PYTYLIKI_BUILD_LEGACY_WIN32_GUI | OFF | Opt in to the superseded Win32 GUI source; it is not part of the supported workbench |
 | REAPER_SOURCE_DIR | Empty | Explicit local Reaper checkout for the optional PytyRe bridge |
 
 Optional peer integrations are not downloaded automatically. Supply a trusted local source path when enabling one.
