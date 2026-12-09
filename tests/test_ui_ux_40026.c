@@ -15,16 +15,16 @@ int main(void) {
     assert(pl_ui_text_contrast_meets(255,255,255,0,57,166,0));
     assert(pl_ui_text_contrast_meets(128,128,128,255,255,255,1));
     assert(!pl_ui_text_contrast_meets(128,128,128,255,255,255,0));
-    /* Warm Atelier: light and dark text, action and semantic tokens stay legible. */
-    assert(pl_ui_contrast_ratio_rgb(245,239,230,59,44,36) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(225,218,200,59,44,36) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(191,166,144,59,44,36) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(45,33,27,208,154,133) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(45,33,27,177,148,123) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(217,129,118,59,44,36) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(149,182,154,59,44,36) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(226,182,122,59,44,36) >= 4.5);
-    assert(pl_ui_contrast_ratio_rgb(166,191,202,59,44,36) >= 4.5);
+    /* Imperial Noir: opaque work surfaces and gold actions retain AA contrast. */
+    assert(pl_ui_contrast_ratio_rgb(255,255,255,16,16,16) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(216,216,216,16,16,16) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(163,163,163,16,16,16) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(7,7,7,255,215,0) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(7,7,7,216,192,160) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(255,119,119,16,16,16) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(110,218,163,16,16,16) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(255,215,0,16,16,16) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(121,184,255,16,16,16) >= 4.5);
     assert(pl_ui_contrast_ratio_rgb(45,33,27,251,248,241) >= 4.5);
     assert(pl_ui_contrast_ratio_rgb(110,90,78,251,248,241) >= 4.5);
     assert(pl_ui_contrast_ratio_rgb(255,255,255,97,45,34) >= 4.5);
@@ -44,6 +44,9 @@ int main(void) {
     assert(MORA_IMPERIAL_SURFACE != MORA_LIGHT_SURFACE);
     assert(MORA_IMPERIAL_BRAND != MORA_LIGHT_BRAND);
     assert(MORA_IMPERIAL_ERROR != MORA_LIGHT_ERROR);
+    assert(MORA_IMPERIAL_BRAND == RGB(255,215,0));
+    assert(MORA_IMPERIAL_GLASS == RGB(17,19,21));
+    assert(MORA_IMPERIAL_GLASS_ELEVATED == RGB(26,28,32));
     assert(MORA_IMPERIAL_BORDER != MORA_LIGHT_BORDER);
     assert(pl_ui_contrast_ratio_rgb(
         GetRValue(MORA_IMPERIAL_TEXT), GetGValue(MORA_IMPERIAL_TEXT), GetBValue(MORA_IMPERIAL_TEXT),
