@@ -14,7 +14,7 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
 
@@ -53,7 +53,9 @@ class PytylikiWorkbench(tk.Tk):
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
         self._busy = False
         self._last_json: object | None = None
+        self.repeat_count = 3
         self._build_ui()
+        self._build_menu()
         self.after(100, self._poll_results)
         if not self._cli:
             self._append(
@@ -128,6 +130,73 @@ class PytylikiWorkbench(tk.Tk):
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
         ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
 
+    def _build_menu(self) -> None:
+        menu = tk.Menu(self)
+
+        file_menu = tk.Menu(menu, tearoff=False)
+        file_menu.add_command(label="Открыть отчёт…", command=self.open_report)
+        file_menu.add_command(label="Сохранить отчёт JSON…", command=self.save_report)
+        file_menu.add_separator()
+        file_menu.add_command(label="Выход", command=self.destroy)
+        menu.add_cascade(label="Файл", menu=file_menu)
+
+        edit_menu = tk.Menu(menu, tearoff=False)
+        edit_menu.add_command(label="Копировать выделенное", command=lambda: self.output.event_generate("<<Copy>>"))
+        edit_menu.add_command(
+            label="Выделить всё",
+            command=lambda: self.output.tag_add("sel", "1.0", "end-1c"),
+        )
+        edit_menu.add_command(label="Очистить отчёт", command=self.clear_output)
+        menu.add_cascade(label="Изменить", menu=edit_menu)
+
+        profile_menu = tk.Menu(menu, tearoff=False)
+        profile_menu.add_command(label="Снять профиль процессора", command=self.inspect_profile)
+        profile_menu.add_command(label="Запустить серию измерений", command=self.run_suite)
+        menu.add_cascade(label="Профиль", menu=profile_menu)
+
+        settings_menu = tk.Menu(menu, tearoff=False)
+        settings_menu.add_command(label="Количество повторов…", command=self.configure_measurements)
+        menu.add_cascade(label="Настройки", menu=settings_menu)
+        self.configure(menu=menu)
+
+    def configure_measurements(self) -> None:
+        value = simpledialog.askinteger(
+            "Параметры измерений",
+            "Количество повторов для каждого замера (1–20):",
+            parent=self,
+            initialvalue=self.repeat_count,
+            minvalue=1,
+            maxvalue=20,
+        )
+        if value is None:
+            return
+        self.repeat_count = value
+        self.status.set(f"Measurement repetitions: {self.repeat_count}")
+
+    def open_report(self) -> None:
+        source = filedialog.askopenfilename(
+            title="Open a Pytyliki report",
+            filetypes=(("JSON and text reports", "*.json *.txt *.log"), ("All files", "*.*")),
+        )
+        if not source:
+            return
+        try:
+            raw = Path(source).read_text(encoding="utf-8")
+        except OSError as exc:
+            messagebox.showerror("Cannot open report", str(exc), parent=self)
+            return
+        try:
+            self._last_json = json.loads(raw)
+            rendered = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
+            self.save_button.configure(state="normal")
+        except json.JSONDecodeError:
+            self._last_json = None
+            rendered = raw
+            self.save_button.configure(state="disabled")
+        self.output.delete("1.0", "end")
+        self.output.insert("1.0", rendered)
+        self.status.set(f"Opened {Path(source).name}")
+
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
         self.output.insert("end", value)
@@ -175,7 +244,7 @@ class PytylikiWorkbench(tk.Tk):
         self._run("Processor profile", ["--profile", "--json"], 30)
 
     def run_suite(self) -> None:
-        self._run("Bounded measurement suite", ["--suite", "--repeat", "3", "--json"], 180)
+        self._run("Bounded measurement suite", ["--suite", "--repeat", str(self.repeat_count), "--json"], 180)
 
     def _poll_results(self) -> None:
         try:
