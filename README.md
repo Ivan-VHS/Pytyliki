@@ -109,6 +109,7 @@ Optional peer integrations are not downloaded automatically. Supply a trusted lo
 ## Architecture and documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [Processor Engineering Workbench v1](docs/PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor-target, Embedded C, toolchain, binary and hardware-provider direction.
 - [Feature matrix and implementation boundaries](docs/FEATURES.md)
 - [Processor Engineering Workbench v1](docs/PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor-target, Embedded C, toolchain, binary and hardware-provider direction.
 - [First build and result interpretation](docs/ONBOARDING.md)
