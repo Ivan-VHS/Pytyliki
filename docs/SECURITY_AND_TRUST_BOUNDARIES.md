@@ -17,15 +17,16 @@ Pytyliki is a native C11 workstation for read-only processor discovery, bounded 
 
 ## Non-negotiable safety rules
 
-- No writes to BIOS, UEFI, firmware, microcode, voltage, frequency or power-limit settings.
-- No network transport, remote execution or hidden telemetry is enabled by this profile.
+- No writes to BIOS, UEFI, firmware, microcode, voltage, frequency, power-limit, fan, MSR, MMIO or device settings.
+- The only active host-control exception is explicit, bounded affinity for the calling benchmark thread; the adapter targets only an OS-permitted CPU and restores the saved affinity before success is reported.
+- No process-wide CPU-set changes, global scheduler changes, CPU offlining, network transport, remote execution or hidden telemetry are enabled by this profile.
 - Source inspection must not compile, execute or rewrite the inspected source.
-- CPU capability detection and workload recommendations are observational/advisory; they do not silently change affinity, scheduling or clock settings.
+- CPU capability detection and workload recommendations remain observational/advisory; affinity is a separate opt-in operation and is never applied implicitly.
 - All sizes, counts, offsets and arithmetic derived from external input must be checked before allocation or indexing.
 
 ## Failure behavior
 
-Invalid or unsupported input must fail closed with a bounded diagnostic. A failed inventory query must not be converted into a fabricated hardware value. DSP import errors must stop processing before out-of-range reads or partial output publication. Resource exhaustion must return a controlled error rather than retry indefinitely.
+Invalid or unsupported input must fail closed with a bounded diagnostic. A failed inventory query must not be converted into a fabricated hardware value. An affinity failure must leave the prior setting intact or report restoration failure and fail the operation. DSP import errors must stop processing before out-of-range reads or partial output publication. Resource exhaustion must return a controlled error rather than retry indefinitely.
 
 ## Verification evidence
 
