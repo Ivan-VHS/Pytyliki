@@ -131,11 +131,11 @@ class MemoryAnalysisTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             map_path = Path(temporary) / "firmware.map"
             map_path.write_text(
-                ".text           0x0000000010000000 0x00000020\\n"
-                " .text.main     0x0000000010000000 0x00000010\\n"
-                ".rodata         0x0000000010000020 0x00000008\\n"
-                ".data           0x0000000020000000 0x0000000c\\n"
-                ".bss            0x000000002000000c 0x00000014\\n",
+                ".text           0x0000000010000000 0x00000020\n"
+                " .text.main     0x0000000010000000 0x00000010\n"
+                ".rodata         0x0000000010000020 0x00000008\n"
+                ".data           0x0000000020000000 0x0000000c\n"
+                ".bss            0x000000002000000c 0x00000014\n",
                 encoding="utf-8",
             )
             sections = embedded.parse_gnu_linker_map(map_path)
