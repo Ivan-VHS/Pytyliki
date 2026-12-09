@@ -44,14 +44,36 @@ int pl_concat_buffer_init(pl_concat_buffer *buffer, size_t max_length) {
 
 int pl_concat_buffer_append(pl_concat_buffer *buffer, const void *data, size_t length) {
     size_t required;
-    if (buffer == NULL || buffer->max_length == 0u || (length != 0u && data == NULL)) return -1;
-    if (buffer->length > buffer->max_length ||
+    size_t source_offset = 0u;
+    int source_is_internal = 0;
+
+    if (buffer == NULL || buffer->max_length == 0u ||
+        (length != 0u && data == NULL)) return -1;
+    if (buffer->length > buffer->capacity ||
+        buffer->capacity > buffer->max_length ||
+        ((buffer->data == NULL) != (buffer->capacity == 0u)) ||
+        buffer->length > buffer->max_length ||
         length > buffer->max_length - buffer->length) return -1;
+
+    if (length != 0u && buffer->data != NULL) {
+        const uintptr_t source_address = (uintptr_t)data;
+        const uintptr_t buffer_address = (uintptr_t)buffer->data;
+
+        if (source_address >= buffer_address &&
+            source_address - buffer_address < buffer->capacity) {
+            source_offset = (size_t)(source_address - buffer_address);
+            if (source_offset > buffer->length ||
+                length > buffer->length - source_offset) return -1;
+            source_is_internal = 1;
+        }
+    }
+
     required = buffer->length + length;
     if (length == 0u) return 0;
     if (reserve_payload(buffer, required) != 0) return -1;
 
-    memcpy(buffer->data + buffer->length, data, length);
+    if (source_is_internal) data = buffer->data + source_offset;
+    memmove(buffer->data + buffer->length, data, length);
     buffer->length = required;
     buffer->data[buffer->length] = '\0';
     return 0;
