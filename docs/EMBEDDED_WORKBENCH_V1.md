@@ -90,7 +90,7 @@ A freestanding target must provide a project-relative linker script before a bui
 
 The section patterns are accounting rules for output sections in the linker map. A section such as `.data` may intentionally be counted in both Flash (load image) and SRAM (runtime placement) when the board's linker layout requires that. `reserved_bytes` can account for stack/heap reservations not otherwise represented by a mapped output section. Do not reserve the same bytes twice.
 
-Memory accounting is considered configured only for regions that declare section patterns. Unmatched sections are shown separately; they are not silently charged to an arbitrary region. An unrecognized or absent linker map produces an unknown memory result, not a zero-usage claim.
+Memory accounting is considered configured only for regions that declare section patterns. Unmatched sections are shown separately; they are not silently charged to an arbitrary region. An unrecognized or absent linker map produces an unknown memory result, not a zero-usage claim. If some output sections are recognized but remain unmapped, the report is marked `partial` and the aggregate `all_regions_fit` value remains unknown.
 
 ## Project manifest
 
@@ -131,6 +131,7 @@ Import a JSON profile with schema `pytyliki.toolchain-provider.v1`. Its commands
 
 - `{source}`, `{object}`, `{objects}`, `{output}`;
 - `{compile_flags}`, `{include_args}`, `{define_args}`, `{link_flags}`;
+- `{target_args}` and `{target_triple}` for binding compiler/linker commands to the selected processor profile;
 - `{linker_script}`, `{linker_script_args}`, `{map_args}`, `{map_file}`.
 
 A list placeholder must occupy a complete argument so it expands to separate argv entries. Unknown placeholders are rejected. The `target_args` array can consume `{target_triple}` from the selected processor profile and is injected wherever `{target_args}` appears in compile/link templates (also included by the default command templates). Custom providers can change linker-script syntax and map-file arguments. The compiler command and linker command are selected by explicit executable paths; a blank linker reuses the compiler driver.
