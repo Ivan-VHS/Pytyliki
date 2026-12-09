@@ -20,18 +20,15 @@ from tkinter.scrolledtext import ScrolledText
 
 def _candidate_cli_paths() -> list[Path]:
     candidates: list[Path] = []
+    executable_names = ("pytyliki-workbench-cli.exe", "pytyliki-workbench-cli", "pytyliki.exe", "pytyliki")
     bundle_root = getattr(sys, "_MEIPASS", None)
     if bundle_root:
-        candidates.append(Path(bundle_root) / "bin" / "pytyliki.exe")
-        candidates.append(Path(bundle_root) / "bin" / "pytyliki")
+        candidates.extend(Path(bundle_root) / "bin" / name for name in executable_names)
     executable_dir = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-    candidates.extend((executable_dir / "bin" / "pytyliki.exe", executable_dir / "bin" / "pytyliki"))
+    candidates.extend(executable_dir / "bin" / name for name in executable_names)
     source_root = Path(__file__).resolve().parents[1]
-    candidates.extend((
-        source_root / "build" / "Release" / "pytyliki.exe",
-        source_root / "build" / "pytyliki",
-        source_root / "build" / "Release" / "pytyliki",
-    ))
+    candidates.extend(source_root / "build" / "Release" / name for name in executable_names)
+    candidates.extend(source_root / "build" / name for name in executable_names)
     return candidates
 
 
