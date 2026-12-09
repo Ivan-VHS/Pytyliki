@@ -126,6 +126,36 @@ class ProjectTests(unittest.TestCase):
             embedded.load_project(root)
 
 
+class ToolchainProviderTests(unittest.TestCase):
+    def test_custom_argv_provider_accepts_a_nonstandard_compiler_interface(self) -> None:
+        profile = embedded.validate_toolchain_profile({
+            "schema": embedded.TOOLCHAIN_SCHEMA,
+            "id": "research-compiler",
+            "name": "Research ISA compiler",
+            "driver": "argv-template",
+            "compiler": "/opt/research/bin/cc",
+            "compile_args": ["--target", "custom-isa", "--compile", "{source}", "-o", "{object}", "{compile_flags}"],
+            "link_args": ["--link", "{objects}", "{linker_script_args}", "{map_args}", "-o", "{output}"],
+            "linker_script_args": ["--script", "{linker_script}"],
+            "map_args": ["--map", "{map_file}"],
+            "language_standard_flag": "--language={standard}"
+        })
+        self.assertEqual(profile["driver"], "argv-template")
+        self.assertEqual(profile["linker_script_args"], ["--script", "{linker_script}"])
+
+    def test_custom_argv_provider_rejects_embedded_list_placeholder(self) -> None:
+        with self.assertRaisesRegex(embedded.WorkbenchError, "must occupy a complete argument"):
+            embedded.validate_toolchain_profile({
+                "schema": embedded.TOOLCHAIN_SCHEMA,
+                "id": "broken-compiler",
+                "name": "Broken provider",
+                "driver": "argv-template",
+                "compiler": "compiler",
+                "compile_args": ["--compile", "{source}", "-o", "{object}", "--flags={compile_flags}"],
+                "link_args": ["--link", "{objects}", "-o", "{output}"]
+            })
+
+
 class MemoryAnalysisTests(unittest.TestCase):
     def test_parse_output_sections_and_compute_each_region(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -185,6 +215,25 @@ class ToolchainBuildTests(unittest.TestCase):
             self.assertTrue((root / "build" / "build-report.json").is_file())
             self.assertTrue(report["commands"])
             self.assertTrue(all(isinstance(command, list) for command in report["commands"]))
+
+    def test_build_rejects_output_directory_symlink_escape(self) -> None:
+        compiler = shutil.which("cc") or shutil.which("gcc") or shutil.which("clang")
+        assert compiler is not None
+        with tempfile.TemporaryDirectory() as temporary:
+            root, _ = embedded.create_project(Path(temporary) / "firmware", "Output path safety")
+            target_path = Path(temporary) / "target.json"
+            target_path.write_text(json.dumps(target_descriptor()), encoding="utf-8")
+            embedded.import_target_profile(root, target_path)
+            embedded.configure_toolchain(root, compiler)
+            outside = Path(temporary) / "outside-output"
+            outside.mkdir()
+            output_link = root / "build" / "bin"
+            try:
+                output_link.symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlink creation is not permitted on this platform")
+            with self.assertRaisesRegex(embedded.WorkbenchError, "escapes its workspace"):
+                embedded.build_project(root)
 
     def test_missing_provider_fails_clearly(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
