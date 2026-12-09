@@ -545,10 +545,10 @@ int main(int argc,char **argv) {
     if(json_stdout) {
         pl_processor_snapshot snapshot;
         int have_profile=(profile||capabilities);
-        fputs("{\\"schema\\":\\"pytyliki.report.v1\\"",stdout);
+        fputs("{\"schema\":\"pytyliki.report.v1\"",stdout);
         if(have_profile) {
             if(pl_processor_scan(&snapshot)!=0) {
-                fputs("Processor snapshot failed.\\n",stderr); return 1;
+                fputs("Processor snapshot failed.\n",stderr); return 1;
             }
             fputc(',',stdout);
             print_profile_json(stdout,&snapshot);
@@ -559,13 +559,13 @@ int main(int argc,char **argv) {
             const unsigned warmup=repeat>1u?1u:0u;
             for(index=0u;index<repeat;++index) {
                 if(pl_processor_benchmark_suite(UINT64_C(12000000),8u,4u,&runs[index])!=0) {
-                    fputs("Processor suite failed.\\n",stderr); return 1;
+                    fputs("Processor suite failed.\n",stderr); return 1;
                 }
             }
             fputc(',',stdout);
             print_suite_json(stdout,runs,repeat,warmup);
         }
-        fputs("}\\n",stdout);
+        fputs("}\n",stdout);
         return ferror(stdout)?1:0;
     }
     if((profile||capabilities))print_profile();
