@@ -927,7 +927,8 @@ static int source_layout(const char *name, uint64_t *size,
         case PYTYLIKI_TYPE_TELEMETRY_SINK: *size = 8u; *alignment = 8u; return 1;
         case PYTYLIKI_TYPE_STR:
         case PYTYLIKI_TYPE_BYTES:
-        case PYTYLIKI_TYPE_MUT_BYTES: *size = 16u; *alignment = 8u; return 1;
+        case PYTYLIKI_TYPE_MUT_BYTES:
+        case PYTYLIKI_TYPE_CONST_BYTES: *size = 16u; *alignment = 8u; return 1;
         default: return 0;
     }
 }
@@ -968,6 +969,19 @@ static int validate_atomic_order(parser *state,
                               "atomic store requires relaxed, release or seq_cst");
             return 0;
         }
+    } else if (intrinsic->id == INTRINSIC_ATOMIC_FETCH_ADD_U32) {
+        uint64_t order;
+        if (operation->arguments[2].kind != PYTYLIKI_VALUE_MEMORY_ORDER) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
+                              "atomic fetch_add requires a compile-time memory-order value in v1");
+            return 0;
+        }
+        order = operation->arguments[2].integer;
+        if (!memory_order_is_valid(order)) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
+                              "atomic fetch_add memory order is invalid");
+            return 0;
+        }
     } else if (intrinsic->id == INTRINSIC_ATOMIC_COMPARE_EXCHANGE_U32) {
         if (operation->arguments[3].kind != PYTYLIKI_VALUE_MEMORY_ORDER ||
             operation->arguments[4].kind != PYTYLIKI_VALUE_MEMORY_ORDER) {
@@ -987,6 +1001,19 @@ static int validate_atomic_order(parser *state,
             (success_order == 4u && failure_order > 2u)) {
             (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
                               "compare_exchange failure order is invalid or stronger than success order");
+            return 0;
+        }
+    } else if (intrinsic->id == INTRINSIC_CONCURRENCY_FENCE) {
+        uint64_t order;
+        if (operation->arguments[0].kind != PYTYLIKI_VALUE_MEMORY_ORDER) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
+                              "concurrency fence requires a compile-time memory-order value in v1");
+            return 0;
+        }
+        order = operation->arguments[0].integer;
+        if (order < 2u || order > 5u) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID,
+                              "concurrency fence requires acquire, release, acq_rel or seq_cst");
             return 0;
         }
     }
@@ -1125,8 +1152,9 @@ static int validate_operation(parser *state,
         if (!validate_bit_range(state, intrinsic, operation)) return 0;
         required_effects = intrinsic->effects;
         result_type = (uint32_t)intrinsic->result;
-        if (intrinsic->id >= INTRINSIC_ATOMIC_LOAD_U32 &&
-            intrinsic->id <= INTRINSIC_ATOMIC_COMPARE_EXCHANGE_U32 &&
+        if (((intrinsic->id >= INTRINSIC_ATOMIC_LOAD_U32 &&
+              intrinsic->id <= INTRINSIC_ATOMIC_COMPARE_EXCHANGE_U32) ||
+             intrinsic->id == INTRINSIC_CONCURRENCY_FENCE) &&
             !validate_atomic_order(state, intrinsic, operation)) return 0;
         if (intrinsic->id == INTRINSIC_COMPTIME_SIZEOF ||
             intrinsic->id == INTRINSIC_COMPTIME_ALIGNOF ||
