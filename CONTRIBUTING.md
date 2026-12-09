@@ -12,19 +12,9 @@ Pytyliki is a C11 processor-systems and DSP workstation. Keep changes measurable
 
 See [engineering governance v1](docs/ENGINEERING_GOVERNANCE_V1.md). Update the owner file first and synchronize documentation and CI in the same PR; do not duplicate toolchain versions in separate guides.
 
-## Source of truth
-
-- Native libraries, executables and CTest registration: CMakeLists.txt.
-- Public C interface and ABI: versioned headers and ABI tests.
-- Product scope, safety and quick start: README.md and focused contracts.
-- Component ownership: docs/ARCHITECTURE.md and docs/adr/.
-- Mathematical contracts: math/README.md.
-
-See [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md). Update the owner file first and synchronize documentation and CI in the same PR.
-
 ## Architecture decisions and mathematical traceability
 
-Use ADRs for module ownership, platform capability, ABI, memory/resource contracts and federation boundaries. Use `@math-ref MATH-PYTYLIKI-<DOMAIN>-<NNN>` only for non-trivial algorithms; link assumptions, units, precision, bounds, C11 owner and reference tests. Finite property tests are not universal proofs.
+Add or update an ADR when changing module ownership, platform capability, ABI, memory/resource contracts or a federation boundary. Use `@math-ref MATH-PYTYLIKI-<DOMAIN>-<NNN>` only for non-trivial algorithms. Link assumptions, domains, units, precision, bounds, the C11 owner/implementation and reference tests. Property-style fixtures are finite executable checks; they are not universal proofs or hardware qualification.
 
 ## Before opening a pull request
 
@@ -45,10 +35,6 @@ python scripts/validate_errors.py
 
 For memory-safety-sensitive changes, also use the repository sanitizer configuration where supported.
 
-## Architecture decisions and mathematical traceability
-
-Add or update an ADR when changing module ownership, platform capability, ABI, memory/resource contracts or a federation boundary. Use `@math-ref MATH-PYTYLIKI-<DOMAIN>-<NNN>` only for non-trivial algorithms; link assumptions, domains, units, precision, bounds, implementation and tests. Property-style fixtures are finite executable checks, not universal proofs or hardware qualification.
-
 ## Pull request expectations
 
 Explain the user-visible result, compatibility impact, resource bounds and evidence for performance claims. Include CLI output or a screenshot when useful. Do not describe a roadmap item as implemented until code and tests are present. Maintainers decide issue closure after review.
@@ -61,3 +47,7 @@ Do not include private hardware identifiers, secrets or personal machine data in
 ## Independent approval
 
 All non-trivial changes follow [the PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). An automated CI pass is not independent approval. Reviews count only when they attest the exact current head commit, disclose conflicts and identify the inspected evidence. High-assurance paths require two independent approvals and at least one passed independent verification.
+
+## Documentation changes
+
+Update public documentation in the same change as code, CLI, schema, configuration or build behavior. Follow [the compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md); verify every retained contract against its source and preserve all limits, warnings and recovery behavior.
