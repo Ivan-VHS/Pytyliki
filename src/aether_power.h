@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 
-#define PL_AETHER_ABI_VERSION UINT32_C(0x00010000)
+#define PL_AETHER_ABI_VERSION UINT32_C(0x00040200)
 #define PL_AETHER_INTERACTIVE_LATENCY_US UINT32_C(16600)
 #define PL_AETHER_MAX_WINDOW_MS UINT32_C(250)
 
@@ -48,10 +48,21 @@ typedef enum {
 enum {
     PL_AETHER_FLAG_AC_ONLINE = UINT32_C(1) << 0,
     PL_AETHER_FLAG_ON_BATTERY = UINT32_C(1) << 1,
-    PL_AETHER_FLAG_BATTERY_PRESENT = UINT32_C(1) << 2,
-    PL_AETHER_FLAG_BATTERY_PERCENT_VALID = UINT32_C(1) << 3,
-    PL_AETHER_FLAG_DISCHARGE_POWER_VALID = UINT32_C(1) << 4,
-    PL_AETHER_FLAG_CPU_COUNT_VALID = UINT32_C(1) << 5
+    PL_AETHER_FLAG_DISPLAY_ON = UINT32_C(1) << 2,
+    PL_AETHER_FLAG_LID_CLOSED = UINT32_C(1) << 3,
+    PL_AETHER_FLAG_BATTERY_PRESENT = UINT32_C(1) << 4,
+    PL_AETHER_FLAG_BATTERY_PERCENT_VALID = UINT32_C(1) << 5,
+    PL_AETHER_FLAG_DISCHARGE_POWER_VALID = UINT32_C(1) << 6,
+    PL_AETHER_FLAG_CPU_COUNT_VALID = UINT32_C(1) << 7
+};
+
+enum {
+    PL_AETHER_METRIC_PACKAGE_POWER = UINT32_C(1) << 0,
+    PL_AETHER_METRIC_BATTERY_DISCHARGE = UINT32_C(1) << 1,
+    PL_AETHER_METRIC_PACKAGE_C10 = UINT32_C(1) << 2,
+    PL_AETHER_METRIC_CORE_C6 = UINT32_C(1) << 3,
+    PL_AETHER_METRIC_GPU_RC6 = UINT32_C(1) << 4,
+    PL_AETHER_METRIC_NVME_PS4 = UINT32_C(1) << 5
 };
 
 enum {
@@ -71,10 +82,15 @@ typedef struct {
     uint32_t struct_size;
     uint64_t sample_monotonic_ns;
     uint32_t flags;
+    uint32_t valid_metrics;
+    uint64_t power_package_uw;
+    uint64_t power_battery_discharge_uw;
+    uint32_t package_c10_basis_points;
+    uint32_t core_c6_basis_points;
+    uint32_t gpu_rc6_basis_points;
+    uint32_t nvme_ps4_basis_points;
     uint32_t battery_percent;
     uint32_t online_cpu_count;
-    uint32_t reserved;
-    uint64_t battery_discharge_uw;
 } pl_aether_snapshot;
 
 typedef struct {
