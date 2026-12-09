@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   embedded-c-and-assembly:
-    name: Embedded C, GNU AS, NASM and Cortex-M4 compile
+    name: Embedded C, GNU AS, NASM and target Assembly
     runs-on: ubuntu-latest
     env:
       IVHS_C_STANDARD: "11"
@@ -67,36 +67,7 @@ jobs:
         run: cmake --build build/pytyliki --target pytyliki-processor-arch-tests --parallel 2
 
       - name: Verify the native Assembly bridge
-        run: ctest --test-dir build/pytyliki -R '^processor-arch-assembly
-        run: |
-          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
-            -ffreestanding -std="c$IVHS_C_STANDARD" -Wall -Wextra -Werror \
-            -I examples/native-languages/embedded-c/include \
-            -c examples/native-languages/embedded-c/ivhs_native.c \
-            -o "$RUNNER_TEMP/ivhs-native-cortex-m4.o"
-          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
-            -c examples/native-languages/assembly/arm/cortex_m4_barrier.S \
-            -o "$RUNNER_TEMP/ivhs-cortex-m4-barrier.o"
-          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
-            -c src/arch/armv7m/ptfr_cpu_relax.S \
-            -o "$RUNNER_TEMP/ptfr-armv7m.o"
-
-  swift-6:
-    name: Swift 6, SwiftPM and C ABI interoperability
-    runs-on: macos-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Report Swift toolchain
-        run: swift --version
-
-      - name: Run Swift and C interoperability tests
-        run: swift test --package-path examples/native-languages
-
-      - name: Run Swift interoperability demo
-        run: swift run --package-path examples/native-languages ivhs-native-demo
- --output-on-failure
+        run: ctest --test-dir build/pytyliki -R '^processor-arch-assembly$' --output-on-failure
 
       - name: Cross-assemble AArch64 and RISC-V64 CPU hints
         run: |
@@ -113,6 +84,9 @@ jobs:
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
             -c examples/native-languages/assembly/arm/cortex_m4_barrier.S \
             -o "$RUNNER_TEMP/ivhs-cortex-m4-barrier.o"
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
+            -c src/arch/armv7m/ptfr_cpu_relax.S \
+            -o "$RUNNER_TEMP/ptfr-armv7m.o"
 
   swift-6:
     name: Swift 6, SwiftPM and C ABI interoperability
