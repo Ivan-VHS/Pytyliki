@@ -82,7 +82,7 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
         style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
         style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
-        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 8))
+        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 10), focusthickness=2, focuscolor=palette["accent"])
         style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
         style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
         style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
@@ -107,11 +107,11 @@ class PytylikiWorkbench(tk.Tk):
         )
         actions = ttk.Frame(root)
         actions.pack(fill="x", pady=(16, 12))
-        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Accent.TButton")
+        self.profile_button = ttk.Button(actions, text="Inspect processor · F5", command=self.inspect_profile, style="Accent.TButton", takefocus=True)
         self.profile_button.pack(side="left")
-        self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton")
+        self.suite_button = ttk.Button(actions, text="Run measurement suite · Ctrl+F5", command=self.run_suite, style="Accent.TButton", takefocus=True)
         self.suite_button.pack(side="left", padx=8)
-        self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
+        self.save_button = ttk.Button(actions, text="Save JSON report · Ctrl+S", command=self.save_report, state="disabled", takefocus=True)
         self.save_button.pack(side="left", padx=8)
         self.status = tk.StringVar(value="Ready · local read-only session")
         ttk.Label(actions, textvariable=self.status).pack(side="right")
@@ -122,11 +122,24 @@ class PytylikiWorkbench(tk.Tk):
         ).pack(anchor="w", pady=(0, 10))
         self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
         self.output.pack(fill="both", expand=True)
-        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=1, highlightbackground="#4A4A4A", highlightcolor="#F7FF00")
+        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=2, highlightbackground="#4A4A4A", highlightcolor="#F7FF00", takefocus=True)
         foot = ttk.Frame(root)
         foot.pack(fill="x", pady=(10, 0))
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
-        ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
+        self.clear_button = ttk.Button(foot, text="Clear output · Ctrl+L", command=self.clear_output, takefocus=True)
+        self.clear_button.pack(side="right")
+
+        self.bind_all("<F5>", lambda event: self._run_shortcut(event, self.inspect_profile), add="+")
+        self.bind_all("<Control-F5>", lambda event: self._run_shortcut(event, self.run_suite), add="+")
+        self.bind_all("<Control-s>", lambda event: self._run_shortcut(event, self.save_report), add="+")
+        self.bind_all("<Control-l>", lambda event: self._run_shortcut(event, self.clear_output), add="+")
+        self.profile_button.focus_set()
+
+    def _run_shortcut(self, _event: tk.Event, action: object) -> str:
+        """Dispatch a window-level shortcut without leaking its key to child controls."""
+        if callable(action):
+            action()
+        return "break"
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
