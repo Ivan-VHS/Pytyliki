@@ -188,6 +188,15 @@ class MemoryAnalysisTests(unittest.TestCase):
         self.assertEqual(report["regions"][1]["section_bytes"], 0x20)
         self.assertEqual(report["regions"][1]["used_bytes"], 0x20 + 1024)
 
+    def test_unmapped_sections_make_global_memory_status_partial(self) -> None:
+        target = embedded.validate_target_profile(target_descriptor())
+        report = embedded.analyze_memory(target, [
+            {"name": ".unexpected", "address": 0x10000040, "load_address": None, "size_bytes": 64},
+        ])
+        self.assertEqual(report["status"], "partial")
+        self.assertIsNone(report["all_regions_fit"])
+        self.assertEqual(report["unmapped_sections"][0]["name"], ".unexpected")
+
     def test_sections_outside_declared_region_fail_the_budget(self) -> None:
         target = embedded.validate_target_profile(target_descriptor())
         report = embedded.analyze_memory(target, [
