@@ -134,30 +134,70 @@ class PytylikiWorkbench(tk.Tk):
         menu = tk.Menu(self)
 
         file_menu = tk.Menu(menu, tearoff=False)
-        file_menu.add_command(label="Открыть отчёт…", command=self.open_report)
-        file_menu.add_command(label="Сохранить отчёт JSON…", command=self.save_report)
+        file_menu.add_command(label="Открыть отчёт…", command=self.open_report, accelerator="Ctrl+O")
+        file_menu.add_command(label="Сохранить отчёт JSON…", command=self.save_report, accelerator="Ctrl+Shift+S")
         file_menu.add_separator()
         file_menu.add_command(label="Выход", command=self.destroy)
         menu.add_cascade(label="Файл", menu=file_menu)
 
         edit_menu = tk.Menu(menu, tearoff=False)
-        edit_menu.add_command(label="Копировать выделенное", command=lambda: self.output.event_generate("<<Copy>>"))
+        edit_menu.add_command(
+            label="Копировать выделенное",
+            command=lambda: self.output.event_generate("<<Copy>>"),
+            accelerator="Ctrl+C",
+        )
         edit_menu.add_command(
             label="Выделить всё",
             command=lambda: self.output.tag_add("sel", "1.0", "end-1c"),
+            accelerator="Ctrl+A",
         )
-        edit_menu.add_command(label="Очистить отчёт", command=self.clear_output)
         menu.add_cascade(label="Изменить", menu=edit_menu)
 
-        profile_menu = tk.Menu(menu, tearoff=False)
-        profile_menu.add_command(label="Снять профиль процессора", command=self.inspect_profile)
-        profile_menu.add_command(label="Запустить серию измерений", command=self.run_suite)
-        menu.add_cascade(label="Профиль", menu=profile_menu)
+        view_menu = tk.Menu(menu, tearoff=False)
+        view_menu.add_command(label="Перейти к последним результатам", command=self._show_latest_output)
+        view_menu.add_command(label="Фокус на журнале", command=self.output.focus_set)
+        menu.add_cascade(label="Вид и навигация", menu=view_menu)
 
-        settings_menu = tk.Menu(menu, tearoff=False)
-        settings_menu.add_command(label="Количество повторов…", command=self.configure_measurements)
-        menu.add_cascade(label="Настройки", menu=settings_menu)
+        process_menu = tk.Menu(menu, tearoff=False)
+        process_menu.add_command(
+            label="Запустить серию измерений",
+            command=self.run_suite,
+        )
+        menu.add_cascade(label="Процесс и выполнение", menu=process_menu)
+
+        diagnostics_menu = tk.Menu(menu, tearoff=False)
+        diagnostics_menu.add_command(
+            label="Снять профиль процессора",
+            command=self.inspect_profile,
+        )
+        diagnostics_menu.add_command(label="Очистить журнал", command=self.clear_output)
+        menu.add_cascade(label="Диагностика и анализ", menu=diagnostics_menu)
+
+        object_menu = tk.Menu(menu, tearoff=False)
+        object_menu.add_command(
+            label="Количество повторов измерения…",
+            command=self.configure_measurements,
+        )
+        menu.add_cascade(label="Параметры объекта", menu=object_menu)
+
+        help_menu = tk.Menu(menu, tearoff=False)
+        help_menu.add_command(
+            label="О Pytyliki Workbench",
+            command=lambda: messagebox.showinfo(
+                "Pytyliki Workbench",
+                "Локальная диагностика процессора и ограниченные измерения. "
+                "Приложение работает только на чтение: прошивка, напряжения, "
+                "частоты, привязка потоков и устройства не изменяются.",
+                parent=self,
+            ),
+        )
+        menu.add_cascade(label="Справка и система", menu=help_menu)
+
         self.configure(menu=menu)
+
+    def _show_latest_output(self) -> None:
+        self.output.see("end")
+        self.output.focus_set()
 
     def configure_measurements(self) -> None:
         value = simpledialog.askinteger(
