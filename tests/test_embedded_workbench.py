@@ -147,6 +147,16 @@ class MemoryAnalysisTests(unittest.TestCase):
         self.assertEqual(report["regions"][1]["section_bytes"], 0x20)
         self.assertEqual(report["regions"][1]["used_bytes"], 0x20 + 1024)
 
+    def test_sections_outside_declared_region_fail_the_budget(self) -> None:
+        target = embedded.validate_target_profile(target_descriptor())
+        report = embedded.analyze_memory(target, [
+            {"name": ".text", "address": 0x30000000, "load_address": None, "size_bytes": 64},
+        ])
+        self.assertFalse(report["all_regions_fit"])
+        flash = report["regions"][0]
+        self.assertFalse(flash["fits"])
+        self.assertEqual(flash["misplaced_sections"][0]["name"], ".text")
+
     def test_map_size_limit(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             map_path = Path(temporary) / "too-large.map"
