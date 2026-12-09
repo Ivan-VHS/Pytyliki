@@ -91,7 +91,7 @@ static kremniy_x86_64_status encode_one(
         if (!valid_register(destination) || !valid_register(source))
             return KREMNIY_X86_64_INVALID_REGISTER;
         if (!append_rex(output, source, destination))
-            return KREMNI_X86_64_LIMIT_EXCEEDED;
+            return KREMNIY_X86_64_LIMIT_EXCEEDED;
         if (!append_byte(output,
             instruction->opcode == KREMNIY_X86_64_MOV_REG_REG ? UINT8_C(0x89) :
             instruction->opcode == KREMNIY_X86_64_XOR_REG_REG ? UINT8_C(0x31) :
