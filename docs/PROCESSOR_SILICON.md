@@ -105,3 +105,6 @@ A real board validation still requires the exact MCU/SoC, compiler, board memory
 The processor inventory reports x86 capabilities from CPUID plus the operating-system extended-state bits required by AVX-family instructions. On Linux ARM targets it reads the process-visible `AT_HWCAP` set and reports NEON/ASIMD, ARM AES and SVE independently. ARM64 records its mandatory NEON baseline even when an optional HWCAP query is unavailable.
 
 Optional ARM features absent from HWCAP are reported as **OS-unusable** while physical hardware presence remains **unknown**; a kernel may withhold a feature from userspace. This is evidence for later runtime dispatch, not permission to execute a vector kernel. The scanner does not execute AVX, NEON or SVE instructions and does not write processor state.
+
+
+The host inventory exposes the ARM process-capability query as a separate additive API (`pl_processor_arm_scan`). The existing `pl_processor_snapshot` layout is unchanged, so older callers that allocate that structure retain their original size and field offsets.
