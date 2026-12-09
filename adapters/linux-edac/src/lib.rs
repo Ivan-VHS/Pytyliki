@@ -4,12 +4,14 @@ use std::ffi::{CStr, c_char, c_int, c_void};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
+use std::io::Read;
 
 const SOURCE_CAPACITY: usize = 96;
 const HASH_CAPACITY: usize = 65;
 const MAX_EVENTS: usize = 256;
 const MAX_DEPTH: usize = 5;
 const MAX_VISITED: usize = 2048;
+const MAX_COUNTER_BYTES: usize = 64;
 const PROVIDER_LINUX_EDAC: u32 = 2;
 const SEVERITY_WARNING: u32 = 2;
 const SEVERITY_ERROR: u32 = 3;
@@ -63,6 +65,23 @@ fn fixed_c_string<const N: usize>(value: &str) -> Option<[c_char; N]> {
     Some(output)
 }
 
+fn read_counter(path: &Path) -> Result<u64, i32> {
+    let mut raw = String::new();
+    fs::File::open(path)
+        .map_err(|_| -4)?
+        .take((MAX_COUNTER_BYTES + 1) as u64)
+        .read_to_string(&mut raw)
+        .map_err(|_| -5)?;
+    if raw.len() > MAX_COUNTER_BYTES {
+        return Err(-5);
+    }
+    let value = raw.trim();
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(-5);
+    }
+    value.parse::<u64>().map_err(|_| -5)
+}
+
 fn make_event(root: &Path, path: &Path, counter_name: &str, total: u64) -> Option<PlTrPlatformEvent> {
     let relative = path.strip_prefix(root).ok()?.to_str()?;
     let source_identity = fixed_c_string::<SOURCE_CAPACITY>(relative)?;
@@ -92,6 +111,9 @@ fn scan_tree(root: &Path) -> Result<Vec<PlTrPlatformEvent>, i32> {
     for child in ["mc", "devices"] {
         let path = root.join(child);
         if path.is_dir() {
+            if pending.len() >= MAX_VISITED {
+                return Err(-3);
+            }
             pending.push((path, 0));
         }
     }
@@ -116,6 +138,9 @@ fn scan_tree(root: &Path) -> Result<Vec<PlTrPlatformEvent>, i32> {
             let file_type = entry.file_type().map_err(|_| -4)?;
             if file_type.is_dir() {
                 if depth < MAX_DEPTH {
+                    if pending.len() >= MAX_VISITED {
+                        return Err(-3);
+                    }
                     pending.push((path, depth + 1));
                 }
                 continue;
@@ -128,8 +153,7 @@ fn scan_tree(root: &Path) -> Result<Vec<PlTrPlatformEvent>, i32> {
             if counter_kind(counter_name).is_none() {
                 continue;
             }
-            let raw = fs::read_to_string(&path).map_err(|_| -4)?;
-            let total = raw.trim().parse::<u64>().map_err(|_| -5)?;
+            let total = read_counter(&path)?;
             let event = make_event(root, &path, counter_name, total).ok_or(-6)?;
             if events.len() == MAX_EVENTS {
                 return Err(-7);
@@ -216,6 +240,30 @@ mod tests {
         let root = fixture_root();
         fs::write(root.join("mc/mc0/ce_count"), "bad").unwrap();
         assert_eq!(scan_tree(&root).unwrap_err(), -5);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn rejects_oversized_counter_files_without_unbounded_reads() {
+        let root = fixture_root();
+        fs::write(root.join("mc/mc0/ce_count"), "7".repeat(MAX_COUNTER_BYTES + 1)).unwrap();
+        assert_eq!(scan_tree(&root).unwrap_err(), -5);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn keeps_the_pending_directory_queue_bounded() {
+        let root = std::env::temp_dir().join(format!(
+            "pytyliki-edac-queue-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let mc = root.join("mc");
+        fs::create_dir_all(&mc).unwrap();
+        for index in 0..=MAX_VISITED {
+            fs::create_dir(mc.join(format!("branch-{index}"))).unwrap();
+        }
+        assert_eq!(scan_tree(&root).unwrap_err(), -3);
         fs::remove_dir_all(root).unwrap();
     }
 
