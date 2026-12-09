@@ -563,11 +563,12 @@ def configure_toolchain(
         "version_args": ["--version"],
     })
     version = _run_process([compiler_path, *profile["version_args"]], project_root, 15)
-    if version.returncode != 0 or version.timed_out:
+    version_lines = (version.stdout or version.stderr).splitlines()
+    if version.returncode != 0 or version.timed_out or not version_lines:
         detail = version.stderr or version.stdout
-        raise WorkbenchError(f"Toolchain version probe failed: {detail[-1000:]}")
+        raise WorkbenchError(f"Toolchain version probe failed: {detail[-1000:] or 'compiler returned no version text'}")
     profile["compiler"] = compiler_path
-    profile["version"] = (version.stdout or version.stderr).splitlines()[0][:256]
+    profile["version"] = version_lines[0][:256]
     _write_json_atomic(toolchain_profile_path(project_root), profile)
     manifest = validate_project_manifest(_read_json(project_root / "pytyliki-project.json"))
     manifest["toolchain_id"] = profile["id"]
@@ -581,10 +582,11 @@ def import_toolchain_profile(project_root: Path, source_path: str | Path) -> dic
     if profile.get("linker"):
         profile["linker"] = _resolve_executable(profile["linker"])
     version = _run_process([profile["compiler"], *profile["version_args"]], project_root, 15)
-    if version.returncode != 0 or version.timed_out:
+    version_lines = (version.stdout or version.stderr).splitlines()
+    if version.returncode != 0 or version.timed_out or not version_lines:
         detail = version.stderr or version.stdout
-        raise WorkbenchError(f"Imported toolchain version probe failed: {detail[-1000:]}")
-    profile["version"] = (version.stdout or version.stderr).splitlines()[0][:256]
+        raise WorkbenchError(f"Imported toolchain version probe failed: {detail[-1000:] or 'compiler returned no version text'}")
+    profile["version"] = version_lines[0][:256]
     _write_json_atomic(toolchain_profile_path(project_root), profile)
     manifest = validate_project_manifest(_read_json(project_root / "pytyliki-project.json"))
     manifest["toolchain_id"] = profile["id"]
