@@ -123,6 +123,9 @@ int main(void) {
         "module bad.atomic_cas; target x86_64; fn swap(counter: atomic_u32, old: u32, next: u32) -> bool effects(concurrency) { return atomic.compare_exchange_u32(counter, old, next, release, consume); }",
         PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID);
     expect_failure(
+        "module bad.atomic_dynamic; target x86_64; fn read(counter: atomic_u32, order: memory_order) -> u32 effects(concurrency) { return atomic.load_u32(counter, order); }",
+        PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID);
+    expect_failure(
         "module bad.transitive_effect; target x86_64; fn write(target: mut_bytes, source: bytes, n: usize) -> result_void effects(memory_read, memory_write) { return memory.copy(target, source, n); } fn relay(target: mut_bytes, source: bytes, n: usize) -> result_void effects(memory_read) { return write(target, source, n); }",
         PYTYLIKI_SOURCE_EFFECT_MISSING);
     expect_failure(
@@ -161,6 +164,9 @@ int main(void) {
         PYTYLIKI_SOURCE_OK);
     assert(module.functions[0].operations[0].constant_valid == 1u);
     assert(module.functions[0].operations[0].constant_value == 8u);
+    assert(parse(
+        "module core.usize; target x86_64; fn take_count(count: usize) -> usize effects(pure) { return count; } fn caller() -> usize effects(pure) { let result: usize = take_count(18446744073709551615); return result; }") ==
+        PYTYLIKI_SOURCE_OK);
 
     assert(pytyliki_source_parse_v1(NULL, 0u, &module, &report) ==
            PYTYLIKI_SOURCE_INVALID_ARGUMENT);
