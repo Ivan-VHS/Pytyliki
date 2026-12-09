@@ -52,6 +52,27 @@ int main(void) {
     CHECK(offset == 2u && count == 0u);
     CHECK(pl_partition_plan_create(1u, 0u, &plan) != 0);
     CHECK(pl_partition_plan_create(1u, PL_DIVISION_MAX_PARTITIONS + 1u, &plan) != 0);
+    {
+        pl_partition_plan corrupted = {
+            UINT64_MAX, 2u, UINT64_MAX, 1u
+        };
+        pl_partition_stats stats = {1u, 2u, 3u, 4.0, 5.0, 6.0};
+
+        offset = 123u;
+        count = 456u;
+        CHECK(pl_partition_plan_range(&corrupted, 1u, &offset, &count) != 0);
+        CHECK(offset == 123u && count == 456u);
+        CHECK(pl_partition_plan_analyze(&corrupted, 1u, 0.0, &stats) != 0);
+        CHECK(stats.minimum_count == 1u && stats.maximum_count == 2u &&
+              stats.unaligned_partitions == 3u &&
+              stats.load_imbalance_ratio == 4.0 &&
+              stats.tail_fraction == 5.0 &&
+              stats.amdahl_speedup_bound == 6.0);
+
+        corrupted.base_count = 1u;
+        corrupted.remainder_count = 2u;
+        CHECK(pl_partition_plan_range(&corrupted, 0u, &offset, &count) != 0);
+    }
     CHECK(pl_partition_plan_create(10u, 3u, &plan) == 0);
     {
         pl_partition_stats stats;
