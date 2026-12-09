@@ -89,6 +89,41 @@ static void set_isa_evidence(pl_processor_topology_snapshot *out,
         if (cpu->fma) out->isa_os_usable |= PL_TOPOLOGY_ISA_FMA;
         if (cpu->virtualization)
             out->isa_hardware_present |= PL_TOPOLOGY_ISA_VIRTUALIZE;
+    } else if (strcmp(cpu->architecture, "ARM64") == 0 ||
+               strcmp(cpu->architecture, "ARM") == 0) {
+        const uint32_t arm_neon = PL_TOPOLOGY_ISA_ARM_NEON;
+        const uint32_t arm_aes = PL_TOPOLOGY_ISA_ARM_AES;
+        const uint32_t arm_sve = PL_TOPOLOGY_ISA_SVE;
+
+        if (strcmp(cpu->architecture, "ARM64") == 0) {
+            /* ASIMD/NEON is mandatory in the AArch64 application profile. */
+            out->isa_known |= arm_neon;
+            out->isa_hardware_present |= arm_neon;
+        }
+        if (cpu->neon_known) {
+            out->isa_os_known |= arm_neon;
+            if (cpu->neon) {
+                out->isa_known |= arm_neon;
+                out->isa_hardware_present |= arm_neon;
+                out->isa_os_usable |= arm_neon;
+            }
+        }
+        if (cpu->arm_aes_known) {
+            out->isa_os_known |= arm_aes;
+            if (cpu->arm_aes) {
+                out->isa_known |= arm_aes;
+                out->isa_hardware_present |= arm_aes;
+                out->isa_os_usable |= arm_aes;
+            }
+        }
+        if (cpu->sve_known) {
+            out->isa_os_known |= arm_sve;
+            if (cpu->sve) {
+                out->isa_known |= arm_sve;
+                out->isa_hardware_present |= arm_sve;
+                out->isa_os_usable |= arm_sve;
+            }
+        }
     }
 }
 
@@ -744,9 +779,13 @@ pl_topology_status pl_processor_topology_write_json(
     else fputs((snapshot->isa_os_usable & (flag)) ? "true" : "false", output); \
     fputs(",\"evidence\":", output); \
     if ((snapshot->isa_known & (flag)) == 0u) fputs("\"unknown\"", output); \
+    else if ((flag) == PL_TOPOLOGY_ISA_ARM_NEON || (flag) == PL_TOPOLOGY_ISA_ARM_AES || \
+             (flag) == PL_TOPOLOGY_ISA_SVE) fputs("\"platform-feature-query\"", output); \
     else fputs("\"cpuid\"", output); \
     fputs(",\"os_evidence\":", output); \
     if ((snapshot->isa_os_known & (flag)) == 0u) fputs("\"unknown\"}", output); \
+    else if ((flag) == PL_TOPOLOGY_ISA_ARM_NEON || (flag) == PL_TOPOLOGY_ISA_ARM_AES || \
+             (flag) == PL_TOPOLOGY_ISA_SVE) fputs("\"platform-feature-query\"}", output); \
     else if ((flag) == PL_TOPOLOGY_ISA_AVX || (flag) == PL_TOPOLOGY_ISA_AVX2 || \
              (flag) == PL_TOPOLOGY_ISA_AVX512F || (flag) == PL_TOPOLOGY_ISA_FMA) \
         fputs("\"os-state\"}", output); \
@@ -762,6 +801,9 @@ pl_topology_status pl_processor_topology_write_json(
         WRITE_FEATURE("aes", PL_TOPOLOGY_ISA_AES);
         WRITE_FEATURE("fma", PL_TOPOLOGY_ISA_FMA);
         WRITE_FEATURE("virtualization", PL_TOPOLOGY_ISA_VIRTUALIZE);
+        WRITE_FEATURE("neon", PL_TOPOLOGY_ISA_ARM_NEON);
+        WRITE_FEATURE("arm_aes", PL_TOPOLOGY_ISA_ARM_AES);
+        WRITE_FEATURE("sve", PL_TOPOLOGY_ISA_SVE);
     }
 #undef WRITE_FEATURE
     fputs("}},\"execution_performed\":false,\"hardware_access_performed\":false,"
