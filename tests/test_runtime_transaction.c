@@ -72,6 +72,13 @@ int main(void) {
     assert(pl_rt_emit(&tx, "STATE_STABLE") == PL_RT_OK);
     assert(pl_rt_yield(&tx, "checkpoint-1") == PL_RT_OK);
     assert(pl_rt_assert(&tx, 0, "BackpressureOverflowException") == PL_RT_THROWN);
+    {
+        char small_message[8] = "keep";
+        assert(pl_rt_catch(&tx, small_message, sizeof(small_message)) == PL_RT_LIMIT);
+        assert(strcmp(small_message, "keep") == 0);
+        assert(tx.failed == 1);
+        assert(strcmp(tx.last_error, "BackpressureOverflowException") == 0);
+    }
     assert(pl_rt_catch(&tx, message, sizeof(message)) == PL_RT_OK);
     assert(strcmp(message, "BackpressureOverflowException") == 0);
     assert(pl_rt_panic(&tx, "guarded panic") == PL_RT_STATE);
