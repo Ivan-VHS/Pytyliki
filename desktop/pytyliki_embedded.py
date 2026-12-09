@@ -764,9 +764,17 @@ def analyze_memory(target: dict[str, Any], sections: list[dict[str, Any]]) -> di
     ]
     accounted_regions = [item for item in regions_report if item["accounted"]]
     configured = bool(accounted_regions)
-    fits = all(item["fits"] for item in accounted_regions) if configured else None
+    fits = (
+        all(item["fits"] for item in accounted_regions)
+        if configured and not unmapped
+        else (None if configured else None)
+    )
+    analysis_status = (
+        "not_configured" if not configured
+        else ("partial" if unmapped else "analyzed")
+    )
     return {
-        "status": "analyzed" if configured else "not_configured",
+        "status": analysis_status,
         "regions": regions_report,
         "unmapped_sections": unmapped,
         "all_regions_fit": fits,
