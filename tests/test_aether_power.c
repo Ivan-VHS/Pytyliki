@@ -29,7 +29,13 @@ static void test_snapshot_contract(void) {
     assert(pl_aether_snapshot_validate(&snapshot) == PL_AETHER_INVALID_SNAPSHOT);
     snapshot = make_snapshot(PL_AETHER_FLAG_AC_ONLINE | PL_AETHER_FLAG_ON_BATTERY);
     assert(pl_aether_snapshot_validate(&snapshot) == PL_AETHER_INVALID_SNAPSHOT);
-    snapshot = make_snapshot(PL_AETHER_FLAG_DISCHARGE_POWER_VALID);
+    snapshot = make_snapshot(PL_AETHER_FLAG_ON_BATTERY |
+                             PL_AETHER_FLAG_DISCHARGE_POWER_VALID);
+    assert(pl_aether_snapshot_validate(&snapshot) == PL_AETHER_INVALID_SNAPSHOT);
+    snapshot.valid_metrics = PL_AETHER_METRIC_BATTERY_DISCHARGE;
+    assert(pl_aether_snapshot_validate(&snapshot) == PL_AETHER_OK);
+    snapshot.package_c10_basis_points = 10001U;
+    snapshot.valid_metrics |= PL_AETHER_METRIC_PACKAGE_C10;
     assert(pl_aether_snapshot_validate(&snapshot) == PL_AETHER_INVALID_SNAPSHOT);
     snapshot = make_snapshot(0U);
     snapshot.abi_version++;
