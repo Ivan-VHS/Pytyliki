@@ -7,7 +7,7 @@
 static FILE *open_temporary_stream(void) {
 #if defined(_MSC_VER)
     FILE *stream = NULL;
-    return _tmpfile_s(&stream) == 0 ? stream : NULL;
+    return tmpfile_s(&stream) == 0 ? stream : NULL;
 #else
     return tmpfile();
 #endif
