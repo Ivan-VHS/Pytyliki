@@ -33,6 +33,7 @@ ID_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$")
 SECTION_PATTERN = re.compile(
     r"^(\.[A-Za-z0-9_.$-]+)\s+0x([0-9a-fA-F]+)\s+0x([0-9a-fA-F]+)(?:\s|$)"
 )
+LOAD_ADDRESS_PATTERN = re.compile(r"\bload address 0x([0-9a-fA-F]+)", re.IGNORECASE)
 PLACEHOLDER_PATTERN = re.compile(r"\{([a-z_]+)\}")
 
 
@@ -671,7 +672,14 @@ def parse_gnu_linker_map(path: str | Path) -> list[dict[str, Any]]:
         if size_value == 0 or key in seen:
             continue
         seen.add(key)
-        sections.append({"name": name, "address": address_value, "size_bytes": size_value})
+        load_match = LOAD_ADDRESS_PATTERN.search(line)
+        load_address = int(load_match.group(1), 16) if load_match else None
+        sections.append({
+            "name": name,
+            "address": address_value,
+            "load_address": load_address,
+            "size_bytes": size_value,
+        })
         if len(sections) > MAX_SECTIONS:
             raise WorkbenchError(f"Linker map contains more than {MAX_SECTIONS} output sections")
     return sections
@@ -681,10 +689,37 @@ def analyze_memory(target: dict[str, Any], sections: list[dict[str, Any]]) -> di
     regions_report: list[dict[str, Any]] = []
     matched_sections: set[str] = set()
     for region in target["memory_regions"]:
-        selected = [
+        candidates = [
             section for section in sections
             if any(fnmatch.fnmatchcase(section["name"], pattern) for pattern in region["section_patterns"])
         ]
+        region_end = region["origin"] + region["size_bytes"]
+        selected: list[dict[str, Any]] = []
+        misplaced: list[dict[str, Any]] = []
+        for section in candidates:
+            address = section["address"]
+            load_address = section.get("load_address")
+            vma_inside = (
+                address >= region["origin"]
+                and section["size_bytes"] <= region_end - address
+            )
+            lma_inside = (
+                load_address is not None
+                and load_address >= region["origin"]
+                and section["size_bytes"] <= region_end - load_address
+            )
+            located = vma_inside or (
+                region["kind"] in ("flash", "rom") and lma_inside
+            )
+            if located:
+                selected.append(section)
+            else:
+                misplaced.append({
+                    "name": section["name"],
+                    "address": address,
+                    "load_address": load_address,
+                    "size_bytes": section["size_bytes"],
+                })
         used_sections = sum(item["size_bytes"] for item in selected)
         used_total = used_sections + region["reserved_bytes"]
         capacity = region["size_bytes"]
@@ -700,10 +735,11 @@ def analyze_memory(target: dict[str, Any], sections: list[dict[str, Any]]) -> di
             "remaining_bytes": max(0, capacity - used_total),
             "usage_percent": (used_total * 100.0 / capacity),
             "accounted": bool(region["section_patterns"]),
-            "fits": (used_total <= capacity) if region["section_patterns"] else None,
+            "fits": (used_total <= capacity and not misplaced) if region["section_patterns"] else None,
             "sections": [item["name"] for item in selected],
+            "misplaced_sections": misplaced,
         })
-        matched_sections.update(item["name"] for item in selected)
+        matched_sections.update(item["name"] for item in candidates)
     unmapped = [
         {"name": item["name"], "size_bytes": item["size_bytes"]}
         for item in sections if item["name"] not in matched_sections
