@@ -40,16 +40,11 @@ jobs:
         run: |
           python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" desktop/pytyliki_desktop.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller packaging failed." }
-      - name: Capture live Windows workstation
+      - name: Verify frozen desktop package and bundled native CLI
         shell: pwsh
-        run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "dist/Pytyliki-Workbench.exe" -OutputPath "assets/screenshots/pytyliki-workstation.png" -StartupSeconds 15
-      - name: Upload live desktop screenshot
-        uses: actions/upload-artifact@v4
-        with:
-          name: pytyliki-live-windows-screenshot
-          path: assets/screenshots/pytyliki-workstation.png
-          if-no-files-found: error
-          retention-days: 30
+        run: |
+          & "dist/Pytyliki-Workbench.exe" --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw "Frozen desktop package smoke test failed." }
       - name: Prepare portable distribution
         shell: pwsh
         run: |
