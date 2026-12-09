@@ -372,8 +372,8 @@ def load_project_target(project_root: Path, manifest: dict[str, Any]) -> dict[st
 
 def add_source_file(project_root: Path, manifest: dict[str, Any], relative: str) -> dict[str, Any]:
     source = _validate_relative_path(relative, "source path").as_posix()
-    if not source.lower().endswith((".c", ".cc", ".cpp", ".s", ".S", ".asm")):
-        raise WorkbenchError("Source file must use a supported C/C++/assembly extension")
+    if not source.lower().endswith((".c", ".s", ".asm")):
+        raise WorkbenchError("Source file must use .c, .s or .asm")
     if source in manifest["sources"]:
         raise WorkbenchError(f"Source is already in the project: {source}")
     if len(manifest["sources"]) >= MAX_SOURCES:
@@ -797,11 +797,16 @@ def build_project(
             raise WorkbenchError(f"Include directory does not exist: {include}")
         include_args.append("-I" + str(include_path))
     define_args = ["-D" + item for item in manifest["defines"]]
-    compile_flags = provider["compile_flags"] + target["compiler_flags"]
+    compile_flags = (
+        provider["compile_flags"]
+        + target["compiler_flags"]
+        + manifest["compile_flags"]
+    )
     standard_flag = provider.get("language_standard_flag", "")
     if manifest["language_standard"] != "none" and standard_flag:
-        compile_flags.append(standard_flag.replace("{standard}", manifest["language_standard"]))
-    compile_flags.extend(manifest["compile_flags"])
+        standard_flag = standard_flag.replace("{standard}", manifest["language_standard"])
+    else:
+        standard_flag = ""
     link_flags = provider["link_flags"] + target["linker_flags"] + manifest["link_flags"]
     timeout = timeout_seconds or provider["timeout_seconds"]
     if not 1 <= timeout <= 3600:
@@ -829,10 +834,13 @@ def build_project(
             raise WorkbenchError(f"Source file does not exist: {source_relative}")
         digest = hashlib.sha256(source_relative.encode("utf-8")).hexdigest()[:12]
         object_path = object_dir / f"{index:03d}-{digest}.o"
+        source_compile_flags = list(compile_flags)
+        if source_path.suffix.lower() == ".c" and standard_flag:
+            source_compile_flags.append(standard_flag)
         argv = _build_arguments(
             provider, compiler=compiler, linker=linker,
             source=str(source_path), obj=str(object_path),
-            compile_flags=compile_flags, include_args=include_args,
+            compile_flags=source_compile_flags, include_args=include_args,
             define_args=define_args, phase="compile",
         )
         result = _run_process(argv, root, timeout, cancel_event)
