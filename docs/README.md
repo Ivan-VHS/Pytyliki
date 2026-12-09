@@ -1,5 +1,9 @@
 # Pytyliki documentation
 
+## Shared ecosystem architecture
+
+- [Ivan-VHS ecosystem architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_ECOSYSTEM_ARCHITECTURE_V1.md) — shared ownership, module boundaries, versioned contracts, compatibility and CI rules across the eight repositories.
+
 ## Executable implementation
 
 - [Executable preservation and SASV kernels v1](EXECUTABLE_PRESERVATION_SASV_V1.md) — C11 fixity manifests and research-sample qualification with explicit non-authorization flags.
