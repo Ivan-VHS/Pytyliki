@@ -2,7 +2,7 @@
 
 Pytyliki is a C11 processor-diagnostics and repeatable-measurement toolkit. Keep changes measurable, bounded and honest about which facts are detected, simulated, planned or described.
 
-**Domain boundary:** audio generation, DSP processing, sample editing and production-asset workflows belong to VentuSample. Do not present historical Pytyliki audio/DSP notes as supported product capabilities unless current Pytyliki source, build targets and tests demonstrate that behavior.
+**Domain boundary:** VentuSample owns audio production, synthesis, effects, transformations, sample editing, rendering and production assets. Pytyliki currently retains only a bounded, synchronous, allocation-free, read-only C11 analyzer and profile comparator over caller-owned rendered float buffers (`pytyliki_audio_dsp`). This is not an audio-processing, WAV-decoding, synthesis, real-time playback or effect-hosting subsystem. Keep this residual analysis API isolated; do not expand it. Treat its removal or migration as a separate reviewed change, and describe the current CMake/CTest evidence accurately rather than claiming the module is already absent.
 
 ## Source of truth
 
