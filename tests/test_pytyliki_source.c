@@ -151,6 +151,9 @@ int main(void) {
         "module bad.compile; target x86_64; comptime fn table() -> const_bytes effects(comptime) { return comptime.repeat_u8(1, 257); }",
         PYTYLIKI_SOURCE_COMPTIME_REJECTED);
     expect_failure(
+        "module bad.comptime_runtime; target x86_64; comptime fn length() -> usize effects(comptime) { return string.byte_length(\"text\"); }",
+        PYTYLIKI_SOURCE_COMPTIME_REJECTED);
+    expect_failure(
         "module bad.call; target x86_64; fn helper(value: u64) -> u64 effects(pure) { return value; } fn caller(value: u32) -> u64 effects(pure) { return helper(value); }",
         PYTYLIKI_SOURCE_TYPE_MISMATCH);
     expect_failure(
@@ -168,6 +171,11 @@ int main(void) {
         PYTYLIKI_SOURCE_OK);
     assert(module.functions[0].operations[0].intrinsic_id ==
            PYTYLIKI_INTRINSIC_STRING_BYTE_LENGTH);
+    assert(parse(
+        "module core.string_escape; target x86_64; fn event(sink: telemetry_sink, value: u64) -> unit effects(telemetry) { telemetry.event(sink, \"escaped\\nlabel\", value); return; }") ==
+        PYTYLIKI_SOURCE_OK);
+    assert(strcmp(module.functions[0].operations[0].arguments[1].text,
+                  "escaped\nlabel") == 0);
     assert(parse(
         "module core.layout; target x86_64; comptime fn alignment() -> usize effects(comptime) { return comptime.alignof(\"bytes\"); }") ==
         PYTYLIKI_SOURCE_OK);
