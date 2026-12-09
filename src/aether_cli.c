@@ -23,7 +23,7 @@ static void print_snapshot(const pl_aether_snapshot *snapshot) {
         printf("null");
     printf(",\"battery_discharge_uw\":");
     if ((snapshot->flags & PL_AETHER_FLAG_DISCHARGE_POWER_VALID) != 0U)
-        printf("\"%" PRIu64 "\"", snapshot->battery_discharge_uw);
+        printf("\"%" PRIu64 "\"", snapshot->power_battery_discharge_uw);
     else
         printf("null");
     printf(",\"online_cpu_count\":");
