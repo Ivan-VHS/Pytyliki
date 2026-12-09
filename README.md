@@ -13,7 +13,16 @@ Pytyliki inspects host processor capabilities and runs bounded CPU, memory and n
 
 [**Download Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
 
-The portable release contains the desktop workbench and its native CLI dependency. Version tags (v*) build the ZIP and attach it to the GitHub Release. To run from source, build the native CLI with CMake and start `python desktop/pytyliki_desktop.py`.
+The portable release contains the desktop workbench and its native CLI dependency. Version tags (v*) build the ZIP and attach it to the GitHub Release. The supported desktop path is a focused C11 adapter over the processor profile and bounded measurement APIs; it does not pull in the unreconciled historical all-command CLI.
+
+Build the native workbench backend and run the desktop UI from source:
+
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release --target pytyliki-workbench-cli
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" desktop/pytyliki_desktop.py
+~~~
 
 ## Capabilities and limits
 
@@ -57,51 +66,34 @@ A measurement is evidence about one host, build, workload and run. Record repeat
 - Python 3.10+ and Tkinter for the desktop workbench (Tkinter ships with standard Windows Python distributions).
 - Windows is the currently published standalone desktop package target.
 
-## Build and test
-
-Linux or another single-configuration CMake generator:
-
-~~~sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-~~~
+## Build the supported native workbench
 
 Windows with MSVC:
 
 ~~~powershell
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release --target pytyliki-workbench-cli
+.\build\Release\pytyliki-workbench-cli.exe --profile --json
+.\build\Release\pytyliki-workbench-cli.exe --suite --repeat 3 --json
 ~~~
 
-Sanitizer build with GCC or Clang:
+Linux with GCC or Clang:
 
 ~~~sh
-cmake -S . -B build-asan -DPYTYLIKI_ENABLE_SANITIZERS=ON -DBUILD_TESTING=ON
-cmake --build build-asan --parallel
-ctest --test-dir build-asan --output-on-failure
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build --target pytyliki-workbench-cli
+./build/pytyliki-workbench-cli --profile --json
+./build/pytyliki-workbench-cli --suite --repeat 3 --json
 ~~~
 
-## Run a diagnostic session
+The separate historical multi-command executable (`src/cli.c`) is retained for API reconciliation and is not used by the desktop release path. Do not use it as the workbench backend.
 
-Linux:
+## Workbench commands
 
-~~~sh
-./build/pytyliki --profile
-./build/pytyliki --suite --repeat 3
-./build/pytyliki --profile --suite --repeat 3 --json
-~~~
+- `--profile --json`: read-only CPU identity, memory and ISA capability report.
+- `--suite --repeat 1..10 --json`: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
+- JSON output uses the `pytyliki.report.v1` envelope.
 
-Windows:
-
-~~~powershell
-.\build\Release\pytyliki.exe --profile
-.\build\Release\pytyliki.exe --suite --repeat 3
-.\build\Release\pytyliki.exe --profile --suite --repeat 3 --json
-~~~
-
-The first repetition is treated as warm-up in the documented benchmark workflow. Keep run metadata and checksums with any report you publish.
 
 ## Build options
 
