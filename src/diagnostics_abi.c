@@ -132,8 +132,6 @@ int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
     if (diagnostic == NULL) return PYTYLIKI_ABI_INVALID_ARGUMENT;
     if (diagnostic_buffer_size < PYTYLIKI_DIAGNOSTIC_V1_SIZE)
         return PYTYLIKI_ABI_BUFFER_TOO_SMALL;
-    if (diagnostic_buffer_size > PYTYLIKI_DIAGNOSTIC_V1_SIZE)
-        return PYTYLIKI_ABI_INVALID_ARGUMENT;
     if (diagnostic->struct_size < PYTYLIKI_DIAGNOSTIC_V1_SIZE)
         return PYTYLIKI_ABI_BUFFER_TOO_SMALL;
     if (diagnostic->struct_size > PYTYLIKI_DIAGNOSTIC_V1_SIZE)
@@ -181,16 +179,11 @@ int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
                 break;
             }
         }
-        if (difference_overflow) {
-            write_diagnostic(diagnostic, PYTYLIKI_DIAG_NUMERIC_OVERFLOW,
-                             PYTYLIKI_DIAG_SEVERITY_ERROR, (uint64_t)index,
-                             "distance result exceeds the finite numeric range");
-            return PYTYLIKI_ABI_NUMERIC_OVERFLOW;
-        }
-        write_diagnostic(diagnostic, PYTYLIKI_DIAG_INVALID_ARGUMENT,
-                         PYTYLIKI_DIAG_SEVERITY_ERROR, 0u,
-                         "distance calculation rejected its input");
-        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+        write_diagnostic(diagnostic, PYTYLIKI_DIAG_NUMERIC_OVERFLOW,
+                         PYTYLIKI_DIAG_SEVERITY_ERROR,
+                         difference_overflow ? (uint64_t)index : count,
+                         "distance result exceeds the finite numeric range");
+        return PYTYLIKI_ABI_NUMERIC_OVERFLOW;
     }
 
     *out = result;
