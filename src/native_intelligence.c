@@ -903,7 +903,7 @@ pl_ni_status pl_ni_collect(pl_ni_snapshot *out) {
         out->provenance.isa_scope = PL_NI_ISA_SCOPE_EXECUTING_CPU;
         copy_text(out->provenance.isa_source,
                   sizeof(out->provenance.isa_source),
-                  "CPUID plus OS vector-state validation on collector CPU");
+                  "CPUID/OS vector-state validation on collector");
     } else {
         out->isa_mask = 0u;
         out->provenance.isa_scope = PL_NI_ISA_SCOPE_UNKNOWN;
