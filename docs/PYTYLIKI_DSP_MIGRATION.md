@@ -43,4 +43,4 @@ A passing evidence-path check verifies that the ownership record is present; it 
 
 ## Maintenance rule
 
-Changes to the migrated audio implementation are made in VentuSample only. Pytyliki may update this boundary record and the federation contract when a public interface or ownership decision changes, but must not reintroduce a second implementation.
+Changes to the migrated audio implementation are made in VentuSample only. Pytyliki may update this boundary record and the federation contract when a public interface or ownership decision changes, but must not reintroduce an audio implementation or audio-analysis companion ABI. All new audio analysis and processing belongs in VentuSample; the retired Pytyliki analysis API is not claimed as migrated until a VentuSample implementation and its own tests exist.
