@@ -321,6 +321,20 @@ add_executable(pytyliki-k3 src/k3_cli.c)
 target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
+# Dedicated syntax/evidence frontends are real executables, not CTest-only names.
+add_executable(pytyliki-hw-syntax src/hardware_syntax_cli.c)
+target_link_libraries(pytyliki-hw-syntax PRIVATE pytyliki_core)
+add_executable(pytyliki-system-array src/system_array_cli.c)
+target_link_libraries(pytyliki-system-array PRIVATE pytyliki_core)
+add_executable(pytyliki-fabric src/processor_fabric_cli.c)
+target_link_libraries(pytyliki-fabric PRIVATE pytyliki_core)
+add_executable(pytyliki-topology src/processor_topology_cli.c)
+target_link_libraries(pytyliki-topology PRIVATE pytyliki_core)
+add_executable(pytyliki-system-sigil src/system_sigil_cli.c)
+target_link_libraries(pytyliki-system-sigil PRIVATE pytyliki_core)
+install(TARGETS pytyliki-hw-syntax pytyliki-system-array pytyliki-fabric
+        pytyliki-topology pytyliki-system-sigil RUNTIME DESTINATION bin)
+
 include(CTest)
 if(BUILD_TESTING)
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
