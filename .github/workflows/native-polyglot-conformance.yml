@@ -4,11 +4,21 @@ on:
   push:
     paths:
       - ".github/workflows/native-polyglot-conformance.yml"
+      - "CMakeLists.txt"
+      - "src/processor_arch.*"
+      - "src/asm/**"
+      - "src/arch/**"
+      - "tests/test_processor_arch.c"
       - "examples/native-languages/**"
       - "docs/NATIVE_POLYGLOT_TOOLCHAIN_V1.md"
   pull_request:
     paths:
       - ".github/workflows/native-polyglot-conformance.yml"
+      - "CMakeLists.txt"
+      - "src/processor_arch.*"
+      - "src/asm/**"
+      - "src/arch/**"
+      - "tests/test_processor_arch.c"
       - "examples/native-languages/**"
       - "docs/NATIVE_POLYGLOT_TOOLCHAIN_V1.md"
   workflow_dispatch:
@@ -18,7 +28,7 @@ permissions:
 
 jobs:
   embedded-c-and-assembly:
-    name: Embedded C, GNU AS, NASM and Cortex-M4 compile
+    name: Embedded C, GNU AS, NASM and target Assembly
     runs-on: ubuntu-latest
     env:
       IVHS_C_STANDARD: "11"
@@ -45,6 +55,25 @@ jobs:
       - name: Run ABI and boundary tests
         run: ctest --test-dir build/native-languages --output-on-failure
 
+      - name: Configure integrated Pytyliki Assembly core
+        run: >-
+          cmake -S . -B build/pytyliki
+          -DBUILD_TESTING=ON
+          -DPYTYLIKI_ENABLE_ASSEMBLY=ON
+          -DPYTYLIKI_REQUIRE_ASSEMBLY=ON
+          -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build integrated Assembly bridge test
+        run: cmake --build build/pytyliki --target pytyliki-processor-arch-tests --parallel 2
+
+      - name: Verify the native Assembly bridge
+        run: ctest --test-dir build/pytyliki -R '^processor-arch-assembly$' --output-on-failure
+
+      - name: Cross-assemble AArch64 and RISC-V64 CPU hints
+        run: |
+          clang --target=aarch64-none-elf -c src/arch/aarch64/ptfr_cpu_relax.S -o "$RUNNER_TEMP/ptfr-aarch64.o"
+          clang --target=riscv64-none-elf -c src/arch/riscv64/ptfr_cpu_relax.S -o "$RUNNER_TEMP/ptfr-riscv64.o"
+
       - name: Cross-compile freestanding Cortex-M4 C and assembly
         run: |
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
@@ -55,6 +84,9 @@ jobs:
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
             -c examples/native-languages/assembly/arm/cortex_m4_barrier.S \
             -o "$RUNNER_TEMP/ivhs-cortex-m4-barrier.o"
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
+            -c src/arch/armv7m/ptfr_cpu_relax.S \
+            -o "$RUNNER_TEMP/ptfr-armv7m.o"
 
   swift-6:
     name: Swift 6, SwiftPM and C ABI interoperability
