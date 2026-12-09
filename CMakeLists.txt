@@ -385,6 +385,13 @@ if(BUILD_TESTING)
     add_test(NAME rust-linux-edac-c-abi-integration
              COMMAND pytyliki-linux-edac-integration-tests)
   endif()
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT PYTYLIKI_ENABLE_RUST_EDAC)
+    add_executable(pytyliki-linux-edac-disabled-tests
+                   tests/test_platform_linux_edac_disabled.c)
+    target_link_libraries(pytyliki-linux-edac-disabled-tests PRIVATE pytyliki_core)
+    add_test(NAME rust-linux-edac-disabled-contract
+             COMMAND pytyliki-linux-edac-disabled-tests)
+  endif()
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
   add_test(NAME vhs-language-host-v1-tests COMMAND pytyliki-vhs-language-host-tests)
