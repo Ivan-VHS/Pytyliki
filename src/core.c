@@ -188,7 +188,6 @@ int pl_run_benchmark(uint64_t iterations, pl_benchmark *out) {
     return 0;
 }
 /* Read-only processor implementation review. Findings are prompts, not proof. */
-#define PL_ANALYSIS_MAX_SOURCE_BYTES (1024u * 1024u)
 
 typedef enum {
     PL_C_LEX_CODE = 0,
