@@ -48,6 +48,7 @@ class PytylikiWorkbench(tk.Tk):
         self.title("Pytyliki Workbench")
         self.geometry("1120x760")
         self.minsize(820, 560)
+        self._apply_ivhs_theme()
         self._cli = find_cli()
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
         self._busy = False
@@ -61,6 +62,40 @@ class PytylikiWorkbench(tk.Tk):
                 "beside the workbench. You can also set PYTYLIKI_CLI.\n"
             )
 
+    def _apply_ivhs_theme(self) -> None:
+        palette = {
+            "page": "#050505", "surface": "#141414", "raised": "#1F1F1F",
+            "active": "#2E2E2E", "ink": "#0A0A0A", "text": "#FFFFFF",
+            "secondary": "#F5EED6", "muted": "#D4D4D4", "border": "#4A4A4A",
+            "accent": "#FFE600", "hover": "#E09F00", "warning": "#FFC400",
+            "selection": "#2E2E2E",
+        }
+        self.configure(background=palette["page"])
+        self.option_add("*Font", ("Segoe UI", 10))
+        style = ttk.Style(self)
+        try:
+            style.theme_use("clam")
+        except tk.TclError:
+            pass
+        style.configure(".", background=palette["surface"], foreground=palette["text"])
+        style.configure("TFrame", background=palette["surface"])
+        style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
+        style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
+        style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
+        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 8))
+        style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
+        style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
+        style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
+        style.configure("TEntry", fieldbackground=palette["raised"], foreground=palette["text"], insertcolor=palette["accent"], bordercolor=palette["border"])
+        style.configure("TCombobox", fieldbackground=palette["raised"], background=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
+        style.map("TCombobox", fieldbackground=[("readonly", palette["raised"])], foreground=[("readonly", palette["text"])])
+        style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["text"], bordercolor=palette["border"], rowheight=28)
+        style.configure("Treeview.Heading", background=palette["raised"], foreground=palette["secondary"], relief="flat")
+        style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["accent"])])
+        style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
+        style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
+        style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
+
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=18)
         root.pack(fill="both", expand=True)
@@ -72,9 +107,9 @@ class PytylikiWorkbench(tk.Tk):
         )
         actions = ttk.Frame(root)
         actions.pack(fill="x", pady=(16, 12))
-        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile)
+        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Accent.TButton")
         self.profile_button.pack(side="left")
-        self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite)
+        self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton")
         self.suite_button.pack(side="left", padx=8)
         self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
         self.save_button.pack(side="left", padx=8)
@@ -87,6 +122,7 @@ class PytylikiWorkbench(tk.Tk):
         ).pack(anchor="w", pady=(0, 10))
         self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
         self.output.pack(fill="both", expand=True)
+        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=1, highlightbackground="#4A4A4A", highlightcolor="#F7FF00")
         foot = ttk.Frame(root)
         foot.pack(fill="x", pady=(10, 0))
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
