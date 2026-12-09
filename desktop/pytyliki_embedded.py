@@ -136,6 +136,9 @@ def validate_target_profile(data: dict[str, Any]) -> dict[str, Any]:
     byte_order = data.get("byte_order", "little")
     if byte_order not in ("little", "big"):
         raise WorkbenchError("target.byte_order must be 'little' or 'big'")
+    freestanding = data.get("freestanding", True)
+    if not isinstance(freestanding, bool):
+        raise WorkbenchError("target.freestanding must be a boolean")
     normalized: dict[str, Any] = {
         "schema": TARGET_SCHEMA,
         "id": target_id,
@@ -149,7 +152,7 @@ def validate_target_profile(data: dict[str, Any]) -> dict[str, Any]:
         "word_bits": word_bits,
         "address_bits": address_bits,
         "byte_order": byte_order,
-        "freestanding": bool(data.get("freestanding", True)),
+        "freestanding": freestanding,
         "compiler_flags": _string_list(data.get("compiler_flags"), "target.compiler_flags"),
         "linker_flags": _string_list(data.get("linker_flags"), "target.linker_flags"),
         "linker_script": str(data.get("linker_script", ""))[:512],
@@ -187,6 +190,7 @@ def validate_target_profile(data: dict[str, Any]) -> dict[str, Any]:
             "size_bytes": size,
             "reserved_bytes": reserved,
             "section_patterns": patterns,
+            "budget_enabled": bool(patterns),
         })
     for index, left in enumerate(normalized_regions):
         left_end = left["origin"] + left["size_bytes"]
@@ -220,6 +224,9 @@ def validate_project_manifest(data: dict[str, Any]) -> dict[str, Any]:
     if linker_script is not None:
         linker_script = _require_string(linker_script, "project.linker_script", maximum=512)
     build_dir = _require_string(data.get("build_dir", "build"), "project.build_dir", maximum=128)
+    language_standard = data.get("language_standard", "c11")
+    if language_standard not in ("c11", "c17", "gnu11", "gnu17", "none"):
+        raise WorkbenchError("project.language_standard must be c11, c17, gnu11, gnu17 or none")
     output_name = _require_string(data.get("output_name", "firmware.elf"), "project.output_name", maximum=128)
     if Path(output_name).name != output_name or output_name in (".", ".."):
         raise WorkbenchError("project.output_name must be a file name, not a path")
@@ -238,6 +245,7 @@ def validate_project_manifest(data: dict[str, Any]) -> dict[str, Any]:
         "target_profile": target_profile,
         "linker_script": linker_script,
         "build_dir": build_dir,
+        "language_standard": language_standard,
         "output_name": output_name,
     })
     return normalized
@@ -316,6 +324,7 @@ def create_project(project_dir: str | Path, name: str) -> tuple[Path, dict[str, 
         "defines": [],
         "compile_flags": [],
         "link_flags": [],
+        "language_standard": "c11",
         "linker_script": None,
         "build_dir": "build",
         "output_name": "firmware.elf",
@@ -382,6 +391,10 @@ def validate_toolchain_profile(data: dict[str, Any]) -> dict[str, Any]:
     if driver == "argv-template":
         compile_args = _string_list(compile_args, "toolchain.compile_args", maximum_items=128)
         link_args = _string_list(link_args, "toolchain.link_args", maximum_items=128)
+        if not compile_args or "{source}" not in compile_args or "{object}" not in compile_args:
+            raise WorkbenchError("argv-template compile_args must contain {source} and {object}")
+        if not link_args or "{objects}" not in link_args or "{output}" not in link_args:
+            raise WorkbenchError("argv-template link_args must contain {objects} and {output}")
     else:
         compile_args = _string_list(compile_args, "toolchain.compile_args", maximum_items=128) if compile_args is not None else []
         link_args = _string_list(link_args, "toolchain.link_args", maximum_items=128) if link_args is not None else []
@@ -408,6 +421,7 @@ def validate_toolchain_profile(data: dict[str, Any]) -> dict[str, Any]:
         "compile_args": compile_args,
         "link_args": link_args,
         "map_args": map_args,
+        "language_standard_flag": str(data.get("language_standard_flag", "-std={standard}" if driver == "gcc-compatible" else ""))[:256],
         "compile_flags": _string_list(data.get("compile_flags"), "toolchain.compile_flags"),
         "link_flags": _string_list(data.get("link_flags"), "toolchain.link_flags"),
         "timeout_seconds": _checked_integer(data.get("timeout_seconds", DEFAULT_TIMEOUT_SECONDS), "toolchain.timeout_seconds", minimum=1, maximum=3600),
@@ -534,6 +548,11 @@ def import_toolchain_profile(project_root: Path, source_path: str | Path) -> dic
     profile["compiler"] = _resolve_executable(profile["compiler"])
     if profile.get("linker"):
         profile["linker"] = _resolve_executable(profile["linker"])
+    version = _run_process([profile["compiler"], *profile["version_args"]], project_root, 15)
+    if version.returncode != 0 or version.timed_out:
+        detail = version.stderr or version.stdout
+        raise WorkbenchError(f"Imported toolchain version probe failed: {detail[-1000:]}")
+    profile["version"] = (version.stdout or version.stderr).splitlines()[0][:256]
     _write_json_atomic(toolchain_profile_path(project_root), profile)
     manifest = validate_project_manifest(_read_json(project_root / "pytyliki-project.json"))
     manifest["toolchain_id"] = profile["id"]
@@ -658,7 +677,8 @@ def analyze_memory(target: dict[str, Any], sections: list[dict[str, Any]]) -> di
             "used_bytes": used_total,
             "remaining_bytes": max(0, capacity - used_total),
             "usage_percent": (used_total * 100.0 / capacity),
-            "fits": used_total <= capacity,
+            "accounted": bool(region["section_patterns"]),
+            "fits": (used_total <= capacity) if region["section_patterns"] else None,
             "sections": [item["name"] for item in selected],
         })
         matched_sections.update(item["name"] for item in selected)
@@ -666,8 +686,9 @@ def analyze_memory(target: dict[str, Any], sections: list[dict[str, Any]]) -> di
         {"name": item["name"], "size_bytes": item["size_bytes"]}
         for item in sections if item["name"] not in matched_sections
     ]
-    configured = bool(target["memory_regions"])
-    fits = all(item["fits"] for item in regions_report) if configured else None
+    accounted_regions = [item for item in regions_report if item["accounted"]]
+    configured = bool(accounted_regions)
+    fits = all(item["fits"] for item in accounted_regions) if configured else None
     return {
         "status": "analyzed" if configured else "not_configured",
         "regions": regions_report,
@@ -718,7 +739,11 @@ def build_project(
             raise WorkbenchError(f"Include directory does not exist: {include}")
         include_args.append("-I" + str(include_path))
     define_args = ["-D" + item for item in manifest["defines"]]
-    compile_flags = provider["compile_flags"] + target["compiler_flags"] + manifest["compile_flags"]
+    compile_flags = provider["compile_flags"] + target["compiler_flags"]
+    standard_flag = provider.get("language_standard_flag", "")
+    if manifest["language_standard"] != "none" and standard_flag:
+        compile_flags.append(standard_flag.replace("{standard}", manifest["language_standard"]))
+    compile_flags.extend(manifest["compile_flags"])
     link_flags = provider["link_flags"] + target["linker_flags"] + manifest["link_flags"]
     timeout = timeout_seconds or provider["timeout_seconds"]
     if not 1 <= timeout <= 3600:
@@ -729,6 +754,7 @@ def build_project(
         "project_name": manifest["name"],
         "target_id": target["id"],
         "target_architecture": target["architecture"],
+        "language_standard": manifest["language_standard"],
         "toolchain_id": provider["id"],
         "toolchain_version": provider.get("version", "not recorded"),
         "started_at": datetime.now(timezone.utc).isoformat(),
@@ -791,10 +817,14 @@ def build_project(
         })
         if result.returncode == 0 and not result.timed_out and not result.cancelled and output_path.is_file():
             report["success"] = True
+            digest = hashlib.sha256()
+            with output_path.open("rb") as artifact_stream:
+                for chunk in iter(lambda: artifact_stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
             report["artifact"] = {
                 "path": output_path.relative_to(root).as_posix(),
                 "size_bytes": output_path.stat().st_size,
-                "sha256": hashlib.sha256(output_path.read_bytes()).hexdigest(),
+                "sha256": digest.hexdigest(),
             }
             if map_path.is_file():
                 sections = parse_gnu_linker_map(map_path)
