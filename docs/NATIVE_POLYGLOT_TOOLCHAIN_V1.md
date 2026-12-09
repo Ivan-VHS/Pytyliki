@@ -83,6 +83,9 @@ System V AMD64 calling convention. The MASM source uses the Windows x64
 calling convention and is built only by an MSVC x64 configuration. The core
 CPUID helper is enabled only on the verified x86-64 host ABIs; other targets
 receive an explicit unsupported result rather than a guessed register mapping.
+An unavailable CPUID leaf has its own status and is not conflated with an
+invalid pointer. CI enables the required-backend configure gate so it cannot
+silently pass by selecting only the portable C fallback.
 The CPU-relax hint is selected for x86-64, AArch64, ARM Thumb-2 or RISC-V64
 when a matching GNU-style assembler target is configured. These source units
 are compile/link tested, not proof of privileged instruction access or
