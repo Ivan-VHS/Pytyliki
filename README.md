@@ -113,3 +113,7 @@ A measurement is evidence about one machine, one build and one run. Record the w
 ## Contributing and license
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing the C ABI, measurement behavior or benchmark contracts. Pytyliki is distributed under [Apache-2.0](LICENSE).
+
+## Sovereign repository operations
+
+See [Sovereign repository operations](.ivhs/README.md) for origin auditing, verified offline Git bundles, guarded internal mirroring, and Forgejo migration procedures.
