@@ -49,7 +49,7 @@ call = qualified_name, "(", [ value, { ",", value } ], ")" ;
 value = integer | string | boolean | memory_order | identifier ;
 ~~~
 
-All declarations and calls use ASCII identifiers and ordinary keyboard punctuation. Comments begin with #. A function has exactly one final return; the current subset has no branches, loops, closures, function values, overloads, imports, mutable local assignments, or inferred return types. Function bodies are straight-line and are checked before any downstream consumer may lower them.
+All declarations and calls use ASCII identifiers and ordinary keyboard punctuation. Comments begin with #. String literals decode the supported escapes for quote, backslash, newline, carriage return and tab. A function has exactly one final return; the current subset has no branches, loops, closures, function values, overloads, imports, mutable local assignments, or inferred return types. Function bodies are straight-line and are checked before any downstream consumer may lower them.
 
 ## 3. Types and effects
 
@@ -65,7 +65,7 @@ The current source type registry is fixed and versioned:
 
 bytes, mut_bytes, and str are non-owning views. Their owner and lifetime are supplied by the caller/host boundary; a declaration does not allocate storage. io_reader, io_writer, and telemetry_sink are opaque handles supplied by a host adapter. They do not create ambient file, device, network, or telemetry authority.
 
-Effects are declared by each function. Available effects are memory_read, memory_write, concurrency, io_read, io_write, telemetry, and comptime. effects(pure) is the empty runtime-effect set. The verifier checks intrinsic effects and propagates the callee's declared effects into each caller. An omitted effect is a compile-time error. comptime functions may declare only effects(comptime) and cannot call runtime functions.
+Effects are declared by each function. Available effects are memory_read, memory_write, concurrency, io_read, io_write, telemetry, and comptime. effects(pure) is the empty runtime-effect set. The verifier checks intrinsic effects and propagates the callee's declared effects into each caller. An omitted effect is a compile-time error. comptime functions may declare only effects(comptime), may call only the bounded comptime intrinsics, and cannot call runtime functions or pure runtime intrinsics.
 
 A result carrier represents a fallible operation. The frontend verifies its type; it does not yet define a general propagation operator or exception model. A later revision must specify error values and propagation before result carriers can be treated as an executable ABI.
 
