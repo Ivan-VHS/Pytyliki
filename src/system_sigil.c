@@ -1,5 +1,6 @@
 #include "system_sigil.h"
 
+#include <ctype.h>
 #include <string.h>
 
 #define ARRAY_COUNT(items) (sizeof(items) / sizeof((items)[0]))
