@@ -429,8 +429,20 @@ def validate_toolchain_profile(data: dict[str, Any]) -> dict[str, Any]:
     }
     list_placeholders = {
         "objects", "compile_flags", "include_args", "define_args",
-        "link_flags", "linker_script_args", "map_args",
+        "link_flags", "target_args", "linker_script_args", "map_args",
     }
+    for token in target_args:
+        if any(item != "target_triple" for item in PLACEHOLDER_PATTERN.findall(token)):
+            raise WorkbenchError("toolchain.target_args may only reference {target_triple}")
+    for token in linker_script_args:
+        if any(item != "linker_script" for item in PLACEHOLDER_PATTERN.findall(token)):
+            raise WorkbenchError("toolchain.linker_script_args may only reference {linker_script}")
+    for token in map_args:
+        if any(item != "map_file" for item in PLACEHOLDER_PATTERN.findall(token)):
+            raise WorkbenchError("toolchain.map_args may only reference {map_file}")
+    for token in version_args:
+        if PLACEHOLDER_PATTERN.search(token):
+            raise WorkbenchError("toolchain.version_args cannot contain placeholders")
     for token in compile_args + link_args + map_args + linker_script_args + target_args:
         placeholders = PLACEHOLDER_PATTERN.findall(token)
         for placeholder in placeholders:
