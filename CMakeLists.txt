@@ -668,7 +668,7 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-hardware-syntax-tests PRIVATE pytyliki_core)
   add_test(NAME hardware-syntax-catalog-tests COMMAND pytyliki-hardware-syntax-tests)
   add_test(NAME hardware-syntax-catalog-json COMMAND pytyliki-hw-syntax --catalog --json)
-  set_tests_properties(hardware-syntax-catalog-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.hardware-construct-ast.v1")
+  set_tests_properties(hardware-syntax-catalog-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.hardware-construct-catalog.v1")
   add_test(NAME hardware-syntax-physical-model-example COMMAND pytyliki-hw-syntax --check ${CMAKE_CURRENT_SOURCE_DIR}/examples/hardware-constructs/21_physical_model.syntax)
   set(PYTYLIKI_PROCESSOR_DOMAIN_EXAMPLES
     01_target_contract
@@ -717,7 +717,7 @@ if(BUILD_TESTING)
   add_test(NAME system-sigil-registry-tests COMMAND pytyliki-system-sigil-tests)
   add_test(NAME system-sigil-catalog COMMAND pytyliki-system-sigil --catalog-json)
   set_tests_properties(system-sigil-catalog PROPERTIES PASS_REGULAR_EXPRESSION "logic.equal_with_validity.*operator_execution_performed.*false")
-  add_test(NAME system-sigil-cli-ast COMMAND pytyliki-system-sigil --ast-json "systemArray ^>==!")
+  add_test(NAME system-sigil-cli-ast COMMAND pytyliki-system-sigil --ast-json "system_array ^>==!")
   set_tests_properties(system-sigil-cli-ast PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.system-sigil-ast.v1.*hardware_access_performed.*false")
 
   add_test(NAME hardware-construct-syntax-tests COMMAND pytyliki-hardware-syntax-tests)
