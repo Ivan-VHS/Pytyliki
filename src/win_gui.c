@@ -126,9 +126,6 @@ static COLORREF button_ink(int primary, int danger) {
 static int primary_button(UINT id) {
     return id==ID_PROFILE || id==ID_SUITE || id==ID_REVIEW || id==ID_SAVE_REPORT;
 }
-static int primary_button(UINT id) {
-    return id==ID_PROFILE || id==ID_SUITE || id==ID_REVIEW || id==ID_SAVE_REPORT;
-}
 static void request_dpi_awareness(void) {
     HMODULE user32=GetModuleHandleA("user32.dll");
     if (user32) {
