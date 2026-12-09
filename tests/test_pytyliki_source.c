@@ -126,6 +126,15 @@ int main(void) {
         "module bad.atomic_dynamic; target x86_64; fn read(counter: atomic_u32, order: memory_order) -> u32 effects(concurrency) { return atomic.load_u32(counter, order); }",
         PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID);
     expect_failure(
+        "module bad.atomic_rmw_dynamic; target x86_64; fn add(counter: atomic_u32, amount: u32, order: memory_order) -> u32 effects(concurrency) { return atomic.fetch_add_u32(counter, amount, order); }",
+        PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID);
+    expect_failure(
+        "module bad.fence_dynamic; target x86_64; fn fence(order: memory_order) -> unit effects(concurrency) { concurrency.fence(order); return; }",
+        PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID);
+    expect_failure(
+        "module bad.fence_relaxed; target x86_64; fn fence() -> unit effects(concurrency) { concurrency.fence(relaxed); return; }",
+        PYTYLIKI_SOURCE_MEMORY_ORDER_INVALID);
+    expect_failure(
         "module bad.transitive_effect; target x86_64; fn write(target: mut_bytes, source: bytes, n: usize) -> result_void effects(memory_read, memory_write) { return memory.copy(target, source, n); } fn relay(target: mut_bytes, source: bytes, n: usize) -> result_void effects(memory_read) { return write(target, source, n); }",
         PYTYLIKI_SOURCE_EFFECT_MISSING);
     expect_failure(
@@ -164,6 +173,10 @@ int main(void) {
         PYTYLIKI_SOURCE_OK);
     assert(module.functions[0].operations[0].constant_valid == 1u);
     assert(module.functions[0].operations[0].constant_value == 8u);
+    assert(parse(
+        "module core.const_layout; target x86_64; comptime fn size() -> usize effects(comptime) { return comptime.sizeof(\"const_bytes\"); }") ==
+        PYTYLIKI_SOURCE_OK);
+    assert(module.functions[0].operations[0].constant_value == 16u);
     assert(parse(
         "module core.usize; target x86_64; fn take_count(count: usize) -> usize effects(pure) { return count; } fn caller() -> usize effects(pure) { let result: usize = take_count(18446744073709551615); return result; }") ==
         PYTYLIKI_SOURCE_OK);
