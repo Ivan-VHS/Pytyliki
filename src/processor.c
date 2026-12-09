@@ -30,6 +30,7 @@ static uint64_t pages_to_mib(long pages,long page_size){
 }
 
 static void processor_scan_arm_features(pl_processor_arm_capabilities *out) {
+    (void)out;
 #if defined(_M_ARM64) || defined(__aarch64__)
     /* Advanced SIMD is part of the AArch64 application-level baseline. */
     out->neon_known = 1u;
