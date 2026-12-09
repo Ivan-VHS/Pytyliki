@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #include "processor.h"
 #include <stdio.h>
@@ -5,6 +6,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#if defined(__linux__) && (defined(__aarch64__) || defined(__arm__))
+#include <errno.h>
+#include <sys/auxv.h>
+#include <asm/hwcap.h>
+#endif
 #if !defined(_WIN32)
 #include <unistd.h>
 #endif
@@ -22,6 +28,39 @@ static uint64_t pages_to_mib(long pages,long page_size){
   return UINT64_MAX/(UINT64_C(1024)*UINT64_C(1024));
  return (page_count*bytes_per_page)/(UINT64_C(1024)*UINT64_C(1024));
 }
+
+static void processor_scan_arm_features(pl_processor_snapshot *out) {
+#if defined(_M_ARM64) || defined(__aarch64__)
+    /* Advanced SIMD is part of the AArch64 application-level baseline. */
+    out->neon_known = 1u;
+    out->neon = 1u;
+#endif
+#if defined(__linux__) && (defined(__aarch64__) || defined(__arm__))
+    {
+        unsigned long hardware_caps;
+        errno = 0;
+        hardware_caps = getauxval(AT_HWCAP);
+        if (errno == 0) {
+#if defined(__aarch64__) && defined(HWCAP_ASIMD)
+            out->neon_known = 1u;
+            out->neon = (unsigned)((hardware_caps & HWCAP_ASIMD) != 0ul);
+#elif defined(__arm__) && defined(HWCAP_NEON)
+            out->neon_known = 1u;
+            out->neon = (unsigned)((hardware_caps & HWCAP_NEON) != 0ul);
+#endif
+#if defined(HWCAP_AES)
+            out->arm_aes_known = 1u;
+            out->arm_aes = (unsigned)((hardware_caps & HWCAP_AES) != 0ul);
+#endif
+#if defined(HWCAP_SVE)
+            out->sve_known = 1u;
+            out->sve = (unsigned)((hardware_caps & HWCAP_SVE) != 0ul);
+#endif
+        }
+    }
+#endif
+}
+
 static double processor_now_ms(void){
 #if defined(_WIN32)
  LARGE_INTEGER f,t;if(!QueryPerformanceFrequency(&f)||!QueryPerformanceCounter(&t))return 0.0;return 1000.0*(double)t.QuadPart/(double)f.QuadPart;
@@ -60,6 +99,7 @@ int pl_processor_scan(pl_processor_snapshot*out){if(!out)return -1;memset(out,0,
 #else
  snprintf(out->architecture,sizeof(out->architecture),"unknown");
 #endif
+ processor_scan_arm_features(out);
 #if defined(_MSC_VER)&&(defined(_M_X64)||defined(_M_IX86))
  int r[4]={0,0,0,0};
  __cpuid(r,0);
