@@ -664,6 +664,10 @@ if(BUILD_TESTING)
   add_test(NAME qcs-cli-smoke COMMAND pytyliki-qcs check ${CMAKE_CURRENT_SOURCE_DIR}/examples/qcs_irq.qcs)
   set_tests_properties(qcs-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "QCS valid")
 
+  add_executable(pytyliki-source-review-tests tests/test_source_review.c)
+  target_link_libraries(pytyliki-source-review-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-source-review-lexical-tests COMMAND pytyliki-source-review-tests)
+
   add_executable(pytyliki-hardware-syntax-tests tests/test_hardware_syntax.c)
   target_link_libraries(pytyliki-hardware-syntax-tests PRIVATE pytyliki_core)
   add_test(NAME hardware-syntax-catalog-tests COMMAND pytyliki-hardware-syntax-tests)
