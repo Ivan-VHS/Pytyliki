@@ -151,7 +151,7 @@ static void usage(void) {
     puts("Pytyliki Processor Systems Workstation 0.7.0\n"
          "Usage:\n"
          "  pytyliki [--profile] [--capabilities] [--benchmark] [--suite] [--e2k-profile]\n"
-         "           [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--policy-check ROLE ACTION] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json FILE]\n"
+         "           [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--architectures] [--architecture NAME] [--systems] [--systems-lab] [--explain CODE] [--policy-check ROLE ACTION] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json [FILE]]\n"
          "  pytyliki --budget [--budget-amount UAH] [--budget-scenario weekly|groceries|transport|coffee|household|learning|reserve]\n"
          "           [--budget-set food|transport|household|digital|leisure|reserve UAH]\n"
          "  pytyliki --divide INTEGER INTEGER | --partition ITEMS WORKERS [MIN_GRAIN]\n"
@@ -514,6 +514,7 @@ int main(int argc,char **argv) {
     if(systems_lab) print_systems_lab();
     if(architectures) print_architecture_atlas();
     if(architecture_name) return print_architecture_profile(architecture_name);
+    if(systems || systems_lab || architectures) return 0;
     if(improvement_plan) print_improvement_plan();
     if(hw_rules) print_hw_report();
     if(trimatrix) print_trimatrix(trimatrix_depth);
@@ -521,25 +522,26 @@ int main(int argc,char **argv) {
     if(pipeline||catalog||policy) print_foundations(pipeline,catalog,policy,pipeline_target,policy_role,policy_action);
     if(policy && !pl_policy_authorize(policy_role,policy_action)) return 3;
     if((improvement_plan || syntax_pie || trimatrix || e2k_profile) && (argc==2 || (trimatrix && argc<=3))) return 0;
+    if(json_stdout&&!profile&&!capabilities&&!suite) profile=1;
     if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!json_stdout&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile&&!systems&&!systems_lab&&!architectures&&!architecture_name&&!budget){profile=1;bench=1;}
     pl_cpu_info cpu; pl_benchmark b={0}; pl_analysis a={0}; char details[8192]={0};
-    if(pl_cpu_profile(&cpu)!=0)return 1;
     if(budget) {
         pl_budget_plan plan;
         size_t category;
         if(pl_budget_init(&plan,budget_limit)!=0 ||
            pl_budget_apply_scenario(&plan,budget_scenario)!=0) {
-            fputs("Invalid budget plan or scenario.\\n",stderr); return 2;
+            fputs("Invalid budget plan or scenario.\n",stderr); return 2;
         }
         for(category=0u;category<PL_BUDGET_CATEGORY_COUNT;++category) {
             if(budget_set[category] &&
                pl_budget_set_allocation(&plan,category,budget_values[category])!=0) {
-                fputs("Invalid budget allocation.\\n",stderr); return 2;
+                fputs("Invalid budget allocation.\n",stderr); return 2;
             }
         }
         pl_budget_print(stdout,&plan);
         return plan.over_budget ? 3 : 0;
     }
+    if(pl_cpu_profile(&cpu)!=0)return 1;
     if(json_stdout) {
         pl_processor_snapshot snapshot;
         int have_profile=(profile||capabilities);
