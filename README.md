@@ -117,3 +117,7 @@ Optional peer integrations are not downloaded automatically. Supply a trusted lo
 - [Contributing](CONTRIBUTING.md)
 
 Pytyliki is distributed under [Apache-2.0](LICENSE).
+
+## Shared visual system
+
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
