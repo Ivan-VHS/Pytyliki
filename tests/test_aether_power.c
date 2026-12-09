@@ -69,6 +69,14 @@ static void test_policy(void) {
     context.thermal_state = PL_AETHER_THERMAL_CRITICAL;
     assert(pl_aether_policy_evaluate(&snapshot, &context, &decision) == PL_AETHER_OK);
     assert(decision.profile == PL_AETHER_PROFILE_QUIET);
+    assert(decision.tier == PL_AETHER_TIER_BACKGROUND_ACTIVE);
+
+    context.flags = PL_AETHER_CONTEXT_AUDIO_ACTIVE;
+    assert(pl_aether_policy_evaluate(&snapshot, &context, &decision) == PL_AETHER_OK);
+    assert(decision.profile == PL_AETHER_PROFILE_QUIET);
+    assert(decision.tier == PL_AETHER_TIER_INTERACTIVE);
+    assert(decision.wake_window_ms == 16U);
+    assert((decision.flags & PL_AETHER_DECISION_BATCH_BACKGROUND) == 0U);
 }
 
 static void test_thread_placement_argument_guards(void) {
