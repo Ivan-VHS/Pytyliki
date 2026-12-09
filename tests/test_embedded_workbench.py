@@ -134,14 +134,25 @@ class ToolchainProviderTests(unittest.TestCase):
             "name": "Research ISA compiler",
             "driver": "argv-template",
             "compiler": "/opt/research/bin/cc",
-            "compile_args": ["--target", "custom-isa", "--compile", "{source}", "-o", "{object}", "{compile_flags}"],
-            "link_args": ["--link", "{objects}", "{linker_script_args}", "{map_args}", "-o", "{output}"],
+            "target_args": ["--target", "{target_triple}"],
+            "compile_args": ["{target_args}", "--compile", "{source}", "-o", "{object}", "{compile_flags}"],
+            "link_args": ["--link", "{target_args}", "{objects}", "{linker_script_args}", "{map_args}", "-o", "{output}"],
             "linker_script_args": ["--script", "{linker_script}"],
             "map_args": ["--map", "{map_file}"],
             "language_standard_flag": "--language={standard}"
         })
         self.assertEqual(profile["driver"], "argv-template")
         self.assertEqual(profile["linker_script_args"], ["--script", "{linker_script}"])
+        command = embedded._build_arguments(
+            profile,
+            compiler="custom-cc",
+            linker="custom-cc",
+            source="main.c",
+            obj="main.o",
+            target_triple="experimental-vliw-unknown-elf",
+            phase="compile",
+        )
+        self.assertIn("experimental-vliw-unknown-elf", command)
 
     def test_custom_argv_provider_rejects_embedded_list_placeholder(self) -> None:
         with self.assertRaisesRegex(embedded.WorkbenchError, "must occupy a complete argument"):
