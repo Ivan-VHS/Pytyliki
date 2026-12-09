@@ -119,5 +119,12 @@ craft operation_admission(request) {
         when not request[3] { yield "reject-unbounded-operation" }
         yield "admit-read-only"
     }
+    when request[0] == "thread-affinity" {
+        when not request[3] { yield "reject-unbounded-operation" }
+        when not request[4] { yield "reject-missing-explicit-consent" }
+        when request[2] != "calling-benchmark-thread" { yield "reject-target-out-of-scope" }
+        when request[5] != "current-thread-affinity" { yield "reject-missing-scoped-capability" }
+        yield "admit-scoped-thread-affinity"
+    }
     yield "reject-native-control-out-of-scope"
 }
