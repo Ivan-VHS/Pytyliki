@@ -3,8 +3,11 @@ project(PytylikiProcessorWorkstation VERSION 0.7.0 LANGUAGES C)
 
 option(PYTYLIKI_ENABLE_ASSEMBLY
   "Build the supported architecture-specific Assembly implementation units" ON)
+option(PYTYLIKI_REQUIRE_ASSEMBLY
+  "Fail configuration unless this target has a linked Assembly implementation" OFF)
 
 set(PYTYLIKI_ASM_AVAILABLE OFF)
+set(PYTYLIKI_ASM_TARGET_SELECTED OFF)
 if(PYTYLIKI_ENABLE_ASSEMBLY)
   if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)
     enable_language(ASM_MASM)
@@ -197,6 +200,7 @@ if(PYTYLIKI_ENABLE_ASSEMBLY AND PYTYLIKI_ASM_AVAILABLE)
       PYTYLIKI_HAVE_ASM_CPU_RELAX=1
       PYTYLIKI_HAVE_ASM_CPUID=1
     )
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
   elseif(UNIX AND NOT APPLE AND
          CMAKE_SIZEOF_VOID_P EQUAL 8 AND
          _pytyliki_processor MATCHES "^(x86_64|amd64|x64)$" AND
@@ -209,6 +213,7 @@ if(PYTYLIKI_ENABLE_ASSEMBLY AND PYTYLIKI_ASM_AVAILABLE)
       PYTYLIKI_HAVE_ASM_CPU_RELAX=1
       PYTYLIKI_HAVE_ASM_CPUID=1
     )
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
   elseif(_pytyliki_processor MATCHES "^(aarch64|arm64)$" AND
          CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_sources(pytyliki_native_contract_objects PRIVATE
@@ -217,7 +222,10 @@ if(PYTYLIKI_ENABLE_ASSEMBLY AND PYTYLIKI_ASM_AVAILABLE)
     target_compile_definitions(pytyliki_native_contract_objects PRIVATE
       PYTYLIKI_HAVE_ASM_CPU_RELAX=1
     )
-  elseif(_pytyliki_processor MATCHES "^(armv7e-m|armv7m|thumbv7em)$" AND
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
+  elseif((_pytyliki_processor MATCHES "^(armv7e-m|armv7m|thumbv7em)$" OR
+          (CMAKE_C_COMPILER_TARGET MATCHES "^arm-none-eabi" AND
+           CMAKE_C_FLAGS MATCHES "cortex-m[34]")) AND
          CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_sources(pytyliki_native_contract_objects PRIVATE
       src/arch/armv7m/ptfr_cpu_relax.S
@@ -225,6 +233,7 @@ if(PYTYLIKI_ENABLE_ASSEMBLY AND PYTYLIKI_ASM_AVAILABLE)
     target_compile_definitions(pytyliki_native_contract_objects PRIVATE
       PYTYLIKI_HAVE_ASM_CPU_RELAX=1
     )
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
   elseif(_pytyliki_processor MATCHES "^(riscv64|rv64)$" AND
          CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_sources(pytyliki_native_contract_objects PRIVATE
@@ -233,7 +242,13 @@ if(PYTYLIKI_ENABLE_ASSEMBLY AND PYTYLIKI_ASM_AVAILABLE)
     target_compile_definitions(pytyliki_native_contract_objects PRIVATE
       PYTYLIKI_HAVE_ASM_CPU_RELAX=1
     )
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
   endif()
+endif()
+
+if(PYTYLIKI_REQUIRE_ASSEMBLY AND NOT PYTYLIKI_ASM_TARGET_SELECTED)
+  message(FATAL_ERROR
+    "PYTYLIKI_REQUIRE_ASSEMBLY is ON, but no supported Assembly target was selected")
 endif()
 
 # Compatibility aggregate: executables and FFI consumers keep the same target
