@@ -72,6 +72,26 @@ static pytyliki_source_status_v1 parse(const char *source) {
     return pytyliki_source_parse_v1(source, strlen(source), &module, &report);
 }
 
+static void test_source_size_bounds(void) {
+    static char bounded_source[PYTYLIKI_SOURCE_MAX_BYTES + 1u];
+    static const char prefix[] =
+        "module core.bounds; target x86_64; fn ok() -> unit effects(pure) { return; }\n#";
+    const size_t prefix_length = sizeof(prefix) - 1u;
+
+    assert(prefix_length < PYTYLIKI_SOURCE_MAX_BYTES);
+    memcpy(bounded_source, prefix, prefix_length);
+    memset(bounded_source + prefix_length, 'x',
+           PYTYLIKI_SOURCE_MAX_BYTES - prefix_length);
+    bounded_source[PYTYLIKI_SOURCE_MAX_BYTES] = 'x';
+
+    assert(pytyliki_source_parse_v1(
+               bounded_source, PYTYLIKI_SOURCE_MAX_BYTES,
+               &module, &report) == PYTYLIKI_SOURCE_OK);
+    assert(pytyliki_source_parse_v1(
+               bounded_source, (size_t)PYTYLIKI_SOURCE_MAX_BYTES + 1u,
+               &module, &report) == PYTYLIKI_SOURCE_LIMIT_EXCEEDED);
+}
+
 static void expect_failure(const char *source,
                            pytyliki_source_status_v1 expected) {
     pytyliki_source_status_v1 actual = parse(source);
@@ -86,7 +106,9 @@ static void expect_failure(const char *source,
 }
 
 int main(void) {
-    pytyliki_source_status_v1 initial_status = parse(valid_source);
+    pytyliki_source_status_v1 initial_status;
+    test_source_size_bounds();
+    initial_status = parse(valid_source);
     if (initial_status != PYTYLIKI_SOURCE_OK) {
         fprintf(stderr, "valid program rejected: %s at %u:%u: %s\n",
                 pytyliki_source_status_code_v1(initial_status),
