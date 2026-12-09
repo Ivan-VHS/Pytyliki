@@ -33,7 +33,6 @@ The language-specific project README is the entry point for product scope, safet
 
 ## Engineering governance
 
-- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source of truth, CMake/CTest and file policy.
 - [Architecture Decision Records](adr/README.md) — native ownership and ABI boundaries.
 - [Mathematical traceability](../math/README.md) — selected numerical and graph invariants.
 - [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module isolation and migration gates.
@@ -78,7 +77,8 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Virtual MCU programmer v1](EMBEDDED_VIRTUAL_PROGRAMMER_V1.md) — bounded C11 Flash model, protected regions, page writes and read-back verification.
 - [100 low-level rules](PYTYLIKI_LOW_LEVEL_100_RULES.md) — implementation mapping, target contracts, maturity and verification boundaries.
 - [Pytyliki / KREMNIY Spec v1](SPEC_PYTYLIKI_V1.md)
-- [KREMNIY v1 quick start](KREMNIY_QUICKSTART.md) — build, run `.ptl` fixtures and inspect the deterministic ELF64 probe. — x86_64 SysV64 LP64 source subset, address domains, layout contracts, diagnostics and ELF64 probe status.
+- [KREMNIY v1 quick start](KREMNIY_QUICKSTART.md) — build, run `.ptl` fixtures and inspect the deterministic ELF64 probe.
+- [Pytyliki / KREMNIY Spec v1](SPEC_PYTYLIKI_V1.md) — x86_64 SysV64 LP64 subset, address domains, layout contracts, diagnostics and ELF64 probe status.
 - [RFC template](RFC_TEMPLATE.md) — review process for language, ABI, target and cross-repository changes.
 - [Native hardware frameworks v1](NATIVE_HARDWARE_FRAMEWORKS_V1.md) — twenty named framework contracts, shared C11 reference API, fake-backend tests, hardware safety boundaries and Pytyliki migration gates.
 - [Hardware rule engine](HARDWARE_RULE_ENGINE.md) — evidence-backed hardware findings and explicit action boundaries.
@@ -87,7 +87,6 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Reaper Stream Native Primitives v1](REAPER_STREAM_NATIVE_PRIMITIVES_V1.md) — target bounded C11 kernels for stream processing, numerical stability and weighted projection; specified only.
 - [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) — specified future verified-IR/native-ABI boundary; not a shipped Reaper compiler backend. — current pinned CI policy integration and its boundaries.
 - [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) — specified future verified-IR/native-ABI boundary; not a shipped Reaper compiler backend.
-- [Reaper Stream Native Primitives v1](REAPER_STREAM_NATIVE_PRIMITIVES_V1.md) — target bounded C11 kernels for stream processing, numerical stability and weighted projection; specified only.
 - [Reaper + Pytyliki native implementation target](REAPER_PYTYLIKI_ONLY_TARGET.md) — Pytyliki ownership, current bootstrap baseline and native-language retirement gates.
 - [Audio genre-envelope analysis v1](AUDIO_GENRE_FINGERPRINT_V1.md) — read-only matching of spectral, crest and stereo envelopes.
 - [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — separate bounded analysis library and its documented scope.
@@ -107,6 +106,12 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md)
 - [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md)
 - [Repository evolution directives](REPOSITORY_EVOLUTION_DIRECTIVES.md)
+
+
+## Documentation quality
+
+- [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — Preserves commands, contracts, limits, warnings, diagnostics, rollback steps and evidence while removing repetition; required for documentation edits.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — repository-specific publication and evidence gates.
 
 ## Evidence and maturity
 
