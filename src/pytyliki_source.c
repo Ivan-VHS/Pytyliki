@@ -327,7 +327,7 @@ static int lexer_next(parser *state) {
                     return parser_fail(state, PYTYLIKI_SOURCE_SYNTAX_ERROR,
                                        "unsupported string escape");
                 }
-                ++next.length;
+                next.length += 2u;
                 ++state->position;
                 ++state->column;
                 continue;
@@ -633,10 +633,34 @@ static int parse_value(parser *state,
                               "string literal exceeds the bounded AST capacity");
             return 0;
         }
+        size_t input_index = 0u;
+        size_t output_index = 0u;
         value->kind = PYTYLIKI_VALUE_STRING;
         value->type = PYTYLIKI_TYPE_STR;
-        memcpy(value->text, state->current.start, state->current.length);
-        value->text[state->current.length] = '\0';
+        while (input_index < state->current.length) {
+            char byte = state->current.start[input_index++];
+            if (byte == '\\') {
+                if (input_index >= state->current.length) {
+                    (void)parser_fail(state, PYTYLIKI_SOURCE_SYNTAX_ERROR,
+                                      "string escape is incomplete");
+                    return 0;
+                }
+                byte = state->current.start[input_index++];
+                switch (byte) {
+                    case '"': byte = '"'; break;
+                    case '\\': byte = '\\'; break;
+                    case 'n': byte = '\n'; break;
+                    case 'r': byte = '\r'; break;
+                    case 't': byte = '\t'; break;
+                    default:
+                        (void)parser_fail(state, PYTYLIKI_SOURCE_SYNTAX_ERROR,
+                                          "unsupported string escape");
+                        return 0;
+                }
+            }
+            value->text[output_index++] = byte;
+        }
+        value->text[output_index] = '\0';
         return advance(state);
     }
     if (state->current.kind != TOKEN_IDENTIFIER) {
@@ -1136,6 +1160,12 @@ static int validate_operation(parser *state,
         }
     } else {
         operation->intrinsic_id = intrinsic->id;
+        if (function->is_comptime != 0u &&
+            intrinsic->effects != PYTYLIKI_EFFECT_COMPTIME) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_COMPTIME_REJECTED,
+                              "comptime v1 functions may use only compile-time intrinsics");
+            return 0;
+        }
         if (operation->argument_count != intrinsic->argument_count) {
             (void)parser_fail(state, PYTYLIKI_SOURCE_TYPE_MISMATCH,
                               "intrinsic argument count does not match its signature");
