@@ -59,7 +59,8 @@ static void set_timestamp(char output[32]) {
 }
 
 static void set_isa_evidence(pl_processor_topology_snapshot *out,
-                             const pl_processor_snapshot *cpu) {
+                             const pl_processor_snapshot *cpu,
+                             const pl_processor_arm_capabilities *arm) {
     if ((strcmp(cpu->architecture, "x86-64") == 0 ||
          strcmp(cpu->architecture, "x86") == 0) && cpu->cpuid_available) {
         out->isa_known = PL_TOPOLOGY_ISA_SSE2 | PL_TOPOLOGY_ISA_SSE42 |
@@ -100,25 +101,25 @@ static void set_isa_evidence(pl_processor_topology_snapshot *out,
             out->isa_known |= arm_neon;
             out->isa_hardware_present |= arm_neon;
         }
-        if (cpu->neon_known) {
+        if (arm->neon_known) {
             out->isa_os_known |= arm_neon;
-            if (cpu->neon) {
+            if (arm->neon) {
                 out->isa_known |= arm_neon;
                 out->isa_hardware_present |= arm_neon;
                 out->isa_os_usable |= arm_neon;
             }
         }
-        if (cpu->arm_aes_known) {
+        if (arm->arm_aes_known) {
             out->isa_os_known |= arm_aes;
-            if (cpu->arm_aes) {
+            if (arm->arm_aes) {
                 out->isa_known |= arm_aes;
                 out->isa_hardware_present |= arm_aes;
                 out->isa_os_usable |= arm_aes;
             }
         }
-        if (cpu->sve_known) {
+        if (arm->sve_known) {
             out->isa_os_known |= arm_sve;
-            if (cpu->sve) {
+            if (arm->sve) {
                 out->isa_known |= arm_sve;
                 out->isa_hardware_present |= arm_sve;
                 out->isa_os_usable |= arm_sve;
@@ -128,12 +129,13 @@ static void set_isa_evidence(pl_processor_topology_snapshot *out,
 }
 
 static void copy_cpu_profile(pl_processor_topology_snapshot *out,
-                             const pl_processor_snapshot *cpu) {
+                             const pl_processor_snapshot *cpu,
+                             const pl_processor_arm_capabilities *arm) {
     (void)snprintf(out->architecture, sizeof(out->architecture), "%s",
                    cpu->architecture);
     (void)snprintf(out->vendor, sizeof(out->vendor), "%s", cpu->base.vendor);
     (void)snprintf(out->model, sizeof(out->model), "%s", cpu->base.model);
-    set_isa_evidence(out, cpu);
+    set_isa_evidence(out, cpu, arm);
 }
 
 #if defined(__linux__)
@@ -597,12 +599,14 @@ pl_topology_status pl_processor_topology_collect(
     pl_processor_snapshot *cpu_profile
 ) {
     pl_processor_snapshot local_cpu;
+    pl_processor_arm_capabilities arm;
     pl_topology_status status;
     if (out == NULL) return PL_TOPOLOGY_INVALID_ARGUMENT;
     set_unknown_topology(out);
     if (cpu_profile == NULL) cpu_profile = &local_cpu;
     if (pl_processor_scan(cpu_profile) != 0) return PL_TOPOLOGY_IO_ERROR;
-    copy_cpu_profile(out, cpu_profile);
+    if (pl_processor_arm_scan(&arm) != 0) return PL_TOPOLOGY_IO_ERROR;
+    copy_cpu_profile(out, cpu_profile, &arm);
     out->generation = pl_atomic_u32_fetch_add(&topology_generation, 1u, PL_ATOMIC_ORDER_RELAXED);
     if (out->generation == 0u)
         out->generation = pl_atomic_u32_fetch_add(&topology_generation, 1u, PL_ATOMIC_ORDER_RELAXED);
