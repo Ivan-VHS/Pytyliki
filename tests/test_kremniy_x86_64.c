@@ -28,7 +28,7 @@ int main(void) {
         0x48, 0x01, 0xD8,
         0x48, 0x81, 0xE8, 0x01, 0x00, 0x00, 0x00,
         0x41, 0x54, 0x41, 0x5C,
-        0x40, 0xFF, 0xD0,
+        0xFF, 0xD0,
         0x0F, 0x05, 0xC3
     };
     kremniy_x86_64_code code;
@@ -52,6 +52,18 @@ int main(void) {
     };
     assert(kremniy_x86_64_encode(&invalid, 1u, &code) ==
            KREMNIY_X86_64_IMMEDIATE_RANGE);
+
+    invalid = (kremniy_x86_64_instruction){
+        KREMNIY_X86_64_NOP, 1u, 0u, 0
+    };
+    assert(kremniy_x86_64_encode(&invalid, 1u, &code) ==
+           KREMNIY_X86_64_INVALID_ARGUMENT);
+
+    invalid = (kremniy_x86_64_instruction){
+        KREMNIY_X86_64_ADD_REG_REG, 0u, 1u, 1
+    };
+    assert(kremniy_x86_64_encode(&invalid, 1u, &code) ==
+           KREMNIY_X86_64_INVALID_ARGUMENT);
 
     invalid = (kremniy_x86_64_instruction){
         (kremniy_x86_64_opcode)255, 0u, 0u, 0
