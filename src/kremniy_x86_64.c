@@ -48,24 +48,36 @@ static kremniy_x86_64_status encode_one(
 
     switch (instruction->opcode) {
     case KREMNIY_X86_64_NOP:
+        if (destination != 0u || source != 0u || instruction->immediate != 0)
+            return KREMNIY_X86_64_INVALID_ARGUMENT;
         return append_byte(output, UINT8_C(0x90))
             ? KREMNIY_X86_64_OK : KREMNIY_X86_64_LIMIT_EXCEEDED;
     case KREMNIY_X86_64_RET:
+        if (destination != 0u || source != 0u || instruction->immediate != 0)
+            return KREMNIY_X86_64_INVALID_ARGUMENT;
         return append_byte(output, UINT8_C(0xC3))
             ? KREMNIY_X86_64_OK : KREMNIY_X86_64_LIMIT_EXCEEDED;
     case KREMNIY_X86_64_SYSCALL:
+        if (destination != 0u || source != 0u || instruction->immediate != 0)
+            return KREMNIY_X86_64_INVALID_ARGUMENT;
         if (!append_byte(output, UINT8_C(0x0F)) ||
             !append_byte(output, UINT8_C(0x05)))
             return KREMNIY_X86_64_LIMIT_EXCEEDED;
         return KREMNIY_X86_64_OK;
     case KREMNIY_X86_64_INT3:
+        if (destination != 0u || source != 0u || instruction->immediate != 0)
+            return KREMNIY_X86_64_INVALID_ARGUMENT;
         return append_byte(output, UINT8_C(0xCC))
             ? KREMNIY_X86_64_OK : KREMNIY_X86_64_LIMIT_EXCEEDED;
     case KREMNIY_X86_64_LEAVE:
+        if (destination != 0u || source != 0u || instruction->immediate != 0)
+            return KREMNIY_X86_64_INVALID_ARGUMENT;
         return append_byte(output, UINT8_C(0xC9))
             ? KREMNIY_X86_64_OK : KREMNIY_X86_64_LIMIT_EXCEEDED;
     case KREMNIY_X86_64_PUSH_REG:
     case KREMNIY_X86_64_POP_REG:
+        if (source != 0u || instruction->immediate != 0)
+            return KREMNIY_X86_64_INVALID_ARGUMENT;
         if (!valid_register(destination)) return KREMNIY_X86_64_INVALID_REGISTER;
         if (destination >= 8u && !append_byte(output, UINT8_C(0x41)))
             return KREMNIY_X86_64_LIMIT_EXCEEDED;
@@ -75,6 +87,7 @@ static kremniy_x86_64_status encode_one(
             return KREMNIY_X86_64_LIMIT_EXCEEDED;
         return KREMNIY_X86_64_OK;
     case KREMNIY_X86_64_MOV_REG_IMM64:
+        if (source != 0u) return KREMNIY_X86_64_INVALID_ARGUMENT;
         if (!valid_register(destination)) return KREMNIY_X86_64_INVALID_REGISTER;
         if (!append_byte(output, (uint8_t)(UINT8_C(0x48) |
                 (destination >= 8u ? UINT8_C(0x01) : UINT8_C(0x00))) ) ||
@@ -88,6 +101,8 @@ static kremniy_x86_64_status encode_one(
     case KREMNIY_X86_64_SUB_REG_REG:
     case KREMNIY_X86_64_CMP_REG_REG:
     case KREMNIY_X86_64_TEST_REG_REG:
+        if (instruction->immediate != 0)
+            return KREMNIY_X86_64_INVALID_ARGUMENT;
         if (!valid_register(destination) || !valid_register(source))
             return KREMNIY_X86_64_INVALID_REGISTER;
         if (!append_rex(output, source, destination))
@@ -104,6 +119,7 @@ static kremniy_x86_64_status encode_one(
         return KREMNIY_X86_64_OK;
     case KREMNIY_X86_64_ADD_REG_IMM32:
     case KREMNIY_X86_64_SUB_REG_IMM32:
+        if (source != 0u) return KREMNIY_X86_64_INVALID_ARGUMENT;
         if (!valid_register(destination)) return KREMNIY_X86_64_INVALID_REGISTER;
         if (instruction->immediate < INT32_MIN || instruction->immediate > INT32_MAX)
             return KREMNIY_X86_64_IMMEDIATE_RANGE;
@@ -118,9 +134,10 @@ static kremniy_x86_64_status encode_one(
         return KREMNIY_X86_64_OK;
     case KREMNIY_X86_64_JMP_REG:
     case KREMNIY_X86_64_CALL_REG:
+        if (source != 0u || instruction->immediate != 0)
+            return KREMNIY_X86_64_INVALID_ARGUMENT;
         if (!valid_register(destination)) return KREMNIY_X86_64_INVALID_REGISTER;
-        if (!append_byte(output, (uint8_t)(UINT8_C(0x40) |
-                (destination >= 8u ? UINT8_C(0x01) : UINT8_C(0x00)))) ||
+        if ((destination >= 8u && !append_byte(output, UINT8_C(0x41))) ||
             !append_byte(output, UINT8_C(0xFF)) ||
             !append_byte(output, (uint8_t)(
                 (instruction->opcode == KREMNIY_X86_64_CALL_REG
