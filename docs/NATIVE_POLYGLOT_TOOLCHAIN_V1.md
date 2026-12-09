@@ -1,25 +1,25 @@
 # Native & Polyglot Toolchain v1
 
 **Repository:** `Ivan-VHS/Pytyliki`  
-**Status:** opt-in, build-tested interoperability layer  
+**Status:** root-integrated, build-tested native Assembly and interoperability layer  
 **C fixture standard:** C11  
 **Swift package mode:** Swift 6  
 **Primary workstream:** hardware-native-engineering
 
 ## Purpose
 
-This repository now carries a repeatable toolchain surface for Embedded C,
-assembler and Swift code. The support is concrete rather than extension-only:
-the repository contains compilable sources, a C ABI, host tests, a freestanding
-Cortex-M4 compile target, a Swift Package Manager package, XCTest coverage and a
-dedicated GitHub Actions workflow.
+The top-level Pytyliki CMake build detects and links the supported target
+Assembly implementation into the native core. The existing host ABI fixtures
+for GNU AS and NASM are also included in the root build and CTest run on Linux
+x86-64. The separate Swift package remains an interoperability fixture; it is
+not a Pytyliki runtime dependency.
 
 ## Supported source and build surfaces
 
 | Language | Supported surface | Build and verification |
 |---|---|---|
 | Embedded C | C11 project fixture; freestanding-compatible C source; fixed-width ABI; explicit overflow and pointer validation | CMake, host compiler, Clang `arm-none-eabi` cross-compile |
-| Assembly | GNU AS x86-64 System V; NASM x86-64 System V; GNU Thumb assembly for Cortex-M4 | CMake links host assembly; CI cross-assembles Cortex-M4 source |
+| Assembly | GNU AS x86-64 System V; NASM x86-64 System V; MASM Win64 x64; GNU AArch64, ARM Thumb-2 and RISC-V64 CPU-relax units | Root CMake links target units into Pytyliki core; CTest checks the C ABI bridge; CI cross-assembles embedded and cross-ISA units |
 | Swift | Swift 6 package, library wrapper, executable sample, XCTest, C module import | Swift Package Manager; C interoperability through the declared C ABI |
 
 The shared fixture lives in `examples/native-languages/`. The authoritative
@@ -31,6 +31,12 @@ duplicate the native calculation.
 ## Build and test
 
 ```sh
+cmake -S . -B build -DBUILD_TESTING=ON \
+  -DPYTYLIKI_ENABLE_ASSEMBLY=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+
+# The standalone fixture remains available for focused interoperability work.
 cmake -S examples/native-languages -B build/native-languages \
   -DIVHS_C_STANDARD=11 -DCMAKE_BUILD_TYPE=Release
 cmake --build build/native-languages --parallel
@@ -54,10 +60,11 @@ clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
   -o ivhs-cortex-m4-barrier.o
 ```
 
-The workflow `.github/workflows/native-polyglot-conformance.yml` runs the host
-C/assembly tests, the ARM freestanding compile checks and the Swift 6 package
-tests. NASM is installed in the host job so the NASM implementation is compiled
-and linked rather than silently skipped.
+The workflow `.github/workflows/native-polyglot-conformance.yml` runs the root
+Pytyliki Assembly bridge test, the GNU AS/NASM host ABI fixture, AArch64,
+RISC-V64 and Cortex-M4 compile checks, plus the Swift 6 package tests. NASM is
+installed in the host job so the NASM implementation is compiled and linked
+rather than silently skipped.
 
 ## Repository ownership and safety
 
@@ -71,9 +78,15 @@ resource limits, isolation policy and conformance evidence have been reviewed.
 A successful compiler exit code is not permission to execute untrusted code.
 
 The C/Swift boundary uses the C ABI, not the Swift ABI. No Swift ABI stability
-across toolchain versions is claimed. The GNU AS and NASM x86-64 examples use
-the System V AMD64 calling convention; they are not Windows x64 examples. The
-Cortex-M4 assembly is compile-checked, not run on physical hardware.
+across toolchain versions is claimed. GNU AS and NASM x86-64 fixtures use the
+System V AMD64 calling convention. The MASM source uses the Windows x64
+calling convention and is built only by an MSVC x64 configuration. The core
+CPUID helper is enabled only on the verified x86-64 host ABIs; other targets
+receive an explicit unsupported result rather than a guessed register mapping.
+The CPU-relax hint is selected for x86-64, AArch64, ARM Thumb-2 or RISC-V64
+when a matching GNU-style assembler target is configured. These source units
+are compile/link tested, not proof of privileged instruction access or
+physical hardware support.
 
 The embedded C fixture is freestanding-compatible and performs no allocation,
 filesystem, network or privileged operation. The Cortex-M4 barrier fixture is
@@ -86,6 +99,10 @@ contracts.
 - Positive, negative, null-pointer and signed-overflow tests pass for the C ABI.
 - GNU AS and NASM implementations return the same result through the x86-64 C ABI.
 - Cortex-M4 C and Thumb assembly compile for `arm-none-eabi`.
+- The root Pytyliki build links the selected Assembly objects into the native
+  core and verifies the C wrapper/feature report through CTest.
+- AArch64 and RISC-V64 CPU-relax objects cross-assemble; the selected target
+  does not execute an instruction unsupported by its architecture.
 - Swift 6 builds, imports the C module, links the same C implementation and
   passes the positive and overflow XCTest cases.
 - Unsupported architectures, calling conventions and Swift platforms remain
