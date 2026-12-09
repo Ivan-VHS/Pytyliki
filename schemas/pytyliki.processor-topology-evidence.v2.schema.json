@@ -365,7 +365,8 @@
                 "enum": [
                   "cpuid",
                   "os-state",
-                  "unknown"
+                  "unknown",
+                  "platform-feature-query"
                 ]
               }
             }
