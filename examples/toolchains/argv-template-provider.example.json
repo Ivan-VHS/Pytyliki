@@ -6,13 +6,13 @@
   "compiler": "/absolute/path/to/custom-cc",
   "linker": "",
   "version_args": ["--version"],
+  "target_args": ["--target", "{target_triple}"],
   "compile_args": [
-    "--target", "experimental-vliw-unknown-elf",
     "--compile", "{source}", "-o", "{object}",
-    "{compile_flags}", "{include_args}", "{define_args}"
+    "{target_args}", "{compile_flags}", "{include_args}", "{define_args}"
   ],
   "link_args": [
-    "--link", "{objects}", "{link_flags}",
+    "--link", "{target_args}", "{objects}", "{link_flags}",
     "{linker_script_args}", "{map_args}", "-o", "{output}"
   ],
   "linker_script_args": ["--script", "{linker_script}"],
