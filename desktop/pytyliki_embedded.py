@@ -425,10 +425,19 @@ def validate_toolchain_profile(data: dict[str, Any]) -> dict[str, Any]:
         "compile_flags", "include_args", "define_args", "link_flags",
         "linker_script", "linker_script_args", "map_args", "map_file",
     }
+    list_placeholders = {
+        "objects", "compile_flags", "include_args", "define_args",
+        "link_flags", "linker_script_args", "map_args",
+    }
     for token in compile_args + link_args + map_args + linker_script_args:
-        for placeholder in PLACEHOLDER_PATTERN.findall(token):
+        placeholders = PLACEHOLDER_PATTERN.findall(token)
+        for placeholder in placeholders:
             if placeholder not in known_placeholders:
                 raise WorkbenchError(f"Unknown toolchain command placeholder: {{{placeholder}}}")
+            if placeholder in list_placeholders and token != "{" + placeholder + "}":
+                raise WorkbenchError(
+                    f"List placeholder {{{placeholder}}} must occupy a complete argument"
+                )
     return {
         "schema": TOOLCHAIN_SCHEMA,
         "id": provider_id,
