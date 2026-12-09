@@ -103,11 +103,6 @@ static int set_error(pl_system_array_error *error, size_t offset,
     return 0;
 }
 
-static const pl_system_sigil_info *info_at(unsigned marker_id) {
-    if (marker_id == 0u || marker_id > PL_SYSTEM_SIGIL_COUNT) return NULL;
-    return &sigils[marker_id - 1u];
-}
-
 size_t pl_system_sigil_catalog(const pl_system_sigil_info **out) {
     if (out == NULL) return 0u;
     *out = sigils;
