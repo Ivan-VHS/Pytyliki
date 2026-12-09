@@ -1,8 +1,10 @@
 #define _POSIX_C_SOURCE 200809L
 #include "core.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <limits.h>
 
 static FILE *pl_open_file(const char *path, const char *mode) {
 #if defined(_MSC_VER)
@@ -185,48 +187,189 @@ int pl_run_benchmark(uint64_t iterations, pl_benchmark *out) {
     out->score = elapsed > 0.0 ? (double)iterations / elapsed : 0.0;
     return 0;
 }
-static int contains(const char *s, const char *needle) { return strstr(s, needle) != NULL; }
 /* Read-only processor implementation review. Findings are prompts, not proof. */
-int pl_analyze_file(const char *path, pl_analysis *totals, char *details, size_t cap) {
-    static const struct { const char *token; const char *label; } checks[] = {
-        {"__cpuid", "CPUID feature discovery; validate leaf bounds and vendor semantics"},
-        {"__rdtsc", "timestamp-counter use; validate serialization and invariant-TSC assumptions"},
-        {"_mm_", "x86 SIMD intrinsic; verify ISA dispatch and OS vector-state support"},
-        {"_mm_prefetch", "cache prefetch hint; benchmark locality and avoid assuming guaranteed benefit"},
-        {"__m256", "wide-vector type; verify alignment, feature gating and fallback path"},
-        {"__m512", "512-bit vector type; verify hardware and operating-system state support"},
-        {"__builtin_prefetch", "compiler prefetch hint; measure workload-specific effect"},
-        {"memory_order_relaxed", "relaxed atomic ordering; review synchronization correctness"},
-        {"atomic_thread_fence", "memory fence; verify ordering requirements and cost"},
-        {"volatile", "volatile access; distinguish MMIO semantics from thread synchronization"},
-        {"__asm", "inline assembly; verify ABI, clobbers and target ISA constraints"},
-        {"asm volatile", "inline assembly; verify ABI, clobbers and target ISA constraints"},
-        {"_mm_stream", "non-temporal store; verify alignment, fences and write-combining assumptions"},
-        {"alignas", "explicit data alignment; validate ABI and allocation alignment"}
-    };
-    if (!path || !totals || !details || cap == 0) return -1;
-    FILE *f = pl_open_file(path, "rb");
-    if (!f) { totals->read_errors++; return -1; }
-    char line[2048]; unsigned line_no = 0; details[0] = '\0'; totals->files_scanned++;
-    while (fgets(line, sizeof(line), f)) {
-        line_no++;
-        for (size_t i = 0; i < sizeof(checks)/sizeof(checks[0]); ++i) {
-            if (contains(line, checks[i].token)) {
-                char item[384];
-                snprintf(item, sizeof(item), "line %u: %s\n", line_no, checks[i].label);
-                size_t used = strlen(details), need = strlen(item);
-                if (used + need + 1u < cap) memcpy(details + used, item, need + 1u);
-                totals->findings++;
+#define PL_ANALYSIS_MAX_SOURCE_BYTES (1024u * 1024u)
+
+typedef enum {
+    PL_C_LEX_CODE = 0,
+    PL_C_LEX_LINE_COMMENT,
+    PL_C_LEX_BLOCK_COMMENT,
+    PL_C_LEX_STRING,
+    PL_C_LEX_CHARACTER
+} pl_c_lex_state;
+
+static const struct {
+    const char *token;
+    const char *label;
+} PL_ANALYSIS_CHECKS[] = {
+    {"__cpuid", "CPUID feature discovery; validate leaf bounds and vendor semantics"},
+    {"__rdtsc", "timestamp-counter use; validate serialization and invariant-TSC assumptions"},
+    {"_mm_", "x86 SIMD intrinsic; verify ISA dispatch and OS vector-state support"},
+    {"_mm_prefetch", "cache prefetch hint; benchmark locality and avoid assuming guaranteed benefit"},
+    {"__m256", "wide-vector type; verify alignment, feature gating and fallback path"},
+    {"__m512", "512-bit vector type; verify hardware and operating-system state support"},
+    {"__builtin_prefetch", "compiler prefetch hint; measure workload-specific effect"},
+    {"memory_order_relaxed", "relaxed atomic ordering; review synchronization correctness"},
+    {"atomic_thread_fence", "memory fence; verify ordering requirements and cost"},
+    {"volatile", "volatile access; distinguish MMIO semantics from thread synchronization"},
+    {"__asm", "inline assembly; verify ABI, clobbers and target ISA constraints"},
+    {"asm volatile", "inline assembly; verify ABI, clobbers and target ISA constraints"},
+    {"_mm_stream", "non-temporal store; verify alignment, fences and write-combining assumptions"},
+    {"alignas", "explicit data alignment; validate ABI and allocation alignment"}
+};
+
+static void pl_analysis_emit_line(pl_analysis *totals,
+                                  char *details,
+                                  size_t capacity,
+                                  unsigned line_number,
+                                  const unsigned char *matched) {
+    size_t index;
+    for (index = 0u;
+         index < sizeof(PL_ANALYSIS_CHECKS) / sizeof(PL_ANALYSIS_CHECKS[0]);
+         ++index) {
+        char item[384];
+        size_t used;
+        size_t needed;
+        if (matched[index] == 0u) continue;
+
+        if (totals->findings != UINT_MAX) ++totals->findings;
+        (void)snprintf(item, sizeof(item), "line %u: %s\n",
+                       line_number, PL_ANALYSIS_CHECKS[index].label);
+        used = strlen(details);
+        needed = strlen(item);
+        if (used < capacity && needed < capacity - used) {
+            memcpy(details + used, item, needed + 1u);
+        }
+    }
+}
+
+/* Scan only C code; markers inside comments and string/character literals are ignored. */
+static void pl_analysis_scan_source(const char *source,
+                                    size_t length,
+                                    pl_analysis *totals,
+                                    char *details,
+                                    size_t capacity) {
+    pl_c_lex_state state = PL_C_LEX_CODE;
+    unsigned char matched[sizeof(PL_ANALYSIS_CHECKS) /
+                          sizeof(PL_ANALYSIS_CHECKS[0])] = {0u};
+    unsigned line_number = 1u;
+    size_t offset;
+    int escaped = 0;
+
+    for (offset = 0u; offset < length; ++offset) {
+        const char value = source[offset];
+        const char next = offset + 1u < length ? source[offset + 1u] : '\0';
+
+        if (value == '\n') {
+            pl_analysis_emit_line(totals, details, capacity, line_number, matched);
+            memset(matched, 0, sizeof(matched));
+            if (line_number != UINT_MAX) ++line_number;
+            if (state == PL_C_LEX_LINE_COMMENT) state = PL_C_LEX_CODE;
+            if ((state == PL_C_LEX_STRING || state == PL_C_LEX_CHARACTER) && !escaped) {
+                /* An unescaped newline terminates an invalid literal for recovery. */
+                state = PL_C_LEX_CODE;
+            }
+            escaped = 0;
+            continue;
+        }
+
+        if (state == PL_C_LEX_LINE_COMMENT) continue;
+
+        if (state == PL_C_LEX_BLOCK_COMMENT) {
+            if (value == '*' && next == '/') {
+                state = PL_C_LEX_CODE;
+                ++offset;
+            }
+            continue;
+        }
+
+        if (state == PL_C_LEX_STRING || state == PL_C_LEX_CHARACTER) {
+            if (escaped) {
+                escaped = 0;
+            } else if (value == '\\') {
+                escaped = 1;
+            } else if ((state == PL_C_LEX_STRING && value == '"') ||
+                       (state == PL_C_LEX_CHARACTER && value == '\'')) {
+                state = PL_C_LEX_CODE;
+            }
+            continue;
+        }
+
+        if (value == '/' && next == '/') {
+            state = PL_C_LEX_LINE_COMMENT;
+            ++offset;
+            continue;
+        }
+        if (value == '/' && next == '*') {
+            state = PL_C_LEX_BLOCK_COMMENT;
+            ++offset;
+            continue;
+        }
+        if (value == '"') {
+            state = PL_C_LEX_STRING;
+            escaped = 0;
+            continue;
+        }
+        if (value == '\'') {
+            state = PL_C_LEX_CHARACTER;
+            escaped = 0;
+            continue;
+        }
+
+        {
+            size_t index;
+            for (index = 0u;
+                 index < sizeof(PL_ANALYSIS_CHECKS) / sizeof(PL_ANALYSIS_CHECKS[0]);
+                 ++index) {
+                const size_t token_length = strlen(PL_ANALYSIS_CHECKS[index].token);
+                if (token_length <= length - offset &&
+                    memcmp(source + offset, PL_ANALYSIS_CHECKS[index].token,
+                           token_length) == 0) {
+                    matched[index] = 1u;
+                }
             }
         }
     }
 
-    if (ferror(f)) {
-        (void)fclose(f);
-        totals->read_errors++;
+    pl_analysis_emit_line(totals, details, capacity, line_number, matched);
+}
+
+int pl_analyze_file(const char *path, pl_analysis *totals, char *details, size_t cap) {
+    FILE *file;
+    char *source;
+    size_t bytes_read;
+    int failed;
+
+    if (path == NULL || totals == NULL || details == NULL || cap == 0u) return -1;
+    details[0] = '\0';
+
+    file = pl_open_file(path, "rb");
+    if (file == NULL) {
+        if (totals->read_errors != UINT_MAX) ++totals->read_errors;
         return -1;
     }
-    (void)fclose(f);
+
+    source = (char *)malloc((size_t)PL_ANALYSIS_MAX_SOURCE_BYTES + 1u);
+    if (source == NULL) {
+        (void)fclose(file);
+        if (totals->read_errors != UINT_MAX) ++totals->read_errors;
+        return -1;
+    }
+
+    bytes_read = fread(source, 1u, (size_t)PL_ANALYSIS_MAX_SOURCE_BYTES + 1u, file);
+    failed = ferror(file) != 0;
+    if (fclose(file) != 0) failed = 1;
+
+    if (failed || bytes_read > (size_t)PL_ANALYSIS_MAX_SOURCE_BYTES ||
+        memchr(source, '\0', bytes_read) != NULL) {
+        free(source);
+        if (totals->read_errors != UINT_MAX) ++totals->read_errors;
+        return -1;
+    }
+
+    if (totals->files_scanned != UINT_MAX) ++totals->files_scanned;
+    pl_analysis_scan_source(source, bytes_read, totals, details, cap);
+    free(source);
     return 0;
 }
 
