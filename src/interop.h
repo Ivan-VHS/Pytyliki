@@ -276,6 +276,9 @@ PYTYLIKI_FFI_API int32_t pytyliki_rfs01_core_restore_v1(
  * Implementations never retain caller pointers or allocate caller-owned data. */
 PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_abi_version(void);
 PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_diagnostics_abi_version(void);
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_describe(
+    int32_t diagnostic_code, uint32_t requested_abi_version,
+    uint32_t out_size, pytyliki_diagnostic_v1 *out);
 PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_init(
     uint32_t out_size, pytyliki_diagnostic_v1 *out);
 PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
