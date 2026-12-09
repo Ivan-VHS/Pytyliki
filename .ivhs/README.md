@@ -43,6 +43,7 @@ SSH key or Git credential helper. Never put a token or password in the URL.
 First perform a dry run:
 
 \`\`\`sh
+IVHS_MIRROR_HOST='git.internal.example' \\
 IVHS_MIRROR_URL='ssh://git@git.internal.example/Ivan-VHS/Pytyliki.git' \\
   python3 tools/ivhs_sovereign.py mirror
 \`\`\`
