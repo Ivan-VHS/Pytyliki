@@ -36,6 +36,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 | Embedded examples | MCU, register and MMIO contracts | Fake/test backend; no physical device access |
 
 Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
+The legacy `pytyliki --review-processor FILE` inspection path now reads at most 1 MiB and ignores markers inside C comments and string/character literals. This remains an advisory lexical heuristic; it is not a parser, type checker, security proof or build gate. The supported Workbench release path remains the focused native CLI adapter above.
 
 The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
 
