@@ -34,9 +34,10 @@ Evolve Pytyliki into a source-function-centered low-level language whose memory,
 
 ## Executed evidence for this revision
 
-- C11 frontend builds locally with -std=c11 -Wall -Wextra -Wpedantic -Werror.
-- Unit test covers the eight requested language domains through intrinsic signatures, plus inter-function calls, effect propagation and negative cases.
-- The example source compiles as input to the parser and the CLI checks it without executing it.
+- GCC and Clang build the C11 frontend locally with -std=c11 -Wall -Wextra -Wpedantic -Werror.
+- The unit suite passes under AddressSanitizer and UndefinedBehaviorSanitizer; Clang static analysis reports no findings.
+- Tests cover the eight requested language domains, function-call/effect propagation, constant and dynamic atomic-order rejection, decoded string escapes, target-width usize, comptime restrictions, exact 64 KiB input bounds, and negative diagnostics.
+- The 16-function example verifies 21 operations through the CLI without executing source functions.
 - Full repository CMake/CTest and CI are not locally verified by the GitHub connector; obtain those results from the PR Actions run before merging.
 
 ## Reforecast trigger
