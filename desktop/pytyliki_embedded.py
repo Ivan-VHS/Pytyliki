@@ -658,12 +658,12 @@ def _build_arguments(
     }
     if phase == "compile":
         template = provider["compile_args"] or [
-            "{compile_flags}", "{include_args}", "{define_args}",
+            "{target_args}", "{compile_flags}", "{include_args}", "{define_args}",
             "-c", "{source}", "-o", "{object}",
         ]
         return [compiler, *_expand_arguments(template, values)]
     template = provider["link_args"] or [
-        "{objects}", "{link_flags}", "{linker_script_args}",
+        "{target_args}", "{objects}", "{link_flags}", "{linker_script_args}",
         "{map_args}", "-o", "{output}",
     ]
     return [linker, *_expand_arguments(template, values)]
