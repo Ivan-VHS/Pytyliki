@@ -549,7 +549,11 @@ class PytylikiWorkbench(tk.Tk):
                 summary += f" Unmapped output sections: {len(unmapped)} (inspect build report)."
             self.memory_summary.set(summary)
         elif memory.get("status") == "map_unavailable":
-            self.memory_summary.set("Link succeeded, but the selected toolchain did not produce a supported linker map. Memory usage is unknown.")
+            self.memory_summary.set("Link succeeded, but the selected toolchain did not produce a linker map. Memory usage is unknown.")
+        elif memory.get("status") == "map_unrecognized":
+            self.memory_summary.set("Link succeeded, but the linker map contained no recognized GNU output-section rows. Memory usage is unknown.")
+        elif memory.get("status") == "analysis_error":
+            self.memory_summary.set("Link succeeded, but linker map analysis failed: " + str(memory.get("error", "unknown parser error")))
         else:
             self.memory_summary.set("No memory budget is configured for this target profile.")
 
