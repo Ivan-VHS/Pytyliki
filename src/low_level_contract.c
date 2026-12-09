@@ -156,7 +156,7 @@ const pl_ll_memory_region *pl_ll_memory_map_find(
             region->flags & (PL_LL_REGION_READ | PL_LL_REGION_WRITE |
                              PL_LL_REGION_EXECUTE);
 
-        terminator = (const char *)memchr(region->name, '\\0',
+        terminator = (const char *)memchr(region->name, '\0',
                                            sizeof(region->name));
         if (terminator == NULL || terminator == region->name ||
             region->flags == 0u ||
