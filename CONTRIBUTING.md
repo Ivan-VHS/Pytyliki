@@ -40,6 +40,9 @@ For memory-safety-sensitive changes, also use the repository sanitizer configura
 Explain the user-visible result, compatibility impact, resource bounds and evidence for performance claims. Include CLI output or a screenshot when useful. Do not describe a roadmap item as implemented until code and tests are present. Maintainers decide issue closure after review.
 ## Shared report format
 
+Use the versioned [report envelope](docs/REPORT_ENVELOPE.md) when a change produces structured implementation or verification evidence. A human-readable change report should identify: scope and status; repository revision; host/toolchain; exact commands and results; source/schema/test links; measured limits and exclusions; unresolved failures; and rollback or data-recovery steps where relevant. Never substitute an unverified summary for the actual output or artifact.
+
+
 ## Security
 
 Do not include private hardware identifiers, secrets or personal machine data in fixtures. See [SECURITY.md](SECURITY.md) for the repository security policy.
