@@ -133,7 +133,7 @@ Import a JSON profile with schema `pytyliki.toolchain-provider.v1`. Its commands
 - `{compile_flags}`, `{include_args}`, `{define_args}`, `{link_flags}`;
 - `{linker_script}`, `{linker_script_args}`, `{map_args}`, `{map_file}`.
 
-A list placeholder must occupy a complete argument so it expands to separate argv entries. Unknown placeholders are rejected. Custom providers can change linker-script syntax and map-file arguments. The compiler command and linker command are selected by explicit executable paths; a blank linker reuses the compiler driver.
+A list placeholder must occupy a complete argument so it expands to separate argv entries. Unknown placeholders are rejected. The `target_args` array can consume `{target_triple}` from the selected processor profile and is injected wherever `{target_args}` appears in compile/link templates (also included by the default command templates). Custom providers can change linker-script syntax and map-file arguments. The compiler command and linker command are selected by explicit executable paths; a blank linker reuses the compiler driver.
 
 Example profile:
 
@@ -146,13 +146,13 @@ Example profile:
   "compiler": "/absolute/path/to/custom-cc",
   "linker": "",
   "version_args": ["--version"],
+  "target_args": ["--target", "{target_triple}"],
   "compile_args": [
-    "--target", "experimental-vliw-unknown-elf",
-    "--compile", "{source}", "-o", "{object}",
+    "{target_args}", "--compile", "{source}", "-o", "{object}",
     "{compile_flags}", "{include_args}", "{define_args}"
   ],
   "link_args": [
-    "--link", "{objects}", "{link_flags}",
+    "--link", "{target_args}", "{objects}", "{link_flags}",
     "{linker_script_args}", "{map_args}", "-o", "{output}"
   ],
   "linker_script_args": ["--script", "{linker_script}"],
