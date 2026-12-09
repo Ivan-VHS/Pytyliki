@@ -9,6 +9,23 @@ Pytyliki inspects host processor capabilities and runs bounded CPU, memory and n
 [![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
 
 
+## Pytyliki Core language evolution
+
+The repository now includes the first bounded, function-first Pytyliki Core source frontend. It checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and limited compile-time data generation.
+
+This is a bootstrap parser/type checker, **not yet a native compiler or runtime**. The existing KREMNIY hardware/layout profile remains separate.
+
+~~~sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --target pytyliki-source-check pytyliki-source-frontend-tests
+ctest --test-dir build --output-on-failure -R 'pytyliki-core-function-'
+./build/pytyliki-source-check examples/function-first/core_primitives.ptl
+~~~
+
+- [Function-first Core v1 specification](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
+- [Function-first source example](examples/function-first/core_primitives.ptl)
+- [Language maturity and feature boundaries](docs/FEATURES.md)
+
 ## Desktop application
 
 [**Download Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)

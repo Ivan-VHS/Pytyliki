@@ -8,6 +8,9 @@
 > Documentation review: 2026-12-01 · CMake project: 0.8.0 · Core language: C11
 
 ## Key pages
+- [Pytyliki Core function-first v1](PYTYLIKI_FUNCTION_FIRST_CORE_V1.md) — bounded source functions, explicit effects and intrinsic type checking; bootstrap frontend only.
+- [Function-first language NEXT-10](engineering/next10/pytyliki-function-first-language.md) — staged compiler/runtime qualification roadmap.
+
 - [NEXUS system-service boundaries](NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md) — service ownership and evidence limits.
 
 The language-specific project README is the entry point for product scope, safety boundaries, supported build environments and first commands. This index maps the implementation documentation and records where claims require source, build, test or CI evidence.

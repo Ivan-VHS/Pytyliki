@@ -48,6 +48,16 @@ endif()
 
 add_subdirectory(modules/memory)
 
+# Function-first Pytyliki Core frontend. This bounded bootstrap library is
+# independently linkable and does not pull in workstation or hardware APIs.
+add_library(pytyliki_source_frontend STATIC
+    src/pytyliki_source.c
+    src/pytyliki_source.h
+)
+target_include_directories(pytyliki_source_frontend PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
@@ -281,11 +291,12 @@ install(TARGETS
     pytyliki_vhs_ir
     pytyliki_json_output
     pytyliki_audio_dsp
+    pytyliki_source_frontend
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
+install(FILES src/pytyliki_source.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -320,12 +331,24 @@ add_executable(pytyliki-benchstats src/benchstats_cli.c)
 target_link_libraries(pytyliki-benchstats PRIVATE pytyliki_core)
 add_executable(pytyliki-qcs src/qcs_cli.c)
 target_link_libraries(pytyliki-qcs PRIVATE pytyliki_core)
+
+add_executable(pytyliki-source-check tools/pytyliki_source_check.c)
+target_link_libraries(pytyliki-source-check PRIVATE pytyliki_source_frontend)
+install(TARGETS pytyliki-source-check RUNTIME DESTINATION bin)
 add_executable(pytyliki-k3 src/k3_cli.c)
 target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
+  target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
+  add_test(NAME pytyliki-core-function-frontend-v1-tests
+           COMMAND pytyliki-source-frontend-tests)
+  add_test(NAME pytyliki-core-function-example-check
+           COMMAND pytyliki-source-check
+                   ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/core_primitives.ptl)
+
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
   add_test(NAME vhs-language-host-v1-tests COMMAND pytyliki-vhs-language-host-tests)

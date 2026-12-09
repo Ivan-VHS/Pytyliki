@@ -9,6 +9,7 @@
 | Thread placement | reversible current-thread affinity / CPU Set selection | explicit consent; no global CPU offlining |
 | Benchmarks | CPU, memory, matrices, partitioning | bounded local tests |
 | Source review | static diagnostics | no compile/run/rewrite |
+| Pytyliki Core function-first v1 | bounded function parser, source signatures, fixed types, intrinsic registry, effect/type checking and bounded comptime constants | C11 bootstrap checker only; no interpreter, native codegen, linker or execution |
 | DSP | PCM16 WAV, filter, compression, saturation | local buffers |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
