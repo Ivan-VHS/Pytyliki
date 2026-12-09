@@ -60,6 +60,7 @@ jobs:
           cmake -S . -B build/pytyliki
           -DBUILD_TESTING=ON
           -DPYTYLIKI_ENABLE_ASSEMBLY=ON
+          -DPYTYLIKI_REQUIRE_ASSEMBLY=ON
           -DCMAKE_BUILD_TYPE=Release
 
       - name: Build integrated Assembly bridge test
