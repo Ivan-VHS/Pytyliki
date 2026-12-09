@@ -126,6 +126,16 @@ class PytylikiWorkbench(tk.Tk):
         self._toolbar_button(toolbar, "Open project", self.open_project)
         self._toolbar_button(toolbar, "Import target profile", self.import_target)
         self._toolbar_button(toolbar, "Configure toolchain", self.configure_toolchain)
+        self._toolbar_button(toolbar, "Import provider", self.import_provider)
+        ttk.Label(toolbar, text="C mode").pack(side="left", padx=(4, 4))
+        self.standard_var = tk.StringVar(value="c11")
+        self.standard_box = ttk.Combobox(
+            toolbar, textvariable=self.standard_var,
+            values=("c11", "c17", "gnu11", "gnu17", "none"),
+            state="readonly", width=7,
+        )
+        self.standard_box.pack(side="left", padx=(0, 8))
+        self.standard_box.bind("<<ComboboxSelected>>", self.change_language_standard)
         self.build_button = self._toolbar_button(toolbar, "Build project", self.start_build, "Accent.TButton")
         self.cancel_button = self._toolbar_button(toolbar, "Cancel build", self.cancel_build)
         self.cancel_button.configure(state="disabled")
@@ -266,6 +276,7 @@ class PytylikiWorkbench(tk.Tk):
         if target:
             context += f"  ·  {target['architecture']} / {target['id']}"
         self.project_context.set(context)
+        self.standard_var.set(manifest.get("language_standard", "c11"))
         self.live_state.delete("1.0", "end")
         self.live_state.insert(
             "end",
@@ -384,6 +395,39 @@ class PytylikiWorkbench(tk.Tk):
         except embedded.WorkbenchError as exc:
             messagebox.showerror("Toolchain configuration failed", str(exc))
 
+    def import_provider(self) -> None:
+        if not self._project_root:
+            messagebox.showinfo("Open a project first", "Create or open an Embedded C project before importing a toolchain provider.")
+            return
+        selected = filedialog.askopenfilename(
+            title="Import toolchain provider profile",
+            filetypes=(("Pytyliki toolchain JSON", "*.json"), ("All files", "*.*")),
+        )
+        if not selected:
+            return
+        try:
+            provider = embedded.import_toolchain_profile(self._project_root, selected)
+            _, self._project_manifest = embedded.load_project(self._project_root)
+            self._refresh_project_state()
+            self.status.set(f"Provider imported · {provider['name']}")
+        except embedded.WorkbenchError as exc:
+            messagebox.showerror("Toolchain provider rejected", str(exc))
+
+    def change_language_standard(self, _event=None) -> None:
+        if not self._project_root or not self._project_manifest:
+            return
+        standard = self.standard_var.get()
+        if standard not in ("c11", "c17", "gnu11", "gnu17", "none"):
+            return
+        self._project_manifest["language_standard"] = standard
+        try:
+            embedded.save_project(self._project_root, self._project_manifest)
+            _, self._project_manifest = embedded.load_project(self._project_root)
+            self.status.set(f"Project language mode · {standard}")
+            self._refresh_project_state()
+        except embedded.WorkbenchError as exc:
+            messagebox.showerror("Cannot update C language mode", str(exc))
+
     def add_source(self) -> None:
         if not self._project_root or not self._project_manifest:
             messagebox.showinfo("Open a project first", "Create or open a project before adding source files.")
@@ -495,7 +539,7 @@ class PytylikiWorkbench(tk.Tk):
                     f"{region['used_bytes']:,}",
                     f"{region['capacity_bytes']:,}",
                     f"{region['usage_percent']:.2f}%",
-                    "FITS" if region["fits"] else "OVERFLOW",
+                    ("N/A" if not region.get("accounted") else ("FITS" if region["fits"] else "OVERFLOW")),
                 ),
             )
         if memory.get("status") == "analyzed":
