@@ -14,6 +14,10 @@ The language-specific project README is the entry point for product scope, safet
 
 - [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
 
+## Hardware control
+
+- [Hardware Control v1](HARDWARE_CONTROL_V1.md) — scoped CPU affinity, explicit consent, OS capability checks and restoration guarantees.
+
 ## Environmental measurement research
 
 - [AETHER-PULSE measurement bridge v1](AETHER_PULSE_MEASUREMENT_BRIDGE_V1.md) — proposed caller-owned export boundary for explicit local measurements; no background polling or remote telemetry.

@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include "processor_affinity.h"
 
+#include <limits.h>
 #include <string.h>
 
 #define PL_TR_AFFINITY_MAGIC UINT32_C(0x50544146)
@@ -20,9 +21,37 @@ typedef struct {
 } affinity_saved_state;
 _Static_assert(sizeof(affinity_saved_state)<=PL_TR_AFFINITY_TOKEN_BYTES,
                "affinity lease storage is too small");
+int pl_tr_affinity_query_current(pl_tr_affinity_info *out) {
+    GROUP_AFFINITY current;
+    DWORD group_count;
+    DWORD active_count;
+    uint32_t limit;
+    if (out == NULL) return -1;
+    memset(out, 0, sizeof(*out));
+    group_count = GetActiveProcessorGroupCount();
+    if (group_count == 0u ||
+        !GetThreadGroupAffinity(GetCurrentThread(), &current)) return -2;
+    active_count = GetActiveProcessorCount(current.Group);
+    if (active_count == 0u) return -2;
+    out->processor_group_count = (uint32_t)group_count;
+    out->current_group = (uint32_t)current.Group;
+    limit = (uint32_t)active_count;
+    if (limit > PL_TR_AFFINITY_MAX_PROCESSORS)
+        limit = PL_TR_AFFINITY_MAX_PROCESSORS;
+    if (limit > (uint32_t)(sizeof(KAFFINITY) * CHAR_BIT))
+        limit = (uint32_t)(sizeof(KAFFINITY) * CHAR_BIT);
+    for (uint32_t processor = 0u; processor < limit; ++processor) {
+        const KAFFINITY bit = ((KAFFINITY)1u << processor);
+        if ((current.Mask & bit) != 0u)
+            out->logical_processors[out->processor_count++] = processor;
+    }
+    return out->processor_count == 0u ? -3 : 0;
+}
 int pl_tr_affinity_preview(uint32_t group,uint32_t processor) {
     GROUP_AFFINITY current;
-    if(group>=GetActiveProcessorGroupCount() || processor>=64u) return -1;
+    if(group>=GetActiveProcessorGroupCount() ||
+       processor>=PL_TR_AFFINITY_MAX_PROCESSORS ||
+       processor>=(uint32_t)(sizeof(KAFFINITY)*CHAR_BIT)) return -1;
     if(processor>=GetActiveProcessorCount((WORD)group)) return -1;
     if(!GetThreadGroupAffinity(GetCurrentThread(),&current)) return -2;
     if(current.Group!=group ||
@@ -68,6 +97,23 @@ typedef struct {
 } affinity_saved_state;
 _Static_assert(sizeof(affinity_saved_state)<=PL_TR_AFFINITY_TOKEN_BYTES,
                "affinity lease storage is too small");
+int pl_tr_affinity_query_current(pl_tr_affinity_info *out) {
+    cpu_set_t allowed;
+    int status;
+    if (out == NULL) return -1;
+    memset(out, 0, sizeof(*out));
+    CPU_ZERO(&allowed);
+    status = pthread_getaffinity_np(pthread_self(), sizeof allowed, &allowed);
+    if (status != 0) return -2;
+    out->processor_group_count = 1u;
+    out->current_group = 0u;
+    for (int processor = 0; processor < CPU_SETSIZE &&
+         out->processor_count < PL_TR_AFFINITY_MAX_PROCESSORS; ++processor) {
+        if (CPU_ISSET(processor, &allowed))
+            out->logical_processors[out->processor_count++] = (uint32_t)processor;
+    }
+    return out->processor_count == 0u ? -3 : 0;
+}
 int pl_tr_affinity_preview(uint32_t group,uint32_t processor) {
     cpu_set_t allowed;
     int status;
@@ -113,6 +159,10 @@ int pl_tr_affinity_restore_current(pl_tr_affinity_lease *lease) {
     return 0;
 }
 #else
+int pl_tr_affinity_query_current(pl_tr_affinity_info *out) {
+    if (out != NULL) memset(out, 0, sizeof(*out));
+    return -1;
+}
 int pl_tr_affinity_preview(uint32_t group,uint32_t processor) {
     (void)group;(void)processor;return -1;
 }

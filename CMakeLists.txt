@@ -248,6 +248,12 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_preservation
 )
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  find_package(Threads REQUIRED)
+  target_link_libraries(pytyliki_native_contract_objects PRIVATE Threads::Threads)
+  target_link_libraries(pytyliki_core PUBLIC Threads::Threads)
+endif()
+
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
 endif()
@@ -707,6 +713,14 @@ if(BUILD_TESTING)
   add_executable(pytyliki-processor-placement-tests tests/test_processor_placement.c)
   target_link_libraries(pytyliki-processor-placement-tests PRIVATE pytyliki_core)
   add_test(NAME processor-placement-v2-deterministic-cost COMMAND pytyliki-processor-placement-tests)
+
+  add_executable(pytyliki-processor-control-tests tests/test_processor_control.c)
+  target_link_libraries(pytyliki-processor-control-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-control-c11-tests COMMAND pytyliki-processor-control-tests)
+
+  add_executable(pytyliki-processor-affinity-tests tests/test_processor_affinity.c)
+  target_link_libraries(pytyliki-processor-affinity-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-affinity-live-roundtrip COMMAND pytyliki-processor-affinity-tests)
 
   add_executable(pytyliki-hardware-resource-tests tests/test_hardware_resource.c)
   target_link_libraries(pytyliki-hardware-resource-tests PRIVATE pytyliki_core)

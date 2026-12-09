@@ -1,5 +1,5 @@
 # Pytyliki processor-control policy regression fixtures.
-# No fixture value represents a live machine sample or a hardware-control command.
+# Fixtures are policy examples; thread affinity is scoped and never represents privileged tuning.
 
 import "reaper_processor_policy.rpr" as policy
 
@@ -26,6 +26,9 @@ make evidence := ["processor-policy", 96, 96, 0, 9500, 1400, digest, "reaper-ci"
 make active := ["processor-policy", 1, 0, 0, "parent", digest, 1, 5, "active"]
 make candidate := ["processor-policy", 1, 1, 0, "parent", digest, 1, 6, "staged"]
 make read_request := ["inventory", "pytyliki.c11", "cpu", true, true, "none"]
+make thread_affinity_request := ["thread-affinity", "pytyliki.c11", "calling-benchmark-thread", true, true, "current-thread-affinity"]
+make unbounded_affinity_request := ["thread-affinity", "pytyliki.c11", "calling-benchmark-thread", false, true, "current-thread-affinity"]
+make missing_consent_affinity_request := ["thread-affinity", "pytyliki.c11", "calling-benchmark-thread", true, false, "current-thread-affinity"]
 make write_request := ["frequency-cap", "pytyliki.c11", "cpu0", true, true, "host-admin"]
 
 assert(policy["processor_snapshot_valid"](snapshot), "well-formed processor snapshot must pass")
@@ -41,6 +44,9 @@ assert(policy["verification_evidence_valid"](evidence), "passing verification ev
 assert(policy["live_change_admission"](active, candidate, evidence, true, true, true, true) == "admit-policy-rehearsal", "staged policy change must pass all gates")
 assert(policy["live_change_admission"](active, candidate, evidence, false, true, true, true) == "defer-quiescence", "live change must wait for a safe point")
 assert(policy["operation_admission"](read_request) == "admit-read-only", "bounded inventory must remain available")
-assert(policy["operation_admission"](write_request) == "reject-native-control-out-of-scope", "workstation policy must not claim host CPU control")
+assert(policy["operation_admission"](thread_affinity_request) == "admit-scoped-thread-affinity", "explicit benchmark-thread affinity must be admitted")
+assert(policy["operation_admission"](unbounded_affinity_request) == "reject-unbounded-operation", "unbounded affinity must be rejected")
+assert(policy["operation_admission"](missing_consent_affinity_request) == "reject-missing-explicit-consent", "missing explicit consent must be rejected")
+assert(policy["operation_admission"](write_request) == "reject-native-control-out-of-scope", "privileged frequency control must remain rejected")
 
 emit "PYTYLIKI_PROCESSOR_POLICY:PASS"

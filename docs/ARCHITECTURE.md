@@ -25,7 +25,7 @@
 | `pytyliki_ffi` | Versioned native ABI and diagnostics adapter | Depends on core |
 | CLI / Win32 GUI | Arguments, interaction and reports | Clients of public core interfaces |
 
-The workstation preserves explicit safety boundaries between read-only discovery, bounded native computation, policy evaluation and user-facing presentation. These boundaries prevent inspection from becoming an implicit hardware-mutation path.
+The workstation preserves explicit safety boundaries between read-only discovery, bounded native computation, policy evaluation and user-facing presentation. The only opt-in host-control path is a reversible affinity lease for the calling benchmark thread; discovery never applies it implicitly.
 
 ## Functional layers
 
