@@ -61,3 +61,7 @@ Do not include private hardware identifiers, secrets or personal machine data in
 ## Independent approval
 
 All non-trivial changes follow [the PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). An automated CI pass is not independent approval. Reviews count only when they attest the exact current head commit, disclose conflicts and identify the inspected evidence. High-assurance paths require two independent approvals and at least one passed independent verification.
+
+## Approval, budget and language policy
+
+Follow [APPROVAL_BUDGET_LANGUAGE_POLICY_V1](docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md). C/C++/C# selection is module- and target-driven; keep current public ABI and ownership contracts. Non-zero spending remains disallowed until financial thresholds are explicitly configured. A green CI run is not independent approval.
