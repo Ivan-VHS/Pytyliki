@@ -37,9 +37,19 @@ final class BenchmarkSummaryTests: XCTestCase {
         XCTAssertEqual(summary.p90, 5)
     }
 
-    func testC11CoreRejectsInvalidSampleInput() {
-        XCTAssertThrowsError(try BenchmarkSummary.analyze(samples: []))
-        XCTAssertThrowsError(try BenchmarkSummary.analyze(samples: [1, .nan]))
+    func testC11CoreRejectsInvalidSampleInputWithStableErrors() {
+        XCTAssertThrowsError(try BenchmarkSummary.analyze(samples: [])) {
+            XCTAssertEqual($0 as? BenchmarkSummaryError, .emptySampleSet)
+        }
+        XCTAssertThrowsError(try BenchmarkSummary.analyze(samples: [1, .nan])) {
+            XCTAssertEqual($0 as? BenchmarkSummaryError, .nonFiniteSample(1))
+        }
+        XCTAssertThrowsError(try BenchmarkSummary.analyze(samples: [-1, 2])) {
+            XCTAssertEqual($0 as? BenchmarkSummaryError, .negativeSample(0))
+        }
+        XCTAssertThrowsError(try BenchmarkSummary.analyze(samples: Array(repeating: 1, count: 100_001))) {
+            XCTAssertEqual($0 as? BenchmarkSummaryError, .invalidSampleCount)
+        }
     }
 
     func testValidCStatisticsEnvelopeDecodes() throws {
