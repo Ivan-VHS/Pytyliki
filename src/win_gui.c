@@ -65,17 +65,36 @@ static HFONT g_log_font;
 static int g_log_font_size = 14;
 static HFONT g_brand_font;
 static HBRUSH g_page_brush, g_input_brush, g_log_brush;
-static int g_dark_mode = 1;
-static int g_reduce_motion = 0;
-static int g_eco_visuals = 0;
-static int g_motion_mode = 0; /* 0 Normal, 1 Expressive, 2 Reduced Motion */
-static HWND g_motion_dialog = NULL;
-static HWND g_motion_mode_combo = NULL;
-static HWND g_motion_eco_check = NULL;
-static HWND g_motion_expressive_check = NULL;
+typedef struct py_theme_palette {
+    COLORREF page, header, surface, log, text, secondary, muted;
+    COLORREF brand, brand_hover, on_brand, signal, on_signal;
+    COLORREF selection, border, focus;
+} py_theme_palette;
 
-static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_TONIC : MORA_LIGHT_PAGE; }
-static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : MORA_LIGHT_HEADER; }
+static const py_theme_palette g_natural_palettes[9] = {
+    {RGB(10,11,14),RGB(18,19,23),RGB(33,34,37),RGB(33,34,37),RGB(255,255,255),RGB(226,226,226),RGB(182,182,183),RGB(255,184,0),RGB(235,169,0),RGB(0,0,0),RGB(255,123,123),RGB(0,0,0),RGB(71,54,10),RGB(76,77,79),RGB(255,184,0)},
+    {RGB(13,27,42),RGB(20,37,54),RGB(34,47,62),RGB(34,47,62),RGB(255,255,255),RGB(226,228,229),RGB(182,187,191),RGB(255,107,53),RGB(255,119,69),RGB(0,0,0),RGB(255,123,123),RGB(0,0,0),RGB(74,47,45),RGB(72,84,97),RGB(255,107,53)},
+    {RGB(17,34,27),RGB(23,42,34),RGB(40,55,48),RGB(40,55,48),RGB(255,255,255),RGB(226,228,228),RGB(184,189,187),RGB(242,169,0),RGB(243,176,20),RGB(0,0,0),RGB(255,123,123),RGB(0,0,0),RGB(73,68,20),RGB(81,93,86),RGB(242,169,0)},
+    {RGB(248,250,252),RGB(239,243,248),RGB(225,227,231),RGB(225,227,231),RGB(0,0,0),RGB(30,30,30),RGB(74,75,76),RGB(0,102,255),RGB(20,114,255),RGB(255,255,255),RGB(165,42,42),RGB(255,255,255),RGB(186,213,253),RGB(183,186,193),RGB(0,102,255)},
+    {RGB(250,246,240),RGB(241,236,229),RGB(228,224,219),RGB(228,224,219),RGB(0,0,0),RGB(30,30,29),RGB(75,74,72),RGB(217,78,52),RGB(220,92,68),RGB(0,0,0),RGB(165,42,42),RGB(255,255,255),RGB(242,204,193),RGB(190,186,182),RGB(217,78,52)},
+    {RGB(238,244,242),RGB(227,235,232),RGB(216,223,222),RGB(216,223,222),RGB(0,0,0),RGB(29,29,29),RGB(71,73,73),RGB(255,79,94),RGB(255,93,107),RGB(0,0,0),RGB(165,42,42),RGB(255,255,255),RGB(242,203,205),RGB(178,186,187),RGB(255,79,94)},
+    {RGB(6,18,30),RGB(17,33,46),RGB(28,41,51),RGB(28,41,51),RGB(255,255,255),RGB(225,227,228),RGB(180,184,188),RGB(0,229,168),RGB(0,211,155),RGB(0,0,0),RGB(255,123,123),RGB(0,0,0),RGB(4,71,64),RGB(69,81,89),RGB(0,229,168)},
+    {RGB(27,16,38),RGB(39,28,54),RGB(49,39,58),RGB(49,39,58),RGB(255,255,255),RGB(228,226,229),RGB(187,183,190),RGB(245,183,0),RGB(225,168,0),RGB(0,0,0),RGB(255,123,123),RGB(0,0,0),RGB(82,58,28),RGB(89,80,95),RGB(245,183,0)},
+    {RGB(12,15,13),RGB(20,24,21),RGB(35,38,36),RGB(35,38,36),RGB(255,255,255),RGB(226,226,226),RGB(182,183,182),RGB(163,230,53),RGB(150,212,49),RGB(0,0,0),RGB(255,123,123),RGB(0,0,0),RGB(50,69,23),RGB(76,79,77),RGB(163,230,53)}
+};
+static const char *const g_theme_labels[9] = {
+    "01 VOLCANIC AMBER", "02 FJORD COPPER", "03 PINE SAFFRON",
+    "04 ALPINE COBALT", "05 DUNE TERRACOTTA", "06 EUCALYPTUS CORAL",
+    "07 OCEAN BIOLUMINESCENCE", "08 FIG NECTAR", "09 BASALT MOSS"
+};
+static int g_theme_index = 0;
+
+static const py_theme_palette *active_palette(void) {
+    const int index = g_theme_index < 0 || g_theme_index >= 9 ? 0 : g_theme_index;
+    return &g_natural_palettes[index];
+}
+static COLORREF page_color(void) { return active_palette()->page; }
+static COLORREF header_color(void) { return active_palette()->header; }
 static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
     if (pl_ui_text_contrast_meets(
         GetRValue(proposed), GetGValue(proposed), GetBValue(proposed),
@@ -90,21 +109,22 @@ static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
     return black_ratio >= white_ratio ? black : white;
 }
 static COLORREF text_color(void) {
-    return contrast_safe_text(
-        g_dark_mode ? MORA_IMPERIAL_TEXT : MORA_LIGHT_TEXT, page_color()
-    );
+    return contrast_safe_text(active_palette()->text, page_color());
 }
-static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : MORA_LIGHT_SURFACE; }
-static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : MORA_LIGHT_LOG; }
-static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_DOMINANT : MORA_LIGHT_BRAND; }
-static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : MORA_LIGHT_BRAND_HOVER; }
-static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : MORA_LIGHT_ERROR; }
-static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : MORA_LIGHT_SIGNAL; }
-static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : MORA_LIGHT_BORDER; }
+static COLORREF input_color(void) { return active_palette()->surface; }
+static COLORREF log_color(void) { return active_palette()->log; }
+static COLORREF blue_color(void) { return active_palette()->brand; }
+static COLORREF blue_hover_color(void) { return active_palette()->brand_hover; }
+static COLORREF red_color(void) { return active_palette()->signal; }
+static COLORREF red_hover_color(void) { return active_palette()->signal; }
+static COLORREF border_color(void) { return active_palette()->border; }
 static COLORREF button_ink(int primary, int danger) {
-    if (primary) return g_dark_mode ? MORA_IMPERIAL_ON_BRAND : MORA_LIGHT_ON_BRAND;
-    if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_SIGNAL : MORA_LIGHT_ON_SIGNAL;
-    return g_dark_mode ? MORA_IMPERIAL_SECONDARY : blue_color();
+    if (primary) return active_palette()->on_brand;
+    if (danger) return active_palette()->on_signal;
+    return active_palette()->secondary;
+}
+static int primary_button(UINT id) {
+    return id==ID_PROFILE || id==ID_SUITE || id==ID_REVIEW || id==ID_SAVE_REPORT;
 }
 static int primary_button(UINT id) {
     return id==ID_PROFILE || id==ID_SUITE || id==ID_REVIEW || id==ID_SAVE_REPORT;
@@ -141,30 +161,40 @@ static int apply_native_backdrop(HWND window) {
     return result >= 0;
 }
 static void apply_theme_mode(int mode) {
-    g_mora_theme = mode == 2;
-    g_dark_mode = mode == 1;
+    g_theme_index = mode < 0 || mode >= 9 ? 0 : mode;
 }
 static void load_theme_settings(void) {
     HKEY key;
-    DWORD value = 2, size = sizeof(value), type = REG_DWORD;
+    DWORD value = 0, size = sizeof(value), type = REG_DWORD;
     if (RegOpenKeyExA(HKEY_CURRENT_USER,
         "Software\\Ivan-VHS\\Pytyliki\\UI", 0, KEY_QUERY_VALUE, &key) == ERROR_SUCCESS) {
-        if (RegQueryValueExA(key, "ThemeMode", NULL, &type, (LPBYTE)&value, &size) == ERROR_SUCCESS
-            && type == REG_DWORD && value <= 2) {
+        if (RegQueryValueExA(key, "NaturalTriad", NULL, &type, (LPBYTE)&value, &size) == ERROR_SUCCESS
+            && type == REG_DWORD && value < 9u) {
             apply_theme_mode((int)value);
+        } else if (RegQueryValueExA(key, "ThemeMode", NULL, &type, (LPBYTE)&value, &size) == ERROR_SUCCESS
+                   && type == REG_DWORD && value <= 2u) {
+            apply_theme_mode(value == 0u ? 3 : value == 1u ? 0 : 0);
         }
         RegCloseKey(key);
     }
 
-    char theme[16] = {0};
-    DWORD length = GetEnvironmentVariableA("MORA_THEME_MODE", theme, (DWORD)sizeof(theme));
+    char theme[64] = {0};
+    DWORD length = GetEnvironmentVariableA("MORA_THEME_PALETTE", theme, (DWORD)sizeof(theme));
+    if (length > 0 && length < sizeof(theme)) {
+        int index = -1;
+        for (int i = 0; i < 9; ++i) {
+            char expected[8];
+            (void)snprintf(expected, sizeof(expected), "%d", i + 1);
+            if (lstrcmpiA(theme, expected) == 0) index = i;
+        }
+        if (index >= 0) apply_theme_mode(index);
+        return;
+    }
+    length = GetEnvironmentVariableA("MORA_THEME_MODE", theme, (DWORD)sizeof(theme));
     if (length == 0 || length >= sizeof(theme)) return;
-    if (lstrcmpiA(theme, "mora") == 0 || lstrcmpiA(theme, "amber") == 0)
-        apply_theme_mode(2);
-    else if (lstrcmpiA(theme, "dark") == 0)
-        apply_theme_mode(1);
-    else if (lstrcmpiA(theme, "light") == 0)
-        apply_theme_mode(0);
+    if (lstrcmpiA(theme, "light") == 0) apply_theme_mode(3);
+    else if (lstrcmpiA(theme, "mora") == 0 || lstrcmpiA(theme, "amber") == 0
+             || lstrcmpiA(theme, "dark") == 0) apply_theme_mode(0);
 }
 static void save_theme_settings(void) {
     HKEY key;
@@ -172,12 +202,12 @@ static void save_theme_settings(void) {
     if (RegCreateKeyExA(HKEY_CURRENT_USER,
         "Software\\Ivan-VHS\\Pytyliki\\UI", 0, NULL, 0,
         KEY_SET_VALUE, NULL, &key, &disposition) != ERROR_SUCCESS) return;
-    const DWORD value = g_mora_theme ? 2u : g_dark_mode ? 1u : 0u;
-    RegSetValueExA(key, "ThemeMode", 0, REG_DWORD, (const BYTE*)&value, sizeof(value));
+    const DWORD value = (DWORD)g_theme_index;
+    RegSetValueExA(key, "NaturalTriad", 0, REG_DWORD, (const BYTE*)&value, sizeof(value));
     RegCloseKey(key);
 }
 static const char *theme_button_label(void) {
-    return g_mora_theme ? "DARK THEME" : g_dark_mode ? "LIGHT THEME" : "MORA AMBER";
+    return g_theme_labels[g_theme_index < 0 || g_theme_index >= 9 ? 0 : g_theme_index];
 }
 
 static void rebuild_brushes(void) {
@@ -486,7 +516,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         g_main=w;
         g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
-        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
+        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,(char *)theme_button_label(),ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
         g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
@@ -507,7 +537,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     case WM_CTLCOLOREDIT: {
         HDC dc=(HDC)p; HWND control=(HWND)l;
         if (control==g_log) {
-            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_MEDIANT : MORA_LIGHT_SECONDARY);
+            SetTextColor(dc,active_palette()->secondary);
             SetBkColor(dc,log_color()); return (LRESULT)g_log_brush;
         }
         SetTextColor(dc,text_color()); SetBkColor(dc,input_color());
@@ -528,7 +558,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             int danger=(id==ID_CLEAR), primary=primary_button(id);
             COLORREF fill=danger?((selected||hot)?red_hover_color():red_color()):
                 primary?((selected||hot)?blue_hover_color():blue_color()):
-                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:MORA_LIGHT_SELECTION):input_color());
+                (selected||hot?active_palette()->selection:input_color());
             COLORREF ink=button_ink(primary,danger);
             HBRUSH brush=CreateSolidBrush(fill);
             HPEN pen=CreatePen(PS_SOLID,1,danger?red_color():primary?blue_color():border_color());
@@ -551,7 +581,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         RECT header={0,0,r.right,82}; HBRUSH hb=CreateSolidBrush(header_color()); FillRect(dc,&header,hb); DeleteObject(hb);
         SetBkMode(dc,TRANSPARENT); SetTextColor(dc,MORA_IMPERIAL_TEXT);
         HFONT old=(HFONT)SelectObject(dc,g_font); RECT title={22,10,r.right-20,42}; DrawTextA(dc,"PYTYLIKI  /  PROCESSOR SYSTEMS WORKSTATION  /  IVAN-VHS",-1,&title,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
-        SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(218,231,245)); RECT sub={23,43,r.right-20,70}; DrawTextA(dc,"LOCAL-FIRST / READ-ONLY / EVIDENCE-LED    CPU diagnostics | metrics | source review",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
+        SetTextColor(dc,active_palette()->secondary); RECT sub={23,43,r.right-20,70}; DrawTextA(dc,"LOCAL-FIRST / READ-ONLY / EVIDENCE-LED    CPU diagnostics | metrics | source review",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
         SelectObject(dc,old);
         {
             RECT accent_band = {0,82,r.right,86};
@@ -585,9 +615,10 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_SAVE_REPORT: save_report(); break;
             case ID_CLEAR: SetWindowTextA(g_log,"Session log cleared.\r\n"); break;
             case ID_THEME:
-                g_dark_mode = !g_dark_mode;
+                apply_theme_mode((g_theme_index + 1) % 9);
+                save_theme_settings();
                 rebuild_brushes();
-                SetWindowTextA(GetDlgItem(w,ID_THEME),g_dark_mode?"THEME: DARK":"THEME: LIGHT");
+                SetWindowTextA(GetDlgItem(w,ID_THEME),theme_button_label());
                 InvalidateRect(w,NULL,TRUE);
                 RedrawWindow(w,NULL,NULL,RDW_INVALIDATE|RDW_ALLCHILDREN);
                 break;
