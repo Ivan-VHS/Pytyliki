@@ -136,24 +136,61 @@ const char *pl_system_sigil_kind_name(pl_system_sigil_kind kind) {
 int pl_system_sigil_parse(const char *source,
                           pl_system_sigil_directive *out,
                           pl_system_array_error *error) {
-    const pl_system_sigil_info *info;
+    const pl_system_sigil_info *matched = NULL;
+    size_t length = 0u;
+    size_t prefix_length = 0u;
+    size_t best_token_length = 0u;
+    size_t index;
+    char array_source[PL_SYSTEM_ARRAY_MAX_INPUT + 1u];
 
+    if (error != NULL) memset(error, 0, sizeof(*error));
     if (out == NULL)
         return set_error(error, 0u, "output directive is required");
     memset(out, 0, sizeof(*out));
+    if (source == NULL)
+        return set_error(error, 0u, "source directive is required");
 
-    if (!pl_system_array_parse(source, &out->system_array, error)) return 0;
-    if (out->system_array.suffix_marker == 0u)
-        return set_error(error, out->system_array.source_offset +
-                         out->system_array.source_length,
-                         "system sigil operator is required as a suffix marker");
+    while (length <= PL_SYSTEM_ARRAY_MAX_INPUT && source[length] != '\0')
+        ++length;
+    if (length == 0u)
+        return set_error(error, 0u, "empty system-sigil directive");
+    if (length > PL_SYSTEM_ARRAY_MAX_INPUT)
+        return set_error(error, PL_SYSTEM_ARRAY_MAX_INPUT,
+                         "system-sigil directive exceeds the input limit");
 
-    info = info_at(out->system_array.suffix_marker);
-    if (info == NULL)
-        return set_error(error, out->system_array.source_offset,
-                         "system sigil operator is not registered");
+    /*
+     * The SystemArray parser owns the canonical base directive; this layer
+     * owns only the terminal, registered operator token. Split the suffix
+     * before calling the base parser so unsupported trailing text cannot be
+     * accidentally accepted as an operator.
+     */
+    for (index = 0u; index < PL_SYSTEM_SIGIL_COUNT; ++index) {
+        const pl_system_sigil_info *candidate = &sigils[index];
+        const size_t token_length = strlen(candidate->token);
+        if (token_length > best_token_length && token_length <= length &&
+            memcmp(source + length - token_length, candidate->token,
+                   token_length) == 0) {
+            matched = candidate;
+            best_token_length = token_length;
+        }
+    }
+    if (matched == NULL)
+        return set_error(error, length,
+                         "registered system sigil operator is required as a suffix marker");
 
-    out->kind = info->kind;
+    prefix_length = length - best_token_length;
+    while (prefix_length > 0u && isspace((unsigned char)source[prefix_length - 1u]))
+        --prefix_length;
+    if (prefix_length == 0u || prefix_length > PL_SYSTEM_ARRAY_MAX_INPUT)
+        return set_error(error, 0u, "canonical SystemArray directive is required before the sigil");
+
+    memcpy(array_source, source, prefix_length);
+    array_source[prefix_length] = '\0';
+    if (!pl_system_array_parse(array_source, &out->system_array, error))
+        return 0;
+
+    out->system_array.suffix_marker = (unsigned)matched->kind;
+    out->kind = matched->kind;
     return 1;
 }
 
