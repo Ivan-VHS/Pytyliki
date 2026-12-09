@@ -326,6 +326,12 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-processor-thread-recovery-tests
+    tests/test_processor_thread_recovery.c)
+  target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-thread-recovery-tests
+    COMMAND pytyliki-processor-thread-recovery-tests)
+
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
   add_test(NAME vhs-language-host-v1-tests COMMAND pytyliki-vhs-language-host-tests)
