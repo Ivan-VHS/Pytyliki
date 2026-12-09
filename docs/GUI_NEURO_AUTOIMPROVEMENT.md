@@ -77,6 +77,14 @@ The machine-readable source of truth is \`gui-neuro-profile.v1.json\`. Changes o
 - C11 UI policy regression tests
 - ASan/UBSan core tests remain green
 
+## Visual identity extension — Imperial Noir & Glass
+
+The native workstation may use the portfolio's Imperial Noir material layer: near-black workspace (`#050505`), shell (`#070707`), opaque data/log surfaces (`#101010`), white text, restrained graphite borders and Signal Gold (`#FFD700`) for primary action, focus and selected state. Diagnostic meaning remains semantic; existing blue/white/red states are not replaced, and colour never substitutes for a label or result state.
+
+Use glass only for transient shell framing and compact context cards. Keep CPU measurements, benchmark output, identifiers, logs and tables opaque. A solid fallback is mandatory when native backdrop material is unavailable. Use a single thin gold edge on the active surface rather than outlining every card. Do not add ambient animation to measurement controls or imply live telemetry that is not produced by the native backend.
+
+The reference contributes hierarchy and material treatment, not a media-player layout: the device/processor work surface remains primary, with contextual details and actions close to the selected object. Preserve Win32 DPI, keyboard focus, 44 px targets, read-only discovery and bounded measurement semantics.
+
 ## Success measures
 
 - DPI-scaled logical dimensions without layout overflow

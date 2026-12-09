@@ -45,6 +45,7 @@
   "allowed_write_paths": [
     "gui-neuro-profile.v1.json",
     "docs/GUI_NEURO_AUTOIMPROVEMENT.md",
+    "docs/BRAND_POSITIONING_V1.md",
     "tools/validate_gui_neuro_profile.mjs",
     ".github/workflows/gui-neuro-profile.yml",
     "src/win_gui.c",
