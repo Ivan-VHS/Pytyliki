@@ -13,6 +13,7 @@
 #include "metric_geometry.h"
 #include "metric_registry.h"
 #include "embedded.h"
+#include "ironclad_systems.h"
 #include "ui_ux_policy.h"
 #include "mora_theme.h"
 
@@ -37,6 +38,7 @@
 #define ID_EMBEDDED 1015
 #define ID_THEME 1016
 #define ID_MOTION 1017
+#define ID_DOMAINS 1018
 #define ID_CUTOFF 1101
 #define ID_THRESHOLD 1102
 #define ID_RATIO 1103
@@ -455,13 +457,93 @@ static void show_embedded_profiles(void) {
     }
     log_text("Profile catalogue is advisory. Verify exact MCU memory, startup and pin mapping before flashing.\r\n");
 }
+static void show_domain_workspaces(void) {
+    const pl_system_enhancement *items = NULL;
+    size_t count = pl_system_enhancements(&items);
+    size_t limit = count < (size_t)PL_SYSTEM_ENHANCEMENT_COUNT
+        ? count : (size_t)PL_SYSTEM_ENHANCEMENT_COUNT;
+    char content[16384];
+    size_t used = 0u;
+    int written = snprintf(content, sizeof(content),
+        "PYTYLIKI / PROCESSOR IDE DOMAIN CATALOGUE\\r\\n"
+        "20 registered engineering domains; read-only registry view.\\r\\n"
+        "Each entry describes an owner, an objective and an acceptance condition.\\r\\n"
+        "Registry metadata is not evidence that a planned IDE tool is already implemented.\\r\\n\\r\\n");
+    if (written < 0 || (size_t)written >= sizeof(content)) {
+        log_text("[WORKSPACES] Could not format the domain catalogue.\\r\\n");
+        return;
+    }
+    used = (size_t)written;
+    if (items == NULL || limit == 0u) {
+        log_text("[WORKSPACES] The native domain registry is unavailable.\\r\\n");
+        return;
+    }
+
+    for (size_t i = 0u; i < limit && used < sizeof(content) - 1u; ++i) {
+        const pl_system_enhancement *item = &items[i];
+        const char *domain = pl_system_domain_name(item->domain);
+        if (!pl_system_enhancement_validate(item)) {
+            written = snprintf(content + used, sizeof(content) - used,
+                "%02u | INVALID REGISTRY ENTRY\\r\\n\\r\\n", item->id);
+        } else {
+            written = snprintf(content + used, sizeof(content) - used,
+                "%02u | %s | %s\\r\\n"
+                "Purpose: %s\\r\\n"
+                "Acceptance: %s\\r\\n"
+                "IDE tool surface: maturity-gated; no simulator or device control is implied.\\r\\n\\r\\n",
+                item->id,
+                item->name != NULL ? item->name : "unnamed",
+                domain != NULL ? domain : "unknown-domain",
+                item->objective != NULL ? item->objective : "No objective registered.",
+                item->acceptance != NULL ? item->acceptance : "No acceptance condition registered.");
+        }
+        if (written < 0) break;
+        if ((size_t)written >= sizeof(content) - used) {
+            used = sizeof(content) - 1u;
+            break;
+        }
+        used += (size_t)written;
+    }
+
+    if (used < sizeof(content) - 1u) {
+        (void)snprintf(content + used, sizeof(content) - used,
+            "BOUNDARY: this view does not simulate a processor, write registers, alter clocks, load firmware or qualify a physical device.\\r\\n"
+            "Use dedicated bounded native services and evidence reports for operations that are implemented.");
+    }
+
+    HWND window = CreateWindowExA(WS_EX_DLGMODALFRAME, "STATIC",
+        "Pytyliki / 20 Processor Domain Workspaces",
+        WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+        CW_USEDEFAULT, CW_USEDEFAULT, 980, 760,
+        g_main, NULL, GetModuleHandleA(NULL), NULL);
+    if (window == NULL) {
+        log_text("[WORKSPACES] Could not open the domain catalogue window.\\r\\n");
+        return;
+    }
+    RECT client;
+    GetClientRect(window, &client);
+    HWND view = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", content,
+        WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL
+            | ES_READONLY | ES_NOHIDESEL,
+        12, 12, client.right - 24, client.bottom - 24,
+        window, NULL, GetModuleHandleA(NULL), NULL);
+    if (view == NULL) {
+        DestroyWindow(window);
+        log_text("[WORKSPACES] Could not create the read-only catalogue view.\\r\\n");
+        return;
+    }
+    SendMessageA(view, WM_SETFONT, (WPARAM)(g_log_font != NULL ? g_log_font : g_font), TRUE);
+    SetForegroundWindow(window);
+    log_format("[WORKSPACES] Opened %lu registered domain workspaces.\\r\\n", (unsigned long)limit);
+}
+
 static void layout(HWND w) {
     RECT r; GetClientRect(w,&r);
     int width=r.right-r.left, height=r.bottom-r.top;
     int margin=width<900?16:22, gap=8, button_height=44, y=98;
-    int top_ids[]={ID_PROFILE,ID_SUITE,ID_REVIEW,ID_METRIC_LAB,ID_EMBEDDED,ID_THEME,ID_MOTION};
-    int top_columns=width>=1480?7:4;
-    int top_rows=(7+top_columns-1)/top_columns;
+    int top_ids[]={ID_PROFILE,ID_SUITE,ID_REVIEW,ID_METRIC_LAB,ID_EMBEDDED,ID_THEME,ID_MOTION,ID_DOMAINS};
+    int top_columns=width>=1600?8:4;
+    int top_rows=(8+top_columns-1)/top_columns;
     int top_width=(width-2*margin-(top_columns-1)*gap)/top_columns;
     for(int i=0;i<7;i++) {
         int row=i/top_columns, column=i%top_columns;
@@ -486,7 +568,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         g_main=w;
         g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
-        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
+        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION); add_button(w,"20 SYSTEM DOMAINS",ID_DOMAINS);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
         g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
@@ -576,6 +658,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_REVIEW: review_source(); break;
             case ID_METRIC_LAB: show_metric_lab(); break;
             case ID_EMBEDDED: show_embedded_profiles(); break;
+            case ID_DOMAINS: show_domain_workspaces(); break;
             case ID_MOTION: show_motion_settings(); break;
             case ID_LOAD_WAV: load_wav(); break;
             case ID_TONE: generate_tone(); break;
