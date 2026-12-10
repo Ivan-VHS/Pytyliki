@@ -35,9 +35,23 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 | Source diagnostics | Inspect source and report diagnostics | Does not silently compile, run or rewrite inspected input |
 | Embedded examples | MCU, register and MMIO contracts | Fake/test backend; no physical device access |
 
-Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
+Processor discovery remains read-only. The separate AETHER API adds read-only host power telemetry and an explicit reversible affinity lease for the calling thread only; it does not change voltage or frequency, freeze other processes, or write firmware. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
 
 The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
+
+## AETHER-2X host power control
+
+The initial native slice adds a shared telemetry ABI (0x00040200), read-only battery/power-source and online-CPU collection, bounded Eco/Survival/Quiet policy decisions, and a reversible current-thread affinity lease.
+
+Run a read-only snapshot:
+
+~~~sh
+pytyliki-aetherctl --snapshot --json
+~~~
+
+The policy requires caller-supplied recent interaction, audio/network, thermal and idle-prediction context. Thread placement is opt-in; the caller must choose a permitted CPU from trusted topology evidence and restore the lease on the same thread.
+
+See [AETHER-2X implementation boundaries](docs/AETHER_2X_POWER_CONTROL.md).
 
 ## Data flow
 
