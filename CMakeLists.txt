@@ -27,6 +27,24 @@ if(REAPER_SOURCE_DIR)
   endif()
 endif()
 
+# Optional native client for Reaper's capability-gated platform ABI.
+if(TARGET reaper_platform_runtime)
+  add_library(pytyliki_reaper_platform_adapter STATIC
+    integrations/reaper_platform/pytyliki_platform.c
+    integrations/reaper_platform/pytyliki_platform.h)
+  target_include_directories(pytyliki_reaper_platform_adapter PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/integrations/reaper_platform)
+  target_link_libraries(pytyliki_reaper_platform_adapter PUBLIC reaper_platform_runtime)
+  set_target_properties(pytyliki_reaper_platform_adapter PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+  if(MSVC)
+    target_compile_options(pytyliki_reaper_platform_adapter PRIVATE /W4 /sdl)
+  else()
+    target_compile_options(pytyliki_reaper_platform_adapter PRIVATE
+      -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+  endif()
+endif()
+
 option(PYTYLIKI_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(PYTYLIKI_ENABLE_RUST_EDAC "Build the optional read-only Linux EDAC adapter with Rust" OFF)
 option(PYTYLIKI_BUILD_LEGACY_WIN32_GUI "Build the superseded Win32 GUI source (not part of the verified workstation)" OFF)
@@ -326,6 +344,14 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  if(TARGET pytyliki_reaper_platform_adapter)
+    add_executable(pytyliki-reaper-platform-tests
+      tests/test_reaper_platform_adapter.c)
+    target_link_libraries(pytyliki-reaper-platform-tests PRIVATE
+      pytyliki_reaper_platform_adapter)
+    add_test(NAME reaper-platform-read-only-snapshot
+      COMMAND pytyliki-reaper-platform-tests)
+  endif()
   add_executable(pytyliki-processor-thread-recovery-tests
     tests/test_processor_thread_recovery.c)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
