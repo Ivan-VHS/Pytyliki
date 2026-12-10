@@ -19,6 +19,7 @@
 | Hardware syntax | C11 structural parser for twenty hardware construct families | syntax-only; no hardware access |
 | SystemArray sigils | metadata-only operator registry | no operator execution |
 | MOS model | N/P MOS switch topology and bounded state resolution | ideal switch model, not an analog solver |
+| Capacitor reverse-current recovery | Source charge, load discharge and regenerative energy accounting with ESR, converter loss, current/voltage limits and hysteresis | Deterministic energy model only; no physical inverter, analog solver or device writes |
 | Processor Fabric | typed processor graph, catalogue aggregation and advisory plans | deterministic; no processes spawned or hardware state changed |
 | Low-level hardware contract | target descriptor, bounded memory map, capability-gated RAM/MMIO backend, IRQ registry | fake backend only; no physical backend shipped |
 | QCS | lexer, parser, AST | syntax-only |

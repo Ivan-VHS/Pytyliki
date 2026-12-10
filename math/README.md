@@ -17,6 +17,8 @@ For an observation graph (G=(V,E)), edge identity and the input/output types mus
 
 Benchmark summaries must keep sample count, units, estimator and run conditions explicit. Statistical output is descriptive evidence for that workload and machine; it is not a universal processor ranking. SIMD and optimized paths must be compared with a scalar/reference path within the documented numeric error budget.
 
+- [Capacitor energy recovery v1](capacitor-recovery-v1.md) — energy conservation, units, limits and regenerative recovery assumptions.
+
 ## Verification boundary
 
 C11 tests and sanitizers verify executable cases. A finite property-style loop can exercise ranges, overflow, determinism and graph invariants but does not establish a universal theorem. Physical hardware access remains capability-gated and read-only under the current product contract.
