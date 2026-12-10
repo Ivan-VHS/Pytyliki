@@ -810,3 +810,14 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
   add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
 endif()
+
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND AND BUILD_TESTING)
+  add_test(
+    NAME pytyliki-release-completeness-contracts
+    COMMAND ${Python3_EXECUTABLE} -m unittest tests.test_release_completeness -v
+  )
+  set_tests_properties(pytyliki-release-completeness-contracts PROPERTIES
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  )
+endif()
