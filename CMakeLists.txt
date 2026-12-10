@@ -165,6 +165,43 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/virtual_programmer.c
 )
 
+if(PYTYLIKI_ENABLE_RUST_EDAC)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC is supported on Linux only")
+  endif()
+
+  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo)
+  if(NOT PYTYLIKI_CARGO_EXECUTABLE)
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC requires Cargo")
+  endif()
+  find_package(Threads REQUIRED)
+
+  target_sources(pytyliki_native_contract_objects PRIVATE src/platform_linux_edac.c)
+  target_compile_definitions(pytyliki_native_contract_objects PRIVATE
+    PYTYLIKI_HAVE_RUST_EDAC=1)
+
+  set(PYTYLIKI_EDAC_MANIFEST
+    "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml")
+  set(PYTYLIKI_EDAC_LIBRARY
+    "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/target/release/libpytyliki_edac.a")
+  add_custom_command(
+    OUTPUT "${PYTYLIKI_EDAC_LIBRARY}"
+    COMMAND "${PYTYLIKI_CARGO_EXECUTABLE}" build
+      --manifest-path "${PYTYLIKI_EDAC_MANIFEST}" --release
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac"
+    DEPENDS
+      "${PYTYLIKI_EDAC_MANIFEST}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/src/lib.rs"
+    COMMENT "Building the read-only Rust EDAC adapter"
+    VERBATIM)
+  add_custom_target(pytyliki-edac-rust-build
+    DEPENDS "${PYTYLIKI_EDAC_LIBRARY}")
+  add_library(pytyliki_edac_rust STATIC IMPORTED GLOBAL)
+  set_target_properties(pytyliki_edac_rust PROPERTIES
+    IMPORTED_LOCATION "${PYTYLIKI_EDAC_LIBRARY}")
+  add_dependencies(pytyliki_edac_rust pytyliki-edac-rust-build)
+endif()
+
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
 # Standalone native contracts; these do not depend on workstation implementation symbols.
@@ -247,6 +284,10 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_memory
     pytyliki_preservation
 )
+if(WIN32)
+  # WHEA event collection is part of the native core on Windows.
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
@@ -304,6 +345,22 @@ if(WIN32)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 endif()
+if(WIN32)
+  add_executable(pytyliki-ptfr src/ptfr_cli.c)
+  target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core wevtapi)
+  install(TARGETS pytyliki-ptfr RUNTIME DESTINATION bin)
+elseif(PYTYLIKI_ENABLE_RUST_EDAC)
+  add_executable(pytyliki-ptfr src/ptfr_cli.c)
+  target_link_libraries(pytyliki-ptfr PRIVATE
+    pytyliki_core
+    pytyliki_edac_rust
+    Threads::Threads
+    ${CMAKE_DL_LIBS}
+    m rt util gcc_s)
+  add_dependencies(pytyliki-ptfr pytyliki-edac-rust-build)
+  install(TARGETS pytyliki-ptfr RUNTIME DESTINATION bin)
+endif()
+
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 target_sources(pytyliki PRIVATE src/division_cli.c)
