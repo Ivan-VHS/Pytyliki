@@ -15,6 +15,10 @@
 
 This directory contains the shared repository/runtime security contract for Pytyliki.
 
+## BAV suite role
+
+Veelsevul is the **application-policy / AppGuard component** of the Ivan-VHS BAV suite, not an endpoint malware scanner. The canonical endpoint file engine and suite component map are maintained in [DAK](https://github.com/Ivan-VHS/DAK/blob/main/docs/BAV_REPOSITORY_INTEGRATION.md). Keep this repository's C11 runtime and local call-site evidence here; do not copy malware signature feeds or convert AppGuard registry levels into malware detections.
+
 ## Coverage model
 
 - **66 repository rules**: A-01..A-15, M-01..M-15, Я-01..Я-15, K-01..K-15 and O-01..O-06.
