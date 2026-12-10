@@ -83,6 +83,7 @@ pl_rt_status pl_rt_yield(pl_runtime_transaction *tx, const char *checkpoint_name
 pl_rt_status pl_rt_throw(pl_runtime_transaction *tx, const char *message);
 pl_rt_status pl_rt_panic(pl_runtime_transaction *tx, const char *message);
 pl_rt_status pl_rt_assert(pl_runtime_transaction *tx, int condition, const char *message);
+/* PL_RT_LIMIT leaves the pending error untouched; retry with sufficient capacity. */
 pl_rt_status pl_rt_catch(pl_runtime_transaction *tx, char *message, size_t capacity);
 pl_rt_status pl_rt_return(pl_rt_status value);
 pl_rt_task pl_rt_async(pl_runtime_transaction *tx);
