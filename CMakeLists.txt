@@ -815,7 +815,7 @@ find_package(Python3 QUIET COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND AND BUILD_TESTING)
   add_test(
     NAME pytyliki-release-completeness-contracts
-    COMMAND ${Python3_EXECUTABLE} -m unittest tests.test_release_completeness -v
+    COMMAND ${Python3_EXECUTABLE} -m unittest discover -s tests -p test_release_completeness.py -v
   )
   set_tests_properties(pytyliki-release-completeness-contracts PROPERTIES
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
