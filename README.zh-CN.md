@@ -77,3 +77,8 @@ Windows：
 - [贡献指南](CONTRIBUTING.md)
 
 许可证：[Apache-2.0](LICENSE)。
+
+## 新手文档
+
+- [入门指南](GETTING_STARTED.zh-CN.md)
+- [FAQ](FAQ.zh-CN.md)
