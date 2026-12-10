@@ -136,6 +136,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/evidence_record.c
     src/godra.c
     src/hardware_resource.c
+    src/resource_authority.c
     src/hardware_resources.c
     src/hardware_syntax.c
     src/hmga_v3.c
@@ -717,6 +718,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-hardware-resource-tests tests/test_hardware_resource.c)
   target_link_libraries(pytyliki-hardware-resource-tests PRIVATE pytyliki_core)
   add_test(NAME typed-hardware-resource-ownership COMMAND pytyliki-hardware-resource-tests)
+
+  add_executable(pytyliki-resource-authority-tests tests/test_resource_authority.c)
+  target_link_libraries(pytyliki-resource-authority-tests PRIVATE pytyliki_core)
+  add_test(NAME typed-resource-authority-leases COMMAND pytyliki-resource-authority-tests)
 
   add_executable(pytyliki-system-sigil-tests tests/test_system_sigil.c)
   target_link_libraries(pytyliki-system-sigil-tests PRIVATE pytyliki_core)
