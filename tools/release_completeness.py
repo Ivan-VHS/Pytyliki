@@ -8,13 +8,15 @@ findings so local development and CI can apply the same release gate.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
 import shutil
 import sys
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10 may not provide tomllib.
+    tomllib = None  # type: ignore[assignment]
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -171,10 +173,19 @@ class ReleaseAuditor:
                 continue
             try:
                 if name.endswith(".toml"):
-                    tomllib.loads(text)
+                    parser = tomllib
+                    if parser is None:
+                        try:
+                            import tomli as parser
+                        except ModuleNotFoundError:
+                            self.add("PYT-REL-0211", "info", path,
+                                     "TOML syntax check skipped because tomllib/tomli is unavailable.",
+                                     "Run the audit with Python 3.11+ or install tomli on Python 3.10.")
+                            continue
+                    parser.loads(text)
                 else:
                     json.loads(text)
-            except (tomllib.TOMLDecodeError, json.JSONDecodeError) as exc:
+            except Exception as exc:
                 self.add("PYT-REL-0210", "error", path, f"Manifest cannot be parsed: {exc}.",
                          "Correct the manifest before publishing an artifact.")
 
