@@ -84,11 +84,84 @@ static void test_revision_and_operation_policy(void) {
     assert(pl_processor_control_operation_admit(PL_PROCESSOR_OP_MEASURE, 0, 1) == PL_PROCESSOR_CONTROL_DENIED);
 }
 
+
+static void test_evaluate_plan_composes_processor_contracts(void) {
+    static const uint8_t active_digest[32] = {1U};
+    static const uint8_t candidate_digest[32] = {2U};
+    pl_processor_control_cpu cpus[] = {
+        {0U, 0U, 0U, 7U, 1U},
+        {1U, 0U, 0U, 7U, 1U},
+        {2U, 1U, 0U, 7U, 0U}
+    };
+    pl_processor_control_topology topology = {3U, 2U, 7U};
+    pl_processor_control_worker workers[] = {
+        {0U, 3000U, 100U, 1U},
+        {1U, 1000U, 100U, 1U},
+        {2U, 0U, 0U, 0U}
+    };
+    pl_processor_control_metric metric = {
+        "pytyliki.c11", "cpu.utilization", "percent", "workload-a",
+        "2026-11-27T10:00:00Z", 37.0, 0.0, 100.0, 64U,
+        PL_PROCESSOR_METRIC_LOCAL_READ_ONLY
+    };
+    pl_processor_control_revision active = {
+        1U, 4U, PL_PROCESSOR_REVISION_ACTIVE, active_digest,
+        0U, 0U, 0U, 0U, NULL, 0U, 0U, 0U, 0U
+    };
+    pl_processor_control_revision candidate = {
+        1U, 5U, PL_PROCESSOR_REVISION_STAGED, candidate_digest,
+        100U, 100U, 0U, 9500U, candidate_digest, 1U, 1U, 1U, 1U
+    };
+    size_t allocations[3] = {99U, 99U, 99U};
+    pl_processor_control_plan_result result = {0U, 0U, 0U, 0U};
+    pl_processor_control_plan_request request = {
+        cpus, 3U, &topology, workers, 3U, UINT64_C(0x7),
+        10U, allocations, 3U, &metric, &metric, &active, &candidate,
+        1U, PL_PROCESSOR_OP_INVENTORY, 1, 1
+    };
+
+    assert(pl_processor_control_evaluate_plan(&request, &result) == PL_PROCESSOR_CONTROL_OK);
+    assert(result.selected_cpu == 1U);
+    assert(result.eligible_worker_count == 2U);
+    assert(result.metrics_checked == 1U);
+    assert(result.revision_checked == 1U);
+    assert(allocations[0] == 5U && allocations[1] == 5U && allocations[2] == 0U);
+
+    allocations[0] = 77U;
+    allocations[1] = 77U;
+    allocations[2] = 77U;
+    request.operation = PL_PROCESSOR_OP_SET_FREQUENCY;
+    assert(pl_processor_control_evaluate_plan(&request, &result) == PL_PROCESSOR_CONTROL_DENIED);
+    assert(allocations[0] == 77U && allocations[1] == 77U && allocations[2] == 77U);
+    assert(result.selected_cpu == UINT32_MAX);
+}
+
+static void test_evaluate_plan_rejects_partial_evidence_pair(void) {
+    pl_processor_control_cpu cpus[] = {{0U, 0U, 0U, 1U, 1U}};
+    pl_processor_control_topology topology = {1U, 1U, 1U};
+    pl_processor_control_worker workers[] = {{0U, 0U, 0U, 1U}};
+    pl_processor_control_metric metric = {
+        "provider", "metric", "unit", "workload", "captured",
+        1.0, 0.0, 2.0, 1U, PL_PROCESSOR_METRIC_FIXTURE
+    };
+    size_t allocations[1] = {42U};
+    pl_processor_control_plan_result result;
+    pl_processor_control_plan_request request = {
+        cpus, 1U, &topology, workers, 1U, UINT64_C(0x1),
+        1U, allocations, 1U, &metric, NULL, NULL, NULL,
+        0U, PL_PROCESSOR_OP_MEASURE, 1, 1
+    };
+    assert(pl_processor_control_evaluate_plan(&request, &result) == PL_PROCESSOR_CONTROL_INVALID_ARGUMENT);
+    assert(allocations[0] == 42U);
+}
+
 int main(void) {
     test_topology();
     test_worker_selection_and_partition();
     test_metric_provenance();
     test_revision_and_operation_policy();
+    test_evaluate_plan_composes_processor_contracts();
+    test_evaluate_plan_rejects_partial_evidence_pair();
     puts("Pytyliki native processor-control tests passed");
     return 0;
 }

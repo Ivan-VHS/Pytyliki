@@ -97,6 +97,42 @@ typedef struct {
     uint8_t rollback_ready;
 } pl_processor_control_revision;
 
+
+/* One-call, bounded planning facade. Optional evidence pairs are all-or-none.
+ * allocations is caller-owned and is only written when the complete plan passes.
+ */
+typedef struct {
+    const pl_processor_control_cpu *cpus;
+    size_t cpu_count;
+    const pl_processor_control_topology *topology;
+    const pl_processor_control_worker *workers;
+    size_t worker_count;
+    uint64_t affinity_mask;
+    size_t total_items;
+    size_t *allocations;
+    size_t allocation_capacity;
+    const pl_processor_control_metric *reference_metric;
+    const pl_processor_control_metric *candidate_metric;
+    const pl_processor_control_revision *active_revision;
+    const pl_processor_control_revision *candidate_revision;
+    uint32_t required_abi_major;
+    pl_processor_operation operation;
+    int operation_bounded;
+    int explicitly_requested;
+} pl_processor_control_plan_request;
+
+typedef struct {
+    uint32_t selected_cpu;
+    size_t eligible_worker_count;
+    uint8_t metrics_checked;
+    uint8_t revision_checked;
+} pl_processor_control_plan_result;
+
+pl_processor_control_status pl_processor_control_evaluate_plan(
+    const pl_processor_control_plan_request *request,
+    pl_processor_control_plan_result *result
+);
+
 pl_processor_control_status pl_processor_control_topology_validate(
     const pl_processor_control_cpu *cpus, size_t cpu_count,
     const pl_processor_control_topology *topology
