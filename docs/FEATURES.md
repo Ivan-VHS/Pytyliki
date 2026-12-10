@@ -2,9 +2,9 @@
 
 | Area | Scope | Boundary |
 |---|---|---|
-| CPU | identity, topology, memory, ISA/XCR0 | read-only |
+| CPU | identity, topology, memory, ISA/XCR0 | host discovery plus reversible calling-thread affinity |
 | PTFR | periodic fault correlation, CSV import, bounded recovery plans | task recovery stays within application-owned workers |
-| RAS providers | WHEA-Logger events and Linux EDAC CE/UE counter deltas | read-only; system-wide evidence, no inferred worker attribution |
+| RAS providers | WHEA-Logger events and Linux EDAC CE/UE counter deltas | event evidence; no inferred worker attribution or automatic remediation |
 | RAS evidence journal | 128-entry bounded ring, deduplication, atomic snapshot checkpoint | caller-selected local file; CRC integrity, no hardware writes |
 | Thread placement | reversible current-thread affinity / CPU Set selection | explicit consent; no global CPU offlining |
 | Benchmarks | CPU, memory, matrices, partitioning | bounded local tests |
@@ -15,12 +15,12 @@
 | TRACE Ledger v1 | bounded append-only measurement history, duplicate/conflict checks and latest-pair comparison | caller-owned C11 memory; no polling or persistence |
 | PFL | typed measurement dependencies, atomic generations, explain, watch cursor and readiness layers | bounded C11 core; no parser, polling or concurrent scheduler |
 | Backend Runtime v1 | bounded caller-owned task slots, admission rejection, weighted priority/FIFO, cooperative yield, deadlines, cancellation and bounded shutdown | single-thread cooperative runtime; no parallel worker pool, network listener or implicit host I/O |
-| Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | simulation |
+| Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | bounded executable model; physical register access requires a target adapter |
 | Hardware syntax | C11 structural parser for twenty hardware construct families | syntax-only; no hardware access |
 | SystemArray sigils | metadata-only operator registry | no operator execution |
 | MOS model | N/P MOS switch topology and bounded state resolution | ideal switch model, not an analog solver |
 | Processor Fabric | typed processor graph, catalogue aggregation and advisory plans | deterministic; no processes spawned or hardware state changed |
-| Low-level hardware contract | target descriptor, bounded memory map, capability-gated RAM/MMIO backend, IRQ registry | fake backend only; no physical backend shipped |
+| Low-level hardware contract | target descriptor, bounded memory map, capability-gated RAM/MMIO backend, IRQ registry | executable test backend; physical target adapters are separate platform work |
 | QCS | lexer, parser, AST | syntax-only |
 | Machine-language frameworks | Open-ended declarative registry contract; 20 versioned framework descriptors | planned; current frontend does not parse or execute framework invocations |
 | ABI | versioned C ABI v1 | explicit load |
