@@ -38,6 +38,24 @@ int pl_division_is_exact(int64_t dividend, int64_t divisor, int *out) {
     return 0;
 }
 
+static int partition_plan_valid(const pl_partition_plan *plan) {
+    uint64_t balanced_items;
+
+    if (plan == NULL || plan->partition_count == 0u ||
+        plan->partition_count > PL_DIVISION_MAX_PARTITIONS ||
+        plan->remainder_count >= plan->partition_count ||
+        plan->base_count > UINT64_MAX / plan->partition_count) {
+        return 0;
+    }
+
+    balanced_items = plan->base_count * plan->partition_count;
+    if (plan->remainder_count > UINT64_MAX - balanced_items) {
+        return 0;
+    }
+
+    return balanced_items + plan->remainder_count == plan->item_count;
+}
+
 int pl_partition_plan_create(uint64_t item_count, uint64_t partition_count,
                              pl_partition_plan *out) {
     if (out == NULL || partition_count == 0u ||
@@ -53,10 +71,8 @@ int pl_partition_plan_create(uint64_t item_count, uint64_t partition_count,
 
 int pl_partition_plan_range(const pl_partition_plan *plan, uint64_t index,
                             uint64_t *offset, uint64_t *count) {
-    if (plan == NULL || offset == NULL || count == NULL ||
-        plan->partition_count == 0u ||
-        plan->partition_count > PL_DIVISION_MAX_PARTITIONS ||
-        index >= plan->partition_count) {
+    if (offset == NULL || count == NULL ||
+        !partition_plan_valid(plan) || index >= plan->partition_count) {
         return -1;
     }
     *count = plan->base_count + (index < plan->remainder_count ? 1u : 0u);
@@ -73,9 +89,8 @@ int pl_partition_plan_analyze(const pl_partition_plan *plan,
     uint64_t maximum = 0u;
     uint64_t unaligned = 0u;
 
-    if (plan == NULL || out == NULL || alignment_items == 0u ||
-        plan->partition_count == 0u ||
-        plan->partition_count > PL_DIVISION_MAX_PARTITIONS ||
+    if (out == NULL || alignment_items == 0u ||
+        !partition_plan_valid(plan) ||
         !isfinite(serial_fraction) || serial_fraction < 0.0 ||
         serial_fraction > 1.0) {
         return -1;
