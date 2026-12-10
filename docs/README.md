@@ -86,6 +86,8 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — separate bounded analysis library and its documented scope.
 - [GENREFLOW optional audio-analysis boundary v1](GENREFLOW_AUDIO_ANALYSIS_BOUNDARY_V1.md) — strict separation between Reaper genre/compiler ownership, VentuSample offline DSP and Pytyliki read-only rendered-buffer analysis.
 
+- [Capacitor Reverse-Current Recovery v1](CAPACITOR_REVERSE_CURRENT_RECOVERY_V1.md) — bounded regenerative energy-accounting model; no physical switching or analog solver.
+
 ## Browse by topic
 
 - [Architecture and contracts](clusters/architecture.md)
