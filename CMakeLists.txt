@@ -247,6 +247,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_qcs
     pytyliki_atomic_quantum
     pytyliki_trace
+    pytyliki_capacitor_recovery
     pytyliki_budget
     pytyliki_self_product
     pytyliki_architecture_atlas
