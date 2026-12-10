@@ -19,7 +19,7 @@ pl_tr_asm_cpuid_leaf1:
 .Lno_leaf:
     movl $0, (%rdi)
     movl $0, (%rsi)
-    movl $-1, %eax
+    movl $-3, %eax
     popq %rbx
     ret
 .size pl_tr_asm_cpuid_leaf1, .-pl_tr_asm_cpuid_leaf1
