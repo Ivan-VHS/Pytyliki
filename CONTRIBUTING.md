@@ -1,6 +1,8 @@
 # Contributing to Pytyliki
 
-Pytyliki is a C11 processor-systems and DSP workstation. Keep changes measurable, bounded and honest about which facts are detected, simulated, planned or described.
+Pytyliki is a C11 processor-diagnostics and repeatable-measurement toolkit. Keep changes measurable, bounded and honest about which facts are detected, simulated, planned or described.
+
+**Domain boundary:** VentuSample owns audio production, synthesis, effects, transformations, sample editing, rendering and production assets. Pytyliki currently retains only a bounded, synchronous, allocation-free, read-only C11 analyzer and profile comparator over caller-owned rendered float buffers (`pytyliki_audio_dsp`). This is not an audio-processing, WAV-decoding, synthesis, real-time playback or effect-hosting subsystem. Keep this residual analysis API isolated; do not expand it. Treat its removal or migration as a separate reviewed change, and describe the current CMake/CTest evidence accurately rather than claiming the module is already absent.
 
 ## Source of truth
 
@@ -20,7 +22,7 @@ Add or update an ADR when changing module ownership, platform capability, ABI, m
 
 1. File an issue for a defect or substantial design change. Include the observed behaviour, host platform and a minimal reproduction.
 2. Keep processor inspection read-only. Do not add implicit register writes, firmware changes, affinity changes, voltage or clock control.
-3. Keep DSP work bounded and validate malformed WAV input, numeric limits and allocation sizes before processing.
+3. Keep measurement workloads bounded; validate numeric ranges, allocation sizes, iteration counts and result provenance before processing.
 4. Preserve the public C ABI unless the change explicitly versions it. Add a test for every new public contract.
 5. Update English, Russian, Ukrainian and Simplified Chinese documentation when public behaviour changes.
 

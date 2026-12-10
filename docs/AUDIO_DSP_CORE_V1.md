@@ -1,10 +1,10 @@
 # Offline audio DSP analysis core v1
 
-**Status:** first deterministic analysis slice. This document describes the delivered C11 API in this branch; it does not describe an audio effect rack or a real-time engine.
+**Status:** legacy, bounded read-only C11 analysis slice; the target and tests remain in the current build. This is not an audio production subsystem. VentuSample owns audio generation, transformation, rendering and effect processing; do not expand this Pytyliki analyzer.
 
 ## Purpose
 
-The audio ecosystem needs one consistent, read-only description of a rendered buffer before processors make decisions. The first slice supplies a bounded analysis primitive that later Reaper-owned graph policy and Pytyliki-owned sample kernels can share.
+This retained compatibility slice provides a bounded, read-only description of a rendered buffer for callers that already own the memory. It does not make Pytyliki an audio-processing product, and it does not authorize new sample kernels here. VentuSample is the sole owner of audio production and DSP transformations.
 
 The API is deliberately separate from the existing processor-workstation core and does not change processor discovery, benchmark reporting, hardware access or the existing general-purpose C ABI.
 
@@ -37,7 +37,9 @@ The API cannot validate the actual allocation length behind a raw C pointer. Cal
 
 The standalone target is built with the rest of the CMake project. Its focused CTest is `offline-audio-analysis-v1-tests`. The target is not linked into the existing workstation executable or `pytyliki_ffi`; consumers opt into the companion static library explicitly.
 
-## Next stages — not implemented by this slice
+## Historical expansion proposal — not current Pytyliki scope
+
+The following items were recorded as possible extensions when this analyzer was conceived. They are not an active Pytyliki roadmap. Any required processing capability belongs in VentuSample or in a separately approved, versioned contract; do not implement it by growing this library.
 
 1. Numeric reference fixtures for filters, gain stages, saturation and oversampling.
 2. A bounded buffer-processing ABI with explicit ownership, format, channel layout and error mapping.

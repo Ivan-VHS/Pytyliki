@@ -79,9 +79,13 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Reaper integration](REAPER_INTEGRATION.md) — current pinned CI policy integration and its boundaries.
 - [Reaper Backend Binding v1](REAPER_BACKEND_BINDING_V1.md) — Pytyliki native-provider role, C ABI/DABI64 boundary and host-issued capability requirements.
 - [Reaper Stream Native Primitives v1](REAPER_STREAM_NATIVE_PRIMITIVES_V1.md) — target bounded C11 kernels for stream processing, numerical stability and weighted projection; specified only.
-- [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) — specified future verified-IR/native-ABI boundary; not a shipped Reaper compiler backend. — current pinned CI policy integration and its boundaries.
 - [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) — specified future verified-IR/native-ABI boundary; not a shipped Reaper compiler backend.
 - [Reaper + Pytyliki native implementation target](REAPER_PYTYLIKI_ONLY_TARGET.md) — Pytyliki ownership, current bootstrap baseline and native-language retirement gates.
+
+## Legacy audio analysis — migration boundary
+
+The current build still contains the narrow `pytyliki_audio_dsp` C11 companion library and focused tests. It measures caller-owned rendered float buffers and compares measurements to caller-supplied envelopes; it does not generate, transform, render or play audio. VentuSample owns all audio production and DSP transformation workflows. Keep the residual analyzer isolated and do not extend it; removal/migration requires a separate reviewed change.
+
 - [Audio genre-envelope analysis v1](AUDIO_GENRE_FINGERPRINT_V1.md) — read-only matching of spectral, crest and stereo envelopes.
 - [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — separate bounded analysis library and its documented scope.
 - [GENREFLOW optional audio-analysis boundary v1](GENREFLOW_AUDIO_ANALYSIS_BOUNDARY_V1.md) — strict separation between Reaper genre/compiler ownership, VentuSample offline DSP and Pytyliki read-only rendered-buffer analysis.
