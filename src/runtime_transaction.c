@@ -165,13 +165,24 @@ pl_rt_status pl_rt_migrate(pl_runtime_transaction *tx, uint32_t target_schema,
 }
 
 static pl_rt_status commit(pl_runtime_transaction *tx, uint64_t expected_generation,
-                           pl_rt_event_kind event_kind, const char *event_name) {
+                           pl_rt_event_kind event_kind, const char *event_name,
+                           pl_rt_validator_fn validator, void *validator_context) {
     unsigned char *next;
     if (!usable(tx)) return PL_RT_STATE;
     if (expected_generation != tx->generation) return PL_RT_CONFLICT;
     if (tx->generation == UINT64_MAX) return PL_RT_LIMIT;
     if (tx->staged_crc32 != pl_rt_crc32(tx->staged, tx->staged_size)) {
         set_error(tx, "staged payload checksum mismatch");
+        return PL_RT_INTEGRITY;
+    }
+    /*
+     * The semantic postcondition runs against immutable staged bytes before
+     * allocation or publication. Rejection leaves committed and staged data,
+     * generation and event history unchanged.
+     */
+    if (validator != NULL &&
+        !validator(tx->staged, tx->staged_size, tx->schema_version,
+                   validator_context)) {
         return PL_RT_INTEGRITY;
     }
     next = copy_bytes(tx->staged, tx->staged_size);
@@ -187,16 +198,24 @@ static pl_rt_status commit(pl_runtime_transaction *tx, uint64_t expected_generat
 }
 
 pl_rt_status pl_rt_flash(pl_runtime_transaction *tx, uint64_t expected_generation) {
-    return commit(tx, expected_generation, PL_RT_EVENT_FLASH, "flash");
+    return commit(tx, expected_generation, PL_RT_EVENT_FLASH, "flash", NULL, NULL);
+}
+
+pl_rt_status pl_rt_flash_verified(pl_runtime_transaction *tx,
+                                  uint64_t expected_generation,
+                                  pl_rt_validator_fn validator, void *context) {
+    if (validator == NULL) return PL_RT_INVALID;
+    return commit(tx, expected_generation, PL_RT_EVENT_FLASH,
+                  "verified-flash", validator, context);
 }
 
 pl_rt_status pl_rt_reflash(pl_runtime_transaction *tx, uint64_t expected_generation) {
-    return commit(tx, expected_generation, PL_RT_EVENT_REFLASH, "reflash");
+    return commit(tx, expected_generation, PL_RT_EVENT_REFLASH, "reflash", NULL, NULL);
 }
 
 pl_rt_status pl_rt_sync(pl_runtime_transaction *tx) {
     if (!tx) return PL_RT_INVALID;
-    return commit(tx, tx->generation, PL_RT_EVENT_FLASH, "sync");
+    return commit(tx, tx->generation, PL_RT_EVENT_FLASH, "sync", NULL, NULL);
 }
 
 pl_rt_status pl_rt_rollback(pl_runtime_transaction *tx) {

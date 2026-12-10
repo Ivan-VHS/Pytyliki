@@ -39,6 +39,10 @@ typedef int (*pl_rt_migration_fn)(const unsigned char *input, size_t input_size,
                                   const unsigned char **output, size_t *output_size,
                                   void *context);
 
+/* A pure postcondition check over the staged payload and schema version. */
+typedef int (*pl_rt_validator_fn)(const unsigned char *data, size_t size,
+                                  uint32_t schema_version, void *context);
+
 typedef struct {
     uint64_t expected_generation;
     int pending;
@@ -75,6 +79,10 @@ pl_rt_status pl_rt_hot_swap(pl_runtime_transaction *tx, const void *data, size_t
 pl_rt_status pl_rt_migrate(pl_runtime_transaction *tx, uint32_t target_schema,
                            pl_rt_migration_fn migration, void *context);
 pl_rt_status pl_rt_flash(pl_runtime_transaction *tx, uint64_t expected_generation);
+/* Verifies staged semantics before atomically publishing committed bytes. */
+pl_rt_status pl_rt_flash_verified(pl_runtime_transaction *tx,
+                                  uint64_t expected_generation,
+                                  pl_rt_validator_fn validator, void *context);
 pl_rt_status pl_rt_reflash(pl_runtime_transaction *tx, uint64_t expected_generation);
 pl_rt_status pl_rt_sync(pl_runtime_transaction *tx);
 pl_rt_status pl_rt_rollback(pl_runtime_transaction *tx);

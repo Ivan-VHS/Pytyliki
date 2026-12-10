@@ -38,7 +38,41 @@ static int migrate_v1_to_v2(const unsigned char *input, size_t input_size,
     return 0;
 }
 
+
+static int verify_good_payload(const unsigned char *data, size_t size,
+                               uint32_t schema_version, void *context) {
+    unsigned *calls = (unsigned *)context;
+    if (calls != NULL) ++*calls;
+    return schema_version == 1u && size == 4u &&
+           memcmp(data, "GOOD", 4u) == 0;
+}
+
+static void verified_flash_rejects_invalid_state_without_publishing(void) {
+    pl_runtime_transaction tx;
+    unsigned verifier_calls = 0u;
+
+    assert(pl_rt_init(&tx, "abc", 3u, 1u, NULL, NULL) == PL_RT_OK);
+    assert(pl_rt_hot_swap(&tx, "BAD", 3u) == PL_RT_OK);
+    assert(pl_rt_flash_verified(&tx, 0u, verify_good_payload, &verifier_calls) ==
+           PL_RT_INTEGRITY);
+    assert(verifier_calls == 1u);
+    assert(tx.generation == 0u);
+    assert(tx.committed_size == 3u && memcmp(tx.committed, "abc", 3u) == 0);
+    assert(tx.staged_size == 3u && memcmp(tx.staged, "BAD", 3u) == 0);
+
+    assert(pl_rt_hot_swap(&tx, "GOOD", 4u) == PL_RT_OK);
+    assert(pl_rt_flash_verified(&tx, 0u, verify_good_payload, &verifier_calls) ==
+           PL_RT_OK);
+    assert(verifier_calls == 2u);
+    assert(tx.generation == 1u);
+    assert(tx.committed_size == 4u && memcmp(tx.committed, "GOOD", 4u) == 0);
+    assert(tx.committed_schema_version == 1u);
+    assert(pl_rt_flash_verified(&tx, 1u, NULL, NULL) == PL_RT_INVALID);
+    pl_rt_destroy(&tx);
+}
+
 int main(void) {
+    verified_flash_rejects_invalid_state_without_publishing();
     pl_runtime_transaction tx;
     event_log log = {{0}};
     char message[PL_RT_ERROR_MAX];
