@@ -1,6 +1,6 @@
 # Pytyliki Processor Control Policy
 
-**Status:** Reaper CI policy plus native C11 topology, load-planning, evidence and operation-admission library. The installed workstation remains read-only with respect to host CPU configuration.  
+**Status:** Reaper CI policy plus native C11 topology, load-planning, evidence and operation-admission library. The supported host-control path includes reversible affinity for the calling thread.  
 **Runtime owner:** Pytyliki C11.  
 **Policy owner:** Reaper.
 
@@ -19,13 +19,13 @@ The new native library exposes:
 - `pl_processor_control_partition` — balanced, remainder-preserving task partition;
 - `pl_processor_control_metric_validate` and `pl_processor_control_metrics_comparable` — bounded samples with provider, metric, unit, workload, timestamp and evidence-mode provenance;
 - `pl_processor_control_revision_admit` — monotonic generation, ABI, digest, passing evidence, signature, safe point and rollback checks;
-- `pl_processor_control_operation_admit` — permits bounded inventory/measurement/profile/report operations and rejects host configuration writes.
+- `pl_processor_control_operation_admit` — permits bounded inventory/measurement/profile/report operations and explicitly requested current-thread affinity; rejects frequency, voltage, firmware, MSR and driver changes without a qualified backend.
 
 The native test is `tests/test_processor_control.c`, registered in CMake/CTest as `processor-control-c11-tests`.
 
 ## Ownership
 
-- **Pytyliki C11** remains authoritative for CPUID/inventory collection, operating-system state checks, measurements, profile import, folded-stack analysis, flamegraphs, source diagnostics and native ABI behavior.
+- **Pytyliki C11** remains authoritative for CPUID/inventory collection, operating-system state checks, measurements, profile import, folded-stack analysis, flamegraphs, source diagnostics, current-thread affinity preview/apply/restore and native ABI behavior.
 - **Reaper** validates descriptors, evidence, compatibility and lifecycle policy in CI. Its parser is not copied into Pytyliki and its policy engine is not an application runtime dependency.
 - **DAK** owns future kernel-side scheduling, AP startup, interrupt routing, privileged CPU state and native core lifecycle.
 - **The host operating system** continues to own its scheduler and hardware configuration while Pytyliki runs as a normal application.
