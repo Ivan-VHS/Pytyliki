@@ -81,3 +81,8 @@ Windows:
 - [Участие в разработке](CONTRIBUTING.md)
 
 Лицензия: [Apache-2.0](LICENSE).
+
+## Документация для новичков
+
+- [Начало работы](GETTING_STARTED.ru.md)
+- [FAQ](FAQ.ru.md)
