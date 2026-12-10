@@ -17,6 +17,8 @@ The roadmap separates implemented foundations from future work. A feature is not
 
 ## Milestone 0.6 — source analysis
 
+The existing `--review-processor FILE` path has an interim bounded lexical pass: it caps source reads at 1 MiB and ignores marker text inside C comments and string/character literals. It remains heuristic and does not satisfy the parser-backed C-subset, structured diagnostic, directory allowlist or JSON-schema acceptance gates below.
+
 - [ ] Tokenizer and parser-backed analysis for a deliberately limited C subset.
 - [ ] Structured findings with file, line, rule ID, severity, and rationale.
 - [ ] Directory traversal with explicit allowlists and file-size limits.

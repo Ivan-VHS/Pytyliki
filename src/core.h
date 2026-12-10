@@ -5,6 +5,7 @@
 #define PL_VENDOR_MAX 32
 #define PL_MODEL_MAX 96
 #define PL_PATH_MAX 1024
+#define PL_ANALYSIS_MAX_SOURCE_BYTES (1024u * 1024u)
 typedef struct { char vendor[PL_VENDOR_MAX]; char model[PL_MODEL_MAX]; unsigned logical_cpus; unsigned family; unsigned model_id; } pl_cpu_info;
 typedef struct { uint64_t iterations; double elapsed_ms; double score; } pl_benchmark;
 typedef struct { unsigned files_scanned; unsigned findings; unsigned read_errors; } pl_analysis;
