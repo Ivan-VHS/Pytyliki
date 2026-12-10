@@ -77,3 +77,8 @@ Windows:
 - [Участь у розробці](CONTRIBUTING.md)
 
 Ліцензія: [Apache-2.0](LICENSE).
+
+## Документація для початківців
+
+- [Початок роботи](GETTING_STARTED.uk.md)
+- [FAQ](FAQ.uk.md)
