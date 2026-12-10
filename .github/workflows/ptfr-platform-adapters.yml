@@ -92,6 +92,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run Swift report contract tests
         run: swift test --package-path adapters/swift
+      - name: Compile the Foundation-only adapter for iOS Simulator
+        run: |
+          xcrun --sdk iphonesimulator swiftc \
+            -target arm64-apple-ios16.0-simulator \
+            -parse-as-library -emit-module \
+            -module-name PTFRPlatform \
+            adapters/swift/Sources/PTFRPlatform/RASReport.swift \
+            -o "$RUNNER_TEMP/PTFRPlatform.swiftmodule"
 
   typescript-report-contract:
     runs-on: ubuntu-latest
