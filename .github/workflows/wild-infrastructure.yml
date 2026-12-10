@@ -23,8 +23,8 @@ jobs:
   sensor-contracts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: c3d89dd91da880e523867bd8d0724a6edc6b3cf6
