@@ -40,3 +40,7 @@ The GUI entry point is `build/Release/pytyliki-gui.exe`. The GUI target is Windo
 A future DAK native application broker must validate the manifest and executable path under the trusted Pytyliki installation root, avoid shell execution and request explicit operator approval before launch. Processor inventory and analysis remain owned by Pytyliki.
 
 This manifest does not grant hardware permissions or enable automatic launch. Verify the referenced DAK manifest schema and native broker contract before changing its maturity status.
+
+## Mora window profile
+
+See [window-profile.v1.json](window-profile.v1.json). Mora supplies the global desktop chrome and task switching; the Pytyliki window remains a focused **Observe → Measure → Explain** workstation. Its context area exposes the selected processor, workload bounds, TRACE provenance and integrity state; actions such as running a benchmark or exporting a report remain explicit. The profile does not add telemetry polling, privileged hardware writes or a second application dock. It is declarative metadata and remains **specified, not activated**.
