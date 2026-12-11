@@ -30,6 +30,7 @@ int pl_benchmark_stats_analyze(
 ) {
     double *sorted;
     double *deviations;
+    pl_benchmark_stats result = {0};
     double mean = 0.0;
     double sum_squares = 0.0;
     size_t index;
@@ -60,28 +61,36 @@ int pl_benchmark_stats_analyze(
         sum_squares += delta * (samples[index] - mean);
     }
 
-    memset(out, 0, sizeof(*out));
-    out->sample_count = count;
-    out->minimum = sorted[0];
-    out->maximum = sorted[count - 1u];
-    out->mean = mean;
-    out->median = median_of_sorted(sorted, count);
-    out->p90 = percentile_nearest_rank(sorted, count, 0.90);
-    out->p95 = percentile_nearest_rank(sorted, count, 0.95);
-    out->p99 = percentile_nearest_rank(sorted, count, 0.99);
-    out->sample_standard_deviation = count > 1u
+    memset(&result, 0, sizeof(result));
+    result.sample_count = count;
+    result.minimum = sorted[0];
+    result.maximum = sorted[count - 1u];
+    result.mean = mean;
+    result.median = median_of_sorted(sorted, count);
+    result.p90 = percentile_nearest_rank(sorted, count, 0.90);
+    result.p95 = percentile_nearest_rank(sorted, count, 0.95);
+    result.p99 = percentile_nearest_rank(sorted, count, 0.99);
+    result.sample_standard_deviation = count > 1u
         ? sqrt(sum_squares / (double)(count - 1u)) : 0.0;
-    out->coefficient_of_variation = mean > 0.0
-        ? out->sample_standard_deviation / mean : 0.0;
+    result.coefficient_of_variation = mean > 0.0
+        ? result.sample_standard_deviation / mean : 0.0;
 
     for (index = 0u; index < count; ++index) {
-        deviations[index] = fabs(samples[index] - out->median);
+        deviations[index] = fabs(samples[index] - result.median);
     }
     qsort(deviations, count, sizeof(*deviations), compare_double);
-    out->median_absolute_deviation = median_of_sorted(deviations, count);
+    result.median_absolute_deviation = median_of_sorted(deviations, count);
 
+    if (!isfinite(result.mean) ||
+        !isfinite(result.sample_standard_deviation) ||
+        !isfinite(result.coefficient_of_variation) ||
+        !isfinite(result.median_absolute_deviation)) {
+        free(deviations);
+        free(sorted);
+        return -1;
+    }
+    *out = result;
     free(deviations);
     free(sorted);
-    return isfinite(out->mean) && isfinite(out->sample_standard_deviation) &&
-        isfinite(out->coefficient_of_variation) ? 0 : -1;
+    return 0;
 }
