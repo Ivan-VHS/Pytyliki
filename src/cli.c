@@ -314,12 +314,12 @@ static void print_syntax_pie(void) {
     const pl_syntax_pie_layer *items = NULL;
     const size_t count = pl_syntax_pie_catalog(&items);
     if (items == NULL || count != PL_SYNTAX_PIE_LAYER_COUNT) {
-        fputs("Syntax-pie catalogue integrity check failed.\\n", stderr);
+        fputs("Syntax-pie catalogue integrity check failed.\n", stderr);
         return;
     }
     puts("Syntax-pie function layers (20 levels):");
     for (size_t i = 0u; i < count; ++i) {
-        printf("%02u | %-22s | %-22s | %-18s | %s\\n",
+        printf("%02u | %-22s | %-22s | %-18s | %s\n",
                items[i].id, items[i].function_name, items[i].room_name,
                items[i].level_name, items[i].operation);
     }
@@ -348,7 +348,7 @@ static void print_foundations(int pipeline, int catalog, int policy, pl_pipeline
         size_t i; pl_processor_rule rule;
         puts("Processor engineering workflow catalogue:");
         for (i = 0; i < pl_processor_catalog_count(); ++i) if (pl_processor_catalog_get(i, &rule) == 0)
-            printf("- %s | %s | %s | source=%s | expert-signoff=required\n", rule.id, pl_processor_domain_name(rule.domain), rule.title, rule.evidence_source);
+            printf("- %s | %s | %s | source=%s | human-review=%s\n",\n                   rule.id, pl_processor_domain_name(rule.domain), rule.title,\n                   rule.evidence_source,\n                   rule.requires_human_review ? "required" : "not required");
     }
     if (policy) {
         int allowed = pl_policy_authorize(role, action);
@@ -425,8 +425,8 @@ int main(int argc,char **argv) {
             if (i + 1 < argc && argv[i + 1][0] != '-') {
                 char *end = NULL;
                 unsigned long depth = strtoul(argv[++i], &end, 10);
-                if (end == NULL || *end != '\\0' || depth < 1u || depth > 100u) {
-                    fputs("TriMatrix depth must be 1..100.\\n", stderr);
+                if (end == NULL || *end != '\0' || depth < 1u || depth > 100u) {
+                    fputs("TriMatrix depth must be 1..100.\n", stderr);
                     return 2;
                 }
                 trimatrix_depth = (unsigned)depth;
