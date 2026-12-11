@@ -49,9 +49,10 @@ int main(void) {
     assert(MORA_IMPERIAL_SURFACE != MORA_LIGHT_SURFACE);
     assert(MORA_IMPERIAL_BRAND != MORA_LIGHT_BRAND);
     assert(MORA_IMPERIAL_ERROR != MORA_LIGHT_ERROR);
-    assert(MORA_IMPERIAL_BRAND == RGB(255,215,0));
-    assert(MORA_IMPERIAL_GLASS == RGB(17,19,21));
-    assert(MORA_IMPERIAL_GLASS_ELEVATED == RGB(26,28,32));
+    assert(MORA_IMPERIAL_BRAND == RGB(232,190,118));
+    assert(MORA_IMPERIAL_GLASS == RGB(24,21,17));
+    assert(MORA_IMPERIAL_GLASS_ELEVATED == RGB(37,32,26));
+    assert(MORA_IMPERIAL_BORDER == RGB(90,73,55));
     assert(MORA_IMPERIAL_BORDER != MORA_LIGHT_BORDER);
     assert(pl_ui_contrast_ratio_rgb(
         GetRValue(MORA_IMPERIAL_TEXT), GetGValue(MORA_IMPERIAL_TEXT), GetBValue(MORA_IMPERIAL_TEXT),
@@ -65,6 +66,9 @@ int main(void) {
         GetRValue(MORA_LIGHT_MUTED), GetGValue(MORA_LIGHT_MUTED), GetBValue(MORA_LIGHT_MUTED),
         GetRValue(MORA_LIGHT_SURFACE), GetGValue(MORA_LIGHT_SURFACE), GetBValue(MORA_LIGHT_SURFACE)
     ) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(243,237,228,24,21,17) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(33,24,15,232,190,118) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(143,198,160,12,11,9) >= 4.5);
     assert(MORA_AMBER_PAGE == MORA_IMPERIAL_PAGE);
     assert(MORA_DARK_BRAND == MORA_IMPERIAL_BRAND);
 #endif
