@@ -80,3 +80,22 @@ export craft search_query_valid(query) {
     when kind(query) != "text" { yield false }
     yield size(trim(query)) > 0 and size(query) <= 256
 }
+
+export craft shell_manifest() {
+    yield {
+        "schema": "vhs.application-shell.v1",
+        "product": "Pytyliki Processor Workbench",
+        "layout": "measurement-workbench",
+        "navigation": ["overview", "processor", "measurements", "memory", "workloads", "results", "diagnostics", "devices", "settings"],
+        "chrome": ["title-bar", "navigation-rail", "search-field", "notification-center", "status-bar"],
+        "panels": [
+            {"id": "processor-topology", "dock": "center", "role": "read-only-processor-map"},
+            {"id": "measurement-config", "dock": "left", "role": "bounded-measurement-setup"},
+            {"id": "live-metrics", "dock": "right", "role": "measured-telemetry"},
+            {"id": "run-history", "dock": "bottom", "role": "repeatable-results"}
+        ],
+        "interaction": {"keyboard_first": true, "minimum_target_px": 44, "device_access": "read-only"},
+        "accessibility": {"reduced_motion": true, "high_contrast": true, "scale_min": 0.75, "scale_max": 2.5},
+        "visualization": {"charts": "accessible", "units": "explicit", "unknown_values": "not-reported"}
+    }
+}
