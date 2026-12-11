@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "workstation-shell-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": ["reaper"],
+  "rationale": "Reaper owns workspace navigation and orchestration policy; Pytyliki hardware mechanisms remain bounded and read-only by default."
+}
