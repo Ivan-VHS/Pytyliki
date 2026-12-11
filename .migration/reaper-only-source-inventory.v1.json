@@ -5,13 +5,13 @@
   "captured_from": "main",
   "snapshot_tree_sha": "470d0400bc5c39493ca66f8fb1804f6b3e0db9d9",
   "captured_on": "2026-12-11",
-  "inventory_scope": "Tracked repository-owned source files with recognized programming-language extensions; generated and third-party ownership is not inferred.",
+  "inventory_scope": "Tracked repository-owned source files using recognized general-purpose and repository DSL extensions. Generated and third-party ownership is not inferred. Embedded scripts inside declarative workflow/config files require separate review.",
   "target_language": "Reaper",
   "target_extension": ".rpr",
   "summary": {
-    "tracked_source_files": 556,
+    "tracked_source_files": 616,
     "existing_reaper_files": 26,
-    "legacy_files": 530,
+    "legacy_files": 590,
     "by_language": {
       "Python": 110,
       "Shell": 5,
@@ -23,7 +23,20 @@
       "Swift": 11,
       "TypeScript": 2,
       "Reaper": 26,
-      "Assembly": 6
+      "Pytyliki DSL": 12,
+      "HTML/UI markup": 1,
+      "GodRa DSL": 1,
+      "Syntax DSL": 32,
+      "Iron DSL": 3,
+      "Assembly": 6,
+      "QCS DSL": 1,
+      "Workbench DSL": 3,
+      "Brainfuck-93 DSL": 1,
+      "Brainfuck-family DSL": 2,
+      "Forth": 1,
+      "Lisp": 1,
+      "Pipeline DSL": 1,
+      "Polyglot DSL": 1
     }
   },
   "files": [
@@ -370,6 +383,114 @@
       "migration_status": "existing-reaper-source"
     },
     {
+      "path": "conformance/kremniy/v1/invalid/duplicate-irq-vector.ptl",
+      "blob_sha": "c7e0c9951d16bdd436de4a0d99e47a1f5eb46dd0",
+      "bytes": 240,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/misaligned-offset.ptl",
+      "blob_sha": "79030e82a58cd4c905c4f684ea0216da721b6b81",
+      "bytes": 262,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/overlapping-offset.ptl",
+      "blob_sha": "7183ede889e42fe3cfb57d9e21d6ffc7d9cf4344",
+      "bytes": 262,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/overlapping-regions.ptl",
+      "blob_sha": "53bf4d9d60b6d55ed37206da533b6de9d1098072",
+      "bytes": 247,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/physical-mmio-alias.ptl",
+      "blob_sha": "f490b1e24e3c55ccba3deb57abe03316e5aadcb4",
+      "bytes": 259,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/port-range-overflow.ptl",
+      "blob_sha": "c68ff675131a3faac4a2dbd639c6b3c3b3e5c4ff",
+      "bytes": 189,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/reserved-irq-vector.ptl",
+      "blob_sha": "dcb3d1a57be8182a0251a1da235fb3b324e699e6",
+      "bytes": 203,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/unknown-memory-order.ptl",
+      "blob_sha": "e32549e2e7bc3a7f5541b4630e236bcfab02ee4b",
+      "bytes": 157,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/valid/hardware-contracts.ptl",
+      "blob_sha": "05a34837adcdbf81fccba2577ceb7826756fd36f",
+      "bytes": 547,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/valid/natural-struct.ptl",
+      "blob_sha": "7182bbd9c270d2e4432ddf820057eabe0135496b",
+      "bytes": 429,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/valid/packed-struct.ptl",
+      "blob_sha": "487cff0665726fcfdf6e82eaa60ea642842aff00",
+      "bytes": 331,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/valid/union-layout.ptl",
+      "blob_sha": "e4288ac20cd42818e92dd7fdcf6f77b98bff8b84",
+      "bytes": 272,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
       "path": "design-system/validate_palette.py",
       "blob_sha": "f342f6a2bfff498e398879179d75bd2e58fa305a",
       "bytes": 6454,
@@ -384,6 +505,15 @@
       "bytes": 18689,
       "extension": ".py",
       "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "docs/resource-allocation-500-uah.html",
+      "blob_sha": "13ff6bbc563929c96ee69c94dd18d1b1459d4e14",
+      "bytes": 11556,
+      "extension": ".html",
+      "language": "HTML/UI markup",
       "role": "application",
       "migration_status": "legacy-unmigrated"
     },
@@ -429,6 +559,222 @@
       "bytes": 1390,
       "extension": ".c",
       "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/godra_nijenhuis.gdr",
+      "blob_sha": "cf88964688fedb45c98ff262d5e2ab2555de9e4f",
+      "bytes": 195,
+      "extension": ".gdr",
+      "language": "GodRa DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/01_irq_dispatch.syntax",
+      "blob_sha": "0419506ea4b3c823a103c359c6868e4312673f05",
+      "bytes": 273,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/02_cpu_pulse.syntax",
+      "blob_sha": "56486b3b73318481d4b0cb3bbb9afa45d660ac7d",
+      "bytes": 240,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/03_boot_guard.syntax",
+      "blob_sha": "637accb83cafc795417b5a8341a43ffcefb273ee",
+      "bytes": 196,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/04_core_power_state.syntax",
+      "blob_sha": "f853ead2376db461bfba7e5a57f1cfae6ad06dc2",
+      "bytes": 433,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/05_bus_alignment_rule.syntax",
+      "blob_sha": "f2fb8406aa866af5ecdbab4f04c926bce15488c8",
+      "bytes": 258,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/06_microcode_section.syntax",
+      "blob_sha": "32c784708d5d25197852b8e653a0faed2e1e1b69",
+      "bytes": 268,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/07_cache_react.syntax",
+      "blob_sha": "27311a2ff65a44ae3c012a04131e63de36a62b45",
+      "bytes": 258,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/08_trace_mode_matrix.syntax",
+      "blob_sha": "4a73f8a04f4a03552c6d8c538a0fe32d56402d87",
+      "bytes": 368,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/09_fold_address_tree.syntax",
+      "blob_sha": "4df70db95605e8bbc75001d62f77f16511563f23",
+      "bytes": 417,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/10_quantum_wheel.syntax",
+      "blob_sha": "ab9868f8005be2ff1e53ebe75e3d48992bcbea39",
+      "bytes": 479,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/11_apocrypha_noise_gate.syntax",
+      "blob_sha": "e0962cab667371988e46470735a6b914c374db28",
+      "bytes": 256,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/12_register_transaction.syntax",
+      "blob_sha": "950d2c7c939eb4145bd6b29ea91a7f474748f7aa",
+      "bytes": 324,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/13_pipeline_graph.syntax",
+      "blob_sha": "e7d2824e1bfe5089bf30f286f4e171a4f1bc85c6",
+      "bytes": 340,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/14_vector_lane_shift.syntax",
+      "blob_sha": "c6a9757d86f4bf801885b1adfc382e830c4cd8f2",
+      "bytes": 204,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/15_overlay_swap.syntax",
+      "blob_sha": "a720c2d40d92376effb09dfdf1d945360ef95b91",
+      "bytes": 287,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/16_ipc_watch.syntax",
+      "blob_sha": "714e4acd3ec132ef805be278ea1a75d11c76ccbc",
+      "bytes": 389,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/17_dma_ring_worker.syntax",
+      "blob_sha": "2f680a03724eee98bf2698e5c2e56d88de2593da",
+      "bytes": 512,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/18_hardware_sanity.syntax",
+      "blob_sha": "6b3d012980c9941f623918d5b3f808d3265812ca",
+      "bytes": 149,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/19_cpu_window_layout.syntax",
+      "blob_sha": "26d58c485c29be28ea4680a59d09cfdf2a8fcbfd",
+      "bytes": 504,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/20_step_debugger.syntax",
+      "blob_sha": "63f199384d7d2914db973f9837cca611b49453e0",
+      "bytes": 295,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/21_physical_model.syntax",
+      "blob_sha": "bff8f716de5063b194bd7cb8c6c0b8a797285e36",
+      "bytes": 472,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/iron.syntax",
+      "blob_sha": "a980429ece5396b359699f06ef1a46bb6bd6dd31",
+      "bytes": 206,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/iron/01_sequential_pr_rollout.iron",
+      "blob_sha": "a0cc9422d82e14c0f9017855a548073074f86317",
+      "bytes": 2336,
+      "extension": ".iron",
+      "language": "Iron DSL",
       "role": "example",
       "migration_status": "legacy-unmigrated"
     },
@@ -523,6 +869,114 @@
       "migration_status": "legacy-unmigrated"
     },
     {
+      "path": "examples/processor-domain/01_target_contract.syntax",
+      "blob_sha": "61dd23f22c453ddabdc780f7cec1490c716c10a4",
+      "bytes": 183,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/02_processor_pipeline.syntax",
+      "blob_sha": "2a563b699f728f5dd5e088a5b19f32e3e379cf9d",
+      "bytes": 317,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/03_processor_lifecycle.syntax",
+      "blob_sha": "15d7f2a9bbd26bd814a5597a03fb88cc2e7946f5",
+      "bytes": 314,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/04_dma_ownership.syntax",
+      "blob_sha": "ec0a78597c36bf0e04d5b316923ea80dde67e079",
+      "bytes": 223,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/05_physical_decay.syntax",
+      "blob_sha": "bff8f716de5063b194bd7cb8c6c0b8a797285e36",
+      "bytes": 472,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/06_detector_stream.syntax",
+      "blob_sha": "1458ebd00c06ad62bd5f2ba893f9a483364dab11",
+      "bytes": 200,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/07_decay_function.syntax",
+      "blob_sha": "76bdef1317d930fe6766302cfefbbe45902d0c81",
+      "bytes": 375,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/processor-domain.iron",
+      "blob_sha": "f6406d30c0b699f4612dc2e8ec699f33cf91f618",
+      "bytes": 7394,
+      "extension": ".iron",
+      "language": "Iron DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-studio/20_domain_processor_studio.iron",
+      "blob_sha": "01eb4c18d33b2085ab2d2720a85ec20b36ffe78d",
+      "bytes": 2173,
+      "extension": ".iron",
+      "language": "Iron DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/profiles/01_hyper_switch_reality_synthesizer.syntax",
+      "blob_sha": "29ce899325018f54b8090ae2c0741f4e534d891c",
+      "bytes": 4190,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/profiles/02_epoch_4m_vacuum_lattice.syntax",
+      "blob_sha": "f28ae26c8c0511e514ad5d1f9541e8b02c3c3933",
+      "bytes": 3816,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/qcs_irq.qcs",
+      "blob_sha": "bbf0b989e59a898a581c4109852a8f2028da0fa9",
+      "bytes": 150,
+      "extension": ".qcs",
+      "language": "QCS DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
       "path": "examples/reaper_compute_contract.rpr",
       "blob_sha": "4a66b70ce993c4ddb01a198a835247aa08c1f1d4",
       "bytes": 1327,
@@ -559,6 +1013,42 @@
       "migration_status": "existing-reaper-source"
     },
     {
+      "path": "examples/semantic-hardware/kinematics.shw",
+      "blob_sha": "9d44504902fa8cd8eb1b376bb756d9649abbd3f7",
+      "bytes": 159,
+      "extension": ".shw",
+      "language": "Workbench DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/semantic-hardware/mmio_probe.shw",
+      "blob_sha": "f3236321b1249f91b6433d11fef10ea19b6f3a2c",
+      "bytes": 136,
+      "extension": ".shw",
+      "language": "Workbench DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/semantic-hardware/radioactive_activity.shw",
+      "blob_sha": "f93880d1b0ccc066e179b3f6901e52ebfc37428f",
+      "bytes": 148,
+      "extension": ".shw",
+      "language": "Workbench DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/system_array.syntax",
+      "blob_sha": "703e0c25350402055d2fa28d5ff83dfdc25a16a5",
+      "bytes": 13,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
       "path": "federation/creative_identity_lexicon.rpr",
       "blob_sha": "403bf345c2573bad836c536177652a3cb11667b6",
       "bytes": 8268,
@@ -566,6 +1056,69 @@
       "language": "Reaper",
       "role": "application",
       "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/befunge/program.bf93",
+      "blob_sha": "223ecc0a38acaba2597940fcf7f196a78fdc29de",
+      "bytes": 6,
+      "extension": ".bf93",
+      "language": "Brainfuck-93 DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/brainfuck/balanced.bf",
+      "blob_sha": "53cefecb279ad43a8463956f815b187874542ebf",
+      "bytes": 7,
+      "extension": ".bf",
+      "language": "Brainfuck-family DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/brainfuck/unmatched.bf",
+      "blob_sha": "f971a3275098d381ae6bb8421ab8666b5f450734",
+      "bytes": 4,
+      "extension": ".bf",
+      "language": "Brainfuck-family DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/forth/stack.forth",
+      "blob_sha": "9fee3e47a0324aef506d19f576e4fc4cbf31c460",
+      "bytes": 28,
+      "extension": ".forth",
+      "language": "Forth",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/lisp/lists.lisp",
+      "blob_sha": "91dfe273fd921846527440c532366b063e53d67e",
+      "bytes": 69,
+      "extension": ".lisp",
+      "language": "Lisp",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/pipeline/chain.pipe",
+      "blob_sha": "a3cac2a0412486e485280787a677894ca3fe5cb3",
+      "bytes": 50,
+      "extension": ".pipe",
+      "language": "Pipeline DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/polyglot/project.polyglot",
+      "blob_sha": "dd185cb5bd882f743d510a7f98d23ad53765f548",
+      "bytes": 78,
+      "extension": ".polyglot",
+      "language": "Polyglot DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
     },
     {
       "path": "fixtures/multisyntax/v1/python/basic.py",
