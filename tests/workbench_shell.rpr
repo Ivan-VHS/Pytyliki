@@ -19,3 +19,9 @@ assert(shell["motion_duration"](220, false, true) == 80, "eco motion is bounded"
 assert(shell["search_query_valid"]("cache topology"), "bounded search query is accepted")
 assert(not shell["search_query_valid"]("  "), "empty search query is rejected")
 emit "PYTYLIKI_WORKBENCH_REAPER_SHELL:PASS"
+
+make manifest := shell["shell_manifest"]()
+assert(manifest["schema"] == "vhs.application-shell.v1", "Workbench shell manifest schema")
+assert(manifest["layout"] == "measurement-workbench", "Workbench layout is specialized")
+assert(size(manifest["navigation"]) == 9, "Workbench navigation is complete")
+assert(manifest["panels"][0]["role"] == "read-only-processor-map", "processor topology is read-only")
