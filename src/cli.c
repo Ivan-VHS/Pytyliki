@@ -348,7 +348,10 @@ static void print_foundations(int pipeline, int catalog, int policy, pl_pipeline
         size_t i; pl_processor_rule rule;
         puts("Processor engineering workflow catalogue:");
         for (i = 0; i < pl_processor_catalog_count(); ++i) if (pl_processor_catalog_get(i, &rule) == 0)
-            printf("- %s | %s | %s | source=%s | human-review=%s\n",\n                   rule.id, pl_processor_domain_name(rule.domain), rule.title,\n                   rule.evidence_source,\n                   rule.requires_human_review ? "required" : "not required");
+            printf("- %s | %s | %s | source=%s | human-review=%s\n",
+                   rule.id, pl_processor_domain_name(rule.domain), rule.title,
+                   rule.evidence_source,
+                   rule.requires_human_review ? "required" : "not required");
     }
     if (policy) {
         int allowed = pl_policy_authorize(role, action);
