@@ -56,7 +56,7 @@ static void write_diagnostic(
     if (length > sizeof(out->message)) length = sizeof(out->message);
     out->message_size = (uint32_t)length;
     memcpy(out->message, message, length - 1u);
-    out->message[length - 1u] = '\\0';
+    out->message[length - 1u] = '\0';
 }
 
 int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_init(
