@@ -58,7 +58,7 @@
       "target": "Allocation, memory arena and buffer ownership",
       "acceptance": "Close missing acceptance conditions across implementation, tests, documentation, configuration and distribution artifacts.",
       "evidence": [
-        "src/memory.c",
+        "modules/memory/src/memory.c",
         "tests/test_memory.c"
       ]
     },
@@ -100,8 +100,8 @@
       "target": "WAV/DSP ingestion and local audio processing",
       "acceptance": "Review functional behavior, security, resource use, accessibility, compatibility and documentation as one change set.",
       "evidence": [
-        "src/dsp_engine.c",
-        "tests/test_dsp_engine.c"
+        "src/audio_dsp.c",
+        "tests/test_audio_dsp.c"
       ]
     },
     {
@@ -241,7 +241,7 @@
       "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time.",
       "evidence": [
         ".github/workflows/ci.yml",
-        "tests/test_dsp_engine.c"
+        "tests/test_audio_dsp.c"
       ]
     },
     {
