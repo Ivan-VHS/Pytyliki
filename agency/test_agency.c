@@ -32,7 +32,6 @@ int main(void) {
     ui = pya_adapt_ui(true, true, true, true);
     assert(ui.min_target_px >= 56u && ui.voice_primary && ui.captions);
 
-    (void)text_copy; /* API remains C11-only; no hardware access is performed. */
     incoming.present = true;
     strcpy(incoming.key, "deadline"); strcpy(incoming.value, "later"); strcpy(incoming.actor, "zoe");
     incoming.lamport = 4u;
