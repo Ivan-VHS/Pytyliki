@@ -827,11 +827,6 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_EXPORT: export_wav(); break;
             case ID_SAVE_REPORT: save_report(); break;
             case ID_CLEAR: SetWindowTextA(g_log,"Session log cleared.\r\n"); break;
-            case ID_AUDIO_RESET:
-                pl_audio_free(&g_audio);
-                memset(&g_audio,0,sizeof(g_audio));
-                log_text("[DSP] Audio buffer reset. Load or generate a new test vector.\r\n");
-                break;
             case ID_THEME:
                 g_dark_mode = !g_dark_mode;
                 rebuild_brushes();
