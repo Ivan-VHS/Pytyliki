@@ -72,3 +72,16 @@ Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS
 - Use checked bounds, explicit numerical/overflow semantics, deterministic reference vectors and reproducible benchmark evidence.
 - Keep hardware read-only by default; require separate explicit capabilities and recovery plans for write, erase, firmware and protection operations.
 - Treat the current C11/Python compatibility code as migration scaffolding until a Pytyliki replacement passes ABI and behavior parity.
+
+## ADP domain ownership and boundary enforcement (mandatory)
+
+Treat `docs/REPOSITORY_BOUNDARIES_ADP_V1.md` as this repository's local ownership manifest and the [Adaptive Distillation and Domain Ownership Standard v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/ADAPTIVE_DISTILLATION_AND_DOMAIN_OWNERSHIP_V1.md) as the cross-project authority.
+
+- This repository owns only the domain and artifacts listed under **Owns** in its local boundary document.
+- Route every non-trivial task to exactly one primary repository. Add a secondary repository only for a named, versioned producer/consumer contract.
+- The default relationship between repositories is `none`; no all-to-all graph is implied.
+- Do not copy peer source trees, create shadow schemas/runtimes, mutate peer databases, or introduce an undocumented runtime dependency.
+- Do not add generic mirrored directories or retain duplicate domain modules merely because a neighboring repository has them.
+- When a feature belongs to another owner, route the task to that repository; implement only a thin local adapter when the contract explicitly permits it.
+- Update the local boundary document when an owned interface changes. Ownership transfers require the canonical policy/registry and affected contracts to change in the same reviewed operation.
+- Do not claim a planned or specified-only relationship is implemented. Record source revision, version and verification evidence for every accepted cross-repository artifact.
