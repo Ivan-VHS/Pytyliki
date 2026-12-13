@@ -15,6 +15,7 @@ on:
       - ".github/workflows/reaper-policy.yml"
   pull_request:
     paths:
+      - "integrations/reaper/native_workstation_main.rpr"
       - "examples/reaper_resource_policy.rpr"
       - "examples/reaper_processor_policy.rpr"
       - "examples/reaper_processor_policy_tests.rpr"
