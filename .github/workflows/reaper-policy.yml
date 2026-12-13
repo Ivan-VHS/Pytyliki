@@ -9,6 +9,8 @@ on:
       - "examples/reaper_processor_policy_tests.rpr"
       - "docs/REAPER_INTEGRATION.md"
       - "docs/PROCESSOR_CONTROL.md"
+      - "integrations/reaper/native_workstation_app.rpr"
+      - "integrations/reaper/native_workstation_app_tests.rpr"
       - ".github/workflows/reaper-policy.yml"
   pull_request:
     paths:
@@ -17,6 +19,8 @@ on:
       - "examples/reaper_processor_policy_tests.rpr"
       - "docs/REAPER_INTEGRATION.md"
       - "docs/PROCESSOR_CONTROL.md"
+      - "integrations/reaper/native_workstation_app.rpr"
+      - "integrations/reaper/native_workstation_app_tests.rpr"
       - ".github/workflows/reaper-policy.yml"
   workflow_dispatch:
 
@@ -71,3 +75,18 @@ jobs:
           set -euo pipefail
           python -m reaper examples/reaper_processor_policy_tests.rpr | tee reaper-processor-policy.txt
           grep -qx "PYTYLIKI_PROCESSOR_POLICY:PASS" reaper-processor-policy.txt
+
+      - name: Validate Reaper native workstation application
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          python -m reaper --check integrations/reaper/native_workstation_app.rpr
+          python -m reaper --check integrations/reaper/native_workstation_app_tests.rpr
+      - name: Execute Reaper native workstation application checks
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper integrations/reaper/native_workstation_app_tests.rpr | tee reaper-native-workstation.txt
+          grep -qx "PYTYLIKI_REAPER_NATIVE_APP:PASS" reaper-native-workstation.txt
