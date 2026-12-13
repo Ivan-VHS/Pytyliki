@@ -3,6 +3,7 @@
 #include "hardware_qualification.h"
 
 #include "processor_affinity.h"
+#include "processor_control.h"
 
 #include <stdatomic.h>
 #include <stddef.h>
@@ -166,6 +167,12 @@ pl_hwq_status pl_hwq_run(const pl_hwq_config *config, pl_hwq_result *out)
 
     if (config->pin_current_thread != 0) {
         pl_tr_affinity_lease_init(&affinity_lease);
+
+        if (pl_processor_control_operation_admit(
+                PL_PROCESSOR_OP_SET_AFFINITY, 1, 1) != PL_PROCESSOR_CONTROL_OK) {
+            status = PL_HWQ_AFFINITY_UNAVAILABLE;
+            goto finish;
+        }
 
         if (pl_tr_affinity_preview(0u, config->logical_cpu) != 0) {
             status = PL_HWQ_AFFINITY_UNAVAILABLE;
