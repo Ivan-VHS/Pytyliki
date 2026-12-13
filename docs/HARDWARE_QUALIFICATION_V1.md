@@ -75,7 +75,8 @@ The report uses schema `pytyliki.hardware-qualification.v1`. It records:
 - CPU architecture/model/vendor, logical processor count, memory summary and selected ISA flags;
 - requested workload parameters and CPU/memory/matrix timing plus benchmark checksum;
 - allocated and verified memory bytes, pass count, memory checksum and mismatch offset;
-- whether affinity was requested, applied and restored;\n- which host effects completed, whether the heap test started and whether all readback passes completed;
+- whether affinity was requested, applied and restored;
+- which host effects completed, whether the heap test started and whether all readback passes completed;
 - explicit flags showing the boundary of host effects.
 
 A successful report is evidence only for the exact host, build, configuration and run that produced it. Timings are observations, not a universal performance score.
