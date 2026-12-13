@@ -141,6 +141,7 @@ pl_hwq_status pl_hwq_run(const pl_hwq_config *config, pl_hwq_result *out)
     memset(out, 0, sizeof(*out));
     out->memory_mismatch_offset = UINT64_MAX;
     out->logical_cpu = UINT32_MAX;
+    out->affinity_restored = 1;
 
     if (config == NULL ||
         config->cpu_iterations == 0u ||
@@ -155,7 +156,6 @@ pl_hwq_status pl_hwq_run(const pl_hwq_config *config, pl_hwq_result *out)
     }
 
     out->affinity_requested = config->pin_current_thread;
-    out->affinity_restored = config->pin_current_thread == 0;
     if (config->pin_current_thread != 0) {
         out->logical_cpu = config->logical_cpu;
     }
