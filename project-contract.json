@@ -263,7 +263,7 @@
       "mode": "native-ffi",
       "status": "planned",
       "opt_in": true,
-      "summary": "A direct VentuSample-to-Pytyliki native metric/DSP adapter remains a future opt-in path; current pack descriptor comparison is orchestrated by Reaper and does not claim native audio rendering."
+      "summary": "Audio algorithms, offline analysis, loudness measurement and genre-profile processing are exclusively owned by VentuSample. Pytyliki provides no audio/DSP adapter or duplicate audio implementation."
     }
   ],
   "safety_boundaries": [
