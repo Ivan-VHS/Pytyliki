@@ -34,17 +34,16 @@ This repository remains authoritative for its domain. Peer contributions are rev
 
 ## Peer contribution routes
 
-- **Reaper — incoming, candidate:** Typed policy, compile/workflow contracts and capability declarations.
-- **Reaper — outgoing, candidate:** hardware-profile.v1 and benchmark-run.v1 evidence.
-- **DAK — outgoing, candidate:** Host capability evidence and target constraints.
-- **OPlague — outgoing, candidate:** Read-only processor/platform facts.
-- **VentuSample — outgoing, candidate:** Optional host profile for offline-render strategy; never audio semantics.
-- **Kaskad — incoming, candidate:** Exact arithmetic vectors and numeric reference cases.
-- **SAM — incoming, candidate:** CI evidence and merge-gate patterns.
-- **Ynifed — outgoing, candidate:** Decision evidence and reproducible hardware receipts.
-
-Every transfer requires source/owner inspection, provenance and license review, compatibility analysis, adaptation, tests and a recorded ownership decision. Existing federations and language boundaries remain authoritative until explicitly versioned.
-
+- **Reaper — incoming, candidate:** Typed policy, compile/workflow contracts and capability declarations
+- **Reaper — outgoing, candidate:** hardware-profile.v1 and benchmark-run.v1 evidence
+- **DAK — outgoing, candidate:** Host capability evidence and target constraints
+- **OPlague — outgoing, candidate:** Read-only processor/platform facts
+- **VentuSample — outgoing, candidate:** Optional host profile for offline-render strategy; never audio semantics
+- **Kaskad — incoming, candidate:** Exact arithmetic vectors and numeric reference cases
+- **SAM — incoming, candidate:** CI evidence and merge-gate patterns
+- **Ynifed — outgoing, candidate:** Decision evidence and reproducible hardware receipts
+- **MEMENTO — incoming, candidate:** Task/reminder lifecycle patterns for optional benchmark follow-up references; the measurement receipt remains canonical in Pytyliki.
+- **Kungen — incoming, not_applicable:** No native runtime or hardware domain overlap; curriculum records remain owned by Kungen.
 ## Local guardrails
 
 - Read-only discovery and bounded measurement are the default.
