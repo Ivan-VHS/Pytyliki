@@ -1,5 +1,7 @@
 # Pytyliki
 
+![Ivan-VHS](assets/ivan-vhs-brand.svg)
+
 **C11 processor diagnostics and repeatable measurement toolkit.**
 
 Pytyliki inspects host processor capabilities and runs bounded CPU, memory and numerical workloads. It records machine facts, run configuration and result evidence. Users can work through the native CLI or the Pytyliki Workbench desktop UI.
