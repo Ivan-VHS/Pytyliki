@@ -264,9 +264,9 @@ pl_linear_status_t pl_linear_borrow_end(
     pl_linear_slot_t *slot;
     uint32_t index;
     pl_linear_status_t status = PL_LINEAR_STALE_LEASE;
+    if (registry == NULL || registry->initialized != 1u) return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
-    if (registry == NULL || registry->initialized != 1u ||
-        lease.slot >= registry->capacity || lease.generation == 0u ||
+    if (lease.slot >= registry->capacity || lease.generation == 0u ||
         lease.lease_id == 0u) {
         unlock_registry(registry);
         return PL_LINEAR_INVALID_ARGUMENT;
