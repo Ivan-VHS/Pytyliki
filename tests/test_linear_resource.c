@@ -25,7 +25,7 @@ static void test_shared_and_exclusive_borrows(void) {
     pl_linear_lease_t first, second, exclusive;
     assert(pl_linear_registry_init(&registry, 2u) == PL_LINEAR_OK);
     assert(pl_linear_acquire(&registry, 1u, PL_LINEAR_KIND_FILE,
-        PL_LINEAR_RIGHT_READ | PL_LINEAR_RIGHT_RELEASE, &owner) == PL_LINEAR_OK);
+        PL_LINEAR_RIGHT_READ | PL_LINEAR_RIGHT_WRITE | PL_LINEAR_RIGHT_RELEASE, &owner) == PL_LINEAR_OK);
     assert(pl_linear_borrow_begin(&registry, owner, PL_LINEAR_BORROW_SHARED, &first) == PL_LINEAR_OK);
     assert(pl_linear_borrow_begin(&registry, owner, PL_LINEAR_BORROW_SHARED, &second) == PL_LINEAR_OK);
     assert(pl_linear_borrow_validate(&registry, first) == PL_LINEAR_OK);
@@ -50,7 +50,7 @@ static void test_kind_rights_capacity_and_stale_generation(void) {
     assert(pl_linear_registry_init(&registry, 1u) == PL_LINEAR_OK);
     assert(pl_linear_validate(NULL, first, PL_LINEAR_KIND_DEVICE, PL_LINEAR_RIGHT_READ) == PL_LINEAR_INVALID_ARGUMENT);
     assert(pl_linear_acquire(&registry, 2u, PL_LINEAR_KIND_DEVICE,
-        PL_LINEAR_RIGHT_READ, &first) == PL_LINEAR_OK);
+        PL_LINEAR_RIGHT_READ | PL_LINEAR_RIGHT_RELEASE, &first) == PL_LINEAR_OK);
     assert(pl_linear_validate(&registry, first, PL_LINEAR_KIND_FILE,
         PL_LINEAR_RIGHT_READ) == PL_LINEAR_WRONG_KIND);
     assert(pl_linear_validate(&registry, first, PL_LINEAR_KIND_DEVICE,
