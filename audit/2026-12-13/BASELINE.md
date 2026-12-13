@@ -44,3 +44,8 @@ This change records the first evidence-backed inventory pass. The CSV lists ever
 ## Remediation tickets (deep CI inspection)
 
 - P1: [#571 — C11 CLI build, six Python failures and audio/DSP boundary](https://github.com/Ivan-VHS/Pytyliki/issues/571). Confirmed compiler errors include missing audio/clinical types, duplicate `parse_i64`, mismatched syntax-layer members and undeclared WAV pipeline identifiers. Python suite: 254 tests, 6 failing assertions.
+
+
+## Main-branch protection remediation
+
+- P1: [#573 — enforce default-branch review and required CI protection](https://github.com/Ivan-VHS/Pytyliki/issues/573). This issue is an administrator action; branch protection/ruleset writes are not available through the connected GitHub integration in this session.
