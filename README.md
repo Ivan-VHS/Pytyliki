@@ -145,6 +145,7 @@ Optional peer integrations are not downloaded automatically. Supply a trusted lo
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix and implementation boundaries](docs/FEATURES.md)
+- [Host hardware qualification v1](docs/HARDWARE_QUALIFICATION_V1.md) — active CPU and host-memory verification with explicit side-effect limits.
 - [First build and result interpretation](docs/ONBOARDING.md)
 - [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
 - [Documentation index](docs/README.md)
