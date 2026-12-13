@@ -7,7 +7,7 @@
 | RAS providers | WHEA-Logger events and Linux EDAC CE/UE counter deltas | read-only; system-wide evidence, no inferred worker attribution |
 | RAS evidence journal | 128-entry bounded ring, deduplication, atomic snapshot checkpoint | caller-selected local file; CRC integrity, no hardware writes |
 | Thread placement | reversible current-thread affinity / CPU Set selection | explicit consent; no global CPU offlining |
-| Benchmarks | CPU, memory, matrices, partitioning | bounded local tests |
+| Benchmarks | CPU, memory, matrices, partitioning | bounded local workloads; results are host/run-specific |\n| Host hardware qualification | Live CPU profile, active CPU/matrix workload, process-heap write/readback verification, optional leased current-thread affinity | writes only private heap memory; affinity is restored; no physical-device, MMIO, DMA, firmware or MSR writes |
 | Source review | static diagnostics | no compile/run/rewrite |
 | DSP | PCM16 WAV, filter, compression, saturation | local buffers |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
