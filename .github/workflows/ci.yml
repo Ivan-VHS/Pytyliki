@@ -6,6 +6,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
+  schedule:
+    - cron: "17 03 * * 1"
 
 permissions:
   contents: read
@@ -43,6 +45,7 @@ jobs:
         run: python scripts/check_chinese_proverbs_profile.py
 
   sanitizer-linux:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     name: Linux Sanitizer
     runs-on: ubuntu-latest
     timeout-minutes: 30
