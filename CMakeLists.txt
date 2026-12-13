@@ -312,6 +312,21 @@ target_sources(pytyliki PRIVATE src/division_cli.c)
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
 target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core)
 install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
+
+# Host hardware qualification is a separate executable so the established
+# Workbench CLI contract and release path remain unchanged.
+add_library(pytyliki_hardware_qualification STATIC src/hardware_qualification.c)
+target_include_directories(pytyliki_hardware_qualification
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_hardware_qualification PUBLIC pytyliki_core)
+if(UNIX)
+  find_package(Threads REQUIRED)
+  target_link_libraries(pytyliki_hardware_qualification PUBLIC Threads::Threads)
+endif()
+
+add_executable(pytyliki-hardware-check src/hardware_qualification_cli.c)
+target_link_libraries(pytyliki-hardware-check PRIVATE pytyliki_hardware_qualification)
+install(TARGETS pytyliki-hardware-check RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
 add_executable(pytyliki-metrics src/metric_cli.c)
@@ -326,6 +341,17 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-hardware-qualification-tests
+    tests/test_hardware_qualification.c)
+  target_link_libraries(pytyliki-hardware-qualification-tests
+    PRIVATE pytyliki_hardware_qualification)
+  add_test(NAME host-hardware-qualification-tests
+    COMMAND pytyliki-hardware-qualification-tests)
+  add_test(NAME host-hardware-qualification-cli-smoke
+    COMMAND pytyliki-hardware-check --iterations 10000 --memory-mib 1 --passes 1 --json)
+  set_tests_properties(host-hardware-qualification-cli-smoke PROPERTIES
+    PASS_REGULAR_EXPRESSION "pytyliki.hardware-qualification.v1")
+
   add_executable(pytyliki-processor-thread-recovery-tests
     tests/test_processor_thread_recovery.c)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
