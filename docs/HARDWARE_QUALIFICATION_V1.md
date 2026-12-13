@@ -1,51 +1,98 @@
-# Host Hardware Qualification v1 — NEXT-10
+# Host hardware qualification v1
 
-**Repository:** `Ivan-VHS/Pytyliki`  
-**Primary workstream:** Hardware & Native Engineering  
-**Primary language:** C11  
-**Task:** `host-hardware-qualification-v1`  
-**Branch:** `feat/host-hardware-qualification-v1`
+## Purpose
 
-## Outcome
+`pytyliki-hardware-check` is a bounded, executable qualification run against the host on which it is launched. It combines the existing processor profile and measured CPU/memory/matrix workload with an explicit byte-by-byte verification pass over a private heap allocation.
 
-Add a repeatable native qualification command that performs bounded work on the current host CPU, allocates process-owned memory, writes deterministic patterns, reads every byte back, verifies the result, records provenance fields, and optionally leases CPU affinity for the calling thread with mandatory restoration.
+This turns part of the processor and memory work into a repeatable operational check. It does not turn the tool into a board diagnostic, firmware utility or kernel driver.
 
-This is a real host workload, not a physical DIMM certification, a kernel driver, a firmware utility or a general physical-device backend.
+## Build and run
 
-## Ten-stage rolling forecast
+Configure and build the regular CMake project:
 
-| # | Stage / outcome | Reason and dependency | Evidence / acceptance gate | Risk / contingency | Confidence | Status |
-|---:|---|---|---|---|---|---|
-| 1 | Route task and inspect current processor, memory, affinity and build contracts | Required before touching native ABI or hardware policy | Workstream map, router, feature matrix, source and tests inspected | Existing modules may cover more than README says | High | Verified |
-| 2 | Define bounded host workload and side-effect boundary | Prevent accidental escalation from host tests into device writes | Config limits, memory ownership, affinity scope and explicit exclusions in API/docs | Host load can affect responsiveness; defaults kept modest | High | Verified |
-| 3 | Implement C11 qualification API | Single reusable entry point for CLI and tests | Profile, active benchmark, heap-memory write/readback, cleanup and stable result state | Allocation or host API can fail; errors remain explicit | High | In progress |
-| 4 | Add regression tests | Prove successful workload, invalid bounds and rejected CPU id | CTest executable passes on supported host | Scheduling noise affects timing, so tests assert correctness, not speed | High | Ready |
-| 5 | Add CLI and machine-readable evidence | Make the workload directly runnable on real host hardware | Strict argument validation, JSON result, non-zero exit on failure | Output must remain valid on all failure paths | High | Ready |
-| 6 | Integrate CMake and CI | Make command and tests part of the supported build | Release and sanitizer workflow build/test target | Platform-specific affinity may vary; no affinity test needs privileges | Medium | Ready |
-| 7 | Publish operator documentation and feature-matrix status | Avoid overstating the claim | Exact commands, limits, touched resources and explicit non-goals | Memory test is cache-visible host memory, not DIMM diagnostics | High | Ready |
-| 8 | Run CI and inspect the resulting revision | Establish actual Linux CI evidence | GitHub Actions result for this branch/PR | Network or CI permissions may block; report exact state | Medium | Predicted |
-| 9 | Add target-specific provider only after hardware is named | Physical operations need stable device identity and recovery model | Named CPU/board/device, vendor docs, capability policy, tests and rollback | Unknown hardware/firmware can brick devices; retain read-only discovery | Low | Predicted |
-| 10 | Integrate DAK only through a versioned OS boundary | DAK owns kernel enforcement; Pytyliki owns bounded mechanism | Versioned ABI, kernel-side tests, emulator boot and hardware-specific test evidence | Existing DAK has no complete device model/driver loader | Medium | Predicted |
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel --target pytyliki-hardware-check
+~~~
 
-## Known / Inferred / Unknown
+Run with the conservative defaults:
 
-### Known
-- Pytyliki already has C11 processor discovery, bounded CPU/memory/matrix benchmarks and reversible current-thread affinity APIs.
-- The low-level MMIO/DMA/IRQ contract currently has a fake/test backend; it is not a physical device driver.
-- DAK's x86-64 kernel is early bring-up and does not yet ship a general device model or driver loader.
+~~~sh
+./build/pytyliki-hardware-check --json
+~~~
 
-### Inferred
-- An executable host workload and per-byte readback test are the safest next step that turns existing processor foundations into a repeatable operational check.
-- A temporary affinity lease can improve workload reproducibility when the OS permits the selected CPU.
+Windows/MSVC:
 
-### Unknown
-- The physical CPU, motherboard, firmware version, PCI devices, sensors, memory configuration and available hardware documentation on the target user's machine.
-- Whether the user's eventual goal requires DAK kernel drivers, Windows device management, firmware work, or only host-level processor/measurement tooling.
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --target pytyliki-hardware-check
+.\build\Release\pytyliki-hardware-check.exe --json
+~~~
 
-## Safety and evidence contract
+Options:
 
-- Host CPU work and process-owned heap-memory writes are intentional and bounded.
-- Optional affinity changes only the calling thread and must be restored before the command returns.
-- No writes to persistent host settings, MMIO, DMA descriptors, firmware, MSRs, voltage or frequency registers.
-- A passing run proves only the exact host, build, parameters and execution that produced the report.
-- This task does not certify physical RAM, thermal stability, overclocking, ECC, PCIe links or any device.
+| Option | Range | Default | Meaning |
+|---|---:|---:|---|
+| `--iterations N` | 1–100,000,000 | 5,000,000 | Bounded CPU/integer workload |
+| `--memory-mib N` | 1–64 | 8 | Private process heap allocation used by benchmark and readback |
+| `--passes N` | 1–32 | 2 | Number of fill/readback passes |
+| `--pin-cpu N` | Host logical CPU ID | Not enabled | Temporarily lease affinity for this thread only |
+| `--json` | — | Enabled | Emit the versioned JSON evidence record |
+| `--help` | — | — | Show usage |
+
+The CLI rejects unknown switches, missing values, negative numbers and values outside the declared bounds. A failed qualification returns a non-zero exit code.
+
+## What the run actually does
+
+1. Reads the host processor profile using the existing native processor discovery API.
+2. Executes the bounded CPU/integer, memory and matrix measurement suite.
+3. Allocates the requested heap buffer.
+4. Writes a deterministic byte pattern across the entire allocation and reads every byte back to verify it. Each pass uses a different pattern.
+5. Computes a checksum and records the number of bytes verified, completed passes and elapsed time.
+6. When `--pin-cpu N` is supplied, checks whether the selected logical CPU is allowed for the current thread, saves the previous affinity, applies the temporary affinity, and restores it before return.
+
+The memory result is a test of the active host memory path visible to this process. Cache hierarchy and platform memory management remain in that path; this is not a direct electrical test of DRAM chips, an ECC qualification, a thermal-stability run or a guarantee against intermittent faults.
+
+## Side-effect boundary
+
+The only intentional writes are to memory allocated and owned by the process. The optional affinity lease changes only the calling thread and is restored before the command returns. If restoration fails, the command reports `affinity-restore-failed` and exits unsuccessfully.
+
+The command does **not** write:
+
+- physical or device MMIO registers;
+- DMA descriptors or buffers owned by a device;
+- PCI configuration space;
+- CPU MSRs, voltage, frequency or power-control registers;
+- firmware, UEFI variables, flash or device firmware;
+- kernel drivers, package state or persistent host settings.
+
+It does not install a driver, map arbitrary physical addresses, off-line CPUs or change the system-wide scheduler.
+
+## JSON evidence
+
+The report uses schema `pytyliki.hardware-qualification.v1`. It records:
+
+- CPU architecture/model/vendor, logical processor count, memory summary and selected ISA flags;
+- requested workload parameters and CPU/memory/matrix timing plus benchmark checksum;
+- allocated and verified memory bytes, pass count, memory checksum and mismatch offset;
+- whether affinity was requested, applied and restored;
+- explicit flags showing the boundary of host effects.
+
+A successful report is evidence only for the exact host, build, configuration and run that produced it. Timings are observations, not a universal performance score.
+
+## Build and test integration
+
+The target is built by CMake and installed as `pytyliki-hardware-check`. CTest includes:
+
+- a native API test that performs a small active CPU and memory run;
+- bounds rejection tests;
+- a rejected out-of-range affinity request;
+- a CLI smoke test that emits the versioned report.
+
+The existing fake MMIO backend remains a test backend. This release does not claim a physical MMIO, DMA, PCI, sensor or firmware provider.
+
+## Next hardware layers
+
+The next device-specific stages require a named machine or peripheral, vendor documentation, a documented register map, bus ownership, safe reset/recovery behavior and a platform-specific test target. Discovery can then be added read-only first. Any later write-capable provider must be separately capability-gated and must have exact-device targeting, explicit authorization, bounded operations, post-state verification, audit evidence and recovery.
+
+For OS integration, DAK remains the kernel/product owner. Pytyliki supplies a bounded native mechanism through a versioned contract; it does not bypass DAK kernel authority.
