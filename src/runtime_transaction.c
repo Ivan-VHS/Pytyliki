@@ -245,9 +245,12 @@ pl_rt_status pl_rt_assert(pl_runtime_transaction *tx, int condition, const char 
 }
 
 pl_rt_status pl_rt_catch(pl_runtime_transaction *tx, char *message, size_t capacity) {
+    size_t required;
     if (!tx || !message || capacity == 0u) return PL_RT_INVALID;
     if (!tx->failed) return PL_RT_STATE;
-    (void)snprintf(message, capacity, "%s", tx->last_error);
+    required = strlen(tx->last_error);
+    if (required >= capacity) return PL_RT_LIMIT;
+    memcpy(message, tx->last_error, required + 1u);
     tx->failed = 0;
     tx->last_error[0] = '\0';
     return PL_RT_OK;
