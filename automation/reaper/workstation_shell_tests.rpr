@@ -25,4 +25,21 @@ assert(shell["dsp_execution_decision"]("offline_worker", true, true) == "dispatc
 assert(shell["dsp_execution_decision"]("audio_callback", true, true) == "deny-nonlocal-dsp-context", "UI shell cannot execute DSP in callback")
 assert(shell["report_disposition"](true, true, true) == "admit-evidence-report", "source-traceable report admitted")
 assert(shell["report_disposition"](false, true, true) == "deny-missing-provenance", "report requires provenance")
+
+# Agentic shell remains bounded, local and read-only.
+assert(shell["workstation_ephemeral_panel_valid"](["telemetry-context", "telemetry", 3, 30, true]), "workstation context panel is bounded")
+assert(not shell["workstation_ephemeral_panel_valid"](["telemetry-context", "telemetry", 12, 30, true]), "workstation context panel action cap")
+assert(shell["workstation_intent_decision"]("processors", "inspect", "hardware.inventory.read", true, true, false) == "dispatch-read-only-workstation-service", "read-only intent dispatches without mutation")
+assert(shell["workstation_intent_decision"]("benchmarks", "run-bounded", "benchmark.run.bounded", true, true, false) == "deny-user-approval", "benchmark intent requires approval")
+assert(shell["workstation_intent_decision"]("benchmarks", "run-bounded", "benchmark.run.bounded", true, true, true) == "dispatch-read-only-workstation-service", "approved bounded benchmark dispatches")
+assert(shell["workstation_intent_decision"]("processors", "inspect", "driver.install", true, true, true) == "deny-capability", "agent cannot obtain hardware mutation capability")
+make workstation_snapshot := ["pytyliki.workstation.snapshot.v1", "owner-1", 4, 1024, 1000, false, false]
+assert(shell["workstation_semantic_snapshot_valid"](workstation_snapshot), "bounded telemetry snapshot is valid")
+assert(shell["workstation_snapshot_restore_decision"](workstation_snapshot, "owner-1", true, true, true) == "restore-read-only-evidence-view", "snapshot restores evidence view only")
+assert(shell["workstation_snapshot_restore_decision"](workstation_snapshot, "owner-2", true, true, true) == "deny-owner-mismatch", "cross-owner restore denied")
+assert(shell["workstation_privacy_flow"]("telemetry", "remote-network", true, true, true) == "deny-external-transfer", "telemetry is not remotely exported by the shell")
+assert(shell["workstation_privacy_flow"]("telemetry", "local-report", true, true, true) == "allow-declared-local-evidence-flow", "approved local report flow is allowed")
+assert(shell["workstation_visual_profile_valid"]([true, false, 24, true]), "eco visual profile is bounded")
+assert(not shell["workstation_visual_profile_valid"]([true, false, 60, true]), "eco mode limits visual update rate")
+
 emit "PYTYLIKI_REAPER_WORKSTATION_SHELL:PASS"
