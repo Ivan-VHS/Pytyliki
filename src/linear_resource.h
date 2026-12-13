@@ -26,7 +26,8 @@ typedef enum {
     PL_LINEAR_RIGHT_READ = UINT32_C(1) << 0,
     PL_LINEAR_RIGHT_WRITE = UINT32_C(1) << 1,
     PL_LINEAR_RIGHT_EXECUTE = UINT32_C(1) << 2,
-    PL_LINEAR_RIGHT_RELEASE = UINT32_C(1) << 3
+    PL_LINEAR_RIGHT_RELEASE = UINT32_C(1) << 3,
+    PL_LINEAR_RIGHT_MOVE = UINT32_C(1) << 4
 } pl_linear_right_t;
 
 typedef enum {
