@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-#define PL_LINEAR_RIGHTS_KNOWN ((uint32_t)(PL_LINEAR_RIGHT_READ | PL_LINEAR_RIGHT_WRITE | PL_LINEAR_RIGHT_EXECUTE | PL_LINEAR_RIGHT_RELEASE))
+#define PL_LINEAR_RIGHTS_KNOWN ((uint32_t)(PL_LINEAR_RIGHT_READ | PL_LINEAR_RIGHT_WRITE | PL_LINEAR_RIGHT_EXECUTE | PL_LINEAR_RIGHT_RELEASE | PL_LINEAR_RIGHT_MOVE))
 
 static void lock_registry(pl_linear_registry_t *registry) {
     while (atomic_flag_test_and_set_explicit(&registry->lock, memory_order_acquire)) {
@@ -146,6 +146,8 @@ pl_linear_status_t pl_linear_move(
         return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
+    if (status == PL_LINEAR_OK && (slot->rights & PL_LINEAR_RIGHT_MOVE) == 0u)
+        status = PL_LINEAR_PERMISSION;
     if (status == PL_LINEAR_OK && any_borrow(slot)) status = PL_LINEAR_BORROW_CONFLICT;
     if (status == PL_LINEAR_OK && registry->next_owner_id == UINT64_MAX)
         status = PL_LINEAR_OWNER_EXHAUSTED;
@@ -169,6 +171,8 @@ pl_linear_status_t pl_linear_release(
     if (registry == NULL || registry->initialized != 1u) return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
+    if (status == PL_LINEAR_OK && (slot->rights & PL_LINEAR_RIGHT_RELEASE) == 0u)
+        status = PL_LINEAR_PERMISSION;
     if (status == PL_LINEAR_OK && any_borrow(slot)) status = PL_LINEAR_BORROW_CONFLICT;
     if (status == PL_LINEAR_OK) {
         slot->active = 0u;
@@ -200,11 +204,15 @@ pl_linear_status_t pl_linear_borrow_begin(
         unlock_registry(registry);
         return status;
     }
-    if (mode == PL_LINEAR_BORROW_EXCLUSIVE) {
+    if (mode == PL_LINEAR_BORROW_SHARED &&
+        (slot->rights & PL_LINEAR_RIGHT_READ) == 0u) status = PL_LINEAR_PERMISSION;
+    if (mode == PL_LINEAR_BORROW_EXCLUSIVE &&
+        (slot->rights & PL_LINEAR_RIGHT_WRITE) == 0u) status = PL_LINEAR_PERMISSION;
+    if (status == PL_LINEAR_OK && mode == PL_LINEAR_BORROW_EXCLUSIVE) {
         if (any_borrow(slot)) status = PL_LINEAR_BORROW_CONFLICT;
-    } else if (slot->exclusive_lease_id != 0u) {
+    } else if (status == PL_LINEAR_OK && slot->exclusive_lease_id != 0u) {
         status = PL_LINEAR_BORROW_CONFLICT;
-    } else if (slot->shared_count >= PL_LINEAR_RESOURCE_MAX_SHARED_BORROWS) {
+    } else if (status == PL_LINEAR_OK && slot->shared_count >= PL_LINEAR_RESOURCE_MAX_SHARED_BORROWS) {
         status = PL_LINEAR_BORROW_LIMIT;
     }
     if (status == PL_LINEAR_OK && registry->next_lease_id == UINT64_MAX)
@@ -300,6 +308,8 @@ pl_linear_status_t pl_linear_owner_read_check(
     if (registry == NULL || registry->initialized != 1u) return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
+    if (status == PL_LINEAR_OK && (slot->rights & PL_LINEAR_RIGHT_READ) == 0u)
+        status = PL_LINEAR_PERMISSION;
     if (status == PL_LINEAR_OK && slot->exclusive_lease_id != 0u)
         status = PL_LINEAR_BORROW_CONFLICT;
     unlock_registry(registry);
@@ -314,6 +324,8 @@ pl_linear_status_t pl_linear_owner_write_check(
     if (registry == NULL || registry->initialized != 1u) return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
+    if (status == PL_LINEAR_OK && (slot->rights & PL_LINEAR_RIGHT_WRITE) == 0u)
+        status = PL_LINEAR_PERMISSION;
     if (status == PL_LINEAR_OK && any_borrow(slot))
         status = PL_LINEAR_BORROW_CONFLICT;
     unlock_registry(registry);
