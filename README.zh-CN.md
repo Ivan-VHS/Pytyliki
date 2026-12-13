@@ -1,5 +1,8 @@
 # Pytyliki
 
+![Pytyliki — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 作品集采用统一的视觉外壳；每个产品自身的用途、技术边界、成熟度与身份仍是首要准则。
 **基于 C11 的处理器诊断与可重复测量工具集。**
 
 Pytyliki 读取主机处理器能力，并运行有界 CPU、内存和数值工作负载。每次结果都附带机器配置、运行参数和校验信息。当前已验证的主要用户入口是命令行工具。
