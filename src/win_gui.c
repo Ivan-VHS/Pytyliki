@@ -37,6 +37,7 @@
 #define ID_EMBEDDED 1015
 #define ID_THEME 1016
 #define ID_MOTION 1017
+#define ID_AUDIO_RESET 1018
 #define ID_CUTOFF 1101
 #define ID_THRESHOLD 1102
 #define ID_RATIO 1103
@@ -456,29 +457,71 @@ static void show_embedded_profiles(void) {
     log_text("Profile catalogue is advisory. Verify exact MCU memory, startup and pin mapping before flashing.\r\n");
 }
 static void layout(HWND w) {
-    RECT r; GetClientRect(w,&r);
-    int width=r.right-r.left, height=r.bottom-r.top;
-    int margin=width<900?16:22, gap=8, button_height=44, y=98;
-    int top_ids[]={ID_PROFILE,ID_SUITE,ID_REVIEW,ID_METRIC_LAB,ID_EMBEDDED,ID_THEME,ID_MOTION};
-    int top_columns=width>=1480?7:4;
-    int top_rows=(7+top_columns-1)/top_columns;
-    int top_width=(width-2*margin-(top_columns-1)*gap)/top_columns;
-    for(int i=0;i<7;i++) {
-        int row=i/top_columns, column=i%top_columns;
-        MoveWindow(GetDlgItem(w,top_ids[i]),margin+column*(top_width+gap),y+row*(button_height+gap),top_width,button_height,TRUE);
-    }
-    y+=top_rows*(button_height+gap)+8;
+    RECT r;
+    GetClientRect(w, &r);
+    const int width = r.right - r.left;
+    const int height = r.bottom - r.top;
+    const int margin = width < 900 ? 16 : 22;
+    const int gap = 8;
+    int y = 98;
 
-    int audio_ids[]={ID_LOAD_WAV,ID_TONE,ID_LOWPASS,ID_COMPRESS,ID_SATURATE,ID_GAIN,ID_MEASURE,ID_EXPORT};
-    for(int i=0;i<8;i++) { int row=i/4, c=i%4; MoveWindow(GetDlgItem(w,audio_ids[i]),margin+c*(audio_col+gap),y+row*(bh+gap),audio_col,bh,TRUE); }
-    y+=2*(bh+gap)+5;
-    int labels[]={1201,1202,1203,1204,1205}; int edits[]={ID_CUTOFF,ID_THRESHOLD,ID_RATIO,ID_DRIVE,ID_GAIN_VALUE};
-    int group=(width-2*margin-260)/5;
-    for(int i=0;i<5;i++) { int x=margin+i*group; MoveWindow(GetDlgItem(w,labels[i]),x,y,group-8,18,TRUE); MoveWindow(GetDlgItem(w,edits[i]),x,y+19,group-8,26,TRUE); }
-    MoveWindow(GetDlgItem(w,ID_SAVE_REPORT),width-margin-250,y+8,118,30,TRUE);
-    MoveWindow(GetDlgItem(w,ID_CLEAR),width-margin-122,y+8,100,30,TRUE);
-    y+=54;
-    MoveWindow(g_log,margin,y,width-2*margin,r.bottom-y-margin,TRUE);
+    const int top_ids[] = {
+        ID_PROFILE, ID_SUITE, ID_REVIEW, ID_METRIC_LAB,
+        ID_EMBEDDED, ID_THEME, ID_MOTION
+    };
+    const int top_columns = width >= 1480 ? 7 : 4;
+    const int top_rows = (7 + top_columns - 1) / top_columns;
+    const int top_width = (width - 2 * margin - (top_columns - 1) * gap) / top_columns;
+    const int top_height = 42;
+    for (int i = 0; i < 7; ++i) {
+        const int row = i / top_columns;
+        const int column = i % top_columns;
+        MoveWindow(GetDlgItem(w, top_ids[i]),
+                   margin + column * (top_width + gap),
+                   y + row * (top_height + gap),
+                   top_width, top_height, TRUE);
+    }
+    y += top_rows * (top_height + gap) + 8;
+
+    const int audio_ids[] = {
+        ID_LOAD_WAV, ID_TONE, ID_LOWPASS, ID_COMPRESS,
+        ID_SATURATE, ID_GAIN, ID_MEASURE, ID_EXPORT
+    };
+    const int audio_columns = 4;
+    const int audio_width = (width - 2 * margin - (audio_columns - 1) * gap) / audio_columns;
+    const int audio_height = 36;
+    for (int i = 0; i < 8; ++i) {
+        const int row = i / audio_columns;
+        const int column = i % audio_columns;
+        MoveWindow(GetDlgItem(w, audio_ids[i]),
+                   margin + column * (audio_width + gap),
+                   y + row * (audio_height + gap),
+                   audio_width, audio_height, TRUE);
+    }
+    y += 2 * (audio_height + gap) + 5;
+
+    const int labels[] = {1201, 1202, 1203, 1204, 1205};
+    const int edits[] = {ID_CUTOFF, ID_THRESHOLD, ID_RATIO, ID_DRIVE, ID_GAIN_VALUE};
+    const int field_width = (width - 2 * margin) / 5;
+    for (int i = 0; i < 5; ++i) {
+        const int x = margin + i * field_width;
+        MoveWindow(GetDlgItem(w, labels[i]), x, y, field_width - 8, 18, TRUE);
+        MoveWindow(GetDlgItem(w, edits[i]), x, y + 19, field_width - 8, 26, TRUE);
+    }
+    y += 52;
+
+    const int action_ids[] = {ID_SAVE_REPORT, ID_CLEAR, ID_AUDIO_RESET};
+    const int action_width = (width - 2 * margin - 2 * gap) / 3;
+    for (int i = 0; i < 3; ++i) {
+        MoveWindow(GetDlgItem(w, action_ids[i]),
+                   margin + i * (action_width + gap), y,
+                   action_width, 34, TRUE);
+    }
+    y += 42;
+
+    int log_height = height - y - margin;
+    if (log_height < 64) log_height = 64;
+    MoveWindow(g_log, margin, y, width - 2 * margin, log_height, TRUE);
 }
 static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     switch(m) {
@@ -487,7 +530,14 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
         add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
-        add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
+        add_button(w,"LOAD WAV",ID_LOAD_WAV); add_button(w,"GENERATE TONE",ID_TONE); add_button(w,"LOW-PASS",ID_LOWPASS); add_button(w,"COMPRESSOR",ID_COMPRESS);
+        add_button(w,"SATURATE",ID_SATURATE); add_button(w,"GAIN",ID_GAIN); add_button(w,"MEASURE",ID_MEASURE); add_button(w,"EXPORT WAV",ID_EXPORT);
+        add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR); add_button(w,"RESET DSP BUFFER",ID_AUDIO_RESET);
+        add_label(w,"LOW-PASS CUTOFF (Hz)",1201); add_edit(w,"5000",ID_CUTOFF);
+        add_label(w,"COMP. THRESHOLD (dB)",1202); add_edit(w,"-12",ID_THRESHOLD);
+        add_label(w,"COMP. RATIO",1203); add_edit(w,"4",ID_RATIO);
+        add_label(w,"SATURATION DRIVE",1204); add_edit(w,"1.8",ID_DRIVE);
+        add_label(w,"GAIN (dB)",1205); add_edit(w,"-3",ID_GAIN_VALUE);
         g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
         g_log_font=CreateFontA(-14,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,FIXED_PITCH|FF_MODERN,"Consolas");
@@ -584,6 +634,11 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_EXPORT: export_wav(); break;
             case ID_SAVE_REPORT: save_report(); break;
             case ID_CLEAR: SetWindowTextA(g_log,"Session log cleared.\r\n"); break;
+            case ID_AUDIO_RESET:
+                pl_audio_free(&g_audio);
+                memset(&g_audio,0,sizeof(g_audio));
+                log_text("[DSP] Audio buffer reset. Load or generate a new test vector.\r\n");
+                break;
             case ID_THEME:
                 g_dark_mode = !g_dark_mode;
                 rebuild_brushes();
