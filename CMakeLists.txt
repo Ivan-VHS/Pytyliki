@@ -810,3 +810,6 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
   add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
 endif()
+
+# Three-layer framework contract, composition and evidence core.
+add_subdirectory(frameworks/scale3)
