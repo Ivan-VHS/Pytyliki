@@ -14,6 +14,11 @@ Pytyliki inspects host processor capabilities and runs bounded CPU, memory and n
 [![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
 
 
+
+## Repository handbook
+
+Russian-language manual: [start here](docs/handbook/index.md) · [learning path](docs/handbook/LEARNING_PATH.md) · [architecture](docs/handbook/ARCHITECTURE_MAP.md) · [quality gates](docs/handbook/QUALITY_AND_COMPLETION.md).
+
 ## Desktop application
 
 [**Download Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
