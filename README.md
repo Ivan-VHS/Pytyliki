@@ -1,6 +1,6 @@
 # Pytyliki
 
-**C11 processor diagnostics and repeatable measurement toolkit.**
+**C11 processor control, diagnostics and repeatable measurement toolkit.**
 
 Pytyliki inspects host processor capabilities and runs bounded CPU, memory and numerical workloads. It records machine facts, run configuration and result evidence. Users can work through the native CLI or the Pytyliki Workbench desktop UI.
 
@@ -28,7 +28,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 
 | Subsystem | Current responsibility | Boundary |
 |---|---|---|
-| Processor profile | Identity, logical topology, memory and reported ISA capabilities | Read-only host inspection |
+| Processor profile | Identity, logical topology, memory and reported ISA capabilities | Host discovery |
+| Thread affinity | Preview, apply and restore a pinned CPU for the calling thread | Reversible affinity lease; never changes the system-wide CPU set |
 | Measurement suites | Bounded CPU, memory and numerical workloads | Results apply to the recorded host and run |
 | Result envelope | Versioned pytyliki.report.v1 JSON | Evidence record, not a universal ranking |
 | Memory primitives | Checked views, slices, arenas and pools | Explicit bounds and caller-owned lifetimes |
@@ -45,7 +46,7 @@ The historical src/win_gui.c source remains excluded from the default build beca
 host processor
      |
      v
-read-only profile
+processor profile
      |
      +----> bounded measurement suites
                     |
@@ -90,7 +91,7 @@ The separate historical multi-command executable (`src/cli.c`) is retained for A
 
 ## Workbench commands
 
-- `--profile --json`: read-only CPU identity, memory and ISA capability report.
+- `--profile --json`: CPU identity, memory and ISA capability report.
 - `--suite --repeat 1..10 --json`: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
 - JSON output uses the `pytyliki.report.v1` envelope.
 
@@ -101,7 +102,7 @@ The separate historical multi-command executable (`src/cli.c`) is retained for A
 |---|---:|---|
 | BUILD_TESTING | Project default | Configure test targets |
 | PYTYLIKI_ENABLE_SANITIZERS | OFF | Enable ASan and UBSan with GCC or Clang |
-| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional read-only Linux EDAC adapter |
+| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional Linux EDAC counter provider |
 | PYTYLIKI_BUILD_LEGACY_WIN32_GUI | OFF | Opt in to the superseded Win32 GUI source; it is not part of the supported workbench |
 | REAPER_SOURCE_DIR | Empty | Explicit local Reaper checkout for the optional PytyRe bridge |
 
