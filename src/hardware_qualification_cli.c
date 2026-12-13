@@ -122,10 +122,14 @@ static void print_json(const pl_hwq_config *config,
         printf("null}");
     }
 
-    printf(",\"effects\":{\"host_cpu_workload\":true,"
-           "\"process_heap_write_readback\":true,"
+    printf(",\"effects\":{\"host_cpu_workload_completed\":%s,"
+           "\"heap_memory_test_started\":%s,"
+           "\"heap_memory_readback_completed\":%s,"
            "\"persistent_host_settings_changed\":false,"
-           "\"mmio_dma_firmware_msr_voltage_frequency_writes\":false}}\n");
+           "\"mmio_dma_firmware_msr_voltage_frequency_writes\":false}}\n",
+           result->benchmark.integrity_ok ? "true" : "false",
+           result->memory_bytes_allocated != 0u ? "true" : "false",
+           result->memory_passes_completed == config->memory_passes ? "true" : "false");
 }
 
 static void print_usage(const char *program)
