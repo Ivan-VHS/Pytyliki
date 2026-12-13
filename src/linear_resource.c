@@ -108,7 +108,8 @@ pl_linear_status_t pl_linear_validate(
 ) {
     pl_linear_slot_t *slot = NULL;
     pl_linear_status_t status;
-    if (required_rights == 0u || (required_rights & ~PL_LINEAR_RIGHTS_KNOWN) != 0u)
+    if (registry == NULL || registry->initialized != 1u ||
+        required_rights == 0u || (required_rights & ~PL_LINEAR_RIGHTS_KNOWN) != 0u)
         return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
@@ -126,6 +127,7 @@ pl_linear_status_t pl_linear_can_move(
 ) {
     pl_linear_slot_t *slot = NULL;
     pl_linear_status_t status;
+    if (registry == NULL || registry->initialized != 1u) return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
     if (status == PL_LINEAR_OK && any_borrow(slot)) status = PL_LINEAR_BORROW_CONFLICT;
@@ -140,7 +142,8 @@ pl_linear_status_t pl_linear_move(
 ) {
     pl_linear_slot_t *slot = NULL;
     pl_linear_status_t status;
-    if (out_handle == NULL) return PL_LINEAR_INVALID_ARGUMENT;
+    if (registry == NULL || registry->initialized != 1u || out_handle == NULL)
+        return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
     if (status == PL_LINEAR_OK && any_borrow(slot)) status = PL_LINEAR_BORROW_CONFLICT;
@@ -163,6 +166,7 @@ pl_linear_status_t pl_linear_release(
 ) {
     pl_linear_slot_t *slot = NULL;
     pl_linear_status_t status;
+    if (registry == NULL || registry->initialized != 1u) return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
     if (status == PL_LINEAR_OK && any_borrow(slot)) status = PL_LINEAR_BORROW_CONFLICT;
@@ -187,7 +191,7 @@ pl_linear_status_t pl_linear_borrow_begin(
     pl_linear_slot_t *slot = NULL;
     pl_linear_status_t status;
     uint32_t index;
-    if (out_lease == NULL ||
+    if (registry == NULL || registry->initialized != 1u || out_lease == NULL ||
         (mode != PL_LINEAR_BORROW_SHARED && mode != PL_LINEAR_BORROW_EXCLUSIVE))
         return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
@@ -234,9 +238,9 @@ pl_linear_status_t pl_linear_borrow_validate(
     pl_linear_slot_t *slot;
     uint32_t index;
     pl_linear_status_t status = PL_LINEAR_STALE_LEASE;
+    if (registry == NULL || registry->initialized != 1u) return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
-    if (registry == NULL || registry->initialized != 1u ||
-        lease.slot >= registry->capacity || lease.generation == 0u ||
+    if (lease.slot >= registry->capacity || lease.generation == 0u ||
         lease.lease_id == 0u) {
         unlock_registry(registry);
         return PL_LINEAR_INVALID_ARGUMENT;
@@ -293,6 +297,7 @@ pl_linear_status_t pl_linear_owner_read_check(
 ) {
     pl_linear_slot_t *slot = NULL;
     pl_linear_status_t status;
+    if (registry == NULL || registry->initialized != 1u) return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
     if (status == PL_LINEAR_OK && slot->exclusive_lease_id != 0u)
@@ -306,6 +311,7 @@ pl_linear_status_t pl_linear_owner_write_check(
 ) {
     pl_linear_slot_t *slot = NULL;
     pl_linear_status_t status;
+    if (registry == NULL || registry->initialized != 1u) return PL_LINEAR_INVALID_ARGUMENT;
     lock_registry(registry);
     status = handle_slot(registry, handle, &slot);
     if (status == PL_LINEAR_OK && any_borrow(slot))
