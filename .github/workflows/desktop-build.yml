@@ -55,7 +55,7 @@ jobs:
         shell: pwsh
         run: |
           $exe = (Resolve-Path "dist/Pytyliki-Workbench.exe").Path
-          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 45
+          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 45 -WindowTitlePattern '^Pytyliki Workbench$'
           if ($LASTEXITCODE -ne 0) { throw "Pytyliki live-window qualification failed." }
       - name: Prepare portable distribution
         shell: pwsh
