@@ -1,5 +1,9 @@
 # Pytyliki documentation
 
+## Controlled architecture
+
+- [Controlled Implosion Standard v1](CONTROLLED_IMPLOSION_V1.md) — bounded convergence of read-only profiling, measurements and evidence envelopes.
+
 ## Executable implementation
 
 - [Executable preservation and SASV kernels v1](EXECUTABLE_PRESERVATION_SASV_V1.md) — C11 fixity manifests and research-sample qualification with explicit non-authorization flags.
