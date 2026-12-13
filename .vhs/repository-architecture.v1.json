@@ -199,6 +199,22 @@
       "transfer_mode": "reference_artifact",
       "maturity": "candidate",
       "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/MEMENTO",
+      "direction": "incoming",
+      "artifact": "Task/reminder lifecycle patterns for optional benchmark follow-up references; the measurement receipt remains canonical in Pytyliki.",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kungen",
+      "direction": "incoming",
+      "artifact": "No native runtime or hardware domain overlap; curriculum records remain owned by Kungen.",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
     }
   ],
   "guardrails": [
