@@ -124,7 +124,7 @@ cmake --build build --parallel --target pytyliki-hardware-check
 
 The command runs a bounded CPU/integer and matrix workload, then writes deterministic patterns into a private heap allocation and reads every byte back. Defaults are 5 million CPU iterations, 8 MiB and two memory passes. You can tune the run with `--iterations N`, `--memory-mib 1..64` and `--passes 1..32`.
 
-Optional `--pin-cpu N` temporarily changes affinity for **the calling thread only**. The prior affinity is held in a lease and restored before the command returns; the run fails visibly if affinity cannot be applied or restored. Do not use it when the selected CPU is outside the host process's allowed CPU set.
+Optional `--pin-cpu N` temporarily changes affinity for **the calling thread only**. The prior affinity is held in a lease and restored before the command returns; the run fails visibly if affinity cannot be applied or restored. Do not use it when the selected CPU is outside the current thread's allowed CPU set.
 
 This is an active host workload, not a physical DIMM certification or a device driver. It writes only process-owned heap memory. It does not write MMIO registers, DMA descriptors, MSRs, firmware, voltage or frequency controls, and it does not change persistent host settings. Timing and results describe only the exact host, build and parameters of that run.
 
