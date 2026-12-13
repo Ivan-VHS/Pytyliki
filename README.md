@@ -114,6 +114,8 @@ Optional peer integrations are not downloaded automatically. Supply a trusted lo
 - [First build and result interpretation](docs/ONBOARDING.md)
 - [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
 - [Documentation index](docs/README.md)
+- [Unified documentation standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md)
+- [Documentation control](docs/DOCUMENTATION_CONTROL.md)
 - [Contributing](CONTRIBUTING.md)
 
 Pytyliki is distributed under [Apache-2.0](LICENSE).
