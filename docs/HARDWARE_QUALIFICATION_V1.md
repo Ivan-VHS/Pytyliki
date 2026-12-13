@@ -34,7 +34,7 @@ Options:
 | Option | Range | Default | Meaning |
 |---|---:|---:|---|
 | `--iterations N` | 1–100,000,000 | 5,000,000 | Bounded CPU/integer workload |
-| `--memory-mib N` | 1–64 | 8 | Private process heap allocation used by benchmark and readback |
+| `--memory-mib N` | 1–64 | 8 | Size of the bounded memory workload and subsequent private-heap readback test |
 | `--passes N` | 1–32 | 2 | Number of fill/readback passes |
 | `--pin-cpu N` | Host logical CPU ID | Not enabled | Temporarily lease affinity for this thread only |
 | `--json` | — | Enabled | Emit the versioned JSON evidence record |
@@ -75,7 +75,7 @@ The report uses schema `pytyliki.hardware-qualification.v1`. It records:
 - CPU architecture/model/vendor, logical processor count, memory summary and selected ISA flags;
 - requested workload parameters and CPU/memory/matrix timing plus benchmark checksum;
 - allocated and verified memory bytes, pass count, memory checksum and mismatch offset;
-- whether affinity was requested, applied and restored;
+- whether affinity was requested, applied and restored;\n- which host effects completed, whether the heap test started and whether all readback passes completed;
 - explicit flags showing the boundary of host effects.
 
 A successful report is evidence only for the exact host, build, configuration and run that produced it. Timings are observations, not a universal performance score.
