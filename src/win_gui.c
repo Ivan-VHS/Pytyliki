@@ -349,14 +349,6 @@ static void log_format(const char *fmt, ...) {
     va_end(args); log_text(buffer);
 }
 static void apply_font(HWND control) { if (g_font) SendMessageA(control, WM_SETFONT, (WPARAM)g_font, TRUE); }
-static HWND add_label(HWND parent, const char *label, int id) {
-    HWND h=CreateWindowExA(0,"STATIC",label,WS_CHILD|WS_VISIBLE|SS_LEFT,0,0,10,10,parent,(HMENU)(INT_PTR)id,GetModuleHandleA(NULL),NULL);
-    apply_font(h); return h;
-}
-static HWND add_edit(HWND parent, const char *value, int id) {
-    HWND h=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT",value,WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL|ES_LEFT,0,0,10,10,parent,(HMENU)(INT_PTR)id,GetModuleHandleA(NULL),NULL);
-    apply_font(h); return h;
-}
 static double read_parameter(int id, double fallback) {
     char text[64], *end=NULL; GetWindowTextA(GetDlgItem(g_main,id),text,(int)sizeof(text));
     double value=strtod(text,&end);
