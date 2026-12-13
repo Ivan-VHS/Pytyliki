@@ -341,6 +341,12 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-processor-control-tests
+    tests/test_processor_control.c)
+  target_link_libraries(pytyliki-processor-control-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-control-policy-tests
+    COMMAND pytyliki-processor-control-tests)
+
   add_executable(pytyliki-hardware-qualification-tests
     tests/test_hardware_qualification.c)
   target_link_libraries(pytyliki-hardware-qualification-tests
