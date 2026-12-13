@@ -136,6 +136,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/evidence_record.c
     src/godra.c
     src/hardware_resource.c
+    src/linear_resource.c
     src/hardware_resources.c
     src/hardware_syntax.c
     src/hmga_v3.c
@@ -285,6 +286,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
+install(FILES src/linear_resource.h DESTINATION include/pytyliki)
 install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
@@ -717,6 +719,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-hardware-resource-tests tests/test_hardware_resource.c)
   target_link_libraries(pytyliki-hardware-resource-tests PRIVATE pytyliki_core)
   add_test(NAME typed-hardware-resource-ownership COMMAND pytyliki-hardware-resource-tests)
+
+  add_executable(pytyliki-linear-resource-tests tests/test_linear_resource.c)
+  target_link_libraries(pytyliki-linear-resource-tests PRIVATE pytyliki_core)
+  add_test(NAME linear-resource-move-borrow-and-generation COMMAND pytyliki-linear-resource-tests)
 
   add_executable(pytyliki-system-sigil-tests tests/test_system_sigil.c)
   target_link_libraries(pytyliki-system-sigil-tests PRIVATE pytyliki_core)
