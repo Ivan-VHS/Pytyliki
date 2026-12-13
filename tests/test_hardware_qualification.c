@@ -41,6 +41,9 @@ static void test_rejects_unbounded_configuration(void)
 
     assert(pl_hwq_run(&config, &result) == PL_HWQ_INVALID_ARGUMENT);
     assert(result.status == PL_HWQ_INVALID_ARGUMENT);
+    assert(result.affinity_requested == 0);
+    assert(result.affinity_applied == 0);
+    assert(result.affinity_restored == 1);
 }
 
 static void test_affinity_request_is_bounded_to_available_cpu_ids(void)
