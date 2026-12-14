@@ -549,6 +549,8 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (argc == 1) { profile = 1; bench = 1; }
+
     if (e2k_profile) print_e2k_profile();
     if (berry_list) print_berry_core_catalog();
     if (berry_name) return dispatch_berry_core(berry_name, berry_core);
@@ -676,8 +678,5 @@ int main(int argc, char **argv) {
                report.gate_passed ? "PASS" : "HELD (CI test result required)");
     }
 
-    if (argc == 1) {
-        puts("No option supplied; showing the read-only profile and bounded benchmark.");
-    }
     return 0;
 }
