@@ -280,7 +280,7 @@ target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_i
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
-  # The historical src/win_gui.c still consumes a removed DSP interface.
+  # The legacy Win32 shell remains excluded until its native UI is revalidated.
   # The supported desktop UI is desktop/pytyliki_desktop.py over the verified CLI.
   if(PYTYLIKI_BUILD_LEGACY_WIN32_GUI)
     add_executable(pytyliki-gui WIN32 src/win_gui.c)
