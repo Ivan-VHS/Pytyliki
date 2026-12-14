@@ -20,6 +20,7 @@
 #include "json_output.h"
 #include <stdio.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <math.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -133,15 +134,6 @@ static void print_suite_json(FILE *out, const pl_suite_result *runs,
         matrix_sum / measured, median_of(matrix_ms + warmup_count, measured));
 }
 
-static FILE *open_report_file(const char *path) {
-#if defined(_MSC_VER)
-    FILE *file = NULL;
-    if (fopen_s(&file, path, "wb") != 0) return NULL;
-    return file;
-#else
-    return fopen(path, "wb");
-#endif
-}
 
 static void usage(void) {
     puts("Pytyliki Processor Systems Workstation 0.7.0\n"
