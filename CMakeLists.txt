@@ -216,12 +216,16 @@ if(UNIX)
     target_link_libraries(pytyliki_audio_dsp PUBLIC m)
 endif()
 
+# Native responsive panel geometry shared by local desktop workbenches.
+add_library(pytyliki_workspace_layout STATIC src/workspace_layout.c src/workspace_layout.h)
+target_include_directories(pytyliki_workspace_layout PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
-  pytyliki_audio_dsp
+  pytyliki_audio_dsp pytyliki_workspace_layout
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
@@ -281,6 +285,7 @@ install(TARGETS
     pytyliki_vhs_ir
     pytyliki_json_output
     pytyliki_audio_dsp
+    pytyliki_workspace_layout
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
@@ -310,7 +315,7 @@ target_sources(pytyliki PRIVATE src/division_cli.c)
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
-target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core)
+target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core pytyliki_workspace_layout)
 install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
@@ -376,6 +381,10 @@ if(BUILD_TESTING)
     target_link_libraries(pytyliki-ui-ux-40026-tests PRIVATE m)
   endif()
   add_test(NAME ui-ux-codex-40026 COMMAND pytyliki-ui-ux-40026-tests)
+
+  add_executable(pytyliki-workspace-layout-tests tests/test_workspace_layout.c)
+  target_link_libraries(pytyliki-workspace-layout-tests PRIVATE pytyliki_workspace_layout)
+  add_test(NAME workspace-layout-v1-tests COMMAND pytyliki-workspace-layout-tests)
 
   add_executable(pytyliki-processor-evidence-tests tests/test_processor_evidence.c)
   target_link_libraries(pytyliki-processor-evidence-tests PRIVATE pytyliki_core)
