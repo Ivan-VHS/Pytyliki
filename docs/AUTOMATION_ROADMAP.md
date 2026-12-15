@@ -35,7 +35,7 @@ This roadmap turns the 20 requested directions into traceable workstreams. It di
 | `11-structure-test-updates` | Структурировать | P0 | active | `.github/workflows/quality-repeatability-native.yml`, `tests/test_core.c` |
 | `12-scale-validation` | Масштабировать | P1 | active | `ci-scale-policy.v1.json`, `ci-scale-policy.v1.schema.json`, `validate_delivery_contracts.py`, `test_delivery_contracts.py`, `.github/workflows/ci.yml` |
 | `13-implement-verification` | Реализовать | P0 | active | `.github/workflows/quality-commercial.yml`, `.github/workflows/quality-remediation.yml` |
-| `14-coordinate-deployment` | Координировать | P2 | planned | `.github/workflows/verified-auto-merge.yml`, `project-contract.json` |
+| `14-coordinate-deployment` | Координировать | P2 | not_applicable | Local native desktop toolkit; no hosted service or production deployment target. Desktop archive distribution is not service deployment. |
 | `15-consolidate-test-matrix` | Консолидировать | P1 | active | `.github/workflows/quality-repeatability-native.yml`, `tests/test_core.c` |
 | `16-improve-recovery` | Усовершенствовать | P1 | planned | `.architecture/resilience-policy.json`, `.architecture/resilience-policy.schema.json` |
 | `17-test-controls` | Протестировать | P0 | active | `.github/workflows/quality-remediation.yml`, `tests/test_core.c` |

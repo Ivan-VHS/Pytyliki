@@ -86,6 +86,7 @@ pytyliki_add_core_module(pytyliki_foundation_objects
 pytyliki_add_core_module(pytyliki_processor_objects
     src/processor.c
     src/processor_catalog.c
+    src/processor_languages.c
     src/cpu_suite.c
     src/hw_rules.c
 )
@@ -291,6 +292,22 @@ if(UNIX)
 endif()
 
 target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
+# Command adapters are part of the public native workstation CLI.
+target_sources(pytyliki_core PRIVATE
+    src/processor_languages_cli.c
+    src/processor_thread_recovery_cli.c
+    src/ras_provider_cli.c
+    src/ras_evidence.c
+)
+# A portable no-op CPU-relax fallback supplies the documented host adapter.
+target_sources(pytyliki_core PRIVATE src/processor_thread_recovery_arch_stub.c)
+if(WIN32)
+  target_sources(pytyliki_core PRIVATE src/ras_provider_windows.c)
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+else()
+  target_sources(pytyliki_core PRIVATE src/ras_provider_stub.c)
+endif()
+
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
@@ -331,6 +348,16 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
   add_test(NAME processor-thread-recovery-tests
     COMMAND pytyliki-processor-thread-recovery-tests)
+
+  add_executable(pytyliki-processor-language-tests tests/test_processor_languages.c)
+  target_link_libraries(pytyliki-processor-language-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-language-workbench-tests
+    COMMAND pytyliki-processor-language-tests)
+
+  add_executable(pytyliki-ras-evidence-tests tests/test_ras_evidence.c)
+  target_link_libraries(pytyliki-ras-evidence-tests PRIVATE pytyliki_core)
+  add_test(NAME ras-evidence-journal-tests
+    COMMAND pytyliki-ras-evidence-tests)
 
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
