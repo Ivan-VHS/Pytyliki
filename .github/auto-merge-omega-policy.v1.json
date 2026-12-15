@@ -15,7 +15,7 @@
     "Repository Security Assurance",
     "Repository completeness gate",
     "CodeQL Security Analysis",
-    "Beelzebul repository guard",
+    "Beelzebul security gate",
     "Repository quality",
     "Secret history scan"
   ]
