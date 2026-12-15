@@ -59,8 +59,13 @@ jobs:
           cmake --build build/capacity --parallel 2 --target \
             pytyliki-kremniy-frontend-tests pytyliki-abi-layout-tests
       - name: Run exact capacity boundary tests
-        run: ctest --test-dir build/capacity --output-on-failure \
-          -R '^(kremniy-frontend-v1-tests|abi-layout-v1-tests)$'
+        run: |
+          ctest --test-dir build/capacity --output-on-failure \
+            -R '^(kremniy-frontend-v1-tests|abi-layout-v1-tests)      - name: Validate hardware facts and published capacity limits
+        run: python tools/validate_hardware_capacity.py
+      - name: Run audit regression test
+        run: python -m unittest discover -s tests -p 'test_hardware_capacity_audit.py' -v
+
       - name: Validate hardware facts and published capacity limits
         run: python tools/validate_hardware_capacity.py
       - name: Run audit regression test
