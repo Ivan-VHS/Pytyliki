@@ -16,8 +16,7 @@ The parser's fixed workspace remains bounded to 128 KiB by a compile-time assert
 
 The generic caller-owned layout descriptor API supports up to 256 fields per aggregate. The C header and JSON schema are now aligned at 256. This descriptor limit is distinct from the KREMNIY source frontend's 64-field per-type workspace.
 
-## Validation
-
+## Test scope\n\nThe dedicated audit job builds only the two test executables it needs. Its CTest filter is intentionally restricted to the KREMNIY frontend and generic ABI layout tests; running the full repository CTest registry without building all application targets would produce unrelated `Not Run` failures.\n\n## Validation\n
 ~~~sh
 cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel --target pytyliki-kremniy-frontend-tests pytyliki-abi-layout-tests
