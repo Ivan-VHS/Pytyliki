@@ -49,7 +49,7 @@ def main() -> int:
     source_cap = macro_value(frontend_h, "KREMNIY_MAX_SOURCE_BYTES")
     for macro, field in (
         ("KREMNIY_MAX_TYPES", "declared_types"),
-        ("KREMNIY_MAX_FIELDS", "fields_per_type"),
+        ("KREMNIY_MAX_FIELDS", "fields_per_aggregate"),
         ("KREMNIY_MAX_REGIONS", "memory_regions"),
         ("KREMNIY_MAX_IRQS", "irq_declarations"),
         ("KREMNIY_MAX_BARRIERS", "barrier_declarations"),
@@ -58,11 +58,18 @@ def main() -> int:
         require(observed == limits[field], f"{macro}={observed} but audit says {limits[field]}")
 
     require(source_cap == limits["source_bytes"], "source byte budget drift")
+    require(
+        macro_value(frontend_c, "KREMNIY_NAME_CAP") - 1 == limits["identifier_bytes"],
+        "identifier byte capacity drift",
+    )
     for field in (
-        "source_bytes", "declared_types", "fields_per_type",
+        "source_bytes", "declared_types", "fields_per_aggregate",
         "memory_regions", "irq_declarations", "barrier_declarations",
     ):
-        require(contract_limits[field] == limits[field], f"contract limit drift: {field}")
+        contract_key = field
+        if field != "fields_per_aggregate":
+            contract_key = field
+        require(contract_limits[contract_key] == limits[field], f"contract limit drift: {field}")
 
     descriptor_cap = macro_value(layout_h, "PL_LAYOUT_MAX_FIELDS")
     require(
