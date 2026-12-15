@@ -212,10 +212,17 @@ class PytylikiWorkbench(tk.Tk):
 
         shell = ttk.Panedwindow(root, orient="horizontal")
         shell.pack(fill="both", expand=True, pady=(0, 10))
+        self._shell_panes = shell
+        self._shell_navigation = None
+        self._shell_inspector = None
+        self._shell_navigation_visible = False
+        self._shell_inspector_visible = False
 
         navigation = ttk.Frame(shell, width=int(self._shell_layout["navigation"]["width"]))
         if self._shell_layout["navigation"]["visible"]:
             shell.add(navigation, weight=1)
+            self._shell_navigation_visible = True
+        self._shell_navigation = navigation
         ttk.Label(navigation, text="NAVIGATION", font=("Segoe UI Semibold", 9)).pack(
             anchor="w", padx=8, pady=(8, 6)
         )
@@ -264,9 +271,12 @@ class PytylikiWorkbench(tk.Tk):
         self.inspector_repeat = tk.StringVar(value=str(self.repeat_count))
         self.inspector_operation = tk.StringVar(value=self._last_operation)
         self.inspector_report = tk.StringVar(value=self._last_report)
+        inspector = ttk.Frame(shell, width=int(self._shell_layout["inspector"]["width"]))
         if self._shell_layout["inspector"]["visible"]:
-            inspector = ttk.Frame(shell, width=int(self._shell_layout["inspector"]["width"]))
             shell.add(inspector, weight=1)
+            self._shell_inspector_visible = True
+        self._shell_inspector = inspector
+        if self._shell_layout["inspector"]["visible"]:
             ttk.Label(inspector, text="INSPECTOR", font=("Segoe UI Semibold", 9)).pack(
                 anchor="w", padx=8, pady=(8, 6)
             )
@@ -297,6 +307,37 @@ class PytylikiWorkbench(tk.Tk):
         foot.pack(fill="x")
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
         ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
+        shell.bind("<Configure>", self._on_shell_resize, add="+")
+
+    def _on_shell_resize(self, event: tk.Event) -> None:
+        """Collapse the inspector first, then navigation, while preserving the work area."""
+        if event.widget is not self._shell_panes:
+            return
+        width = int(getattr(event, "width", 0))
+        try:
+            layout = _fallback_workspace_layout(width)
+        except ValueError:
+            return
+
+        show_navigation = bool(layout["navigation"]["visible"])
+        show_inspector = bool(layout["inspector"]["visible"])
+        shell = self._shell_panes
+
+        if self._shell_navigation_visible and not show_navigation:
+            shell.forget(self._shell_navigation)
+            self._shell_navigation_visible = False
+        elif show_navigation and not self._shell_navigation_visible:
+            shell.insert(0, self._shell_navigation, weight=1)
+            self._shell_navigation_visible = True
+
+        if self._shell_inspector_visible and not show_inspector:
+            shell.forget(self._shell_inspector)
+            self._shell_inspector_visible = False
+        elif show_inspector and not self._shell_inspector_visible:
+            shell.add(self._shell_inspector, weight=1)
+            self._shell_inspector_visible = True
+
+        self._shell_layout = layout
 
     def _refresh_inspector(self) -> None:
         if not hasattr(self, "inspector_cli"):
