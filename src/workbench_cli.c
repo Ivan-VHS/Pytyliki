@@ -92,22 +92,22 @@ static int print_shell_layout_json(uint32_t viewport_width)
 {
     pl_workspace_layout layout;
     if (pl_workspace_layout_compute(viewport_width, &layout) != 0) {
-        fprintf(stderr, "viewport width must be at least 520 pixels: %u\\n",
+        fprintf(stderr, "viewport width must be at least 520 pixels: %u\n",
                 (unsigned)viewport_width);
         return 2;
     }
 
-    printf("{\\\"schema\\\":\\\"pytyliki.workspace-layout.v1\\\","
-           "\\\"viewport_width\\\":%u,"
-           "\\\"navigation\\\":{\\\"visible\\\":",
+    printf("{\"schema\":\"pytyliki.workspace-layout.v1\","
+           "\"viewport_width\":%u,"
+           "\"navigation\":{\"visible\":",
            (unsigned)viewport_width);
     print_bool(layout.navigation_visible);
-    printf(",\\\"width\\\":%u},\\\"workspace\\\":{\\\"width\\\":%u},"
-           "\\\"inspector\\\":{\\\"visible\\\":",
+    printf(",\"width\":%u},\"workspace\":{\"width\":%u},"
+           "\"inspector\":{\"visible\":",
            (unsigned)layout.navigation_width,
            (unsigned)layout.workspace_width);
     print_bool(layout.inspector_visible);
-    printf(",\\\"width\\\":%u}}\\n", (unsigned)layout.inspector_width);
+    printf(",\"width\":%u}}\n", (unsigned)layout.inspector_width);
     return ferror(stdout) ? 1 : 0;
 }
 
