@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.asm,**/*.c,**/*.css,**/*.h,**/*.html,**/*.js,**/*.mjs,**/*.py,**/*.rpr,**/*.rs,**/*.s,**/*.sh,**/*.swift,**/*.ts"
+applyTo: "**/*.asm,**/*.c,**/*.css,**/*.h,**/*.html,**/*.js,**/*.mjs,**/*.py,**/*.rpr,**/*.rs,**/*.s,**/*.sh,**/*.swift,**/*.ts,**/*.qss"
 ---
 
 # Polyglot engineering instructions — 2026
@@ -74,6 +74,12 @@ Document ABI, clobbers, alignment and calling convention. Test against C ABI har
 **Canonical owner:** Workbench and documentation surfaces.
 
 Preserve keyboard access, semantic markup, reduced-motion behavior and visible focus; avoid inline script injection.
+
+### Qt Style Sheets (.qss)
+
+**Canonical owner:** Shared Qt design system.
+
+Keep QSS selectors scoped to stable widget/object names. Preserve keyboard focus visibility, contrast, high-DPI scaling and reduced visual noise. Test dark/light surfaces and disabled, hover, pressed and focus states; do not encode application behavior in stylesheets.
 
 ## 2026 quality bar
 
