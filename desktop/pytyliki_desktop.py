@@ -298,7 +298,12 @@ class PytylikiWorkbench(tk.Tk):
                     try:
                         self._last_json = json.loads(stdout)
                         rendered = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
-                        self.save_button.configure(state="normal")
+                        valid_report = (
+                            isinstance(self._last_json, dict)
+                            and self._last_json.get("schema") == "pytyliki.report.v1"
+                            and self._last_json.get("ok") is not False
+                        )
+                        self.save_button.configure(state="normal" if valid_report else "disabled")
                     except json.JSONDecodeError:
                         self._last_json = None
                         rendered = stdout
@@ -381,6 +386,32 @@ def run_package_smoke_test() -> int:
             if suite.get("measured_runs") != 3 or suite.get("integrity_ok") is not True:
                 print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
                 return 1
+
+    # The same contract must describe command failures; the desktop must not
+    # have to parse a second, human-only stderr protocol.
+    try:
+        rejected = subprocess.run(
+            [cli, "--suite", "--repeat", "11", "--json"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=15,
+            check=False,
+            shell=False,
+        )
+        error_report = json.loads(rejected.stdout)
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+        print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: error contract: {exc}", file=sys.stderr)
+        return 1
+    if (
+        rejected.returncode == 0
+        or error_report.get("schema") != "pytyliki.report.v1"
+        or error_report.get("ok") is not False
+        or error_report.get("error", {}).get("code") != "PYT-E0107"
+    ):
+        print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: command error contract failed", file=sys.stderr)
+        return 1
 
     print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")
     return 0
