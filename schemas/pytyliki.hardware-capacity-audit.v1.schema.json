@@ -102,13 +102,14 @@
       "required": [
         "source_bytes",
         "declared_types",
-        "fields_per_type",
+        "fields_per_aggregate",
         "memory_regions",
         "irq_declarations",
         "barrier_declarations",
         "parser_workspace_budget_bytes",
         "implementation_limits_not_isa_limits",
-        "expansion_policy"
+        "expansion_policy",
+        "identifier_bytes"
       ],
       "properties": {
         "source_bytes": {
@@ -116,10 +117,6 @@
           "minimum": 1
         },
         "declared_types": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "fields_per_type": {
           "type": "integer",
           "minimum": 1
         },
@@ -149,6 +146,14 @@
         "expansion_policy": {
           "type": "string",
           "minLength": 1
+        },
+        "fields_per_aggregate": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "identifier_bytes": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
