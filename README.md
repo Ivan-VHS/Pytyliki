@@ -45,7 +45,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 | Source diagnostics | Inspect source and report diagnostics | Does not silently compile, run or rewrite inspected input |
 | Embedded examples | MCU, register and MMIO contracts | Fake/test backend; no physical device access |
 
-Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
+Processor discovery remains read-only. The separate host qualification command can temporarily change affinity for its calling thread only when explicitly requested with `--pin-cpu`; it restores the previous affinity before returning. Neither path changes registers, clock settings, voltage, firmware or device state. Embedded MMIO and DMA examples remain test models and do not access physical hardware.
 
 The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
 
@@ -104,6 +104,32 @@ The separate historical multi-command executable (`src/cli.c`) is retained for A
 - `--suite --repeat 1..10 --json`: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
 - JSON output uses the `pytyliki.report.v1` envelope.
 
+## Run a host hardware qualification
+
+Build the native qualification tool with the regular CMake build:
+
+Windows (MSVC):
+
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --target pytyliki-hardware-check
+.\build\Release\pytyliki-hardware-check.exe --json
+~~~
+
+Linux (GCC or Clang):
+
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel --target pytyliki-hardware-check
+./build/pytyliki-hardware-check --json
+~~~
+
+The command runs a bounded CPU/integer and matrix workload, then writes deterministic patterns into a private heap allocation and reads every byte back. Defaults are 5 million CPU iterations, 8 MiB and two memory passes. You can tune the run with `--iterations N`, `--memory-mib 1..64` and `--passes 1..32`.
+
+Optional `--pin-cpu N` temporarily changes affinity for **the calling thread only**. The prior affinity is held in a lease and restored before the command returns; the run fails visibly if affinity cannot be applied or restored. Do not use it when the selected CPU is outside the current thread's allowed CPU set.
+
+This is an active host workload, not a physical DIMM certification or a device driver. It writes only process-owned heap memory. It does not write MMIO registers, DMA descriptors, MSRs, firmware, voltage or frequency controls, and it does not change persistent host settings. Timing and results describe only the exact host, build and parameters of that run.
+
 
 ## Build options
 
@@ -121,6 +147,7 @@ Optional peer integrations are not downloaded automatically. Supply a trusted lo
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix and implementation boundaries](docs/FEATURES.md)
+- [Host hardware qualification v1](docs/HARDWARE_QUALIFICATION_V1.md) — active CPU and host-memory verification with explicit side-effect limits.
 - [First build and result interpretation](docs/ONBOARDING.md)
 - [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
 - [Documentation index](docs/README.md)
