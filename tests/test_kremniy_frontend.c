@@ -100,8 +100,8 @@ static void append_format(char *buffer, size_t capacity, size_t *length,
 
 static void test_expanded_hardware_table_capacities(void) {
     static const char prefix[] =
-        "module test.capacity\\n"
-        "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\\n";
+        "module test.capacity\n"
+        "target x86_64 { isa x86_64; abi sysv64; model LP64; endian little; mode freestanding; no_alloc; }\n";
     char source[KREMNIY_MAX_SOURCE_BYTES + 1u];
     size_t length;
     uint32_t index;
@@ -112,26 +112,26 @@ static void test_expanded_hardware_table_capacities(void) {
     for (index = 0u; index < 256u; ++index) {
         unsigned long long base = 0x100000ull + (unsigned long long)index * 4096ull;
         append_format(source, sizeof(source), &length,
-                      "region ram_%03u: phys<u8> at 0x%llx size 4096 align 4096 rw;\\n",
+                      "region ram_%03u: phys<u8> at 0x%llx size 4096 align 4096 rw;\n",
                       index, base);
     }
     assert(kremniy_validate_source(source, length, &report) == KREMNIY_OK);
     assert(report.region_count == 256u);
     append_format(source, sizeof(source), &length,
-                  "region overflow: phys<u8> at 0x300000 size 4096 align 4096 rw;\\n");
+                  "region overflow: phys<u8> at 0x300000 size 4096 align 4096 rw;\n");
     assert(kremniy_validate_source(source, length, &report) == KREMNIY_LIMIT_EXCEEDED);
 
     memcpy(source, prefix, sizeof(prefix) - 1u);
     length = sizeof(prefix) - 1u;
     for (index = 0u; index < 224u; ++index) {
         append_format(source, sizeof(source), &length,
-                      "irq handler vector_%03u vector %u bounded no_block no_alloc;\\n",
+                      "irq handler vector_%03u vector %u bounded no_block no_alloc;\n",
                       index, index + 32u);
     }
     assert(kremniy_validate_source(source, length, &report) == KREMNIY_OK);
     assert(report.irq_count == 224u);
     append_format(source, sizeof(source), &length,
-                  "irq handler overflow vector 32 bounded no_block no_alloc;\\n");
+                  "irq handler overflow vector 32 bounded no_block no_alloc;\n");
     assert(kremniy_validate_source(source, length, &report) == KREMNIY_LIMIT_EXCEEDED);
 }
 
