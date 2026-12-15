@@ -46,7 +46,6 @@
   "kremniy_frontend_workspace": {
     "source_bytes": 65536,
     "declared_types": 16,
-    "fields_per_type": 64,
     "memory_regions": 256,
     "irq_declarations": 224,
     "barrier_declarations": 16,
@@ -59,7 +58,9 @@
       "irq_declarations",
       "barrier_declarations"
     ],
-    "expansion_policy": "Keep fixed workspace bounded. Increase a table only with exact boundary tests and a compile-time parser workspace assertion. Type and field growth requires a caller-owned workspace design."
+    "expansion_policy": "Keep fixed workspace bounded. Increase a table only with exact boundary tests and a compile-time parser workspace assertion. Type and field growth requires a caller-owned workspace design.",
+    "fields_per_aggregate": 64,
+    "identifier_bytes": 31
   },
   "verification": {
     "implementation": "src/kremniy_frontend.c",
