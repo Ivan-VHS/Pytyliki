@@ -51,6 +51,21 @@ add_subdirectory(modules/memory)
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+add_library(pytyliki_hope_you_rise STATIC
+    src/hope_you_rise_native.c
+    src/hope_you_rise_native.h
+)
+target_include_directories(pytyliki_hope_you_rise
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_features(pytyliki_hope_you_rise PUBLIC c_std_11)
+set_target_properties(pytyliki_hope_you_rise PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+
 add_library(pytyliki_division STATIC src/division.c src/division.h)
 target_include_directories(pytyliki_division PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
@@ -268,6 +283,7 @@ install(TARGETS
     pytyliki_core
     pytyliki_division
     pytyliki_locale_tag
+    pytyliki_hope_you_rise
     pytyliki_k3
     pytyliki_preservation
     pytyliki_sasv
@@ -285,7 +301,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
+install(FILES src/hope_you_rise_native.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -342,6 +358,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-locale-tag-tests tests/test_locale_tag.c)
   target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
+
+  add_executable(pytyliki-hope-you-rise-tests tests/test_hope_you_rise_native.c)
+  target_link_libraries(pytyliki-hope-you-rise-tests PRIVATE pytyliki_hope_you_rise)
+  add_test(NAME hope-you-rise-native-contract-v1-tests COMMAND pytyliki-hope-you-rise-tests)
 
   add_executable(pytyliki-audio-dsp-tests tests/test_audio_dsp.c)
   target_link_libraries(pytyliki-audio-dsp-tests PRIVATE pytyliki_audio_dsp)
