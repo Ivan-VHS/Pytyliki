@@ -1,27 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
-<title id="title">PYTYLIKI — C11 PROCESSOR DIAGNOSTICS</title>
-<desc id="desc">Hardware facts, bounded workloads and repeatable measurements. Part of the Ivan-VHS repository ecosystem.</desc>
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050505"/><stop offset=".55" stop-color="#111315"/><stop offset="1" stop-color="#1F1F1F"/></linearGradient>
-  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity=".055" stroke-width="1"/></pattern>
-  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE600" stop-opacity=".9"/><stop offset="1" stop-color="#FFE600" stop-opacity="0"/></linearGradient>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
+<title id="t">Pytyliki — Silicon Instrument Lab</title><desc id="d">A precision measurement bench for processor facts, bounded workloads and evidence receipts.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101A24"/><stop offset="1" stop-color="#253744"/></linearGradient><linearGradient id="dial" x2="0" y2="1"><stop stop-color="#D7E7D4"/><stop offset="1" stop-color="#8BA99C"/></linearGradient></defs>
 <rect width="1200" height="320" fill="url(#bg)"/>
-<rect width="1200" height="320" fill="url(#grid)"/>
-<path d="M0 0 H1200 V8 H0Z" fill="#FFE600"/>
-<path d="M0 312 H1200 V320 H0Z" fill="#FFE600"/>
-<path d="M0 0 L210 0 L0 210Z" fill="#FFE600" opacity=".055"/>
-<path d="M720 0 H770 L570 320 H520Z M790 0 H820 L620 320 H590Z" fill="#FFE600" opacity=".06"/>
-<rect x="42" y="40" width="7" height="240" fill="#FFE600"/>
-<text x="78" y="68" fill="#FFE600" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">UTKA / SYSTEM TOOLS</text>
-<text x="78" y="163" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="86" font-weight="900" letter-spacing="-2">PYTYLIKI</text>
-<text x="82" y="207" fill="#FFE600" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="800" letter-spacing="1.8">C11 PROCESSOR DIAGNOSTICS</text>
-<text x="82" y="249" fill="#D4D4D4" font-family="Inter,Arial,sans-serif" font-size="18">Hardware facts, bounded workloads and repeatable measurements</text>
-<path d="M82 272 H760" stroke="url(#edge)" stroke-width="3"/>
-<text x="82" y="297" fill="#737373" font-family="IBM Plex Mono,Consolas,monospace" font-size="12" letter-spacing="2">UNIFIED UI/UX 2026 · 50 PRODUCT PATTERNS · ACCESSIBLE BY DESIGN</text>
-<rect x="865" y="35" width="290" height="250" rx="18" fill="#050505" stroke="#FFE600" stroke-opacity=".7" stroke-width="2"/>
-<rect x="880" y="50" width="260" height="220" rx="12" fill="url(#grid)" stroke="#FFFFFF" stroke-opacity=".12"/>
-<rect x="954" y="90" width="150" height="150" rx="14" fill="none" stroke="#FFE600" stroke-width="7"/><rect x="984" y="120" width="90" height="90" fill="#FFE600" opacity=".18" stroke="#FFE600" stroke-width="4"/><path d="M975 70 V90 M1010 70 V90 M1048 70 V90 M1082 70 V90 M975 240 V260 M1010 240 V260 M1048 240 V260 M1082 240 V260 M934 110 H954 M934 150 H954 M934 190 H954 M1104 110 H1124 M1104 150 H1124 M1104 190 H1124" stroke="#FFE600" stroke-width="7"/><path d="M998 184 L1024 153 L1043 173 L1060 142" fill="none" stroke="#FFFFFF" stroke-width="5"/>
-<circle cx="892" cy="63" r="3" fill="#FFE600"/><circle cx="907" cy="63" r="3" fill="#FFFFFF" opacity=".6"/><circle cx="922" cy="63" r="3" fill="#FFFFFF" opacity=".3"/>
-<text x="1140" y="295" fill="#737373" font-family="IBM Plex Mono,Consolas,monospace" font-size="11" text-anchor="end">IVHS / PYTYLIKI</text>
+<path d="M0 252H1200" stroke="#4CC9C0" stroke-width="1" opacity=".35"/>
+<path d="M0 268H1200" stroke="#B6F36B" stroke-width="1" opacity=".12"/>
+<g fill="none" stroke="#4CC9C0" opacity=".28"><path d="M0 40H340M0 48H270M0 56H315"/><path d="M810 24V296M824 24V296"/></g>
+<g transform="translate(940 160)">
+<circle r="126" fill="#0A1219" stroke="#B6F36B" stroke-width="3"/>
+<circle r="108" fill="none" stroke="#4CC9C0" stroke-width="1.5" opacity=".7"/>
+<circle r="88" fill="none" stroke="#F0E7D5" stroke-width="1" stroke-dasharray="2 8" opacity=".55"/>
+<path d="M-70.0035713374682 -70.00357133746822L-82.02438661763951 -82.02438661763952" stroke="#B6F36B" stroke-width="3"/><path d="M-55.00145306894063 -82.31549161795196L-60.001585166117046 -89.79871812867488" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-37.885659804143884 -91.46407371861739L-41.32981069542969 -99.77898951121897" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-19.31394187959667 -97.09774275991983L-21.06975477774182 -105.9248102835489" stroke="#F0E7D5" stroke-width="1.5"/><path d="M6.0620016557793985e-15 -99L7.102951435054649e-15 -116" stroke="#B6F36B" stroke-width="3"/><path d="M19.313941879596705 -97.09774275991981L21.06975477774186 -105.92481028354888" stroke="#F0E7D5" stroke-width="1.5"/><path d="M37.88565980414389 -91.46407371861739L41.3298106954297 -99.77898951121897" stroke="#F0E7D5" stroke-width="1.5"/><path d="M55.00145306894063 -82.31549161795198L60.001585166117046 -89.79871812867489" stroke="#F0E7D5" stroke-width="1.5"/><path d="M70.00357133746822 -70.0035713374682L82.02438661763952 -82.02438661763951" stroke="#B6F36B" stroke-width="3"/><path d="M82.31549161795198 -55.00145306894061L89.79871812867489 -60.00158516611704" stroke="#F0E7D5" stroke-width="1.5"/><path d="M91.46407371861739 -37.88565980414389L99.77898951121897 -41.3298106954297" stroke="#F0E7D5" stroke-width="1.5"/><path d="M97.09774275991981 -19.313941879596698L105.92481028354888 -21.06975477774185" stroke="#F0E7D5" stroke-width="1.5"/><path d="M99 0L116 0" stroke="#B6F36B" stroke-width="3"/><path d="M97.09774275991981 19.313941879596698L105.92481028354888 21.06975477774185" stroke="#F0E7D5" stroke-width="1.5"/><path d="M91.46407371861739 37.88565980414389L99.77898951121897 41.3298106954297" stroke="#F0E7D5" stroke-width="1.5"/><path d="M82.31549161795198 55.00145306894061L89.79871812867489 60.00158516611704" stroke="#F0E7D5" stroke-width="1.5"/><path d="M70.00357133746822 70.0035713374682L82.02438661763952 82.02438661763951" stroke="#B6F36B" stroke-width="3"/><path d="M55.00145306894063 82.31549161795198L60.001585166117046 89.79871812867489" stroke="#F0E7D5" stroke-width="1.5"/><path d="M37.88565980414389 91.46407371861739L41.3298106954297 99.77898951121897" stroke="#F0E7D5" stroke-width="1.5"/><path d="M19.313941879596705 97.09774275991981L21.06975477774186 105.92481028354888" stroke="#F0E7D5" stroke-width="1.5"/><path d="M6.0620016557793985e-15 99L7.102951435054649e-15 116" stroke="#B6F36B" stroke-width="3"/><path d="M-19.31394187959667 97.09774275991983L-21.06975477774182 105.9248102835489" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-37.885659804143884 91.46407371861739L-41.32981069542969 99.77898951121897" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-55.00145306894063 82.31549161795196L-60.001585166117046 89.79871812867488" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-70.0035713374682 70.00357133746822L-82.02438661763951 82.02438661763952" stroke="#B6F36B" stroke-width="3"/><path d="M-82.31549161795199 55.00145306894061L-89.79871812867489 60.00158516611704" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-91.46407371861739 37.8856598041439L-99.77898951121897 41.32981069542971" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-97.09774275991981 19.313941879596687L-105.92481028354888 21.069754777741842" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-99 1.2124003311558797e-14L-116 1.4205902870109298e-14" stroke="#B6F36B" stroke-width="3"/><path d="M-97.09774275991983 -19.313941879596662L-105.9248102835489 -21.069754777741814" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-91.46407371861741 -37.885659804143835L-99.778989511219 -41.329810695429636" stroke="#F0E7D5" stroke-width="1.5"/><path d="M-82.31549161795198 -55.00145306894063L-89.79871812867489 -60.001585166117046" stroke="#F0E7D5" stroke-width="1.5"/>
+<path d="M0 0L73 -57" stroke="#FFB85C" stroke-width="5" stroke-linecap="round"/><circle r="9" fill="#B6F36B" stroke="#0A1219" stroke-width="3"/>
+<text x="0" y="38" text-anchor="middle" fill="#F0E7D5" font-family="monospace" font-size="12" letter-spacing="2">TRACE</text>
+</g>
+<g transform="translate(50 72)">
+<text fill="#B6F36B" font-family="monospace" font-size="13" letter-spacing="4">C11 / PROCESSOR DIAGNOSTICS</text>
+<text y="76" fill="#F0E7D5" font-family="Arial,sans-serif" font-size="57" font-weight="700" letter-spacing="-2">PYTYLIKI</text>
+<text y="113" fill="#4CC9C0" font-family="Arial,sans-serif" font-size="21">Silicon Instrument Lab</text>
+<text y="158" fill="#D5E1DD" font-family="Arial,sans-serif" font-size="16">Host facts. Bounded workloads. Repeatable evidence.</text>
+<g transform="translate(0 192)" font-family="monospace" font-size="11" fill="#F0E7D5">
+<rect width="110" height="28" rx="4" fill="#314A53"/><text x="55" y="18" text-anchor="middle">CAPABILITY</text>
+<rect x="120" width="90" height="28" rx="4" fill="#314A53"/><text x="165" y="18" text-anchor="middle">MEASURE</text>
+<rect x="220" width="90" height="28" rx="4" fill="#314A53"/><text x="265" y="18" text-anchor="middle">RECEIPT</text>
+</g>
+</g>
+<g transform="translate(1120 42)" fill="none" stroke="#B6F36B"><path d="M0 0h26v26H0zM6 6h14v14H6z"/><path d="M13 -8v8M13 26v8M-8 13h8M26 13h8"/></g>
 </svg>
