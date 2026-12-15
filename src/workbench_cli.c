@@ -198,9 +198,9 @@ int main(int argc, char **argv)
             unsigned long parsed;
             errno = 0;
             parsed = strtoul(argv[++index], &end, 10);
-            if (errno != 0 || end == argv[index] || *end != '\\0' ||
+            if (errno != 0 || end == argv[index] || *end != '\0' ||
                 parsed < 520u || parsed > 16384u) {
-                fputs("--width must be an integer from 520 through 16384\\n", stderr);
+                fputs("--width must be an integer from 520 through 16384\n", stderr);
                 return 2;
             }
             viewport_width = (uint32_t)parsed;
