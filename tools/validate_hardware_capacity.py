@@ -22,13 +22,14 @@ def read_json(relative: str) -> dict:
 
 def macro_value(source: str, name: str) -> int:
     match = re.search(
-        r"^#define\s+" + re.escape(name) + r"\s+([0-9]+)u\s*$",
+        r"^#define\s+" + re.escape(name) +
+        r"\s+(?:UINT32_C\(([0-9]+)\)|([0-9]+)u)\s*$",
         source,
         re.MULTILINE,
     )
     require(match is not None, f"missing numeric macro {name}")
-    return int(match.group(1))
-
+    value = match.group(1) or match.group(2)
+    return int(value)
 
 def main() -> int:
     audit = read_json("spec/hardware-capacity-audit.v1.json")
