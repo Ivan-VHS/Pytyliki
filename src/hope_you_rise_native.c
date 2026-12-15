@@ -234,9 +234,12 @@ pl_hyr_status pl_hyr_stream_batch_validate(
     for (i = 0u; i < request_count; ++i) {
         size_t j;
         const pl_hyr_stream_request *request = &requests[i];
-        if (request->request_id == 0u || request->package_generation != package_generation ||
-            request->chunk_id == 0u || request->deadline_tick < current_tick ||
-            request->transfer_bytes == 0u) return PL_HYR_STALE_GENERATION;
+        if (request->request_id == 0u || request->chunk_id == 0u ||
+            request->transfer_bytes == 0u) return PL_HYR_INVALID_ARGUMENT;
+        if (request->package_generation != package_generation) {
+            return PL_HYR_STALE_GENERATION;
+        }
+        if (request->deadline_tick < current_tick) return PL_HYR_LIMIT_EXCEEDED;
         if (request->transfer_bytes > transfer_budget - total) {
             return PL_HYR_LIMIT_EXCEEDED;
         }
