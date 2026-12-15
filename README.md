@@ -76,6 +76,18 @@ A measurement is evidence about one host, build, workload and run. Record repeat
 - Python 3.10+ and Tkinter for the desktop workbench (Tkinter ships with standard Windows Python distributions).
 - Windows is the currently published standalone desktop package target.
 
+## Unified CMake build and test presets
+
+With CMake 3.20 or newer, the complete C11 workstation and CTest suite use one matching configure/build/test profile:
+
+~~~sh
+cmake --preset release
+cmake --build --preset release --parallel 2
+ctest --preset release
+~~~
+
+Run the full test suite with AddressSanitizer and UndefinedBehaviorSanitizer using `sanitized` instead of `release`. The existing direct CMake commands remain available for CMake 3.16–3.19.
+
 ## Build the supported native workbench
 
 Windows with MSVC:
