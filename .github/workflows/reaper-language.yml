@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "automation/reaper/**"
+      - "reaper_ecosystem/**"
       - "docs/REAPER_LANGUAGE_INTEGRATION.md"
       - "docs/REAPER_PROCESSOR_KERNEL.md"
       - "src/interop.*"
@@ -84,3 +85,12 @@ jobs:
           test -s build/processor-kernel-report.json
           grep -Fq 'pytyliki.processor-kernel-report.v1' build/processor-kernel-report.json
           grep -Fq 'all_passed' build/processor-kernel-report.json
+
+      - name: Execute Reaper ecosystem processor evidence contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check reaper_ecosystem/domain_contract_v1.rpr
+          python -m reaper reaper_ecosystem/domain_contract_smoke_v1.rpr | tee ecosystem-contract.txt
+          grep -qx "PYTYLIKI_REAPER_ECOSYSTEM_CONTRACT_V1:PASS" ecosystem-contract.txt
