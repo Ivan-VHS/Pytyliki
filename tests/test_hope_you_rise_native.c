@@ -158,6 +158,20 @@ static void test_stream_batch_order_and_generation(void) {
                                         NULL) == PL_HYR_STALE_GENERATION);
     assert(pl_hyr_stream_batch_validate(sorted, 3u, 8u, 3u, 20u, 100u,
                                         NULL) == PL_HYR_LIMIT_EXCEEDED);
+
+    {
+        pl_hyr_stream_request malformed[1] = {sorted[0]};
+        malformed[0].request_id = 0u;
+        assert(pl_hyr_stream_batch_validate(malformed, 1u, 8u, 3u, 20u, 256u,
+                                            NULL) == PL_HYR_INVALID_ARGUMENT);
+        malformed[0] = sorted[0];
+        malformed[0].package_generation = 2u;
+        assert(pl_hyr_stream_batch_validate(malformed, 1u, 8u, 3u, 20u, 256u,
+                                            NULL) == PL_HYR_STALE_GENERATION);
+        malformed[0] = sorted[0];
+        assert(pl_hyr_stream_batch_validate(malformed, 1u, 8u, 3u, 41u, 256u,
+                                            NULL) == PL_HYR_LIMIT_EXCEEDED);
+    }
 }
 
 int main(void) {
