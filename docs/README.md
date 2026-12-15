@@ -82,9 +82,6 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) — specified future verified-IR/native-ABI boundary; not a shipped Reaper compiler backend. — current pinned CI policy integration and its boundaries.
 - [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) — specified future verified-IR/native-ABI boundary; not a shipped Reaper compiler backend.
 - [Reaper + Pytyliki native implementation target](REAPER_PYTYLIKI_ONLY_TARGET.md) — Pytyliki ownership, current bootstrap baseline and native-language retirement gates.
-- [Audio genre-envelope analysis v1](AUDIO_GENRE_FINGERPRINT_V1.md) — read-only matching of spectral, crest and stereo envelopes.
-- [Offline audio DSP analysis core v1](AUDIO_DSP_CORE_V1.md) — separate bounded analysis library and its documented scope.
-- [GENREFLOW optional audio-analysis boundary v1](GENREFLOW_AUDIO_ANALYSIS_BOUNDARY_V1.md) — strict separation between Reaper genre/compiler ownership, VentuSample offline DSP and Pytyliki read-only rendered-buffer analysis.
 
 ## Browse by topic
 
