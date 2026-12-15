@@ -322,6 +322,8 @@ class PytylikiWorkbench(tk.Tk):
         show_navigation = bool(layout["navigation"]["visible"])
         show_inspector = bool(layout["inspector"]["visible"])
         shell = self._shell_panes
+        self._shell_navigation.configure(width=int(layout["navigation"]["width"]))
+        self._shell_inspector.configure(width=int(layout["inspector"]["width"]))
 
         if self._shell_navigation_visible and not show_navigation:
             shell.forget(self._shell_navigation)
