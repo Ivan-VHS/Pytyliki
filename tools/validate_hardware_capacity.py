@@ -66,10 +66,11 @@ def main() -> int:
         "source_bytes", "declared_types", "fields_per_aggregate",
         "memory_regions", "irq_declarations", "barrier_declarations",
     ):
-        contract_key = field
-        if field != "fields_per_aggregate":
-            contract_key = field
-        require(contract_limits[contract_key] == limits[field], f"contract limit drift: {field}")
+        require(contract_limits[field] == limits[field], f"contract limit drift: {field}")
+    require(
+        contract_limits["identifier_bytes"] == limits["identifier_bytes"],
+        "contract limit drift: identifier_bytes",
+    )
 
     descriptor_cap = macro_value(layout_h, "PL_LAYOUT_MAX_FIELDS")
     require(
