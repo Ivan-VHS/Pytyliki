@@ -3,7 +3,7 @@
   "project": {
     "id": "pytyliki",
     "name": "Pytyliki",
-    "scope": "Read-only processor discovery, bounded measurements, source diagnostics, memory and local DSP."
+    "scope": "Read-only processor discovery, bounded measurements, source diagnostics, memory utilities and local systems evidence."
   },
   "entries": [
     {
@@ -58,7 +58,7 @@
       "target": "Allocation, memory arena and buffer ownership",
       "acceptance": "Close missing acceptance conditions across implementation, tests, documentation, configuration and distribution artifacts.",
       "evidence": [
-        "src/memory.c",
+        "modules/memory/src/memory.c",
         "tests/test_memory.c"
       ]
     },
@@ -97,11 +97,11 @@
         "coverage": "Многогранность",
         "defect": "Дефекты"
       },
-      "target": "WAV/DSP ingestion and local audio processing",
+      "target": "Bounded processor evidence ingestion and cross-dimensional native review",
       "acceptance": "Review functional behavior, security, resource use, accessibility, compatibility and documentation as one change set.",
       "evidence": [
-        "src/dsp_engine.c",
-        "tests/test_dsp_engine.c"
+        "src/processor_topology.c",
+        "tests/test_processor_topology.c"
       ]
     },
     {
@@ -237,11 +237,11 @@
         "coverage": "Безграничность",
         "defect": "Неисправности"
       },
-      "target": "CI failures, DSP regression and bounded recovery",
+      "target": "CI failures, native diagnostic regression and bounded recovery",
       "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time.",
       "evidence": [
         ".github/workflows/ci.yml",
-        "tests/test_dsp_engine.c"
+        "tests/test_processor_topology.c"
       ]
     },
     {
@@ -290,7 +290,7 @@
   ],
   "limitations": [
     "Evidence checks verify repository-relative file presence only; they do not execute or semantically validate the referenced implementation.",
-    "Passing this profile does not certify zero defects, security, hardware compatibility, language parity, audio fidelity or commercial readiness.",
+    "Passing this profile does not certify zero defects, security, hardware compatibility, language parity, processor-measurement fidelity or commercial readiness.",
     "The project's existing permissions, licensing, interoperability and safety boundaries remain authoritative."
   ]
 }

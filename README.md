@@ -47,7 +47,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 
 Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
 
-The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
+The obsolete, unbuilt Win32 audio workbench has been removed after audio ownership moved to VentuSample. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
 
 ## Data flow
 
