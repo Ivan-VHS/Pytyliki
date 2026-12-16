@@ -9,7 +9,6 @@
 | Thread placement | reversible current-thread affinity / CPU Set selection | explicit consent; no global CPU offlining |
 | Benchmarks | CPU, memory, matrices, partitioning | bounded local tests |
 | Source review | static diagnostics | no compile/run/rewrite |
-| DSP | PCM16 WAV, filter, compression, saturation | local buffers |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
 | TRACE Ledger v1 | bounded append-only measurement history, duplicate/conflict checks and latest-pair comparison | caller-owned C11 memory; no polling or persistence |
