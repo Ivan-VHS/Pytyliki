@@ -42,6 +42,68 @@ def find_cli() -> str | None:
     return shutil.which("pytyliki")
 
 
+def format_report_summary(payload: object | None) -> str:
+    """Render a compact, evidence-conscious summary from a report envelope."""
+    if not isinstance(payload, dict):
+        return (
+            "This file is not a structured pytyliki.report.v1 JSON record.\n"
+            "The original content remains available in the Raw report tab."
+        )
+
+    def value_text(value: object) -> str:
+        if isinstance(value, bool):
+            return "yes" if value else "no"
+        if value is None:
+            return "not reported"
+        if isinstance(value, dict):
+            return f"{len(value)} fields"
+        if isinstance(value, list):
+            return f"{len(value)} items"
+        return str(value)
+
+    lines = [
+        "PYTYLIKI  /  EVIDENCE SUMMARY",
+        "",
+        f"Schema: {value_text(payload.get('schema'))}",
+        f"Report status: {value_text(payload.get('ok', 'not supplied'))}",
+    ]
+    for section_name, title in (("profile", "HOST PROFILE"), ("suite", "MEASUREMENT SUITE")):
+        section = payload.get(section_name)
+        if not isinstance(section, dict):
+            continue
+        lines.extend(("", title))
+        preferred = (
+            ("architecture", "Architecture"),
+            ("measured_runs", "Measured runs"),
+            ("integrity_ok", "Integrity checks"),
+        )
+        used: set[str] = set()
+        for key, label in preferred:
+            if key in section:
+                lines.append(f"{label}: {value_text(section[key])}")
+                used.add(key)
+        for key in sorted(section):
+            if key in used:
+                continue
+            item = section[key]
+            if isinstance(item, (str, int, float, bool)) or item is None:
+                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
+            elif isinstance(item, (dict, list)):
+                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
+    if len(lines) == 4:
+        lines.extend(("", "No profile or suite section was present in this JSON record."))
+    lines.extend(
+        (
+            "",
+            "INTERPRETATION",
+            "Facts and measurements belong to this host, build and run.",
+            "Compare only compatible workloads and preserve the original receipt.",
+            "The report is diagnostic evidence, not a universal hardware ranking.",
+        )
+    )
+    return "\n".join(lines)
+
+
 class PytylikiWorkbench(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
@@ -272,67 +334,8 @@ class PytylikiWorkbench(tk.Tk):
         self.summary_output.insert("1.0", value.rstrip() + "\n")
         self.summary_output.configure(state="disabled")
 
-    @staticmethod
-    def _summary_value(value: object) -> str:
-        if isinstance(value, bool):
-            return "yes" if value else "no"
-        if value is None:
-            return "not reported"
-        if isinstance(value, dict):
-            return f"{len(value)} fields"
-        if isinstance(value, list):
-            return f"{len(value)} items"
-        return str(value)
-
     def _summarize_report(self, payload: object | None) -> None:
-        if not isinstance(payload, dict):
-            self._write_summary(
-                "This file is not a structured pytyliki.report.v1 JSON record.\n"
-                "The original content remains available in the Raw report tab."
-            )
-            return
-
-        lines = [
-            "PYTYLIKI  /  EVIDENCE SUMMARY",
-            "",
-            f"Schema: {self._summary_value(payload.get('schema'))}",
-            f"Report status: {self._summary_value(payload.get('ok', 'not supplied'))}",
-        ]
-        for section_name, title in (("profile", "HOST PROFILE"), ("suite", "MEASUREMENT SUITE")):
-            section = payload.get(section_name)
-            if not isinstance(section, dict):
-                continue
-            lines.extend(("", title))
-            preferred = (
-                ("architecture", "Architecture"),
-                ("measured_runs", "Measured runs"),
-                ("integrity_ok", "Integrity checks"),
-            )
-            used: set[str] = set()
-            for key, label in preferred:
-                if key in section:
-                    lines.append(f"{label}: {self._summary_value(section[key])}")
-                    used.add(key)
-            for key in sorted(section):
-                if key in used:
-                    continue
-                value = section[key]
-                if isinstance(value, (str, int, float, bool)) or value is None:
-                    lines.append(f"{key.replace('_', ' ').title()}: {self._summary_value(value)}")
-                elif isinstance(value, (dict, list)):
-                    lines.append(f"{key.replace('_', ' ').title()}: {self._summary_value(value)}")
-        if len(lines) == 4:
-            lines.extend(("", "No profile or suite section was present in this JSON record."))
-        lines.extend(
-            (
-                "",
-                "INTERPRETATION",
-                "Facts and measurements belong to this host, build and run.",
-                "Compare only compatible workloads and preserve the original receipt.",
-                "The report is diagnostic evidence, not a universal hardware ranking.",
-            )
-        )
-        self._write_summary("\n".join(lines))
+        self._write_summary(format_report_summary(payload))
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
