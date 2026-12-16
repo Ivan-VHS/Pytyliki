@@ -122,9 +122,37 @@ class PytylikiWorkbench(tk.Tk):
             text="Read-only host inspection. Measurements are evidence for this machine and run, not a universal ranking.",
             wraplength=1000,
         ).pack(anchor="w", pady=(0, 10))
-        self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
+        report_tabs = ttk.Notebook(root)
+        report_tabs.pack(fill="both", expand=True)
+        summary_page = ttk.Frame(report_tabs, padding=8)
+        raw_page = ttk.Frame(report_tabs, padding=8)
+        report_tabs.add(summary_page, text="Summary")
+        report_tabs.add(raw_page, text="Raw report")
+        self.report_tabs = report_tabs
+
+        self.summary_output = ScrolledText(
+            summary_page, wrap="word", font=("Cascadia Mono", 10), undo=False,
+            state="disabled",
+        )
+        self.summary_output.pack(fill="both", expand=True)
+        self.summary_output.configure(
+            background="#0A0A0A", foreground="#FFFFFF",
+            insertbackground="#FFE600", selectbackground="#CCA000",
+            selectforeground="#0A0A0A", relief="flat",
+            highlightthickness=1, highlightbackground="#4A4A4A",
+            highlightcolor="#F7FF00",
+        )
+
+        self.output = ScrolledText(raw_page, wrap="word", font=("Cascadia Mono", 10), undo=False)
         self.output.pack(fill="both", expand=True)
-        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=1, highlightbackground="#4A4A4A", highlightcolor="#F7FF00")
+        self.output.configure(
+            background="#0A0A0A", foreground="#FFFFFF",
+            insertbackground="#FFE600", selectbackground="#CCA000",
+            selectforeground="#0A0A0A", relief="flat",
+            highlightthickness=1, highlightbackground="#4A4A4A",
+            highlightcolor="#F7FF00",
+        )
+        self._write_summary("No report loaded. Inspect the host or run a bounded measurement suite.")
         foot = ttk.Frame(root)
         foot.pack(fill="x", pady=(10, 0))
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
@@ -235,7 +263,76 @@ class PytylikiWorkbench(tk.Tk):
             self.save_button.configure(state="disabled")
         self.output.delete("1.0", "end")
         self.output.insert("1.0", rendered)
+        self._summarize_report(self._last_json)
         self.status.set(f"Opened {Path(source).name}")
+
+    def _write_summary(self, value: str) -> None:
+        self.summary_output.configure(state="normal")
+        self.summary_output.delete("1.0", "end")
+        self.summary_output.insert("1.0", value.rstrip() + "\n")
+        self.summary_output.configure(state="disabled")
+
+    @staticmethod
+    def _summary_value(value: object) -> str:
+        if isinstance(value, bool):
+            return "yes" if value else "no"
+        if value is None:
+            return "not reported"
+        if isinstance(value, dict):
+            return f"{len(value)} fields"
+        if isinstance(value, list):
+            return f"{len(value)} items"
+        return str(value)
+
+    def _summarize_report(self, payload: object | None) -> None:
+        if not isinstance(payload, dict):
+            self._write_summary(
+                "This file is not a structured pytyliki.report.v1 JSON record.\n"
+                "The original content remains available in the Raw report tab."
+            )
+            return
+
+        lines = [
+            "PYTYLIKI  /  EVIDENCE SUMMARY",
+            "",
+            f"Schema: {self._summary_value(payload.get('schema'))}",
+            f"Report status: {self._summary_value(payload.get('ok', 'not supplied'))}",
+        ]
+        for section_name, title in (("profile", "HOST PROFILE"), ("suite", "MEASUREMENT SUITE")):
+            section = payload.get(section_name)
+            if not isinstance(section, dict):
+                continue
+            lines.extend(("", title))
+            preferred = (
+                ("architecture", "Architecture"),
+                ("measured_runs", "Measured runs"),
+                ("integrity_ok", "Integrity checks"),
+            )
+            used: set[str] = set()
+            for key, label in preferred:
+                if key in section:
+                    lines.append(f"{label}: {self._summary_value(section[key])}")
+                    used.add(key)
+            for key in sorted(section):
+                if key in used:
+                    continue
+                value = section[key]
+                if isinstance(value, (str, int, float, bool)) or value is None:
+                    lines.append(f"{key.replace('_', ' ').title()}: {self._summary_value(value)}")
+                elif isinstance(value, (dict, list)):
+                    lines.append(f"{key.replace('_', ' ').title()}: {self._summary_value(value)}")
+        if len(lines) == 4:
+            lines.extend(("", "No profile or suite section was present in this JSON record."))
+        lines.extend(
+            (
+                "",
+                "INTERPRETATION",
+                "Facts and measurements belong to this host, build and run.",
+                "Compare only compatible workloads and preserve the original receipt.",
+                "The report is diagnostic evidence, not a universal hardware ranking.",
+            )
+        )
+        self._write_summary("\n".join(lines))
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
@@ -245,6 +342,7 @@ class PytylikiWorkbench(tk.Tk):
     def clear_output(self) -> None:
         self.output.delete("1.0", "end")
         self._last_json = None
+        self._write_summary("No report loaded. Inspect the host or run a bounded measurement suite.")
         self.save_button.configure(state="disabled")
 
     def _run(self, label: str, args: list[str], timeout: int) -> None:
@@ -302,6 +400,7 @@ class PytylikiWorkbench(tk.Tk):
                     except json.JSONDecodeError:
                         self._last_json = None
                         rendered = stdout
+                    self._summarize_report(self._last_json)
                     self._append(rendered + ("" if rendered.endswith("\n") else "\n"))
                 if stderr:
                     self._append("\n[stderr]\n" + stderr + ("" if stderr.endswith("\n") else "\n"))
