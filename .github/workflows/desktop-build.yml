@@ -184,4 +184,4 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: release-assets/Pytyliki-Workbench-windows-x64.zip
+          files: release-assets/*
