@@ -349,12 +349,12 @@ if(BUILD_TESTING)
   add_test(NAME processor-cli-help COMMAND pytyliki --help)
   set_tests_properties(processor-cli-help PROPERTIES
     PASS_REGULAR_EXPRESSION "Usage:"
-    FAIL_REGULAR_EXPRESSION "--wav-info" "--tone-out" "--audio-info" "--process-wav")
+    FAIL_REGULAR_EXPRESSION "--wav-info;--tone-out;--audio-info;--process-wav")
 
   add_test(NAME syntax-pie-cli-smoke COMMAND pytyliki --syntax-pie)
   set_tests_properties(syntax-pie-cli-smoke PROPERTIES
     PASS_REGULAR_EXPRESSION "function layers")
-  add_test(NAME trimatrix-cli-smoke COMMAND pytyliki --trimatrix 3)
+  add_test(NAME trimatrix-cli-smoke-depth-3 COMMAND pytyliki --trimatrix 3)
   set_tests_properties(trimatrix-cli-smoke PROPERTIES
     PASS_REGULAR_EXPRESSION "TriMatrix AutoForge")
   add_test(NAME trimatrix-cli-rejects-invalid-depth COMMAND pytyliki --trimatrix 101)
