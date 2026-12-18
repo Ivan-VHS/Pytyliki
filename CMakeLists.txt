@@ -150,6 +150,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_fabric.c
     src/processor_ide.c
     src/native_intelligence.c
+    src/platform_linux_edac.c
     src/platform_windows_whea.c
     src/processor_placement.c
     src/processor_silicon.c
@@ -238,6 +239,9 @@ target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(WIN32)
   target_link_libraries(pytyliki_core PUBLIC wevtapi)
 endif()
+
+add_executable(pytyliki-ptfr src/ptfr_cli.c)
+target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
 
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
