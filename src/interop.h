@@ -278,6 +278,9 @@ PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_abi_version(void);
 PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_diagnostics_abi_version(void);
 PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_init(
     uint32_t out_size, pytyliki_diagnostic_v1 *out);
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_describe(
+    int32_t diagnostic_code, uint32_t requested_abi_version,
+    uint32_t out_size, pytyliki_diagnostic_v1 *out);
 PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
     const double *left, const double *right, uint64_t count, double *out,
     uint32_t diagnostic_buffer_size, pytyliki_diagnostic_v1 *diagnostic);
