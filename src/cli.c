@@ -109,7 +109,7 @@ static void print_improvement_plan(void) {
     const size_t count = pl_improvement_catalog(&items);
     puts("Recursive improvement capability matrix:");
     for (size_t i = 0u; i < count; ++i) {
-        printf("%02u | %-16s | %-16s | %s\n",
+        printf("%02u | %-16s | %-16s | %s\\n",
                items[i].id, items[i].engineering,
                items[i].optimization, items[i].automation);
     }
@@ -122,7 +122,7 @@ static void print_syntax_pie(void) {
     const size_t count = pl_syntax_pie_catalog(&items);
     puts("Syntax-pie hierarchy:");
     for (size_t i = 0u; i < count; ++i) {
-        printf("%02u | %-22s | %-18s | %-18s | %s\n",
+        printf("%02u | %-22s | %-18s | %-18s | %s\\n",
                items[i].id, items[i].function_name, items[i].room_name,
                items[i].level_name, items[i].operation);
     }
