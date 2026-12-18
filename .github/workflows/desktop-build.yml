@@ -77,7 +77,9 @@ jobs:
           $sourceRoot = (Resolve-Path "dist/package").Path
           $iscc = Join-Path $env:ProgramFiles "Inno Setup 6/ISCC.exe"
           if (-not (Test-Path $iscc)) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
-          & $iscc "/DAppVersion=$appVersion" "/DAppSourceDir=$sourceRoot" "/DMainExecutable=Pytyliki-Workbench.exe" "packaging/windows/installer.iss"
+          $outputRoot = Join-Path $PWD "dist/installer"
+          New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
+          & $iscc "/DOutputDir=$outputRoot" "/DAppVersion=$appVersion" "/DAppSourceDir=$sourceRoot" "/DMainExecutable=Pytyliki-Workbench.exe" "packaging/windows/installer.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer compilation failed." }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
