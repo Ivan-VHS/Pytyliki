@@ -7,7 +7,7 @@
 
 #if defined(_WIN32)
 static void usage(void) {
-    puts("Usage: pytyliki-ptfr --whea [after-record-id] --jsonl FILE [--max-events N]\\n"
+    puts("Usage: pytyliki-ptfr --whea [after-record-id] --jsonl FILE [--max-events N]\n"
          "       pytyliki-ptfr --whea-wait-ms 1..60000 --jsonl FILE");
     puts("Queries recent WHEA Logger records or waits for one Kernel-WHEA CPER notification.");
 }
