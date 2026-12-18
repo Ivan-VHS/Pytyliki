@@ -22,7 +22,7 @@ static void test_collector_is_read_only_and_bounded(void) {
 static void test_json_envelope_and_unknown_values(void) {
     pl_processor_topology_snapshot snapshot;
     pl_topology_status status;
-    FILE *stream;
+    FILE *stream = NULL;
     char buffer[16384];
     size_t count;
     memset(&snapshot, 0, sizeof(snapshot));
