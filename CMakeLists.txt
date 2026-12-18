@@ -131,6 +131,8 @@ pytyliki_add_core_module(pytyliki_evolution_objects
 
 
 pytyliki_add_core_module(pytyliki_native_contract_objects
+    src/processor_languages.c
+    src/ras_evidence.c
     src/abi_layout.c
     src/errors.c
     src/evidence_record.c
@@ -164,6 +166,14 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/system_sigil.c
     src/virtual_programmer.c
 )
+
+# Platform-specific provider: collect real WHEA records on Windows and return
+# an explicit unsupported status on hosts without a native RAS provider.
+if(WIN32)
+  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_windows.c)
+else()
+  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_stub.c)
+endif()
 
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
@@ -297,7 +307,18 @@ if(WIN32)
 endif()
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
-target_sources(pytyliki PRIVATE src/division_cli.c)
+target_sources(pytyliki PRIVATE
+    src/division_cli.c
+    src/processor_languages_cli.c
+    src/ras_provider_cli.c
+    src/processor_thread_recovery_cli.c
+)
+
+if(WIN32)
+  # Standalone read-only WHEA evidence collector used by the platform workflow.
+  add_executable(pytyliki-ptfr src/ptfr_cli.c)
+  target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
+endif()
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
