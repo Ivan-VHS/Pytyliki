@@ -351,6 +351,16 @@ if(BUILD_TESTING)
     PASS_REGULAR_EXPRESSION "Usage:"
     FAIL_REGULAR_EXPRESSION "--wav-info" "--tone-out" "--audio-info" "--process-wav")
 
+  add_test(NAME syntax-pie-cli-smoke COMMAND pytyliki --syntax-pie)
+  set_tests_properties(syntax-pie-cli-smoke PROPERTIES
+    PASS_REGULAR_EXPRESSION "function layers")
+  add_test(NAME trimatrix-cli-smoke COMMAND pytyliki --trimatrix 3)
+  set_tests_properties(trimatrix-cli-smoke PROPERTIES
+    PASS_REGULAR_EXPRESSION "TriMatrix AutoForge")
+  add_test(NAME trimatrix-cli-rejects-invalid-depth COMMAND pytyliki --trimatrix 101)
+  set_tests_properties(trimatrix-cli-rejects-invalid-depth PROPERTIES
+    WILL_FAIL TRUE)
+
   endif()
   add_executable(pytyliki-ui-ux-40026-tests tests/test_ui_ux_40026.c)
   target_include_directories(pytyliki-ui-ux-40026-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
