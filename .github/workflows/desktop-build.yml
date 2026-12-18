@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pytyliki-desktop-\${{ github.ref }}
+  group: pytyliki-desktop-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: \${{ github.head_ref || github.ref_name }}
+          ref: ${{ github.head_ref || github.ref_name }}
           persist-credentials: false
       - name: Configure native C11 build
         run: cmake -S . -B build -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
@@ -79,7 +79,7 @@ jobs:
           retention-days: 90
 
   build-unix:
-    name: \${{ matrix.platform }} Pytyliki Workbench
+    name: ${{ matrix.platform }} Pytyliki Workbench
     strategy:
       fail-fast: false
       matrix:
@@ -88,12 +88,12 @@ jobs:
             platform: linux-x86_64
           - os: macos-14
             platform: macos-native
-    runs-on: \${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: \${{ github.head_ref || github.ref_name }}
+          ref: ${{ github.head_ref || github.ref_name }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -149,14 +149,14 @@ jobs:
           cp build/pytyliki-workbench-cli package/bin/
           cp README.md LICENSE package/
           if [[ "$RUNNER_OS" == "macOS" ]]; then
-            ditto -c -k --sequesterRsrc --keepParent package "Pytyliki-\${{ matrix.platform }}.zip"
+            ditto -c -k --sequesterRsrc --keepParent package "Pytyliki-${{ matrix.platform }}.zip"
           else
-            (cd package && zip -qr "../Pytyliki-\${{ matrix.platform }}.zip" .)
+            (cd package && zip -qr "../Pytyliki-${{ matrix.platform }}.zip" .)
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Pytyliki-\${{ matrix.platform }}
-          path: Pytyliki-\${{ matrix.platform }}.zip
+          name: Pytyliki-${{ matrix.platform }}
+          path: Pytyliki-${{ matrix.platform }}.zip
           if-no-files-found: error
           retention-days: 90
 
@@ -184,9 +184,9 @@ jobs:
           upload-artifact: false
       - name: Generate release manifest and SHA-256 checksums
         env:
-          SOURCE_COMMIT: \${{ github.sha }}
-          SOURCE_REF: \${{ github.ref }}
-          RELEASE_VERSION: \${{ github.ref_name }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          RELEASE_VERSION: ${{ github.ref_name }}
         run: |
           python - <<'PY'
           import hashlib, json, os
