@@ -235,6 +235,10 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_memory
     pytyliki_preservation
 )
+if(WIN32)
+  # Event Log APIs back the read-only Windows WHEA evidence adapter.
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
@@ -342,9 +346,10 @@ if(BUILD_TESTING)
   add_test(NAME processor-suite-repeat-json COMMAND pytyliki --suite --repeat 3 --json)
   set_tests_properties(processor-suite-repeat-json PROPERTIES
     PASS_REGULAR_EXPRESSION "\"measured_runs\":2")
-  add_test(NAME wav-info-cli-option COMMAND pytyliki --help)
-  set_tests_properties(wav-info-cli-option PROPERTIES
-    PASS_REGULAR_EXPRESSION "--wav-info")
+  add_test(NAME processor-cli-help COMMAND pytyliki --help)
+  set_tests_properties(processor-cli-help PROPERTIES
+    PASS_REGULAR_EXPRESSION "Usage:"
+    FAIL_REGULAR_EXPRESSION "--wav-info" "--tone-out" "--audio-info" "--process-wav")
 
   endif()
   add_executable(pytyliki-ui-ux-40026-tests tests/test_ui_ux_40026.c)
