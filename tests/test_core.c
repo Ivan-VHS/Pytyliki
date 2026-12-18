@@ -9,7 +9,7 @@
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
-        fprintf(stderr, "FAIL %s:%d: %s\\n", __FILE__, __LINE__, #condition); \
+        fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #condition); \
         return -1; \
     } \
 } while (0)
@@ -22,8 +22,8 @@ static int test_cpu_profile_and_benchmark(void) {
     memset(&cpu, 0, sizeof(cpu));
     CHECK(pl_cpu_profile(&cpu) == 0);
     CHECK(cpu.logical_cpus >= 1u);
-    CHECK(cpu.vendor[0] != '\\0');
-    CHECK(cpu.model[0] != '\\0');
+    CHECK(cpu.vendor[0] != '\0');
+    CHECK(cpu.model[0] != '\0');
 
     memset(&benchmark, 0, sizeof(benchmark));
     CHECK(pl_run_benchmark(UINT64_C(10000), &benchmark) == 0);
@@ -44,7 +44,7 @@ static int test_processor_snapshot(void) {
     pl_processor_snapshot snapshot;
     memset(&snapshot, 0, sizeof(snapshot));
     CHECK(pl_processor_scan(&snapshot) == 0);
-    CHECK(snapshot.architecture[0] != '\\0');
+    CHECK(snapshot.architecture[0] != '\0');
     /* Usable ISA flags require both hardware and OS-managed state. */
     CHECK(!snapshot.avx || (snapshot.avx_hw && snapshot.osxsave && snapshot.avx_os_state));
     CHECK(!snapshot.avx2 || snapshot.avx);
@@ -57,12 +57,12 @@ static int test_processor_snapshot(void) {
 static int test_read_only_source_analysis(void) {
     static const char *const source_path = "pytyliki-core-regression.c";
     static const char source_text[] =
-        "void kernel(void) {\\n"
-        "    __cpuid(regs, 1);\\n"
-        "    __m256 vector;\\n"
-        "    _mm_prefetch(ptr, 0);\\n"
-        "    atomic_thread_fence(memory_order_relaxed);\\n"
-        "}\\n";
+        "void kernel(void) {\n"
+        "    __cpuid(regs, 1);\n"
+        "    __m256 vector;\n"
+        "    _mm_prefetch(ptr, 0);\n"
+        "    atomic_thread_fence(memory_order_relaxed);\n"
+        "}\n";
     FILE *source = NULL;
     pl_analysis analysis;
     char details[2048];
@@ -85,7 +85,7 @@ static int test_read_only_source_analysis(void) {
     (void)remove(source_path);
     CHECK(result == 0);
     CHECK(analysis.files_scanned == 1u);
-    CHECK(details[0] != '\\0');
+    CHECK(details[0] != '\0');
     return 0;
 }
 
