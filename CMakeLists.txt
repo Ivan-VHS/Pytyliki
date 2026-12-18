@@ -355,7 +355,7 @@ if(BUILD_TESTING)
   set_tests_properties(syntax-pie-cli-smoke PROPERTIES
     PASS_REGULAR_EXPRESSION "function layers")
   add_test(NAME trimatrix-cli-smoke-depth-3 COMMAND pytyliki --trimatrix 3)
-  set_tests_properties(trimatrix-cli-smoke PROPERTIES
+  set_tests_properties(trimatrix-cli-smoke-depth-3 PROPERTIES
     PASS_REGULAR_EXPRESSION "TriMatrix AutoForge")
   add_test(NAME trimatrix-cli-rejects-invalid-depth COMMAND pytyliki --trimatrix 101)
   set_tests_properties(trimatrix-cli-rejects-invalid-depth PROPERTIES
