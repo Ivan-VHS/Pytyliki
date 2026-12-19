@@ -254,6 +254,10 @@ endif()
 
 # Stable C11 ABI for explicitly configured FFI consumers.
 set_target_properties(pytyliki_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(WIN32)
+  # platform_windows_whea.c uses the Windows Event Log API (winevt.h).
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 add_library(pytyliki_ffi SHARED src/interop.c src/diagnostics_abi.c)
 target_link_libraries(pytyliki_ffi PRIVATE pytyliki_core)
 target_include_directories(pytyliki_ffi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
