@@ -25,6 +25,8 @@ Pytyliki inspects host processor capabilities and runs bounded CPU, memory and n
 
 The portable release contains the desktop workbench and its native CLI dependency. Version tags (v*) build the ZIP and attach it to the GitHub Release. The supported desktop path is a focused C11 adapter over the processor profile and bounded measurement APIs; it does not pull in the unreconciled historical all-command CLI.
 
+The **native Control Center** is part of the Workbench: open **Вид и навигация → Открыть нативный Control Center** to search and browse repository components, inspect their status, and open checked local paths or GitHub entries. It uses Tk/ttk controls and the C11 path-policy helper; no local HTTP server or WebView is needed. The HTML/CSS/JavaScript pages remain an optional browser preview, not the required desktop application.
+
 Build the native workbench backend and run the desktop UI from source:
 
 ~~~powershell
