@@ -47,7 +47,7 @@ main { max-width: 1450px; padding: 0 5vw; margin: auto; }
   border-bottom: 1px solid var(--line);
   background: radial-gradient(ellipse at 80% 12%, rgba(17,157,164,.13), transparent 50%);
 }
-.eyebrow, .cyan { font: 10px var(--mono); letter-spacing: .14em; color: var(--accent); }
+.eyebrow, .yellow { font: 10px var(--mono); letter-spacing: .14em; color: var(--accent); }
 .eyebrow span { float: right; color: var(--dim); }
 .heroGrid { display: grid; grid-template-columns: 1.4fr .6fr; gap: 36px; align-items: end; margin-top: 35px; }
 h1 { font-size: clamp(38px,6vw,78px); letter-spacing: -.07em; line-height: .98; margin: 0; }
