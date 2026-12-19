@@ -49,6 +49,25 @@ def _measured_values(suite: dict[str, Any], metric: str) -> list[float]:
     return values
 
 
+def _distribution_summary(values: list[float]) -> dict[str, float]:
+    """Summarize sample spread with deterministic nearest-rank percentiles."""
+    ordered = sorted(values)
+    median = statistics.median(ordered)
+
+    def percentile(percent: float) -> float:
+        index = max(0, math.ceil(percent * len(ordered)) - 1)
+        return ordered[index]
+
+    deviations = [abs(value - median) for value in ordered]
+    return {
+        "min": ordered[0],
+        "p50": median,
+        "p95": percentile(0.95),
+        "p99": percentile(0.99),
+        "max": ordered[-1],
+        "median_absolute_deviation": statistics.median(deviations),
+    }
+
 def compare_suites(baseline: dict[str, Any], candidate: dict[str, Any],
                    regression_threshold_percent: float = 5.0) -> dict[str, Any]:
     """Compare median measured milliseconds; negative change means faster."""
@@ -82,6 +101,8 @@ def compare_suites(baseline: dict[str, Any], candidate: dict[str, Any],
             "status": status,
             "baseline_samples": len(before),
             "candidate_samples": len(after),
+            "baseline_distribution": _distribution_summary(before),
+            "candidate_distribution": _distribution_summary(after),
         }
     if not comparisons:
         raise ValueError("reports contain no comparable measured benchmark metrics")
