@@ -85,7 +85,7 @@ def _save_ui_preferences(preferences: dict[str, object]) -> bool:
         ) as stream:
             temporary = Path(stream.name)
             json.dump(preferences, stream, ensure_ascii=False, indent=2, sort_keys=True)
-            stream.write("\\n")
+            stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
