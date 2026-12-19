@@ -304,14 +304,15 @@ if(WIN32)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 endif()
-add_executable(pytyliki src/cli.c)
-target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
-target_sources(pytyliki PRIVATE src/division_cli.c)
-# Focused desktop adapter: keeps the native workbench independent from
-# historical CLI commands whose module contracts are being reconciled.
+# The former src/cli.c is a historical surface whose audio and clinical
+# adapters no longer match the versioned C11 contracts. Keep it out of the
+# default build and expose the verified workbench CLI as the canonical binary.
+add_executable(pytyliki src/workbench_cli.c)
+target_link_libraries(pytyliki PRIVATE pytyliki_core)
+# Compatibility target name for existing desktop integrations.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
 target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core)
-install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
+install(TARGETS pytyliki pytyliki-workbench-cli RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
 add_executable(pytyliki-metrics src/metric_cli.c)
