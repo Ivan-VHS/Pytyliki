@@ -17,6 +17,10 @@
 #include "trimatrix_autoforge.h"
 #include "embedded.h"
 #include "json_output.h"
+#include "processor_languages_cli.h"
+#include "ras_provider_cli.h"
+#include "ras_evidence.h"
+#include "processor_thread_recovery_cli.h"
 #include <stdio.h>
 #include <inttypes.h>
 #include <math.h>
@@ -276,8 +280,9 @@ static void print_improvement_plan(void) {
     size_t count = pl_improvement_catalog(&items);
     puts("Recursive processor improvement capability matrix:");
     for (size_t i = 0u; i < count; ++i)
-        printf("%02u | %-16s | %-16s | %s\n", items[i].id,
-               items[i].engineering, items[i].optimization, items[i].automation);
+        printf("%02u | %-16s | %-16s | %-28s | %s\n", items[i].id,
+               items[i].function_name, items[i].room_name,
+               items[i].level_name, items[i].operation);
     puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine");
     printf("Evidence-gated iteration target: %llu (maximum %llu)\n",
            (unsigned long long)PL_IMPROVEMENT_DEFAULT_ITERATIONS,
