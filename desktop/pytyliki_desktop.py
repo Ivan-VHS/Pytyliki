@@ -18,6 +18,8 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
+from control_center import ControlCenterWindow
+
 
 def _candidate_cli_paths() -> list[Path]:
     candidates: list[Path] = []
@@ -191,6 +193,7 @@ class PytylikiWorkbench(tk.Tk):
         menu.add_cascade(label="Изменить", menu=edit_menu)
 
         view_menu = tk.Menu(menu, tearoff=False)
+        view_menu.add_command(label="Открыть нативный Control Center", command=self.open_control_center)
         view_menu.add_command(label="Перейти к последним результатам", command=self._show_latest_output)
         view_menu.add_command(label="Фокус на журнале", command=self.output.focus_set)
         menu.add_cascade(label="Вид и навигация", menu=view_menu)
@@ -231,6 +234,24 @@ class PytylikiWorkbench(tk.Tk):
         menu.add_cascade(label="Справка и система", menu=help_menu)
 
         self.configure(menu=menu)
+
+    def open_control_center(self) -> None:
+        """Open the repository catalogue as a native Workbench window."""
+        existing = getattr(self, "_control_center_window", None)
+        if existing is not None:
+            try:
+                if existing.winfo_exists():
+                    existing.deiconify()
+                    existing.lift()
+                    existing.focus_force()
+                    return
+            except tk.TclError:
+                self._control_center_window = None
+
+        try:
+            self._control_center_window = ControlCenterWindow(self, cli_path=self._cli)
+        except (OSError, RuntimeError, ValueError) as exc:
+            messagebox.showerror("Control Center", str(exc), parent=self)
 
     def _show_latest_output(self) -> None:
         self.output.see("end")
