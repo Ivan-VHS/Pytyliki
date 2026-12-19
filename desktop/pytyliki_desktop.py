@@ -107,6 +107,13 @@ class PytylikiWorkbench(tk.Tk):
         ttk.Label(heading, text="PROCESSOR DIAGNOSTICS / MEASUREMENT", font=("Segoe UI", 9)).pack(
             side="left", padx=(14, 0), pady=(8, 0)
         )
+        self.visual = tk.Canvas(
+            root, height=82, background="#101010", highlightthickness=1,
+            highlightbackground="#4A4A4A", borderwidth=0,
+        )
+        self.visual.pack(fill="x", pady=(14, 2))
+        self.visual.bind("<Configure>", self._draw_processor_map)
+        self.after_idle(self._draw_processor_map)
         actions = ttk.Frame(root)
         actions.pack(fill="x", pady=(16, 12))
         self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Accent.TButton")
@@ -129,6 +136,33 @@ class PytylikiWorkbench(tk.Tk):
         foot.pack(fill="x", pady=(10, 0))
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
         ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
+
+    def _draw_processor_map(self, _event: object | None = None) -> None:
+        canvas = self.visual
+        canvas.delete("all")
+        width = max(canvas.winfo_width(), 520)
+        height = max(canvas.winfo_height(), 70)
+        mid_y = height // 2
+        canvas.create_text(18, 17, anchor="w", fill="#FFE600",
+                           font=("Segoe UI", 8, "bold"), text="PROCESSOR / SIGNAL PATH")
+        labels = ("HOST", "CPU", "CACHE", "SIMD", "RESULT")
+        left = 20
+        available = width - 40
+        step = available / len(labels)
+        for index, label in enumerate(labels):
+            x = left + step * index + step * 0.5
+            if index:
+                previous = left + step * (index - 1) + step * 0.5
+                canvas.create_line(previous + 22, mid_y + 1, x - 22, mid_y + 1,
+                                   fill="#686868", width=1)
+            canvas.create_rectangle(x - 23, mid_y - 10, x + 23, mid_y + 12,
+                                    outline="#686868", fill="#171717", width=1)
+            canvas.create_text(x, mid_y + 1, fill="#F5EED6",
+                               font=("Cascadia Mono", 8), text=label)
+            canvas.create_oval(x - 3, mid_y - 27, x + 3, mid_y - 21,
+                               outline="", fill="#FFE600" if index == 1 else "#777777")
+        canvas.create_text(width - 18, height - 10, anchor="e", fill="#777777",
+                           font=("Cascadia Mono", 7), text="READ-ONLY  /  BOUNDED MEASUREMENTS")
 
     def _build_menu(self) -> None:
         menu = tk.Menu(self)
