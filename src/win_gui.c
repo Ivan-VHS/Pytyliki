@@ -899,7 +899,17 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
 }
 int WINAPI WinMain(HINSTANCE h,HINSTANCE prev,LPSTR cmd,int show) {
     (void)prev; (void)cmd;
-    SetProcessDPIAware();
+    request_dpi_awareness();
+    const int screen_w = GetSystemMetrics(SM_CXSCREEN);
+    const int screen_h = GetSystemMetrics(SM_CYSCREEN);
+    int height_limit = (screen_h * 82) / 100;
+    if (height_limit > 1440) height_limit = 1440;
+    int window_w = (screen_w * 82) / 100;
+    if (window_w > 2560) window_w = 2560;
+    if (window_w > (height_limit * 16) / 9) window_w = (height_limit * 16) / 9;
+    const int window_h = (window_w * 9) / 16;
+    const int window_x = (screen_w - window_w) / 2;
+    const int window_y = (screen_h - window_h) / 2;
     WNDCLASSA wc; memset(&wc,0,sizeof(wc)); wc.lpfnWndProc=wndproc; wc.hInstance=h;
     wc.lpszClassName="PytylikiProcessorWorkstation"; wc.hCursor=LoadCursor(NULL,IDC_ARROW); wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);
     if(!RegisterClassA(&wc)) return 1;
@@ -909,7 +919,7 @@ int WINAPI WinMain(HINSTANCE h,HINSTANCE prev,LPSTR cmd,int show) {
     motion_wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);
     if(!RegisterClassA(&motion_wc)) return 1;
     HWND w=CreateWindowA(wc.lpszClassName,"Pytyliki - Processor Systems Workstation",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
-        CW_USEDEFAULT,CW_USEDEFAULT,1180,840,NULL,NULL,h,NULL); if(!w)return 1;
+        window_x,window_y,window_w,window_h,NULL,NULL,h,NULL); if(!w)return 1;
     (void)apply_native_backdrop(w);
     load_motion_settings();
     BOOL animations_enabled=(g_motion_mode == 2 || g_eco_visuals) ? FALSE : TRUE;
