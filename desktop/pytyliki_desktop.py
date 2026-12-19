@@ -5,6 +5,7 @@ It never changes firmware, voltage, clocks, affinity, scheduling or devices.
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -42,12 +43,48 @@ def find_cli() -> str | None:
     return shutil.which("pytyliki")
 
 
+def _fit_window_16_9(window: tk.Tk) -> None:
+    """Open a centered 16:9 work area while respecting the current display."""
+    window.update_idletasks()
+    screen_width = max(640, int(window.winfo_screenwidth()))
+    screen_height = max(480, int(window.winfo_screenheight()))
+    height_limit = min(int(screen_height * 0.82), 1440)
+    width = min(int(screen_width * 0.82), 2560, int(height_limit * 16 / 9))
+    width = max(640, width)
+    height = max(360, min(height_limit, int(width * 9 / 16)))
+    width = int(height * 16 / 9)
+    x = max(0, (screen_width - width) // 2)
+    y = max(0, (screen_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+
+
+def _set_windows_dpi_awareness() -> None:
+    """Use per-monitor-v2 DPI awareness before Tk creates native windows."""
+    if os.name != "nt":
+        return
+    try:
+        setter = getattr(ctypes.windll.user32, "SetProcessDpiAwarenessContext", None)
+        if setter is not None and setter(ctypes.c_void_p(-4)):
+            return
+        shcore = getattr(ctypes, "windll", None)
+        if shcore is not None:
+            try:
+                shcore.shcore.SetProcessDpiAwareness(2)
+                return
+            except (AttributeError, OSError):
+                pass
+        ctypes.windll.user32.SetProcessDPIAware()
+    except (AttributeError, OSError):
+        return
+
+
 class PytylikiWorkbench(tk.Tk):
     def __init__(self) -> None:
+        _set_windows_dpi_awareness()
         super().__init__()
         self.title("Pytyliki Workbench")
-        self.geometry("1120x760")
         self.minsize(820, 560)
+        _fit_window_16_9(self)
         self._apply_ivhs_theme()
         self._cli = find_cli()
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
