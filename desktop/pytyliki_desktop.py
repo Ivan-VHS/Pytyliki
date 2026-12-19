@@ -135,17 +135,37 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
         style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
 
+        style.configure("Hero.TFrame", background=palette["surface"], borderwidth=1, bordercolor=palette["border"], relief="solid", padding=(18, 14))
+        style.configure("Card.TFrame", background=palette["raised"], borderwidth=1, bordercolor=palette["border"], relief="solid", padding=(14, 12))
+        style.configure("Toolbar.TFrame", background=palette["raised"], borderwidth=1, bordercolor=palette["border"], relief="raised", padding=(10, 8))
+        style.configure("HeroTitle.TLabel", background=palette["surface"], foreground=palette["text"], font=("Segoe UI Semibold", 22))
+        style.configure("Eyebrow.TLabel", background=palette["surface"], foreground=palette["accent"], font=("Cascadia Mono", 9, "bold"))
+        style.configure("Section.TLabel", background=palette["surface"], foreground=palette["accent"], font=("Segoe UI Semibold", 11), padding=(2, 4))
+        style.configure("Muted.TLabel", background=palette["surface"], foreground=palette["muted"], font=("Segoe UI", 9))
+        style.configure("Status.TLabel", background=palette["raised"], foreground=palette["secondary"], font=("Cascadia Mono", 9), padding=(8, 5))
+        style.configure("Result.TLabel", background=palette["raised"], foreground=palette["accent"], font=("Cascadia Mono", 14, "bold"), padding=(10, 8))
+        style.configure("TButton", padding=(14, 9), relief="raised", focusthickness=2, focuscolor=palette["accent"], font=("Segoe UI Semibold", 10))
+        style.map("TButton", relief=[("pressed", "sunken"), ("!pressed", "raised")])
+        style.configure("TEntry", padding=(10, 8), borderwidth=1, relief="sunken")
+        style.configure("TCombobox", padding=(9, 7), borderwidth=1, relief="sunken")
+        style.configure("TLabelFrame", borderwidth=1, relief="solid", padding=(14, 12))
+        style.configure("Treeview", rowheight=34, borderwidth=0, font=("Segoe UI", 10))
+        style.configure("Treeview.Heading", padding=(10, 8), font=("Segoe UI Semibold", 9))
+        style.configure("TNotebook.Tab", padding=(16, 10), font=("Segoe UI Semibold", 9))
+        style.configure("Vertical.TScrollbar", background=palette["raised"], troughcolor=palette["page"], bordercolor=palette["border"])
+
+
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=18)
         root.pack(fill="both", expand=True)
-        heading = ttk.Frame(root)
+        heading = ttk.Frame(root, style="Hero.TFrame")
         heading.pack(fill="x")
-        ttk.Label(heading, text="PYTYLIKI", font=("Segoe UI Semibold", 19)).pack(side="left")
-        ttk.Label(heading, text="PROCESSOR DIAGNOSTICS / MEASUREMENT", font=("Segoe UI", 9)).pack(
-            side="left", padx=(14, 0), pady=(8, 0)
+        ttk.Label(heading, text="PYTYLIKI", style="HeroTitle.TLabel").pack(side="left")
+        ttk.Label(heading, text="PROCESSOR LAB  /  NATIVE C11", style="Eyebrow.TLabel").pack(
+            side="left", padx=(16, 0), pady=(10, 0)
         )
-        actions = ttk.Frame(root)
-        actions.pack(fill="x", pady=(16, 12))
+        actions = ttk.Frame(root, style="Toolbar.TFrame")
+        actions.pack(fill="x", pady=(12, 12))
         self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Accent.TButton")
         self.profile_button.pack(side="left")
         self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton")
@@ -153,11 +173,11 @@ class PytylikiWorkbench(tk.Tk):
         self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
         self.save_button.pack(side="left", padx=8)
         self.status = tk.StringVar(value="Ready · local read-only session")
-        ttk.Label(actions, textvariable=self.status).pack(side="right")
+        ttk.Label(actions, textvariable=self.status, style="Status.TLabel").pack(side="right")
         ttk.Label(
             root,
             text="Read-only host inspection. Measurements are evidence for this machine and run, not a universal ranking.",
-            wraplength=1000,
+            wraplength=1000, style="Muted.TLabel",
         ).pack(anchor="w", pady=(0, 10))
         self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
         self.output.pack(fill="both", expand=True)
