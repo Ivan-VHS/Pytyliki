@@ -17,10 +17,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-      - name: Configure C11 release build
-        run: cmake -S . -B build -DBUILD_TESTING=OFF
-      - name: Build focused native workbench CLI
-        run: cmake --build build --config Release --target pytyliki-workbench-cli --parallel
+      - name: Configure C11 release build and native regression tests
+        run: cmake -S . -B build -DBUILD_TESTING=ON
+      - name: Build native Workbench CLI and path-policy tests
+        run: cmake --build build --config Release --target pytyliki-workbench-cli pytyliki-project-path-policy-tests --parallel
+      - name: Run native path-policy and desktop adapter tests
+        run: ctest --test-dir build -C Release -R "native-project-path-policy-v1|native-control-center-adapter-v1" --output-on-failure
       - name: Verify desktop CLI profile and bounded suite
         shell: pwsh
         run: |
