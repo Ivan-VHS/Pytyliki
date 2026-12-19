@@ -187,6 +187,17 @@ static int dispatch_berry_core(const char *name, unsigned core) {
     return 0;
 }
 static int budget_category_index(const char *name) { const char *names[] = {"food","transport","household","digital","leisure","reserve"}; for (int i=0;i<6;i++) if(strcmp(name,names[i])==0) return i; return -1; }
+static int parse_i64(const char *s, int64_t *out) {
+    char *end = NULL;
+    long long value;
+    if (s == NULL || s[0] == '\0' || out == NULL) return -1;
+    errno = 0;
+    value = strtoll(s, &end, 10);
+    if (end == s || *end != '\0' || errno == ERANGE) return -1;
+    *out = (int64_t)value;
+    return 0;
+}
+
 static int parse_u64(const char *s, uint64_t *out) {
     char *end = NULL;
     unsigned long long value;
