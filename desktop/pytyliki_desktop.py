@@ -93,6 +93,7 @@ class PytylikiWorkbench(tk.Tk):
         self.repeat_count = 3
         self._build_ui()
         self._build_menu()
+        self.bind_all("<Control-k>", self._command_palette_shortcut, add="+")
         self.after(100, self._poll_results)
         if not self._cli:
             self._append(
@@ -231,6 +232,83 @@ class PytylikiWorkbench(tk.Tk):
         menu.add_cascade(label="Справка и система", menu=help_menu)
 
         self.configure(menu=menu)
+
+    def _command_palette_shortcut(self, _event: object = None) -> str:
+        self.show_command_palette()
+        return "break"
+
+    def show_command_palette(self) -> None:
+        """Search the bounded diagnostic and report actions exposed by the workbench."""
+        window = tk.Toplevel(self)
+        window.title("Pytyliki · Command palette")
+        window.transient(self)
+        window.geometry("620x420")
+        panel = ttk.Frame(window, padding=14)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text="QUICK ACTIONS", font=("Segoe UI Semibold", 11)).pack(anchor="w", pady=(0, 8))
+        query = tk.StringVar()
+        search = ttk.Entry(panel, textvariable=query)
+        search.pack(fill="x", pady=(0, 8))
+        results = tk.Listbox(
+            panel, height=12, activestyle="none", exportselection=False,
+            background="#141414", foreground="#FFFFFF",
+            selectbackground="#FFE600", selectforeground="#0A0A0A",
+            borderwidth=0, highlightthickness=1,
+            highlightbackground="#4A4A4A",
+        )
+        results.pack(fill="both", expand=True)
+        ttk.Label(panel, text="Enter — run · ↑/↓ — navigate · Esc — close").pack(anchor="w", pady=(8, 0))
+
+        commands = [
+            ("Inspect processor profile", self.inspect_profile),
+            ("Run bounded measurement suite", self.run_suite),
+            ("Save JSON report", self.save_report),
+            ("Open previous report", self.open_report),
+            ("Configure measurement repeats", self.configure_measurements),
+            ("Clear result log", self.clear_output),
+            ("Focus latest results", self._show_latest_output),
+        ]
+        visible: list[tuple[str, object]] = []
+
+        def refresh_results(*_args: object) -> None:
+            term = query.get().strip().casefold()
+            visible.clear()
+            results.delete(0, "end")
+            for command in commands:
+                if term and term not in command[0].casefold():
+                    continue
+                visible.append(command)
+                results.insert("end", command[0])
+            if visible:
+                results.selection_set(0)
+                results.activate(0)
+
+        def run_selected(_event: object = None) -> str:
+            selection = results.curselection()
+            if not selection or selection[0] >= len(visible):
+                return "break"
+            action = visible[selection[0]][1]
+            window.destroy()
+            self.after_idle(action)  # type: ignore[arg-type]
+            return "break"
+
+        def focus_results(_event: object = None) -> str:
+            if results.size():
+                results.focus_set()
+                results.selection_clear(0, "end")
+                results.selection_set(0)
+                results.activate(0)
+            return "break"
+
+        query.trace_add("write", refresh_results)
+        search.bind("<Return>", run_selected)
+        search.bind("<Down>", focus_results)
+        results.bind("<Return>", run_selected)
+        results.bind("<Double-Button-1>", run_selected)
+        window.bind("<Escape>", lambda _event: window.destroy())
+        refresh_results()
+        search.focus_set()
+        window.grab_set()
 
     def _show_latest_output(self) -> None:
         self.output.see("end")
