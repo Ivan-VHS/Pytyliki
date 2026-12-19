@@ -432,7 +432,7 @@
         "Автоматическое масштабирование"
       ],
       "priority": "P2",
-      "status": "planned",
+      "status": "not_applicable",
       "objective": "Define environment-aware deployment and scaling only where the repository has a real deployable target.",
       "target": "Require protected environments and an explicit human approval before external deployment.",
       "trigger": [
@@ -447,7 +447,8 @@
         "External deployment requires a protected environment and human approval.",
         "No production rollout is enabled by this roadmap."
       ],
-      "acceptance": "A deployment workflow is added only with a documented target, rollback path, permissions, and approval gate."
+      "acceptance": "A deployment workflow is added only with a documented target, rollback path, permissions, and approval gate.",
+      "not_applicable_reason": "This repository ships a local desktop tool and native utilities; it has no hosted service or production runtime to deploy. Desktop archive distribution remains a separately gated release."
     },
     {
       "id": "15-consolidate-test-matrix",
