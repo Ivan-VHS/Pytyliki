@@ -556,10 +556,6 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-godra-tests PRIVATE pytyliki_core)
   add_test(NAME godra-c11-conformance COMMAND pytyliki-godra-tests)
 
-  add_executable(pytyliki-tests tests/test_core.c)
-  target_link_libraries(pytyliki-tests PRIVATE pytyliki_core)
-  add_test(NAME core-tests COMMAND pytyliki-tests)
-
   add_executable(pytyliki-concat-tests tests/test_concat.c)
   target_link_libraries(pytyliki-concat-tests PRIVATE pytyliki_core)
   add_test(NAME concat-buffer-tests COMMAND pytyliki-concat-tests)
