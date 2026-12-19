@@ -276,6 +276,10 @@ install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
+if(WIN32)
+  # WHEA/Windows Event Log provider calls are supplied by Windows Event Log.
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 
 if(PYTYLIKI_ENABLE_RUST_EDAC)
   if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -336,7 +340,13 @@ if(WIN32)
 endif()
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
-target_sources(pytyliki PRIVATE src/division_cli.c)
+target_sources(pytyliki PRIVATE
+  src/division_cli.c
+  src/processor_languages_cli.c
+  src/ras_provider_cli.c
+  src/ras_evidence.c
+  src/processor_thread_recovery_cli.c
+)
 
 if(WIN32 OR PYTYLIKI_ENABLE_RUST_EDAC)
   add_executable(pytyliki-ptfr src/ptfr_cli.c)
