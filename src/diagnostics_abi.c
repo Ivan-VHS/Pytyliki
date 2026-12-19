@@ -24,10 +24,6 @@ static void store_diagnostic(
     memcpy(out->message, message, length);
 }
 
-uint32_t PYTYLIKI_FFI_CALL pytyliki_diagnostics_abi_version(void) {
-    return PYTYLIKI_DIAGNOSTICS_ABI_VERSION;
-}
-
 int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_init(
     uint32_t out_size,
     pytyliki_diagnostic_v1 *out
@@ -62,7 +58,7 @@ int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
     if (left == NULL || right == NULL || out == NULL || count == 0u) {
         store_diagnostic(diagnostic, PYTYLIKI_DIAG_INVALID_ARGUMENT,
                          PYTYLIKI_DIAG_SEVERITY_ERROR, count,
-                         "count must be nonzero and buffers must be valid");
+                         "nonzero count and valid buffers are required");
         return PYTYLIKI_ABI_INVALID_ARGUMENT;
     }
     if (count > UINT64_C(4096)) {
