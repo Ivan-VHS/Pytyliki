@@ -440,6 +440,36 @@ def run_package_smoke_test() -> int:
                 print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
                 return 1
 
+    path_checks = (
+        ("control-center/catalog.json", True),
+        ("../outside-repository.txt", False),
+    )
+    for relative_path, should_be_safe in path_checks:
+        try:
+            path_result = subprocess.run(
+                [cli, "--validate-path", relative_path],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=5,
+                check=False,
+                shell=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: native path validation: {exc}", file=sys.stderr)
+            return 1
+
+        accepted = path_result.returncode == 0 and path_result.stdout.strip() == "safe"
+        if accepted != should_be_safe:
+            print(
+                "PYTYLIKI_DESKTOP_PACKAGE_SMOKE: native path policy mismatch for "
+                f"{relative_path!r}: exit={path_result.returncode}, "
+                f"stdout={path_result.stdout!r}, stderr={path_result.stderr!r}",
+                file=sys.stderr,
+            )
+            return 1
+
     print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")
     return 0
 
