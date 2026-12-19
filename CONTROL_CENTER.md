@@ -1,52 +1,50 @@
-# Pytyliki — System Control Center
+# Pytyliki — Native Control Center
 
-**Главное приложение-навигатор:** control-center/index.html
+**Основная точка входа:** Pytyliki Workbench → **Вид и навигация → Открыть нативный Control Center**.
 
-Навигация по Workbench, C11-ядру измерений, процессорным профилям и доказательным отчётам. Аппаратный доступ остаётся диагностическим и read-only.
+Control Center теперь открывается как отдельное нативное окно Tk/ttk внутри Workbench. Оно загружает каталог проекта из `control-center/catalog.json`, поддерживает поиск, фильтрацию по слоям, карточку компонента и открытие локальных файлов/каталогов. Для локального открытия сначала применяется C11-политика относительных путей, затем Python-представление разрешает путь и проверяет, что конечный объект остаётся внутри корня репозитория.
 
 ## Запуск
-Из корня репозитория: python -m http.server 8080 --directory control-center
-Откройте http://localhost:8080.
 
-## Проверка
+Из корня репозитория:
+
+```powershell
+python desktop/pytyliki_desktop.py
+```
+
+Откройте **Вид и навигация → Открыть нативный Control Center**.
+
+Сборка native CLI и теста политики путей:
+
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --target pytyliki-workbench-cli pytyliki-project-path-policy-tests
+ctest --test-dir build -C Release -R native-project-path-policy-v1 --output-on-failure
+```
+
+## Проверка каталога
+
+```powershell
 python control-center/validate.py
+```
 
-## Главное приложение
-**Pytyliki Workbench** — desktop/pytyliki_desktop.py
-Главное desktop-приложение над проверенным native CLI.
+## Браузерный preview
 
-## Слои проекта
-### Системные приложения
-- **Native CLI** — `src/cli.c`: Командный интерфейс аппаратного профиля и измерений. [primary]
-- **Benchmark CLI** — `src/benchstats_cli.c`: Интерфейс статистики результатов. [tool]
+HTML/CSS/JavaScript сохранены только как необязательный публичный preview. Они больше не являются обязательной desktop-средой:
 
-### Вспомогательные приложения
-- **Benchmark Compare** — `scripts/compare_benchmarks.py`: Сравнение совместимых отчётов. [tool]
-- **Security Audit** — `scripts/security_audit.py`: Проверка поверхности безопасности. [tool]
-- **Fuzz Smoke** — `scripts/fuzz_smoke.py`: Быстрый запуск fuzz-проверок. [tool]
+```powershell
+python -m http.server 8080 --directory control-center
+```
 
-### Системы и подсистемы
-- **Architecture Atlas** — `src/architecture_atlas.c`: Инвентаризация процессора и архитектурных фактов. [primary]
-- **CPU Measurement Suite** — `src/cpu_suite.c`: Ограниченные измерительные нагрузки. [primary]
-- **Evidence Record** — `src/evidence_record.c`: Фиксация условий и результатов запуска. [partial]
+Откройте `http://127.0.0.1:8080`.
 
-### Фреймворки и контракты
-- **CMake Build** — `CMakeLists.txt`: Корневая сборочная конфигурация. [primary]
-- **System Capabilities** — `.architecture/system-capabilities.v1.json`: Машиночитаемый контракт возможностей. [docs]
-- **Conformance Suite** — `conformance`: Проверки реализованных контрактов. [partial]
+## Границы безопасности
 
-### Графика и дизайн
-- **IVHS Color System** — `design-system/ivhs-color-system-v1.css`: Общие цветовые токены Ivan-VHS. [primary]
-- **Brand Hero** — `assets/brand/hero.svg`: Векторная графика продукта. [docs]
-- **Ivan-VHS Mark** — `assets/ivan-vhs-brand.svg`: Общий брендовый знак. [docs]
+- Каталог определяет только репозиторные пути и информационные ссылки.
+- Путь проверяется нативной C11-политикой до открытия.
+- После проверки приложение разрешает путь относительно корня репозитория и отклоняет symlink/realpath, выходящий за его пределы.
+- Открытие файла использует системный обработчик и не запускает shell-команду.
+- Контроллер не меняет частоты, напряжения, прошивку, драйверы или устройства.
+- HTML preview не считается реализацией нативного приложения.
 
-### Остальные программные слои
-- **Architecture Contracts** — `.architecture`: Границы модулей и системные правила. [docs]
-- **Adapters** — `adapters`: Адаптерный слой внешних сред. [partial]
-- **Tests** — `tests`: Автоматические проверки. [partial]
-- **GitHub Actions** — `.github/workflows`: Сборка, безопасность и публикация. [tool]
-
-## Definition of done
-Наличие пути в каталоге не означает полной реализации. Готовность подтверждается только согласованными кодом, тестами, документацией, совместимостью и CI evidence. Host-приложения, прототипы и документационные контракты маркируются отдельно.
-
-Визуальная оболочка использует общий Ivan-VHS язык: чёрная основа, белая типографика, жёлтые сигналы, системные шрифты, адаптивная сетка и reduced-motion support.
+Наличие элемента в каталоге не доказывает его production-readiness; статус остаётся отдельным полем исходного `catalog.json`.
