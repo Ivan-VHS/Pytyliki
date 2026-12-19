@@ -277,6 +277,49 @@ if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
 
+if(PYTYLIKI_ENABLE_RUST_EDAC)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC is supported only on Linux")
+  endif()
+
+  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo)
+  if(NOT PYTYLIKI_CARGO_EXECUTABLE)
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC requires cargo on PATH")
+  endif()
+  find_package(Threads REQUIRED)
+
+  set(PYTYLIKI_EDAC_MANIFEST
+      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml")
+  set(PYTYLIKI_EDAC_SOURCE
+      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/src/lib.rs")
+  set(PYTYLIKI_EDAC_TARGET_DIR
+      "${CMAKE_CURRENT_BINARY_DIR}/cargo-edac")
+  set(PYTYLIKI_EDAC_STATICLIB
+      "${PYTYLIKI_EDAC_TARGET_DIR}/release/libpytyliki_edac.a")
+
+  add_custom_command(
+    OUTPUT "${PYTYLIKI_EDAC_STATICLIB}"
+    COMMAND "${PYTYLIKI_CARGO_EXECUTABLE}" build
+            --manifest-path "${PYTYLIKI_EDAC_MANIFEST}"
+            --release
+            --target-dir "${PYTYLIKI_EDAC_TARGET_DIR}"
+    DEPENDS "${PYTYLIKI_EDAC_MANIFEST}" "${PYTYLIKI_EDAC_SOURCE}"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    COMMENT "Building the read-only Linux EDAC Rust adapter"
+    VERBATIM
+  )
+  add_custom_target(pytyliki-edac-rust-build
+    DEPENDS "${PYTYLIKI_EDAC_STATICLIB}")
+  add_dependencies(pytyliki_core pytyliki-edac-rust-build)
+  target_sources(pytyliki_core PRIVATE src/platform_linux_edac.c)
+  target_compile_definitions(pytyliki_core PRIVATE PYTYLIKI_HAVE_RUST_EDAC=1)
+  target_link_libraries(pytyliki_core PUBLIC
+    "${PYTYLIKI_EDAC_STATICLIB}"
+    ${CMAKE_DL_LIBS}
+    Threads::Threads
+  )
+endif()
+
 target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
@@ -294,6 +337,14 @@ endif()
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 target_sources(pytyliki PRIVATE src/division_cli.c)
+
+if(WIN32 OR PYTYLIKI_ENABLE_RUST_EDAC)
+  add_executable(pytyliki-ptfr src/ptfr_cli.c)
+  target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
+  if(WIN32)
+    target_link_libraries(pytyliki-ptfr PRIVATE wevtapi)
+  endif()
+endif()
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
