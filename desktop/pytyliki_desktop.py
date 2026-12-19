@@ -102,13 +102,24 @@ class PytylikiWorkbench(tk.Tk):
             )
 
     def _apply_ivhs_theme(self) -> None:
+        """Apply the 2027 instrument-workbench treatment without recolouring measurements."""
         palette = {
-            "page": "#050505", "surface": "#141414", "raised": "#1F1F1F",
-            "active": "#2E2E2E", "ink": "#0A0A0A", "text": "#FFFFFF",
-            "secondary": "#F5EED6", "muted": "#D4D4D4", "border": "#4A4A4A",
-            "accent": "#FFE600", "hover": "#E09F00", "warning": "#FFC400",
-            "selection": "#2E2E2E",
+            "page": "#090909",
+            "surface": "#141414",
+            "raised": "#202020",
+            "inset": "#0D0E0F",
+            "active": "#2E2E2E",
+            "ink": "#0A0A0A",
+            "text": "#FFFFFF",
+            "secondary": "#F5EED6",
+            "muted": "#B8B8B8",
+            "border": "#4A4A4A",
+            "accent": "#FFE600",
+            "accent_hover": "#E09F00",
+            "selection": "#292500",
+            "disabled": "#737373",
         }
+        self._ui_palette = palette
         self.configure(background=palette["page"])
         self.option_add("*Font", ("Segoe UI", 10))
         style = ttk.Style(self)
@@ -116,56 +127,213 @@ class PytylikiWorkbench(tk.Tk):
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure(".", background=palette["surface"], foreground=palette["text"])
-        style.configure("TFrame", background=palette["surface"])
-        style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
-        style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
-        style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
-        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 8))
-        style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
-        style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
-        style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
-        style.configure("TEntry", fieldbackground=palette["raised"], foreground=palette["text"], insertcolor=palette["accent"], bordercolor=palette["border"])
-        style.configure("TCombobox", fieldbackground=palette["raised"], background=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
-        style.map("TCombobox", fieldbackground=[("readonly", palette["raised"])], foreground=[("readonly", palette["text"])])
-        style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["text"], bordercolor=palette["border"], rowheight=28)
-        style.configure("Treeview.Heading", background=palette["raised"], foreground=palette["secondary"], relief="flat")
+
+        style.configure(".", background=palette["page"], foreground=palette["text"], font=("Segoe UI", 10))
+        style.configure("TFrame", background=palette["page"])
+        style.configure("Panel.TFrame", background=palette["surface"], borderwidth=1, relief="solid")
+        style.configure("Inset.TFrame", background=palette["inset"], borderwidth=1, relief="sunken")
+        style.configure("TLabel", background=palette["page"], foreground=palette["text"])
+        style.configure("Title.TLabel", background=palette["page"], foreground=palette["text"], font=("Segoe UI Semibold", 23))
+        style.configure("Eyebrow.TLabel", background=palette["page"], foreground=palette["accent"], font=("Cascadia Mono", 9, "bold"))
+        style.configure("Muted.TLabel", background=palette["page"], foreground=palette["muted"], font=("Segoe UI", 9))
+        style.configure("PanelTitle.TLabel", background=palette["surface"], foreground=palette["secondary"], font=("Segoe UI Semibold", 10))
+        style.configure("Status.TLabel", background=palette["raised"], foreground=palette["secondary"], font=("Cascadia Mono", 9), padding=(10, 7))
+        style.configure(
+            "TButton",
+            background=palette["raised"],
+            foreground=palette["text"],
+            bordercolor=palette["border"],
+            lightcolor="#555555",
+            darkcolor="#080808",
+            borderwidth=1,
+            relief="raised",
+            focusthickness=2,
+            focuscolor=palette["accent"],
+            padding=(12, 9),
+            font=("Segoe UI Semibold", 9),
+        )
+        style.map(
+            "TButton",
+            background=[("disabled", palette["surface"]), ("pressed", palette["active"]), ("active", palette["active"])],
+            foreground=[("disabled", palette["disabled"]), ("active", palette["accent"])],
+            bordercolor=[("focus", palette["accent"]), ("active", palette["accent"])],
+        )
+        style.configure(
+            "Accent.TButton",
+            background=palette["accent"],
+            foreground=palette["ink"],
+            bordercolor=palette["accent"],
+            lightcolor="#FFF7A3",
+            darkcolor="#9B8100",
+            relief="raised",
+            padding=(13, 10),
+            font=("Segoe UI Semibold", 9),
+        )
+        style.map(
+            "Accent.TButton",
+            background=[("pressed", palette["accent_hover"]), ("active", "#FFF27A"), ("disabled", palette["active"])],
+            foreground=[("disabled", palette["disabled"]), ("!disabled", palette["ink"])],
+        )
+        style.configure(
+            "TEntry",
+            fieldbackground=palette["inset"],
+            foreground=palette["text"],
+            insertcolor=palette["accent"],
+            bordercolor=palette["border"],
+            padding=7,
+        )
+        style.configure(
+            "TCombobox",
+            fieldbackground=palette["inset"],
+            background=palette["raised"],
+            foreground=palette["text"],
+            arrowcolor=palette["accent"],
+            bordercolor=palette["border"],
+            padding=6,
+        )
+        style.map("TCombobox", fieldbackground=[("readonly", palette["inset"])], foreground=[("readonly", palette["text"])])
+        style.configure(
+            "Treeview",
+            background=palette["surface"],
+            fieldbackground=palette["surface"],
+            foreground=palette["text"],
+            bordercolor=palette["border"],
+            rowheight=30,
+        )
+        style.configure("Treeview.Heading", background=palette["raised"], foreground=palette["secondary"], relief="flat", padding=(8, 7))
         style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["accent"])])
         style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
-        style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
+        style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(13, 8))
         style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
+        style.configure("Horizontal.TProgressbar", background=palette["accent"], troughcolor=palette["inset"], bordercolor=palette["border"])
+        self.option_add("*Text.background", palette["inset"])
+        self.option_add("*Text.foreground", palette["text"])
+        self.option_add("*Text.insertBackground", palette["accent"])
+        self.option_add("*Text.selectBackground", palette["selection"])
+        self.option_add("*Text.selectForeground", palette["accent"])
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=18)
         root.pack(fill="both", expand=True)
-        heading = ttk.Frame(root)
-        heading.pack(fill="x")
-        ttk.Label(heading, text="PYTYLIKI", font=("Segoe UI Semibold", 19)).pack(side="left")
-        ttk.Label(heading, text="PROCESSOR DIAGNOSTICS / MEASUREMENT", font=("Segoe UI", 9)).pack(
-            side="left", padx=(14, 0), pady=(8, 0)
-        )
-        actions = ttk.Frame(root)
-        actions.pack(fill="x", pady=(16, 12))
-        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Accent.TButton")
-        self.profile_button.pack(side="left")
-        self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton")
-        self.suite_button.pack(side="left", padx=8)
-        self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
-        self.save_button.pack(side="left", padx=8)
-        self.status = tk.StringVar(value="Ready · local read-only session")
-        ttk.Label(actions, textvariable=self.status).pack(side="right")
+
+        header = ttk.Frame(root)
+        header.pack(fill="x", pady=(0, 14))
+        identity = ttk.Frame(header)
+        identity.pack(side="left", fill="x", expand=True)
+        ttk.Label(identity, text="PYTYLIKI", style="Title.TLabel").pack(anchor="w")
         ttk.Label(
-            root,
-            text="Read-only host inspection. Measurements are evidence for this machine and run, not a universal ranking.",
-            wraplength=1000,
-        ).pack(anchor="w", pady=(0, 10))
-        self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
+            identity,
+            text="PROCESSOR PROFILE  /  BOUNDED MEASUREMENTS  /  EVIDENCE",
+            style="Eyebrow.TLabel",
+        ).pack(anchor="w", pady=(3, 0))
+        self.status = tk.StringVar(value="READY · LOCAL READ-ONLY SESSION")
+        ttk.Label(header, textvariable=self.status, style="Status.TLabel").pack(side="right", anchor="center")
+
+        actions = ttk.Frame(root)
+        actions.pack(fill="x", pady=(0, 14))
+        self.profile_button = ttk.Button(
+            actions, text="Inspect processor", command=self.inspect_profile, style="Accent.TButton"
+        )
+        self.profile_button.pack(side="left")
+        self.suite_button = ttk.Button(
+            actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton"
+        )
+        self.suite_button.pack(side="left", padx=(9, 0))
+        self.save_button = ttk.Button(
+            actions, text="Save JSON report…", command=self.save_report, state="disabled"
+        )
+        self.save_button.pack(side="left", padx=(9, 0))
+        ttk.Button(actions, text="Measurement limits…", command=self.configure_measurements).pack(side="right")
+
+        workspace = ttk.Panedwindow(root, orient="horizontal")
+        workspace.pack(fill="both", expand=True)
+
+        context = ttk.Frame(workspace, padding=(0, 0, 10, 0))
+        output_panel = ttk.Frame(workspace, padding=(10, 0, 0, 0))
+        workspace.add(context, weight=1)
+        workspace.add(output_panel, weight=3)
+
+        identity_card = ttk.LabelFrame(context, text="HOST PROFILE", padding=13)
+        identity_card.pack(fill="x", pady=(0, 10))
+        ttk.Label(identity_card, text="No profile loaded", font=("Segoe UI Semibold", 13)).pack(anchor="w")
+        ttk.Label(
+            identity_card,
+            text="The profile is collected from the current host only when you request an inspection.",
+            style="Muted.TLabel",
+            wraplength=240,
+            justify="left",
+        ).pack(anchor="w", pady=(6, 0))
+
+        suite_card = ttk.LabelFrame(context, text="MEASUREMENT SUITE", padding=13)
+        suite_card.pack(fill="x", pady=(0, 10))
+        for number, label in (
+            ("01", "CPU workloads"),
+            ("02", "Memory workloads"),
+            ("03", "Numerical workloads"),
+        ):
+            row = ttk.Frame(suite_card)
+            row.pack(fill="x", pady=3)
+            ttk.Label(row, text=number, foreground="#FFE600", font=("Cascadia Mono", 9, "bold")).pack(side="left")
+            ttk.Label(row, text=label).pack(side="left", padx=(10, 0))
+
+        safety_card = ttk.LabelFrame(context, text="SAFETY BOUNDARY", padding=13)
+        safety_card.pack(fill="both", expand=True)
+        ttk.Label(
+            safety_card,
+            text="READ ONLY",
+            foreground="#FFE600",
+            font=("Cascadia Mono", 10, "bold"),
+        ).pack(anchor="w")
+        ttk.Label(
+            safety_card,
+            text=(
+                "No firmware, voltage, clock, affinity, scheduling or device changes. "
+                "Measurements are bounded and describe this host and run; they are not a universal score."
+            ),
+            style="Muted.TLabel",
+            wraplength=245,
+            justify="left",
+        ).pack(anchor="w", pady=(7, 0))
+
+        output_heading = ttk.Frame(output_panel)
+        output_heading.pack(fill="x", pady=(0, 7))
+        ttk.Label(output_heading, text="MEASUREMENT CONSOLE", style="Eyebrow.TLabel").pack(side="left")
+        ttk.Label(output_heading, text="REAL CLI OUTPUT", style="Muted.TLabel").pack(side="right")
+        self.output = ScrolledText(
+            output_panel,
+            wrap="word",
+            font=("Cascadia Mono", 10),
+            undo=False,
+            padx=14,
+            pady=12,
+            relief="flat",
+            borderwidth=0,
+            highlightthickness=1,
+            highlightbackground="#4A4A4A",
+            highlightcolor="#F7FF00",
+        )
         self.output.pack(fill="both", expand=True)
-        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=1, highlightbackground="#4A4A4A", highlightcolor="#F7FF00")
-        foot = ttk.Frame(root)
-        foot.pack(fill="x", pady=(10, 0))
-        ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
-        ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
+        palette = self._ui_palette
+        self.output.configure(
+            background=palette["inset"],
+            foreground=palette["text"],
+            insertbackground=palette["accent"],
+            selectbackground=palette["selection"],
+            selectforeground=palette["accent"],
+            relief="flat",
+            highlightthickness=1,
+            highlightbackground=palette["border"],
+            highlightcolor=palette["accent"],
+        )
+
+        footer = ttk.Frame(root)
+        footer.pack(fill="x", pady=(10, 0))
+        ttk.Label(
+            footer,
+            text="C11 WORKBENCH  ·  BOUNDED RUNS  ·  JSON EVIDENCE",
+            style="Muted.TLabel",
+        ).pack(side="left")
+        ttk.Button(footer, text="Clear console", command=self.clear_output).pack(side="right")
 
     def _build_menu(self) -> None:
         menu = tk.Menu(self)
