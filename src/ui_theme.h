@@ -1,22 +1,24 @@
 #ifndef PYTYLIKI_UI_THEME_H
 #define PYTYLIKI_UI_THEME_H
 
-/* Warm Atelier semantic tokens for native Win32 workstation surfaces.
- * Keep measurement-specific telemetry colors in their domain adapter. */
-#define PL_UI_WINDOW_BG RGB(33,26,22)
-#define PL_UI_PANEL_BG RGB(59,44,36)
-#define PL_UI_HEADER_BG RGB(30,23,19)
-#define PL_UI_PRIMARY RGB(208,154,133)
-#define PL_UI_PRIMARY_HOVER RGB(225,177,154)
-#define PL_UI_PRIMARY_DOWN RGB(177,148,123)
+/* Teal Industrial semantic tokens for native workstation surfaces.
+ * Diagnostic/status colors are owned by their domain adapters.
+ * Include after windows.h so RGB is available.
+ */
+#define PL_UI_WINDOW_BG RGB(4,4,4)
+#define PL_UI_PANEL_BG RGB(19,80,91)
+#define PL_UI_HEADER_BG RGB(4,4,4)
+#define PL_UI_PRIMARY RGB(17,157,164)
+#define PL_UI_PRIMARY_HOVER RGB(12,116,137)
+#define PL_UI_PRIMARY_DOWN RGB(19,80,91)
 #define PL_UI_DANGER RGB(217,129,118)
 #define PL_UI_DANGER_HOVER RGB(233,160,149)
 #define PL_UI_DANGER_DOWN RGB(217,129,118)
-#define PL_UI_BORDER RGB(109,86,73)
-#define PL_UI_TEXT RGB(245,239,230)
-#define PL_UI_MUTED_TEXT RGB(191,166,144)
-#define PL_UI_DISABLED_BG RGB(45,33,27)
-#define PL_UI_DISABLED_TEXT RGB(177,148,123)
-#define PL_UI_FOCUS RGB(225,218,200)
+#define PL_UI_BORDER RGB(12,116,137)
+#define PL_UI_TEXT RGB(215,217,206)
+#define PL_UI_MUTED_TEXT RGB(215,217,206)
+#define PL_UI_DISABLED_BG RGB(8,28,32)
+#define PL_UI_DISABLED_TEXT RGB(19,80,91)
+#define PL_UI_FOCUS RGB(17,157,164)
 
 #endif
