@@ -324,7 +324,17 @@ if(PYTYLIKI_ENABLE_RUST_EDAC)
   )
 endif()
 
-target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
+target_sources(pytyliki_core PRIVATE
+    src/silicon_runtime.c
+    src/silicon_runtime_integrity.c
+    src/processor_languages.c
+    src/ras_evidence.c
+)
+if(WIN32)
+  target_sources(pytyliki_core PRIVATE src/ras_provider_windows.c)
+else()
+  target_sources(pytyliki_core PRIVATE src/ras_provider_stub.c)
+endif()
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
@@ -344,7 +354,6 @@ target_sources(pytyliki PRIVATE
   src/division_cli.c
   src/processor_languages_cli.c
   src/ras_provider_cli.c
-  src/ras_evidence.c
   src/processor_thread_recovery_cli.c
 )
 
