@@ -751,23 +751,54 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             UINT id=(UINT)item->CtlID;
             int selected=(item->itemState & ODS_SELECTED)!=0;
             int hot=(item->itemState & ODS_HOTLIGHT)!=0;
+            int disabled=(item->itemState & ODS_DISABLED)!=0;
             int danger=(id==ID_CLEAR), primary=primary_button(id);
             COLORREF fill=danger?((selected||hot)?red_hover_color():red_color()):
                 primary?((selected||hot)?blue_hover_color():blue_color()):
                 (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:MORA_LIGHT_SELECTION):input_color());
             COLORREF ink=button_ink(primary,danger);
+            COLORREF edge=danger?red_color():primary?blue_color():border_color();
+            COLORREF shine=primary?MORA_IMPERIAL_TEXT:
+                (g_dark_mode?RGB(112,112,112):RGB(255,255,255));
             HBRUSH brush=CreateSolidBrush(fill);
-            HPEN pen=CreatePen(PS_SOLID,1,danger?red_color():primary?blue_color():border_color());
+            HPEN pen=CreatePen(PS_SOLID,1,edge);
             HGDIOBJ old_brush=SelectObject(item->hDC,brush), old_pen=SelectObject(item->hDC,pen);
             RECT rc=item->rcItem;
-            RoundRect(item->hDC,rc.left+1,rc.top+1,rc.right-1,rc.bottom-1,16,16);
-            SetBkMode(item->hDC,TRANSPARENT); SetTextColor(item->hDC,ink);
-            char label[256]={0}; GetWindowTextA(item->hwndItem,label,(int)sizeof(label));
-            InflateRect(&rc,-7,-3);
+            RECT face=rc;
+            RoundRect(item->hDC,face.left+1,face.top+1,face.right-1,face.bottom-1,16,16);
+
+            /* A fine upper bevel and a restrained brand rail give native buttons
+               physical depth without introducing animation or extra resources. */
+            if(!disabled) {
+                HPEN shine_pen=CreatePen(PS_SOLID,1,shine);
+                HGDIOBJ previous_pen=SelectObject(item->hDC,shine_pen);
+                MoveToEx(item->hDC,face.left+9,face.top+2,NULL);
+                LineTo(item->hDC,face.right-10,face.top+2);
+                SelectObject(item->hDC,previous_pen);
+                DeleteObject(shine_pen);
+                if(!primary && !danger) {
+                    HBRUSH rail=CreateSolidBrush(blue_color());
+                    RECT rail_rect={face.left+2,face.top+8,face.left+4,face.bottom-8};
+                    FillRect(item->hDC,&rail_rect,rail);
+                    DeleteObject(rail);
+                }
+            }
+            SetBkMode(item->hDC,TRANSPARENT);
+            SetTextColor(item->hDC,disabled?MORA_IMPERIAL_SECONDARY:ink);
+            char label[256]={0};
+            GetWindowTextA(item->hwndItem,label,(int)sizeof(label));
+            InflateRect(&rc,-9,-4);
             DrawTextA(item->hDC,label,-1,&rc,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
-            if(item->itemState & ODS_FOCUS) { InflateRect(&rc,-3,-3); DrawFocusRect(item->hDC,&rc); }
-            SelectObject(item->hDC,old_brush); SelectObject(item->hDC,old_pen);
-            DeleteObject(brush); DeleteObject(pen); return TRUE;
+            if(item->itemState & ODS_FOCUS) {
+                RECT focus=item->rcItem;
+                InflateRect(&focus,-5,-5);
+                DrawFocusRect(item->hDC,&focus);
+            }
+            SelectObject(item->hDC,old_brush);
+            SelectObject(item->hDC,old_pen);
+            DeleteObject(brush);
+            DeleteObject(pen);
+            return TRUE;
         }
         break;
     }
