@@ -27,3 +27,7 @@ Measurement owns timing, workload lifecycle, affinity and statistical aggregatio
 ## Boundaries and completion
 
 VentuSample owns all audio/DSP; Reaper owns compiler semantics; DAK owns privileged OS/kernel policy; OPlague owns supported device/driver changes. Pytyliki provides versioned evidence, not privileged dependencies. A workload is release-ready only with bounded plans, clock source, warm-up/repetition policy, cancellation, validity tests and reproducible receipts.
+
+## Application access and writable work
+
+Pytyliki Workbench is **not read-only**. It MUST support creating and saving benchmark runbooks, workload presets, measurement sessions, result receipts, comparison sets, operator notes and exported reports in its own workspace. Host CPU/ISA inventory and sensor/provider readings remain read-only observations; that describes those inputs, not the application. Workload execution and thread placement use explicit bounded controls, while global hardware tuning remains outside Pytyliki's authority. A missing persistence workflow is a product-completeness gap, not a reason to classify the Workbench as read-only.
