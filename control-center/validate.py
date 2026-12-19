@@ -20,8 +20,8 @@ def main():
   ids.add(g.get("id"))
   for item in g.get("items",[]):
    if not exists(item.get("path","")):errors.append("missing path: "+str(item.get("path")))
- for name in ("index.html","styles.css","app.js"):
-  if not (FILE.parent/name).is_file():errors.append("missing asset: "+name)
+ for name in ("desktop/control_center.py","desktop/pytyliki_desktop.py","src/project_path_policy.c","src/project_path_policy.h"):
+  if not (ROOT/name).is_file():errors.append("missing native asset: "+name)
  if errors:print("\n".join("ERROR: "+e for e in errors),file=sys.stderr);return 1
  print(f"Control Center OK: {data['repo']} · {len(data['groups'])} layers · {sum(len(g['items']) for g in data['groups'])} entries.")
  return 0
