@@ -26,18 +26,44 @@ _STATUS_LABELS = {
 }
 
 
-def _repository_root() -> Path:
+def _candidate_roots() -> list[Path]:
     candidates: list[Path] = []
     bundle_root = getattr(sys, "_MEIPASS", None)
     if bundle_root:
         candidates.append(Path(bundle_root))
-    candidates.append(Path(__file__).resolve().parents[1])
+    candidates.extend(
+        (
+            Path(__file__).resolve().parents[1],
+            Path(sys.executable).resolve().parent,
+            Path(sys.executable).resolve().parent.parent,
+            Path.cwd(),
+        )
+    )
 
+    unique: list[Path] = []
+    seen: set[str] = set()
     for candidate in candidates:
+        resolved = candidate.resolve()
+        identity = os.path.normcase(str(resolved))
+        if identity not in seen:
+            seen.add(identity)
+            unique.append(resolved)
+    return unique
+
+
+def _catalog_root(candidates: list[Path] | None = None) -> Path:
+    for candidate in candidates if candidates is not None else _candidate_roots():
         if (candidate / "control-center" / "catalog.json").is_file():
             return candidate.resolve()
-
     raise FileNotFoundError("The Control Center catalogue was not included in this build.")
+
+
+def _repository_root(candidates: list[Path] | None = None) -> Path | None:
+    """Return a real checkout root, never the temporary PyInstaller extraction dir."""
+    for candidate in candidates if candidates is not None else _candidate_roots():
+        if (candidate / "CMakeLists.txt").is_file() and (candidate / "src").is_dir():
+            return candidate.resolve()
+    return None
 
 
 def _load_catalog(root: Path) -> dict:
@@ -78,8 +104,9 @@ class ControlCenterWindow(tk.Toplevel):
         super().__init__(parent)
         self.parent = parent
         self.cli_path = cli_path
+        self.catalog_root = _catalog_root()
         self.root_path = _repository_root()
-        self.catalog = _load_catalog(self.root_path)
+        self.catalog = _load_catalog(self.catalog_root)
         self._items: dict[str, dict] = {}
         self._groups_by_title = {
             "Все слои": "all",
@@ -203,7 +230,10 @@ class ControlCenterWindow(tk.Toplevel):
         actions = ttk.Frame(details_panel)
         actions.pack(fill="x", pady=(4, 0))
         self.open_local_button = ttk.Button(
-            actions, text="Открыть локально", command=self._open_selected_local
+            actions,
+            text="Открыть локально",
+            command=self._open_selected_local,
+            state="normal" if self.root_path is not None else "disabled",
         )
         self.open_local_button.pack(side="left")
         self.open_remote_button = ttk.Button(
@@ -270,7 +300,8 @@ class ControlCenterWindow(tk.Toplevel):
                 )
                 visible += 1
 
-        self.count_label.configure(text=f"{visible} / {total} компонентов")
+        checkout_label = "локальная копия доступна" if self.root_path is not None else "только GitHub · локальной копии нет"
+        self.count_label.configure(text=f"{visible} / {total} компонентов · {checkout_label}")
         children = self.tree.get_children()
         if children:
             self.tree.selection_set(children[0])
@@ -301,7 +332,7 @@ class ControlCenterWindow(tk.Toplevel):
         )
         self.path_label.configure(text=f"ПУТЬ  {item.get('path', '')}")
         self._set_detail_text(item.get("detail", "Описание отсутствует."))
-        self.open_local_button.configure(state="normal")
+        self.open_local_button.configure(state="normal" if self.root_path is not None else "disabled")
         self.open_remote_button.configure(state="normal")
 
     def _set_detail_text(self, value: str) -> None:
@@ -332,6 +363,8 @@ class ControlCenterWindow(tk.Toplevel):
         _fallback_path_check(relative_path)
 
     def _resolve_local_path(self, relative_path: str) -> Path:
+        if self.root_path is None:
+            raise ValueError("В portable-сборке нет исходной копии репозитория. Используй GitHub.")
         self._native_validate(relative_path)
         root = self.root_path.resolve()
         candidate = (root / relative_path).resolve(strict=True)
