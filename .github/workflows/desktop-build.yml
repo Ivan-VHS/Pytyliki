@@ -38,7 +38,7 @@ jobs:
       - name: Package desktop workbench with its native CLI
         shell: pwsh
         run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" desktop/pytyliki_desktop.py
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "control-center/catalog.json;control-center" desktop/pytyliki_desktop.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller packaging failed." }
       - name: Verify frozen desktop package and bundled native CLI
         shell: pwsh
