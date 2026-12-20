@@ -33,7 +33,7 @@ class WorkbenchCapabilityTests(unittest.TestCase):
             self.assertEqual(item["suite"], "memory-insights")
             self.assertEqual(item["owner"], "Ivan-VHS/Pytyliki")
             self.assertEqual(item["maturity"], "partial")
-            self.assertIn("tools/pytyliki_watch.py", item["evidence"])
+            self.assertIn("tools/memory_insights.py", item["evidence"])
 
     def test_empty_file_review_is_source_backed(self):
         catalog = load_catalog()
