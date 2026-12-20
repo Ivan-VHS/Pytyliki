@@ -391,9 +391,10 @@ class PytylikiWorkbench(tk.Tk):
         ttk.Label(
             frame,
             text=(
-                f"INTEGRATED CAPABILITIES  ·  {summary.get('total_capabilities', 0)} entries  ·  "
+                f"INTEGRATED CAPABILITIES  ·  {summary.get('total_capabilities', 0)} primary entries  ·  "
+                f"{summary.get('additional_subcapabilities', 0)} nested actions  ·  "
                 f"{summary.get('implemented_or_existing', 0)} available  ·  "
-                f"{summary.get('pending', 0)} planned"
+                f"{summary.get('pending', 0)} primary planned"
             ),
             font=("Segoe UI Semibold", 11),
         ).pack(anchor="w", pady=(0, 10))
@@ -418,11 +419,21 @@ class PytylikiWorkbench(tk.Tk):
 
         suites = {item["id"]: item for item in payload.get("suites", [])}
         capabilities = payload.get("capabilities", [])
+        rows: list[dict[str, object]] = []
+        for item in capabilities:
+            rows.append(item)
+            for child in item.get("subcapabilities", []):
+                rows.append({
+                    "suite": item.get("suite"),
+                    "name": f"{item.get('name', 'Capability')} / {child.get('name', 'Planned action')}",
+                    "owner": item.get("owner"),
+                    "maturity": child.get("maturity", "planned"),
+                })
 
         def refresh(*_args: object) -> None:
             needle = search.get().strip().casefold()
             tree.delete(*tree.get_children())
-            for item in capabilities:
+            for item in rows:
                 suite = suites.get(item.get("suite"), {})
                 application = suite.get("name", item.get("suite", "Unknown"))
                 fields = (application, item.get("name", ""), item.get("owner", ""), item.get("maturity", "planned"))
