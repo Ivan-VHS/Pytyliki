@@ -1,4 +1,5 @@
 #include "processor.h"
+#include "file_integrity.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -135,6 +136,104 @@ static int run_suite(unsigned repeat)
     return ferror(stdout) ? 1 : 0;
 }
 
+static int parse_max_rows(const char *text, uint64_t *value)
+{
+    char *end = NULL;
+    unsigned long long parsed;
+
+    if (text == NULL || text[0] == '\\0' || value == NULL) return -1;
+    errno = 0;
+    parsed = strtoull(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\\0' || parsed > 10000u) {
+        return -1;
+    }
+    *value = (uint64_t)parsed;
+    return 0;
+}
+
+static int compare_files(const char *left_path, const char *right_path,
+                         uint64_t max_rows)
+{
+    FILE *left = NULL;
+    FILE *right = NULL;
+    pl_file_compare_result result = {0u, 0u, 0};
+    int status = PL_FILE_COMPARE_OK;
+
+    if (left_path == NULL || right_path == NULL ||
+        strcmp(left_path, right_path) == 0) {
+        fputs("file comparison requires two distinct input paths\\n", stderr);
+        return 2;
+    }
+
+    left = fopen(left_path, "rb");
+    if (left == NULL) {
+        fprintf(stderr, "cannot open first input: %s\\n", left_path);
+        return 2;
+    }
+    right = fopen(right_path, "rb");
+    if (right == NULL) {
+        fprintf(stderr, "cannot open second input: %s\\n", right_path);
+        (void)fclose(left);
+        return 2;
+    }
+
+    status = pl_file_compare_stream(left, right, stdout, max_rows, &result);
+    if (fclose(left) != 0 && status == PL_FILE_COMPARE_OK) {
+        status = PL_FILE_COMPARE_IO_ERROR;
+    }
+    if (fclose(right) != 0 && status == PL_FILE_COMPARE_OK) {
+        status = PL_FILE_COMPARE_IO_ERROR;
+    }
+    if (status != PL_FILE_COMPARE_OK) {
+        fprintf(stderr, "file comparison failed (%d)\\n", status);
+        return 2;
+    }
+
+    printf("File integrity: %s | differing bytes: %" PRIu64
+           " | rows shown: %" PRIu64 " | report capped: %s\\n",
+           result.differing_bytes == 0u ? "identical" : "different",
+           result.differing_bytes, result.reported_bytes,
+           result.truncated ? "yes" : "no");
+    return ferror(stdout) ? 2 : 0;
+}
+
+static int run_file_command(int argc, char **argv)
+{
+    const char *left_path = NULL;
+    const char *right_path = NULL;
+    uint64_t max_rows = UINT64_C(64);
+    int index;
+
+    if (argc < 2 || strcmp(argv[1], "--files") != 0) return -1;
+    if (argc < 3 || strcmp(argv[2], "compare") != 0) {
+        fputs("Usage: pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]\\n",
+              stderr);
+        return 2;
+    }
+
+    for (index = 3; index < argc; ++index) {
+        if (strcmp(argv[index], "--left") == 0 && index + 1 < argc) {
+            left_path = argv[++index];
+        } else if (strcmp(argv[index], "--right") == 0 && index + 1 < argc) {
+            right_path = argv[++index];
+        } else if (strcmp(argv[index], "--max-rows") == 0 && index + 1 < argc) {
+            if (parse_max_rows(argv[++index], &max_rows) != 0) {
+                fputs("--max-rows must be an integer from 0 through 10000\\n", stderr);
+                return 2;
+            }
+        } else {
+            fprintf(stderr, "unknown file integrity option: %s\\n", argv[index]);
+            return 2;
+        }
+    }
+
+    if (left_path == NULL || right_path == NULL) {
+        fputs("both --left and --right inputs are required\\n", stderr);
+        return 2;
+    }
+    return compare_files(left_path, right_path, max_rows);
+}
+
 static void print_usage(void)
 {
     puts("Pytyliki Workbench native diagnostic CLI\n"
@@ -156,6 +255,10 @@ int main(int argc, char **argv)
     int index;
 
     (void)setlocale(LC_NUMERIC, "C");
+
+    if (argc > 1 && strcmp(argv[1], "--files") == 0) {
+        return run_file_command(argc, argv);
+    }
 
     for (index = 1; index < argc; ++index) {
         if (strcmp(argv[index], "--profile") == 0) {
