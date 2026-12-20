@@ -138,6 +138,17 @@ jobs:
         self.assertEqual(finding["enforcement"], "block")
         self.assertEqual(report["verdict"], "blocked")
 
+    def test_nested_regex_quantifier_in_string_literal_is_reviewed(self):
+        self.write("src/patterns.py", 'import re\nre.compile(r"(a+)+$")\n')
+        report = self.report()
+        finding = next(item for item in report["findings"] if item["rule_id"] == "A-07")
+        self.assertEqual(finding["enforcement"], "review")
+
+    def test_c_function_pointer_syntax_is_not_misread_as_regex(self):
+        self.write("vendor/parser.c", "static uint32_t parse_primary(Parser *p){\n")
+        report = self.report()
+        self.assertNotIn("A-07", {item["rule_id"] for item in report["findings"]})
+
     def test_context_managed_path_open_is_not_flagged(self):
         self.write("src/managed.py", """from pathlib import Path
 def read_file(path):
