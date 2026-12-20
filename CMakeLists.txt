@@ -295,11 +295,6 @@ target_sources(pytyliki PRIVATE src/division_cli.c)
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
 target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core pytyliki_file_integrity)
-if(BUILD_TESTING)
-  add_test(NAME workbench-integrated-cli-usage COMMAND pytyliki-workbench-cli --help)
-  set_tests_properties(workbench-integrated-cli-usage PROPERTIES
-    PASS_REGULAR_EXPRESSION "pytyliki-workbench-cli --files inspect")
-endif()
 install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
@@ -315,6 +310,9 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_test(NAME workbench-integrated-cli-usage COMMAND pytyliki-workbench-cli --help)
+  set_tests_properties(workbench-integrated-cli-usage PROPERTIES
+    PASS_REGULAR_EXPRESSION "pytyliki-workbench-cli --files inspect")
   add_executable(pytyliki-file-integrity-tests tests/test_file_integrity.c)
   target_link_libraries(pytyliki-file-integrity-tests PRIVATE pytyliki_file_integrity)
   add_test(NAME workbench-file-integrity-readonly COMMAND pytyliki-file-integrity-tests)
