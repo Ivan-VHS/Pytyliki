@@ -37,6 +37,11 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 
 - [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — audience, product promise, naming and evidence-led promotion.
 
+## Recovered legacy work
+
+- [Legacy ecosystem adoption v1](LEGACY_ECOSYSTEM_ADOPTION_V1.md) — ToolNG, Kloz, SaintSI and BlopScore ownership mapping.
+- [Legacy utility candidates v1](../catalogs/legacy-utility-candidates.v1.json) — 96 historical command names, all explicitly marked unverified until source and tests exist.
+
 ## Start here
 
 - [Project overview](../README.md) — product purpose, safety contract, capabilities and verified build entry points.
