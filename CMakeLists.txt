@@ -342,6 +342,7 @@ if(BUILD_TESTING)
     add_test(NAME plugin-federation-contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_plugin_federation.py)
     add_test(NAME pytyre-reciprocal-contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pytyre_contract.py)
     add_test(NAME report-envelope-tests COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_report_envelope.py)
+    add_test(NAME workbench-memory-insights-tests COMMAND ${Python3_EXECUTABLE} -m unittest discover -s tests -p test_pytyliki_watch.py)
     add_test(NAME workbench-capability-registry COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_workbench_capabilities.py)
     add_test(NAME workbench-capability-registry-tests COMMAND ${Python3_EXECUTABLE} -m unittest discover -s tests -p test_workbench_capabilities.py)
     set_tests_properties(workbench-capability-registry workbench-capability-registry-tests
