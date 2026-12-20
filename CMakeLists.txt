@@ -298,7 +298,7 @@ target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core pytyliki_file
 if(BUILD_TESTING)
   add_test(NAME workbench-integrated-cli-usage COMMAND pytyliki-workbench-cli --help)
   set_tests_properties(workbench-integrated-cli-usage PROPERTIES
-    PASS_REGULAR_EXPRESSION "pytyliki-workbench-cli --files compare")
+    PASS_REGULAR_EXPRESSION "pytyliki-workbench-cli --files inspect")
 endif()
 install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
@@ -318,6 +318,8 @@ if(BUILD_TESTING)
   add_executable(pytyliki-file-integrity-tests tests/test_file_integrity.c)
   target_link_libraries(pytyliki-file-integrity-tests PRIVATE pytyliki_file_integrity)
   add_test(NAME workbench-file-integrity-readonly COMMAND pytyliki-file-integrity-tests)
+  add_test(NAME workbench-file-inspection-cli-requires-path COMMAND pytyliki-workbench-cli --files inspect)
+  set_tests_properties(workbench-file-inspection-cli-requires-path PROPERTIES WILL_FAIL TRUE)
   add_executable(pytyliki-processor-thread-recovery-tests
     tests/test_processor_thread_recovery.c)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
