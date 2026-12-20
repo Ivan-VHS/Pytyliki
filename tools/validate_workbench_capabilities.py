@@ -107,6 +107,10 @@ def load_catalog(path: Path = CATALOG) -> dict[str, Any]:
     if counts != EXPECTED_SUITES:
         raise ValueError("suite membership does not match declared capability counts")
 
+    summary = payload.get("summary", {})
+    if not isinstance(summary, dict):
+        raise ValueError("summary must be an object")
+
     subcapability_ids: list[str] = []
     for parent in capabilities:
         for subcapability in parent.get("subcapabilities", []):
@@ -131,7 +135,6 @@ def load_catalog(path: Path = CATALOG) -> dict[str, Any]:
     if any(label.casefold() in serialized.casefold() for label in FORBIDDEN_PRODUCT_LABELS):
         raise ValueError("retired product labels must not appear in the active catalogue")
 
-    summary = payload.get("summary", {})
     if summary.get("total_capabilities") != 96:
         raise ValueError("summary total does not match catalogue")
     actual_available = sum(item["maturity"] != "planned" for item in capabilities)
