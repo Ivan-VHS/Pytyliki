@@ -34,7 +34,7 @@ Both operations are read-only. They do not patch, repair, rename, delete or over
 
 ## Memory Insights — implemented telemetry slice
 
-The existing host telemetry engine is now the Memory Insights surface in the same Workbench. It provides bounded CPU, RAM and swap samples, load average and process count where available, p95 summaries and configurable threshold alerts. The desktop action runs three local samples and writes the report into the output view. The module is read-only and does not change scheduling, clocks, firmware, cooling or devices. Linux exposes load/interrupt evidence; Windows reports only the counters available from its platform adapter. See [Memory Insights](MEMORY_INSIGHTS.md) for the complete contract.
+The existing host telemetry engine is now the Memory Insights surface in the same Workbench. It provides bounded CPU, RAM and swap samples, load average and process count where available, p95 summaries and configurable threshold alerts. The desktop action runs three local samples and writes the report into the output view. The module is read-only and does not change scheduling, clocks, firmware, cooling or devices. Linux exposes load average and per-source interrupt evidence; Windows reports only the counters available from its platform adapter. See [Memory Insights](MEMORY_INSIGHTS.md) for the complete contract.
 
 ## Effect policy
 
