@@ -7,7 +7,7 @@ import unittest
 from memory_insights import (_linux_cpu_counters, _linux_load_average, _linux_memory,
                             analyze_samples, calculate_cpu_percent, parse_linux_snapshot)
 
-class PytylikiWatchTests(unittest.TestCase):
+class MemoryInsightsTests(unittest.TestCase):
     def test_cpu_counters_include_iowait_as_idle(self):
         total, idle = _linux_cpu_counters("cpu  100 20 30 400 50 4 5 6 7 8\n")
         self.assertEqual(total, 630)
@@ -25,7 +25,7 @@ class PytylikiWatchTests(unittest.TestCase):
     def test_snapshot_reports_interrupts_processes_and_load(self):
         stat = "cpu 100 0 20 300 0 0 0 0 0 0\nintr 123456 1 2\n"
         memory = "MemTotal: 4096 kB\nMemAvailable: 2048 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB\n"
-        irq_text = "CPU0 CPU1\\nNMI: 3 5 Non-maskable interrupts\\nLOC: 10 20 Local timer interrupts\\n"
+        irq_text = "CPU0 CPU1\nNMI: 3 5 Non-maskable interrupts\nLOC: 10 20 Local timer interrupts\n"
         sample = parse_linux_snapshot(
             stat, memory, process_count=12,
             loadavg_text="1.25 0.80 0.60 2/100 500",
@@ -42,9 +42,9 @@ class PytylikiWatchTests(unittest.TestCase):
         from memory_insights import _linux_interrupt_sources
 
         parsed = _linux_interrupt_sources(
-            "CPU0 CPU1\\nNMI: 5 8 Non-maskable interrupts\\n"
-            "LOC: 20 21 Local timer interrupts\\n"
-            "malformed row\\n"
+            "CPU0 CPU1\nNMI: 5 8 Non-maskable interrupts\n"
+            "LOC: 20 21 Local timer interrupts\n"
+            "malformed row\n"
         )
         self.assertEqual(parsed, {"NMI": 13, "LOC": 41})
 
