@@ -204,12 +204,9 @@ target_link_libraries(pytyliki_vhs_language_host PUBLIC pytyliki_vhs_ir)
 add_library(pytyliki_json_output STATIC src/json_output.c src/json_output.h)
 target_include_directories(pytyliki_json_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_hex_diff STATIC src/hex_diff.c src/hex_diff.h)
-target_include_directories(pytyliki_hex_diff PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-set_target_properties(pytyliki_hex_diff PROPERTIES POSITION_INDEPENDENT_CODE ON)
-add_executable(pytyliki-hex-diff src/hex_diff_cli.c)
-target_link_libraries(pytyliki-hex-diff PRIVATE pytyliki_hex_diff)
-install(TARGETS pytyliki-hex-diff RUNTIME DESTINATION bin)
+add_library(pytyliki_file_integrity STATIC src/file_integrity.c src/file_integrity.h)
+target_include_directories(pytyliki_file_integrity PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_file_integrity PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
@@ -297,7 +294,7 @@ target_sources(pytyliki PRIVATE src/division_cli.c)
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
-target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core)
+target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core pytyliki_file_integrity)
 install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
@@ -313,9 +310,9 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
-  add_executable(pytyliki-hex-diff-tests tests/test_hex_diff.c)
-  target_link_libraries(pytyliki-hex-diff-tests PRIVATE pytyliki_hex_diff)
-  add_test(NAME pytyliki-hex-diff-readonly COMMAND pytyliki-hex-diff-tests)
+  add_executable(pytyliki-file-integrity-tests tests/test_file_integrity.c)
+  target_link_libraries(pytyliki-file-integrity-tests PRIVATE pytyliki_file_integrity)
+  add_test(NAME workbench-file-integrity-readonly COMMAND pytyliki-file-integrity-tests)
   add_executable(pytyliki-processor-thread-recovery-tests
     tests/test_processor_thread_recovery.c)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
