@@ -815,6 +815,18 @@ if(BUILD_TESTING)
   add_test(NAME runtime-transaction-contract-tests COMMAND pytyliki-runtime-transaction-tests)
 endif()
 
+# Release builds define NDEBUG. The test executables intentionally use assert()
+# for both checks and setup calls, so keep assertions enabled for every test target.
+get_property(_pytyliki_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+foreach(_target IN LISTS _pytyliki_targets)
+  if(_target MATCHES "(^|-)tests$")
+    if(MSVC)
+      target_compile_options(${_target} PRIVATE /UNDEBUG)
+    else()
+      target_compile_options(${_target} PRIVATE -UNDEBUG)
+    endif()
+  endif()
+endforeach()
 
 # Each public-API example is built and run by CTest on Linux and Windows.
 if(BUILD_TESTING)
