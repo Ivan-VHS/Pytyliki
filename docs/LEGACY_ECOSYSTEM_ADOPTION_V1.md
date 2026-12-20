@@ -44,3 +44,7 @@ In particular, process launch, namespace changes, page-cache dropping, binary pa
 ## Verification
 
 The JSON catalogue is validated by `python tools/validate_legacy_utility_catalog.py`; its tests are part of the repository's normal unittest discovery. A valid catalogue proves only that the recovery inventory is well-formed, not that its candidate tools are implemented.
+
+## Audio ownership correction
+
+The historical C11 audio signal-analysis and numeric genre-profile module has been moved to the exclusive audio owner, [VentuSample PR #500](https://github.com/Ivan-VHS/VentuSample/pull/500), under `src/analysis/`. The source, public ABI, focused tests and example were ported with the `ventusample_audio_*` namespace. The Pytyliki branch removes the former `audio_dsp` / `audio_genre` library, its CTest targets, example and stale audio CLI flags. Pytyliki retains processor inspection and system diagnostics; it does not own audio/DSP implementation.
