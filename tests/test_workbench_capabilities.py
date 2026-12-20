@@ -26,6 +26,14 @@ class WorkbenchCapabilityTests(unittest.TestCase):
         self.assertEqual(item["maturity"], "partial")
         self.assertTrue(item["enabled"])
 
+    def test_file_format_and_text_marker_inspection_are_available(self):
+        catalog = load_catalog()
+        for capability_id in ("file-format-inspector", "line-ending-review", "encoding-marker-review"):
+            item = next(x for x in catalog["capabilities"] if x["id"] == capability_id)
+            self.assertEqual(item["maturity"], "partial")
+            self.assertTrue(item["enabled"])
+            self.assertIn("src/file_integrity.c", item["evidence"])
+
     def test_unimplemented_capabilities_are_not_executable(self):
         catalog = load_catalog()
         for item in catalog["capabilities"]:
