@@ -15,8 +15,8 @@
   "summary": {
     "total_capabilities": 96,
     "integrated_surfaces": 8,
-    "implemented_or_existing": 5,
-    "pending": 91,
+    "implemented_or_existing": 8,
+    "pending": 88,
     "additional_subcapabilities": 4
   },
   "suites": [
@@ -604,13 +604,19 @@
       "suite": "file-integrity",
       "owner": "Ivan-VHS/Pytyliki",
       "surface": "Pytyliki Workbench · Files",
-      "maturity": "planned",
-      "implementation_status": "not_implemented",
+      "maturity": "partial",
+      "implementation_status": "implemented_read_only_inspection",
       "effect_policy": "read_only",
-      "enabled": false,
+      "enabled": true,
       "source_family": "filesystem",
       "migration_sequence": 35,
-      "evidence": []
+      "evidence": [
+        "src/file_integrity.h",
+        "src/file_integrity.c",
+        "src/workbench_cli.c",
+        "desktop/pytyliki_desktop.py",
+        "tests/test_file_integrity.c"
+      ]
     },
     {
       "id": "line-ending-review",
@@ -779,13 +785,17 @@
       "suite": "memory-insights",
       "owner": "Ivan-VHS/Pytyliki",
       "surface": "Pytyliki Workbench · Memory",
-      "maturity": "planned",
-      "implementation_status": "not_implemented",
+      "maturity": "partial",
+      "implementation_status": "existing_telemetry_analysis",
       "effect_policy": "read_only",
-      "enabled": false,
+      "enabled": true,
       "source_family": "memory_runtime",
       "migration_sequence": 46,
-      "evidence": []
+      "evidence": [
+        "tools/pytyliki_watch.py",
+        "tests/test_pytyliki_watch.py",
+        "docs/REPLACEMENT_TOOLS.md"
+      ]
     },
     {
       "id": "cache-pressure-preview",
@@ -802,18 +812,22 @@
       "evidence": []
     },
     {
-      "id": "memory-pressure-map",
-      "name": "Memory pressure map",
+      "id": "memory-pressure-summary",
+      "name": "Memory pressure summary",
       "suite": "memory-insights",
       "owner": "Ivan-VHS/Pytyliki",
       "surface": "Pytyliki Workbench · Memory",
-      "maturity": "planned",
-      "implementation_status": "not_implemented",
+      "maturity": "partial",
+      "implementation_status": "existing_telemetry_analysis",
       "effect_policy": "read_only",
-      "enabled": false,
+      "enabled": true,
       "source_family": "memory_runtime",
       "migration_sequence": 48,
-      "evidence": []
+      "evidence": [
+        "tools/pytyliki_watch.py",
+        "tests/test_pytyliki_watch.py",
+        "docs/REPLACEMENT_TOOLS.md"
+      ]
     },
     {
       "id": "allocation-leak-canary",
