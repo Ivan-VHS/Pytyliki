@@ -321,10 +321,9 @@ class PytylikiWorkbench(tk.Tk):
         self.memory_button.configure(state="disabled")
         self.files_button.configure(state="disabled")
         self.inspect_button.configure(state="disabled")
-        self.memory_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
         self.status.set(f"Running {label.lower()}…")
-        self._append(f"\n$ pytyliki {' '.join(args)}\n")
+        self._append(f"\n$ pytyliki-workbench-cli {' '.join(args)}\n")
 
         def worker() -> None:
             try:
@@ -364,7 +363,7 @@ class PytylikiWorkbench(tk.Tk):
         ):
             button.configure(state="disabled")
         self.status.set(f"Running {label.lower()}…")
-        self._append(f"\\n$ Memory Insights ({script.name}) {' '.join(args)}\\n")
+        self._append(f"\n$ Memory Insights ({script.name}) {' '.join(args)}\n")
 
         def worker() -> None:
             try:
