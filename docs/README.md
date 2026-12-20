@@ -43,7 +43,7 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 ## Recovered legacy work
 
 - [Legacy ecosystem adoption v1](LEGACY_ECOSYSTEM_ADOPTION_V1.md) — ToolNG, Kloz, SaintSI and BlopScore ownership mapping.
-- Legacy utility candidates v1: `catalogs/legacy-utility-candidates.v1.json` — 96 historical command names, all explicitly marked unverified until source and tests exist.
+- Legacy utility candidates v1: `catalogs/legacy-utility-candidates.v1.json` — 96 recovered command names; hex-diff has an accepted partial implementation and the remaining candidates are explicitly unverified until source and tests exist.
 
 ## Start here
 
