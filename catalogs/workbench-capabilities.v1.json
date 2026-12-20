@@ -16,7 +16,8 @@
     "total_capabilities": 96,
     "integrated_surfaces": 8,
     "implemented_or_existing": 5,
-    "pending": 91
+    "pending": 91,
+    "additional_subcapabilities": 4
   },
   "suites": [
     {
@@ -223,7 +224,16 @@
       "enabled": false,
       "source_family": "process_fd",
       "migration_sequence": 10,
-      "evidence": []
+      "evidence": [],
+      "subcapabilities": [
+        {
+          "id": "file-lock-dependency-map",
+          "name": "File lock dependency map",
+          "maturity": "planned",
+          "enabled": false,
+          "effect_policy": "read_only"
+        }
+      ]
     },
     {
       "id": "crash-artifact-retention-review",
@@ -388,6 +398,22 @@
         "src/workbench_cli.c",
         "desktop/pytyliki_desktop.py",
         "tests/test_file_integrity.c"
+      ],
+      "subcapabilities": [
+        {
+          "id": "executable-section-inspection",
+          "name": "Executable section map",
+          "maturity": "planned",
+          "enabled": false,
+          "effect_policy": "read_only"
+        },
+        {
+          "id": "executable-header-inspection",
+          "name": "Executable header inspection",
+          "maturity": "planned",
+          "enabled": false,
+          "effect_policy": "read_only"
+        }
       ]
     },
     {
@@ -680,7 +706,16 @@
       "enabled": false,
       "source_family": "filesystem",
       "migration_sequence": 41,
-      "evidence": []
+      "evidence": [],
+      "subcapabilities": [
+        {
+          "id": "compression-throughput-benchmark",
+          "name": "Compression throughput benchmark",
+          "maturity": "planned",
+          "enabled": false,
+          "effect_policy": "bounded_benchmark"
+        }
+      ]
     },
     {
       "id": "large-file-segmenter",
