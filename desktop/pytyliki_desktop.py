@@ -386,9 +386,9 @@ class PytylikiWorkbench(tk.Tk):
             font=("Segoe UI Semibold", 11),
         ).pack(anchor="w", pady=(0, 10))
         search = tk.StringVar()
+        ttk.Label(frame, text="Filter by application, capability or owner").pack(anchor="w")
         entry = ttk.Entry(frame, textvariable=search)
         entry.pack(fill="x", pady=(0, 10))
-        entry.insert(0, "Search capability or application")
         columns = ("application", "capability", "owner", "status")
         tree = ttk.Treeview(frame, columns=columns, show="headings", height=22)
         tree.heading("application", text="APPLICATION")
