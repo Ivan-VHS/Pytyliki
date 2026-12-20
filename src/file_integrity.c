@@ -249,7 +249,7 @@ int pl_file_inspect_stream(FILE *input, pl_file_inspection_report *result)
             ++next.bytes;
 
             if (byte == 0u) ++next.nul_bytes;
-            if (byte < 0x20u && byte != 0x09u && byte != 0x0au &&
+            if (byte != 0u && byte < 0x20u && byte != 0x09u &&
                 byte != 0x0bu && byte != 0x0cu && byte != 0x0du) {
                 ++next.control_bytes;
             }
