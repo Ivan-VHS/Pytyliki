@@ -25,7 +25,7 @@ static void print_json_string(const char *value)
         case '\\': fputs("\\\\", stdout); break;
         case '\b': fputs("\\b", stdout); break;
         case '\f': fputs("\\f", stdout); break;
-        case '\n': fputs("\\n", stdout); break;
+        case '\n': fputs("\n", stdout); break;
         case '\r': fputs("\\r", stdout); break;
         case '\t': fputs("\\t", stdout); break;
         default:
@@ -141,10 +141,10 @@ static int parse_max_rows(const char *text, uint64_t *value)
     char *end = NULL;
     unsigned long long parsed;
 
-    if (text == NULL || text[0] == '\\0' || value == NULL) return -1;
+    if (text == NULL || text[0] == '\0' || value == NULL) return -1;
     errno = 0;
     parsed = strtoull(text, &end, 10);
-    if (errno != 0 || end == text || *end != '\\0' || parsed > 10000u) {
+    if (errno != 0 || end == text || *end != '\0' || parsed > 10000u) {
         return -1;
     }
     *value = (uint64_t)parsed;
@@ -161,18 +161,18 @@ static int compare_files(const char *left_path, const char *right_path,
 
     if (left_path == NULL || right_path == NULL ||
         strcmp(left_path, right_path) == 0) {
-        fputs("file comparison requires two distinct input paths\\n", stderr);
+        fputs("file comparison requires two distinct input paths\n", stderr);
         return 2;
     }
 
     left = fopen(left_path, "rb");
     if (left == NULL) {
-        fprintf(stderr, "cannot open first input: %s\\n", left_path);
+        fprintf(stderr, "cannot open first input: %s\n", left_path);
         return 2;
     }
     right = fopen(right_path, "rb");
     if (right == NULL) {
-        fprintf(stderr, "cannot open second input: %s\\n", right_path);
+        fprintf(stderr, "cannot open second input: %s\n", right_path);
         (void)fclose(left);
         return 2;
     }
@@ -185,12 +185,12 @@ static int compare_files(const char *left_path, const char *right_path,
         status = PL_FILE_COMPARE_IO_ERROR;
     }
     if (status != PL_FILE_COMPARE_OK) {
-        fprintf(stderr, "file comparison failed (%d)\\n", status);
+        fprintf(stderr, "file comparison failed (%d)\n", status);
         return 2;
     }
 
     printf("File integrity: %s | differing bytes: %" PRIu64
-           " | rows shown: %" PRIu64 " | report capped: %s\\n",
+           " | rows shown: %" PRIu64 " | report capped: %s\n",
            result.differing_bytes == 0u ? "identical" : "different",
            result.differing_bytes, result.reported_bytes,
            result.truncated ? "yes" : "no");
@@ -206,7 +206,7 @@ static int run_file_command(int argc, char **argv)
 
     if (argc < 2 || strcmp(argv[1], "--files") != 0) return -1;
     if (argc < 3 || strcmp(argv[2], "compare") != 0) {
-        fputs("Usage: pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]\\n",
+        fputs("Usage: pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]\n",
               stderr);
         return 2;
     }
@@ -218,17 +218,17 @@ static int run_file_command(int argc, char **argv)
             right_path = argv[++index];
         } else if (strcmp(argv[index], "--max-rows") == 0 && index + 1 < argc) {
             if (parse_max_rows(argv[++index], &max_rows) != 0) {
-                fputs("--max-rows must be an integer from 0 through 10000\\n", stderr);
+                fputs("--max-rows must be an integer from 0 through 10000\n", stderr);
                 return 2;
             }
         } else {
-            fprintf(stderr, "unknown file integrity option: %s\\n", argv[index]);
+            fprintf(stderr, "unknown file integrity option: %s\n", argv[index]);
             return 2;
         }
     }
 
     if (left_path == NULL || right_path == NULL) {
-        fputs("both --left and --right inputs are required\\n", stderr);
+        fputs("both --left and --right inputs are required\n", stderr);
         return 2;
     }
     return compare_files(left_path, right_path, max_rows);
