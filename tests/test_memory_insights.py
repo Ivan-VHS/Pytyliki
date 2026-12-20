@@ -25,12 +25,28 @@ class PytylikiWatchTests(unittest.TestCase):
     def test_snapshot_reports_interrupts_processes_and_load(self):
         stat = "cpu 100 0 20 300 0 0 0 0 0 0\nintr 123456 1 2\n"
         memory = "MemTotal: 4096 kB\nMemAvailable: 2048 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB\n"
-        sample = parse_linux_snapshot(stat, memory, process_count=12, loadavg_text="1.25 0.80 0.60 2/100 500")
+        irq_text = "CPU0 CPU1\\nNMI: 3 5 Non-maskable interrupts\\nLOC: 10 20 Local timer interrupts\\n"
+        sample = parse_linux_snapshot(
+            stat, memory, process_count=12,
+            loadavg_text="1.25 0.80 0.60 2/100 500",
+            interrupts_text=irq_text,
+        )
         self.assertEqual(sample["interrupts"], 123456)
         self.assertEqual(sample["process_count"], 12)
         self.assertEqual(sample["memory_available_bytes"], 2 * 1024 * 1024)
         self.assertEqual(sample["load_average"], (1.25, 0.8, 0.6))
+        self.assertEqual(sample["interrupts_by_source"], {"NMI": 8, "LOC": 30})
         self.assertIsNone(sample["cpu_percent"])
+
+    def test_interrupt_source_parser_ignores_non_numeric_tail(self):
+        from memory_insights import _linux_interrupt_sources
+
+        parsed = _linux_interrupt_sources(
+            "CPU0 CPU1\\nNMI: 5 8 Non-maskable interrupts\\n"
+            "LOC: 20 21 Local timer interrupts\\n"
+            "malformed row\\n"
+        )
+        self.assertEqual(parsed, {"NMI": 13, "LOC": 41})
 
     def test_load_average_rejects_incomplete_input(self):
         self.assertIsNone(_linux_load_average("broken 1"))
