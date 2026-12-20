@@ -146,6 +146,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_arch.c
     src/processor_control.c
     src/processor_evidence.c
+    src/processor_languages.c
     src/processor_fabric.c
     src/processor_ide.c
     src/native_intelligence.c
