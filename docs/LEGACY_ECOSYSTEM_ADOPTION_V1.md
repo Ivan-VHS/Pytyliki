@@ -1,62 +1,48 @@
-# Legacy ecosystem adoption — Pytyliki
+# Integrated Workbench adoption
 
-**Purpose:** Adapt the older ToolNG, Kloz, SaintSI and BlopScore concepts into the current C11/Win32/CLI diagnostics workstation without creating a second system toolkit.
+**Product entry point:** Pytyliki Workbench  
+**Canonical native implementation:** C11 / CMake  
+**UI:** desktop/pytyliki_desktop.py  
+**Machine-readable application model:** [workbench-capabilities.v1.json](../catalogs/workbench-capabilities.v1.json)
 
-## Canonical ownership
+## Application surfaces
 
-- **ToolNG** is folded into Pytyliki's read-only diagnostics and measurement workbench. Current evidence includes `tools/sysmon_pulse.py`, `tools/pytyliki_watch.py`, the measurement/report model and the existing C ABI contracts. It is not a second launcher or an unrestricted system-administration shell.
-- **Kloz** is treated as a historical core-utility concept. Individual utilities are admitted only after a source-path and behavior audit. They must not duplicate standard-library facilities or existing tools.
-- **SaintSI** contributes the historical host-tested C11 core direction. Reuse the current C11 source/build/test conventions and narrow ABI boundaries; do not import a parallel generic runtime.
-- **BlopScore** is adapted as hardware measurement and reporting, not as fabricated telemetry. Read-only hardware data stays in Pytyliki; Mora may present reports but does not own the measurement implementation.
+The recovered host-system capabilities are no longer separate historical products or standalone commands. They are routed into the current application surfaces:
 
-## Existing implementation to reuse
+- **Process Observatory** — host process, descriptor, service and crash evidence.
+- **File Integrity** — read-only file inspection, content comparison, archive and filesystem evidence.
+- **Memory Insights** — bounded memory measurement, pressure evidence and concurrency benchmarks.
+- **Runtime & Boot** — DAK/Mora owns kernel, boot and runtime state; Pytyliki supplies only host-side diagnostics.
+- **IPC & Network Lab** — local IPC observation, event-loop benchmarks and non-mutating isolation previews.
+- **Security Posture** — DAK and Reaper own policy and privileged capability boundaries.
+- **Device & Storage Evidence** — OPlague owns device, driver, package and storage evidence.
+- **System Events** — bounded read-only filesystem/system observation.
 
-| Legacy idea | Current canonical evidence | Decision |
-|---|---|---|
-| ToolNG system monitor | `tools/sysmon_pulse.py`, `tools/pytyliki_watch.py`, `docs/SYSMON_PULSE.md`, `docs/REPLACEMENT_TOOLS.md` | Extend these implementations and their report contracts. |
-| SaintSI native core | `src/`, `include/`, `CMakeLists.txt`, `tests/` and existing C ABI documentation | Keep C11 ABI and host tests; do not create a second core library. |
-| BlopScore hardware console | Existing telemetry/measurement reports and platform adapters | Keep provider provenance, unsupported sensors and missing readings explicit. |
-| Kloz utilities | Current `tools/` and `src/` inventory | Reconcile by behavior before adding a new command. |
+The 96 entries use new stable IDs and application names. There are 2 entries with existing/partial source evidence and 94 planned capabilities. Planned items remain disabled and are not described as shipped functionality.
 
-## Recovered command backlog
+## Existing source reused
 
-The machine-readable source is [`../catalogs/legacy-utility-candidates.v1.json`](../catalogs/legacy-utility-candidates.v1.json). It retains the historical names as **candidates**, not as shipped features. Each entry starts as `historical_candidate` / `not_verified`. No tool may be promoted merely because its name appears in the list.
+- Host telemetry and trend analysis remain in `tools/pytyliki_watch.py` with its existing tests and report schema.
+- File comparison is integrated into the native Workbench through `src/file_integrity.h`, `src/file_integrity.c` and `src/workbench_cli.c`.
+- The desktop surface invokes the integrated Workbench CLI with separate arguments and without a shell.
+- DAK owns kernel, boot and privileged runtime; OPlague owns device and driver evidence; Reaper owns general policy and typed application orchestration.
+- All audio and DSP functionality belongs exclusively to VentuSample.
 
-In particular, process launch, namespace changes, page-cache dropping, binary patching, deletion, permission changes, service control, file writes, stream interception and policy-generation tools require explicit effect review. Dry-run or read-only behavior is the default. A CLI name does not grant privilege.
+## File Integrity contract
 
-## Admission pipeline
+`pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]`
 
-1. Search existing source and tests by command, API and behavior. If the capability exists, link to it rather than cloning it.
-2. Assign one owner module and a stable command ID.
-3. Specify arguments, output schema, exit codes, resource limits, platform support and read/write classification.
-4. Add positive, negative, malformed-input, limit and failure tests using fixtures; never require privileged CI.
-5. Implement the tool in C11 or the existing approved host language, keeping platform adapters separate.
-6. Add a user-facing command only after source, tests, docs and supported-target CI agree.
+The implementation uses fixed 4 KiB buffers, reads both inputs in binary read-only mode, scans the complete streams, caps only the number of displayed differences and records unequal file lengths explicitly. It does not patch or overwrite either input. The Workbench UI provides a two-file picker and routes both paths as separate process arguments.
 
-## Non-goals
+## Effect and maturity policy
 
-- No automatic kernel tuning, clock/voltage/firmware writes or driver installation.
-- No silent privilege escalation, shell interpolation or arbitrary imported-code execution.
-- No synthetic measurements represented as live hardware readings.
-- No duplicate audio or DSP modules; audio ownership remains exclusively in VentuSample.
-- No claims of implementation based on a roadmap row or a design concept.
+- Inspection and reporting are read-only.
+- Output-producing functions require an explicit destination and are separate from input inspection.
+- Filesystem, process, namespace, driver, boot, scheduler and privileged controls are not made executable by a catalogue entry.
+- OPlague and DAK enforce their own review and approval gates for device/driver and OS operations.
+- A `planned` entry remains disabled until its source, tests, platform contract and exact-head CI are present.
 
-## Verification
+## Historical naming
 
-The JSON catalogue is validated by `python tools/validate_legacy_utility_catalog.py`; its tests are part of the repository's normal unittest discovery. A valid catalogue proves only that the recovery inventory is well-formed, not that its candidate tools are implemented.
+The prior utility labels are retired from the active product, UI, executable and capability catalogue. The source recovery record retains only the minimum internal provenance needed to explain migration decisions. The old labels are not alternate apps, aliases or CLI commands.
 
-## Implemented utility from the recovered backlog
-
-`hex-diff` has an initial C11 implementation in this branch:
-
-- API: `src/hex_diff.h` / `src/hex_diff.c`
-- CLI: `pytyliki-hex-diff LEFT RIGHT [--max-rows N]`
-- Build target: `pytyliki-hex-diff`
-- Regression test: `tests/test_hex_diff.c` / CTest `pytyliki-hex-diff-readonly`
-- Contract: streaming read-only comparison; fixed 4 KiB buffers; full scan despite capped output; explicit EOF-side reporting; no patching or file mutation.
-
-The catalogue records this as `accepted` / `partial` until the exact branch CI completes. The remaining names stay `historical_candidate` / `not_verified`.
-
-## Audio ownership correction
-
-The historical C11 audio signal-analysis and numeric genre-profile module has been moved to the exclusive audio owner, [VentuSample PR #500](https://github.com/Ivan-VHS/VentuSample/pull/500), under `src/analysis/`. The source, public ABI, focused tests and example were ported with the `ventusample_audio_*` namespace. The Pytyliki branch removes the former `audio_dsp` / `audio_genre` library, its CTest targets, example and stale audio CLI flags. Pytyliki retains processor inspection and system diagnostics; it does not own audio/DSP implementation.
