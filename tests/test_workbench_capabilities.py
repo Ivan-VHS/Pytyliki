@@ -34,6 +34,18 @@ class WorkbenchCapabilityTests(unittest.TestCase):
             self.assertTrue(item["enabled"])
             self.assertIn("src/file_integrity.c", item["evidence"])
 
+    def test_supplemental_inspection_and_archive_capabilities_remain_disabled(self):
+        catalog = load_catalog()
+        nested = [
+            sub
+            for parent in catalog["capabilities"]
+            for sub in parent.get("subcapabilities", [])
+        ]
+        self.assertEqual(catalog["summary"]["additional_subcapabilities"], 4)
+        self.assertEqual(len(nested), 4)
+        self.assertTrue(all(not item["enabled"] for item in nested))
+        self.assertTrue(all(item["maturity"] == "planned" for item in nested))
+
     def test_unimplemented_capabilities_are_not_executable(self):
         catalog = load_catalog()
         for item in catalog["capabilities"]:
