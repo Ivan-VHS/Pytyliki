@@ -38,7 +38,8 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — audience, product promise, naming and evidence-led promotion.
 
 
-- [Integrated Workbench capabilities v1](WORKBENCH_CAPABILITIES_V1.md) — eight functional application surfaces and 96 new stable capability IDs.
+- [Memory Insights](MEMORY_INSIGHTS.md) — read-only host CPU, RAM, swap, load and pressure analysis.
+- [File Integrity and integrated Workbench capabilities](WORKBENCH_CAPABILITIES_V1.md) — eight functional application surfaces and 96 new stable capability IDs.
 - [Machine-readable Workbench capability catalogue](../catalogs/workbench-capabilities.v1.json) — implementation maturity, canonical owner and effect policy for each capability.
 
 ## Start here
