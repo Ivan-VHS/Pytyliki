@@ -45,6 +45,18 @@ In particular, process launch, namespace changes, page-cache dropping, binary pa
 
 The JSON catalogue is validated by `python tools/validate_legacy_utility_catalog.py`; its tests are part of the repository's normal unittest discovery. A valid catalogue proves only that the recovery inventory is well-formed, not that its candidate tools are implemented.
 
+## Implemented utility from the recovered backlog
+
+`hex-diff` has an initial C11 implementation in this branch:
+
+- API: `src/hex_diff.h` / `src/hex_diff.c`
+- CLI: `pytyliki-hex-diff LEFT RIGHT [--max-rows N]`
+- Build target: `pytyliki-hex-diff`
+- Regression test: `tests/test_hex_diff.c` / CTest `pytyliki-hex-diff-readonly`
+- Contract: streaming read-only comparison; fixed 4 KiB buffers; full scan despite capped output; explicit EOF-side reporting; no patching or file mutation.
+
+The catalogue records this as `accepted` / `partial` until the exact branch CI completes. The remaining names stay `historical_candidate` / `not_verified`.
+
 ## Audio ownership correction
 
 The historical C11 audio signal-analysis and numeric genre-profile module has been moved to the exclusive audio owner, [VentuSample PR #500](https://github.com/Ivan-VHS/VentuSample/pull/500), under `src/analysis/`. The source, public ABI, focused tests and example were ported with the `ventusample_audio_*` namespace. The Pytyliki branch removes the former `audio_dsp` / `audio_genre` library, its CTest targets, example and stale audio CLI flags. Pytyliki retains processor inspection and system diagnostics; it does not own audio/DSP implementation.
