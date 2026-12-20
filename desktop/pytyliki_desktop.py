@@ -162,6 +162,8 @@ class PytylikiWorkbench(tk.Tk):
         self.suite_button.pack(side="left", padx=8)
         self.files_button = ttk.Button(actions, text="Compare files…", command=self.compare_files)
         self.files_button.pack(side="left", padx=4)
+        self.inspect_button = ttk.Button(actions, text="Inspect file…", command=self.inspect_file)
+        self.inspect_button.pack(side="left", padx=4)
         self.capabilities_button = ttk.Button(actions, text="Capability map…", command=self.show_capabilities)
         self.capabilities_button.pack(side="left", padx=4)
         self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
@@ -314,6 +316,7 @@ class PytylikiWorkbench(tk.Tk):
         self.profile_button.configure(state="disabled")
         self.suite_button.configure(state="disabled")
         self.files_button.configure(state="disabled")
+        self.inspect_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
         self.status.set(f"Running {label.lower()}…")
         self._append(f"\n$ pytyliki {' '.join(args)}\n")
@@ -353,6 +356,15 @@ class PytylikiWorkbench(tk.Tk):
             ["--files", "compare", "--left", selected[0], "--right", selected[1], "--max-rows", "64"],
             300,
         )
+
+    def inspect_file(self) -> None:
+        selected = filedialog.askopenfilename(
+            title="Select a file for read-only inspection",
+            filetypes=(("All files", "*.*"),),
+        )
+        if not selected:
+            return
+        self._run("File format and text-marker inspection", ["--files", "inspect", "--path", selected], 300)
 
     def show_capabilities(self) -> None:
         source = _capability_catalog_path()
@@ -436,6 +448,7 @@ class PytylikiWorkbench(tk.Tk):
                 self.profile_button.configure(state="normal")
                 self.suite_button.configure(state="normal")
                 self.files_button.configure(state="normal")
+                self.inspect_button.configure(state="normal")
                 self.status.set(f"{label}: {'complete' if code == 0 else f'exit {code}'}")
                 if stdout:
                     try:
