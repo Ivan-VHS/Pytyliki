@@ -15,7 +15,7 @@ The former standalone utility catalogue is retired. Its recoverable functions ar
 | Device & Storage Evidence | OPlague | 8 |
 | System Events | Pytyliki | 3 |
 
-The complete machine-readable catalogue is [workbench-capabilities.v1.json](../catalogs/workbench-capabilities.v1.json). It contains 96 unique top-level capability IDs plus four nested supplemental actions. Five top-level capabilities have existing/partial source-level implementation evidence: host health monitoring through the current Pytyliki telemetry module, file comparison, file signature inspection, line-ending review and BOM/control-byte inspection. The remaining 91 top-level entries are routed plans; all four supplemental actions are disabled plans and are not included in the top-level count.
+The complete machine-readable catalogue is [workbench-capabilities.v1.json](../catalogs/workbench-capabilities.v1.json). It contains 96 unique top-level capability IDs plus four nested supplemental actions. Eight top-level capabilities have existing/partial source-level implementation evidence: host health monitoring; memory pressure summary and swap pressure from the read-only telemetry engine; file comparison; file signature inspection; empty-file review; line-ending review; and BOM/control-byte inspection. The remaining 88 top-level entries are routed plans; all four supplemental actions are disabled plans and are not included in the top-level count.
 
 ## File Integrity — implemented slices
 
@@ -31,6 +31,10 @@ The comparison API uses fixed 4 KiB buffers, opens inputs in binary read-only mo
 The inspection API reads a bounded prefix for common file signatures and scans the full stream for byte count, CRLF/LF/CR line endings, BOM, NUL and other control bytes. It recognises only the signatures explicitly listed in source; it does not fully parse executable formats or prove publisher authenticity.
 
 Both operations are read-only. They do not patch, repair, rename, delete or overwrite the input. The desktop UI exposes **Compare files…** and **Inspect file…**; both input paths are passed as separate arguments with no shell invocation.
+
+## Memory Insights — implemented telemetry slice
+
+The existing host telemetry engine is now the Memory Insights surface in the same Workbench. It provides bounded CPU, RAM and swap samples, load average and process count where available, p95 summaries and configurable threshold alerts. The desktop action runs three local samples and writes the report into the output view. The module is read-only and does not change scheduling, clocks, firmware, cooling or devices. Linux exposes load/interrupt evidence; Windows reports only the counters available from its platform adapter. See [Memory Insights](MEMORY_INSIGHTS.md) for the complete contract.
 
 ## Effect policy
 
