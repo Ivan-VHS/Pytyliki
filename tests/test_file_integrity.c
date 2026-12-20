@@ -113,12 +113,93 @@ static void test_empty_streams_and_invalid_arguments(void)
     (void)fclose(output);
 }
 
+
+static void test_file_inspection_reports_bom_line_endings_and_controls(void)
+{
+    const unsigned char bytes[] = {
+        0xefu, 0xbbu, 0xbfu, 'a', '\r', '\n', 'b', '\n', 'c', '\r', 0u, 1u
+    };
+    FILE *stream = make_stream(bytes, sizeof bytes);
+    pl_file_inspection_report report = {0};
+
+    require(stream != NULL, "inspection fixture should open");
+    require(pl_file_inspect_stream(stream, &report) == PL_FILE_COMPARE_OK,
+            "file inspection should succeed");
+    require(report.bytes == sizeof bytes, "inspection should count every byte");
+    require(report.bom == PL_FILE_BOM_UTF8, "inspection should recognize UTF-8 BOM");
+    require(report.crlf_count == 1u && report.lf_only_count == 1u &&
+            report.cr_only_count == 1u, "inspection should distinguish line-ending forms");
+    require(report.nul_bytes == 1u && report.control_bytes == 1u,
+            "inspection should count NUL and other control bytes separately");
+    require(report.kind == PL_FILE_KIND_UNKNOWN,
+            "text fixture should not be misclassified as a known binary format");
+    rewind(stream);
+    {
+        unsigned char original[sizeof bytes] = {0};
+        require(fread(original, 1u, sizeof original, stream) == sizeof original,
+                "inspection input should remain readable");
+        require(memcmp(original, bytes, sizeof bytes) == 0,
+                "inspection must not modify the source bytes");
+    }
+    (void)fclose(stream);
+}
+
+static void test_file_inspection_recognizes_elf_and_pe_headers(void)
+{
+    const unsigned char elf[] = {0x7fu, 'E', 'L', 'F', 2u, 1u, 1u, 0u};
+    unsigned char pe[68] = {0};
+    FILE *elf_stream = make_stream(elf, sizeof elf);
+    FILE *pe_stream;
+    pl_file_inspection_report report = {0};
+
+    require(elf_stream != NULL, "ELF fixture should open");
+    require(pl_file_inspect_stream(elf_stream, &report) == PL_FILE_COMPARE_OK,
+            "ELF inspection should succeed");
+    require(report.kind == PL_FILE_KIND_ELF, "ELF magic should be recognized");
+    (void)fclose(elf_stream);
+
+    pe[0] = 'M';
+    pe[1] = 'Z';
+    pe[0x3c] = 64u;
+    pe[64] = 'P';
+    pe[65] = 'E';
+    pe[66] = 0u;
+    pe[67] = 0u;
+    pe_stream = make_stream(pe, sizeof pe);
+    require(pe_stream != NULL, "PE fixture should open");
+    report = (pl_file_inspection_report){0};
+    require(pl_file_inspect_stream(pe_stream, &report) == PL_FILE_COMPARE_OK,
+            "PE inspection should succeed");
+    require(report.kind == PL_FILE_KIND_PE, "PE header signature should be recognized");
+    (void)fclose(pe_stream);
+}
+
+static void test_file_inspection_rejects_invalid_arguments(void)
+{
+    FILE *stream = make_stream(NULL, 0u);
+    pl_file_inspection_report report = {123u, 0u, 0u, 0u, 0u, 0u,
+                                         PL_FILE_KIND_PDF, PL_FILE_BOM_UTF8};
+
+    require(stream != NULL, "empty inspection stream should open");
+    require(pl_file_inspect_stream(NULL, &report) == PL_FILE_COMPARE_INVALID_ARGUMENT,
+            "null inspection input should be rejected");
+    require(pl_file_inspect_stream(stream, NULL) == PL_FILE_COMPARE_INVALID_ARGUMENT,
+            "null inspection result should be rejected");
+    require(report.bytes == 123u && report.kind == PL_FILE_KIND_PDF &&
+            report.bom == PL_FILE_BOM_UTF8,
+            "invalid calls must leave the report unchanged");
+    (void)fclose(stream);
+}
+
 int main(void)
 {
     test_identical_streams();
     test_byte_and_length_differences();
     test_output_limit_does_not_limit_scan();
     test_empty_streams_and_invalid_arguments();
+    test_file_inspection_reports_bom_line_endings_and_controls();
+    test_file_inspection_recognizes_elf_and_pe_headers();
+    test_file_inspection_rejects_invalid_arguments();
     puts("Pytyliki file-integrity tests passed.");
     return 0;
 }
