@@ -43,6 +43,16 @@ def find_cli() -> str | None:
     return shutil.which("pytyliki")
 
 
+def _capability_catalog_path() -> Path | None:
+    candidates: list[Path] = []
+    bundle_root = getattr(sys, "_MEIPASS", None)
+    if bundle_root:
+        candidates.append(Path(bundle_root) / "catalogs" / "workbench-capabilities.v1.json")
+    source_root = Path(__file__).resolve().parents[1]
+    candidates.append(source_root / "catalogs" / "workbench-capabilities.v1.json")
+    return next((path for path in candidates if path.is_file()), None)
+
+
 def _fit_window_16_9(window: tk.Tk) -> None:
     """Open a centered 16:9 work area while respecting the current display."""
     window.update_idletasks()
@@ -150,8 +160,12 @@ class PytylikiWorkbench(tk.Tk):
         self.profile_button.pack(side="left")
         self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton")
         self.suite_button.pack(side="left", padx=8)
+        self.files_button = ttk.Button(actions, text="Compare files…", command=self.compare_files)
+        self.files_button.pack(side="left", padx=4)
+        self.capabilities_button = ttk.Button(actions, text="Capability map…", command=self.show_capabilities)
+        self.capabilities_button.pack(side="left", padx=4)
         self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
-        self.save_button.pack(side="left", padx=8)
+        self.save_button.pack(side="left", padx=4)
         self.status = tk.StringVar(value="Ready · local read-only session")
         ttk.Label(actions, textvariable=self.status).pack(side="right")
         ttk.Label(
@@ -208,7 +222,13 @@ class PytylikiWorkbench(tk.Tk):
             command=self.inspect_profile,
         )
         diagnostics_menu.add_command(label="Очистить журнал", command=self.clear_output)
+        diagnostics_menu.add_separator()
+        diagnostics_menu.add_command(label="Карта встроенных возможностей", command=self.show_capabilities)
         menu.add_cascade(label="Диагностика и анализ", menu=diagnostics_menu)
+
+        file_integrity_menu = tk.Menu(menu, tearoff=False)
+        file_integrity_menu.add_command(label="Сравнить два файла…", command=self.compare_files)
+        menu.add_cascade(label="Целостность файлов", menu=file_integrity_menu)
 
         object_menu = tk.Menu(menu, tearoff=False)
         object_menu.add_command(
@@ -293,6 +313,7 @@ class PytylikiWorkbench(tk.Tk):
         self._busy = True
         self.profile_button.configure(state="disabled")
         self.suite_button.configure(state="disabled")
+        self.files_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
         self.status.set(f"Running {label.lower()}…")
         self._append(f"\n$ pytyliki {' '.join(args)}\n")
@@ -317,6 +338,90 @@ class PytylikiWorkbench(tk.Tk):
 
         threading.Thread(target=worker, name="pytyliki-cli", daemon=True).start()
 
+    def compare_files(self) -> None:
+        selected = filedialog.askopenfilenames(
+            title="Select two files for read-only comparison",
+            filetypes=(("All files", "*.*"),),
+        )
+        if not selected:
+            return
+        if len(selected) != 2:
+            messagebox.showinfo("Select two files", "Choose exactly two files to compare.", parent=self)
+            return
+        self._run(
+            "File integrity comparison",
+            ["--files", "compare", "--left", selected[0], "--right", selected[1], "--max-rows", "64"],
+            300,
+        )
+
+    def show_capabilities(self) -> None:
+        source = _capability_catalog_path()
+        if source is None:
+            messagebox.showerror(
+                "Capability map unavailable",
+                "The integrated workbench capability catalogue was not found.",
+                parent=self,
+            )
+            return
+        try:
+            payload = json.loads(source.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            messagebox.showerror("Cannot read capability map", str(exc), parent=self)
+            return
+
+        window = tk.Toplevel(self)
+        window.title("Integrated Workbench Capabilities")
+        window.geometry("980x640")
+        window.configure(background="#050505")
+        frame = ttk.Frame(window, padding=14)
+        frame.pack(fill="both", expand=True)
+        summary = payload.get("summary", {})
+        ttk.Label(
+            frame,
+            text=(
+                f"INTEGRATED CAPABILITIES  ·  {summary.get('total_capabilities', 0)} entries  ·  "
+                f"{summary.get('implemented_or_existing', 0)} available  ·  "
+                f"{summary.get('pending', 0)} planned"
+            ),
+            font=("Segoe UI Semibold", 11),
+        ).pack(anchor="w", pady=(0, 10))
+        search = tk.StringVar()
+        entry = ttk.Entry(frame, textvariable=search)
+        entry.pack(fill="x", pady=(0, 10))
+        entry.insert(0, "Search capability or application")
+        columns = ("application", "capability", "owner", "status")
+        tree = ttk.Treeview(frame, columns=columns, show="headings", height=22)
+        tree.heading("application", text="APPLICATION")
+        tree.heading("capability", text="CAPABILITY")
+        tree.heading("owner", text="OWNER")
+        tree.heading("status", text="STATUS")
+        tree.column("application", width=220, anchor="w")
+        tree.column("capability", width=300, anchor="w")
+        tree.column("owner", width=210, anchor="w")
+        tree.column("status", width=130, anchor="center")
+        tree.pack(side="left", fill="both", expand=True)
+        scrollbar = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        scrollbar.pack(side="right", fill="y")
+        tree.configure(yscrollcommand=scrollbar.set)
+
+        suites = {item["id"]: item for item in payload.get("suites", [])}
+        capabilities = payload.get("capabilities", [])
+
+        def refresh(*_args: object) -> None:
+            needle = search.get().strip().casefold()
+            tree.delete(*tree.get_children())
+            for item in capabilities:
+                suite = suites.get(item.get("suite"), {})
+                application = suite.get("name", item.get("suite", "Unknown"))
+                fields = (application, item.get("name", ""), item.get("owner", ""), item.get("maturity", "planned"))
+                if needle and not any(needle in str(value).casefold() for value in fields):
+                    continue
+                tree.insert("", "end", values=fields)
+
+        entry.bind("<KeyRelease>", refresh)
+        refresh()
+        entry.focus_set()
+
     def inspect_profile(self) -> None:
         self._run("Processor profile", ["--profile", "--json"], 30)
 
@@ -330,6 +435,7 @@ class PytylikiWorkbench(tk.Tk):
                 self._busy = False
                 self.profile_button.configure(state="normal")
                 self.suite_button.configure(state="normal")
+                self.files_button.configure(state="normal")
                 self.status.set(f"{label}: {'complete' if code == 0 else f'exit {code}'}")
                 if stdout:
                     try:
