@@ -313,6 +313,8 @@ if(BUILD_TESTING)
   add_executable(pytyliki-file-integrity-tests tests/test_file_integrity.c)
   target_link_libraries(pytyliki-file-integrity-tests PRIVATE pytyliki_file_integrity)
   add_test(NAME workbench-file-integrity-readonly COMMAND pytyliki-file-integrity-tests)
+  add_test(NAME workbench-capability-registry COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_workbench_capabilities.py)
+  add_test(NAME workbench-capability-registry-tests COMMAND ${Python3_EXECUTABLE} -m unittest discover -s tests -p test_workbench_capabilities.py)
   add_executable(pytyliki-processor-thread-recovery-tests
     tests/test_processor_thread_recovery.c)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
