@@ -186,7 +186,6 @@ static int dispatch_berry_core(const char *name, unsigned core) {
            result.command_name, result.target_logical_core, result.operation);
     return 0;
 }
-static int parse_i64(const char *s, int64_t *out) { char *end=NULL; errno=0; long long v=strtoll(s,&end,10); if(!s[0]||!end||end==s||*end||errno==ERANGE) return -1; *out=(int64_t)v; return 0; }
 static int budget_category_index(const char *name) { const char *names[] = {"food","transport","household","digital","leisure","reserve"}; for (int i=0;i<6;i++) if(strcmp(name,names[i])==0) return i; return -1; }
 static int parse_i64(const char *s, int64_t *out) {
     char *end = NULL;
@@ -271,20 +270,6 @@ static void print_trimatrix(unsigned depth) {
                pl_tma_matrix_name(step.cell.matrix), step.cell.name);
 }
 
-static void print_clinical_catalog(void) {
-    size_t i;
-    pl_clinical_rule rule;
-    puts("Clinical workflow templates (not clinical instructions):");
-    for (i = 0; i < pl_clinical_catalog_count(); ++i) {
-        if (pl_clinical_catalog_get(i, &rule) == 0) {
-            printf("- %s | %s | %s | source=%s | expert-signoff=%s\n",
-                   rule.id, pl_clinical_domain_name(rule.domain), rule.title,
-                   rule.approved_source,
-                   rule.requires_expert_signoff ? "required" : "required-by-policy");
-        }
-    }
-    puts("Configure approved local sources and obtain qualified clinical validation before use.");
-}
 static void print_improvement_plan(void) {
     const pl_improvement_capability *items = NULL;
     size_t count = pl_improvement_catalog(&items);
@@ -355,9 +340,11 @@ static void print_syntax_pie(void) {
     const pl_syntax_pie_layer *items = NULL;
     size_t count = pl_syntax_pie_catalog(&items);
     puts("Syntax-pie function layers (20 levels):");
-    for (size_t i = 0u; i < count; ++i)
-        printf("%02u | %-16s | %-16s | %s\n", items[i].id,
-               items[i].engineering, items[i].optimization, items[i].automation);
+    for (size_t i = 0u; i < count; ++i) {
+        printf("%02u | %-22s | %-18s | %s\n", items[i].id,
+               items[i].function_name, items[i].room_name, items[i].level_name);
+        printf("     %s\n", items[i].operation);
+    }
     puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine");
     printf("Evidence-gated iteration target: %llu (maximum %llu)\n",
            (unsigned long long)PL_IMPROVEMENT_DEFAULT_ITERATIONS,
@@ -482,15 +469,6 @@ int main(int argc,char **argv) {
     if(hw_rules) print_hw_report();
     if(pipeline||catalog||policy) print_foundations(pipeline,catalog,policy,pipeline_target,policy_role,policy_action);
     if(policy && !pl_policy_authorize(policy_role,policy_action)) return 3;
-    if (pipeline_requested && print_pipeline(target) != 0) return 1;
-    if (clinical_requested) print_clinical_catalog();
-    if (policy_requested) {
-        const int allowed = pl_policy_authorize(role, action);
-        printf("Authorization: %s (role=%s, action=%s)\n",
-               allowed ? "ALLOW" : "DENY",
-               pl_policy_role_name(role), pl_policy_action_name(action));
-        if (!allowed) return 3;
-    }
     if((improvement_plan || syntax_pie || trimatrix || e2k_profile) && (argc==2 || (trimatrix && argc<=3))) return 0;
     if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile){profile=1;bench=1;}
     pl_cpu_info cpu; pl_benchmark b={0}; pl_analysis a={0}; char details[8192]={0};
