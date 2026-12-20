@@ -160,6 +160,8 @@ class PytylikiWorkbench(tk.Tk):
         self.profile_button.pack(side="left")
         self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton")
         self.suite_button.pack(side="left", padx=8)
+        self.memory_button = ttk.Button(actions, text="Memory Insights", command=self.run_memory_insights)
+        self.memory_button.pack(side="left", padx=4)
         self.files_button = ttk.Button(actions, text="Compare files…", command=self.compare_files)
         self.files_button.pack(side="left", padx=4)
         self.inspect_button = ttk.Button(actions, text="Inspect file…", command=self.inspect_file)
@@ -225,6 +227,7 @@ class PytylikiWorkbench(tk.Tk):
         )
         diagnostics_menu.add_command(label="Очистить журнал", command=self.clear_output)
         diagnostics_menu.add_separator()
+        diagnostics_menu.add_command(label="Memory Insights — CPU / RAM / swap", command=self.run_memory_insights)
         diagnostics_menu.add_command(label="Карта встроенных возможностей", command=self.show_capabilities)
         menu.add_cascade(label="Диагностика и анализ", menu=diagnostics_menu)
 
@@ -315,8 +318,10 @@ class PytylikiWorkbench(tk.Tk):
         self._busy = True
         self.profile_button.configure(state="disabled")
         self.suite_button.configure(state="disabled")
+        self.memory_button.configure(state="disabled")
         self.files_button.configure(state="disabled")
         self.inspect_button.configure(state="disabled")
+        self.memory_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
         self.status.set(f"Running {label.lower()}…")
         self._append(f"\n$ pytyliki {' '.join(args)}\n")
@@ -340,6 +345,61 @@ class PytylikiWorkbench(tk.Tk):
                 self._results.put((label, 127, "", f"Could not start native CLI: {exc}"))
 
         threading.Thread(target=worker, name="pytyliki-cli", daemon=True).start()
+
+    def _run_python(self, label: str, script: Path, args: list[str], timeout: int) -> None:
+        if self._busy:
+            return
+        if not script.is_file():
+            messagebox.showerror(
+                "Memory Insights unavailable",
+                f"The bundled read-only telemetry module was not found: {script}",
+                parent=self,
+            )
+            return
+
+        self._busy = True
+        for button in (
+            self.profile_button, self.suite_button, self.memory_button,
+            self.files_button, self.inspect_button, self.save_button,
+        ):
+            button.configure(state="disabled")
+        self.status.set(f"Running {label.lower()}…")
+        self._append(f"\\n$ Memory Insights ({script.name}) {' '.join(args)}\\n")
+
+        def worker() -> None:
+            try:
+                completed = subprocess.run(
+                    [sys.executable, str(script), *args],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=timeout,
+                    check=False,
+                    shell=False,
+                )
+                self._results.put((label, completed.returncode, completed.stdout, completed.stderr))
+            except subprocess.TimeoutExpired:
+                self._results.put((label, 124, "", f"Telemetry session exceeded the {timeout}s time limit."))
+            except OSError as exc:
+                self._results.put((label, 127, "", f"Could not start the telemetry module: {exc}"))
+
+        threading.Thread(target=worker, name="pytyliki-memory-insights", daemon=True).start()
+
+    def run_memory_insights(self) -> None:
+        bundle_root = getattr(sys, "_MEIPASS", None)
+        candidates = []
+        if bundle_root:
+            candidates.append(Path(bundle_root) / "tools" / "pytyliki_watch.py")
+        source_root = Path(__file__).resolve().parents[1]
+        candidates.append(source_root / "tools" / "pytyliki_watch.py")
+        script = next((path for path in candidates if path.is_file()), candidates[0])
+        self._run_python(
+            "Memory Insights",
+            script,
+            ["--count", "3", "--interval", "0.5", "--format", "table"],
+            15,
+        )
 
     def compare_files(self) -> None:
         selected = filedialog.askopenfilenames(
@@ -458,6 +518,7 @@ class PytylikiWorkbench(tk.Tk):
                 self._busy = False
                 self.profile_button.configure(state="normal")
                 self.suite_button.configure(state="normal")
+                self.memory_button.configure(state="normal")
                 self.files_button.configure(state="normal")
                 self.inspect_button.configure(state="normal")
                 self.status.set(f"{label}: {'complete' if code == 0 else f'exit {code}'}")
