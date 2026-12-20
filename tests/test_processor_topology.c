@@ -1,5 +1,8 @@
 #include "processor_topology.h"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -46,7 +49,12 @@ static void test_json_envelope_and_unknown_values(void) {
     snapshot.isa_os_known = PL_TOPOLOGY_ISA_AVX | PL_TOPOLOGY_ISA_AVX2;
     snapshot.isa_hardware_present = PL_TOPOLOGY_ISA_AVX | PL_TOPOLOGY_ISA_AVX2;
     snapshot.isa_os_usable = 0u;
+#if defined(_MSC_VER)
+    stream = NULL;
+    if (tmpfile_s(&stream) != 0) stream = NULL;
+#else
     stream = tmpfile();
+#endif
     assert(stream != NULL);
     status = pl_processor_topology_write_json(&snapshot, stream);
     assert(status == PL_TOPOLOGY_OK);
