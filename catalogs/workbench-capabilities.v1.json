@@ -792,9 +792,9 @@
       "source_family": "memory_runtime",
       "migration_sequence": 46,
       "evidence": [
-        "tools/pytyliki_watch.py",
-        "tests/test_pytyliki_watch.py",
-        "docs/REPLACEMENT_TOOLS.md"
+        "tools/memory_insights.py",
+        "tests/test_memory_insights.py",
+        "docs/MEMORY_INSIGHTS.md"
       ]
     },
     {
@@ -824,9 +824,9 @@
       "source_family": "memory_runtime",
       "migration_sequence": 48,
       "evidence": [
-        "tools/pytyliki_watch.py",
-        "tests/test_pytyliki_watch.py",
-        "docs/REPLACEMENT_TOOLS.md"
+        "tools/memory_insights.py",
+        "tests/test_memory_insights.py",
+        "docs/MEMORY_INSIGHTS.md"
       ]
     },
     {
@@ -1346,8 +1346,9 @@
       "source_family": "hardware_storage",
       "migration_sequence": 85,
       "evidence": [
-        "tools/pytyliki_watch.py",
-        "docs/REPLACEMENT_TOOLS.md"
+        "tools/memory_insights.py",
+        "tests/test_memory_insights.py",
+        "docs/MEMORY_INSIGHTS.md"
       ]
     },
     {
