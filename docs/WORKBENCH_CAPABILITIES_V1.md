@@ -15,7 +15,7 @@ The former standalone utility catalogue is retired. Its recoverable functions ar
 | Device & Storage Evidence | OPlague | 8 |
 | System Events | Pytyliki | 3 |
 
-The complete machine-readable catalogue is [workbench-capabilities.v1.json](../catalogs/workbench-capabilities.v1.json). It contains 96 unique new capability IDs. Five have existing/partial source-level implementation evidence: host health monitoring through the current Pytyliki telemetry module, file comparison, file signature inspection, line-ending review and BOM/control-byte inspection. The remaining 91 entries are routed plans, not implemented commands.
+The complete machine-readable catalogue is [workbench-capabilities.v1.json](../catalogs/workbench-capabilities.v1.json). It contains 96 unique top-level capability IDs plus four nested supplemental actions. Five top-level capabilities have existing/partial source-level implementation evidence: host health monitoring through the current Pytyliki telemetry module, file comparison, file signature inspection, line-ending review and BOM/control-byte inspection. The remaining 91 top-level entries are routed plans; all four supplemental actions are disabled plans and are not included in the top-level count.
 
 ## File Integrity — implemented slices
 
