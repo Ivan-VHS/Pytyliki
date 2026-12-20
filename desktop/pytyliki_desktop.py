@@ -21,7 +21,7 @@ from tkinter.scrolledtext import ScrolledText
 
 def _candidate_cli_paths() -> list[Path]:
     candidates: list[Path] = []
-    executable_names = ("pytyliki-workbench-cli.exe", "pytyliki-workbench-cli", "pytyliki.exe", "pytyliki")
+    executable_names = ("pytyliki-workbench-cli.exe", "pytyliki-workbench-cli")
     bundle_root = getattr(sys, "_MEIPASS", None)
     if bundle_root:
         candidates.extend(Path(bundle_root) / "bin" / name for name in executable_names)
@@ -40,7 +40,7 @@ def find_cli() -> str | None:
     for candidate in _candidate_cli_paths():
         if candidate.is_file():
             return str(candidate)
-    return shutil.which("pytyliki")
+    return shutil.which("pytyliki-workbench-cli")
 
 
 def _capability_catalog_path() -> Path | None:
