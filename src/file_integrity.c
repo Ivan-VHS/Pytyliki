@@ -3,6 +3,7 @@
 #include <inttypes.h>
 #include <limits.h>
 #include <stddef.h>
+#include <string.h>
 
 #define PL_FILE_COMPARE_CHUNK_SIZE 4096u
 
