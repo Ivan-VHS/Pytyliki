@@ -390,9 +390,9 @@ class PytylikiWorkbench(tk.Tk):
         bundle_root = getattr(sys, "_MEIPASS", None)
         candidates = []
         if bundle_root:
-            candidates.append(Path(bundle_root) / "tools" / "pytyliki_watch.py")
+            candidates.append(Path(bundle_root) / "tools" / "memory_insights.py")
         source_root = Path(__file__).resolve().parents[1]
-        candidates.append(source_root / "tools" / "pytyliki_watch.py")
+        candidates.append(source_root / "tools" / "memory_insights.py")
         script = next((path for path in candidates if path.is_file()), candidates[0])
         self._run_python(
             "Memory Insights",
