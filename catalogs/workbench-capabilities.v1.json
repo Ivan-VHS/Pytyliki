@@ -15,8 +15,8 @@
   "summary": {
     "total_capabilities": 96,
     "integrated_surfaces": 8,
-    "implemented_or_existing": 2,
-    "pending": 94
+    "implemented_or_existing": 5,
+    "pending": 91
   },
   "suites": [
     {
@@ -376,13 +376,19 @@
       "suite": "file-integrity",
       "owner": "Ivan-VHS/Pytyliki",
       "surface": "Pytyliki Workbench · Files",
-      "maturity": "planned",
-      "implementation_status": "not_implemented",
+      "maturity": "partial",
+      "implementation_status": "implemented_read_only_inspection",
       "effect_policy": "read_only",
-      "enabled": false,
+      "enabled": true,
       "source_family": "filesystem",
       "migration_sequence": 21,
-      "evidence": []
+      "evidence": [
+        "src/file_integrity.h",
+        "src/file_integrity.c",
+        "src/workbench_cli.c",
+        "desktop/pytyliki_desktop.py",
+        "tests/test_file_integrity.c"
+      ]
     },
     {
       "id": "sparse-allocation-map",
@@ -586,13 +592,19 @@
       "suite": "file-integrity",
       "owner": "Ivan-VHS/Pytyliki",
       "surface": "Pytyliki Workbench · Files",
-      "maturity": "planned",
-      "implementation_status": "not_implemented",
+      "maturity": "partial",
+      "implementation_status": "implemented_read_only_inspection",
       "effect_policy": "read_only",
-      "enabled": false,
+      "enabled": true,
       "source_family": "filesystem",
       "migration_sequence": 36,
-      "evidence": []
+      "evidence": [
+        "src/file_integrity.h",
+        "src/file_integrity.c",
+        "src/workbench_cli.c",
+        "desktop/pytyliki_desktop.py",
+        "tests/test_file_integrity.c"
+      ]
     },
     {
       "id": "encoding-marker-review",
@@ -600,13 +612,19 @@
       "suite": "file-integrity",
       "owner": "Ivan-VHS/Pytyliki",
       "surface": "Pytyliki Workbench · Files",
-      "maturity": "planned",
-      "implementation_status": "not_implemented",
+      "maturity": "partial",
+      "implementation_status": "implemented_read_only_inspection",
       "effect_policy": "read_only",
-      "enabled": false,
+      "enabled": true,
       "source_family": "filesystem",
       "migration_sequence": 37,
-      "evidence": []
+      "evidence": [
+        "src/file_integrity.h",
+        "src/file_integrity.c",
+        "src/workbench_cli.c",
+        "desktop/pytyliki_desktop.py",
+        "tests/test_file_integrity.c"
+      ]
     },
     {
       "id": "permission-change-plan",
