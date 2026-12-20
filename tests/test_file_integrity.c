@@ -174,6 +174,20 @@ static void test_file_inspection_recognizes_elf_and_pe_headers(void)
     (void)fclose(pe_stream);
 }
 
+static void test_file_inspection_handles_empty_stream(void)
+{
+    FILE *stream = make_stream(NULL, 0u);
+    pl_file_inspection_report report = {0};
+
+    require(stream != NULL, "empty file stream should open");
+    require(pl_file_inspect_stream(stream, &report) == PL_FILE_COMPARE_OK,
+            "empty file inspection should succeed");
+    require(report.bytes == 0u && report.kind == PL_FILE_KIND_UNKNOWN &&
+            report.bom == PL_FILE_BOM_NONE,
+            "empty file should be explicitly measurable without a false format");
+    (void)fclose(stream);
+}
+
 static void test_file_inspection_rejects_invalid_arguments(void)
 {
     FILE *stream = make_stream(NULL, 0u);
@@ -199,6 +213,7 @@ int main(void)
     test_empty_streams_and_invalid_arguments();
     test_file_inspection_reports_bom_line_endings_and_controls();
     test_file_inspection_recognizes_elf_and_pe_headers();
+    test_file_inspection_handles_empty_stream();
     test_file_inspection_rejects_invalid_arguments();
     puts("Pytyliki file-integrity tests passed.");
     return 0;
