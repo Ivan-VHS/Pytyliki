@@ -15,19 +15,22 @@ The former standalone utility catalogue is retired. Its recoverable functions ar
 | Device & Storage Evidence | OPlague | 8 |
 | System Events | Pytyliki | 3 |
 
-The complete machine-readable catalogue is [workbench-capabilities.v1.json](../catalogs/workbench-capabilities.v1.json). It contains 96 unique new capability IDs. Two have existing source-level implementation evidence: host health monitoring through the current Pytyliki telemetry module, and file content comparison embedded in the native Workbench. The remaining entries are routed plans, not implemented commands.
+The complete machine-readable catalogue is [workbench-capabilities.v1.json](../catalogs/workbench-capabilities.v1.json). It contains 96 unique new capability IDs. Five have existing/partial source-level implementation evidence: host health monitoring through the current Pytyliki telemetry module, file comparison, file signature inspection, line-ending review and BOM/control-byte inspection. The remaining 91 entries are routed plans, not implemented commands.
 
-## File Integrity — implemented slice
+## File Integrity — implemented slices
 
 The Workbench provides:
 
 ```text
 pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]
+pytyliki-workbench-cli --files inspect --path PATH
 ```
 
-The native API uses fixed 4 KiB buffers, opens input files in binary read-only mode, scans both complete inputs, reports differing byte offsets and handles unequal file lengths explicitly. Displayed rows are capped at 10,000; the default UI preview is 64. It does not patch, repair, rename, delete or overwrite either input.
+The comparison API uses fixed 4 KiB buffers, opens inputs in binary read-only mode, scans both complete streams, reports differing offsets and handles unequal lengths explicitly. Displayed rows are capped at 10,000; the default UI preview is 64.
 
-The desktop UI exposes the comparison through **Compare files…**. The two source paths are passed as separate process arguments; no shell is invoked.
+The inspection API reads a bounded prefix for common file signatures and scans the full stream for byte count, CRLF/LF/CR line endings, BOM, NUL and other control bytes. It recognises only the signatures explicitly listed in source; it does not fully parse executable formats or prove publisher authenticity.
+
+Both operations are read-only. They do not patch, repair, rename, delete or overwrite the input. The desktop UI exposes **Compare files…** and **Inspect file…**; both input paths are passed as separate arguments with no shell invocation.
 
 ## Effect policy
 
