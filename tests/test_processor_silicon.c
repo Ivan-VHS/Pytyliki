@@ -143,23 +143,23 @@ static void test_mmio_region(void) {
         PL_SILICON_WIDTH_8 | PL_SILICON_WIDTH_16 | PL_SILICON_WIDTH_32,
         PL_SILICON_MMIO_READ | PL_SILICON_MMIO_WRITE,
         PL_SILICON_BARRIER_DATA, PL_SILICON_BARRIER_DATA) == PL_SILICON_OK);
-    assert(pl_silicon_mmio_write(&region, (uintptr_t)0x40020004u, 32u,
+    assert(pl_silicon_region_mmio_write(&region, (uintptr_t)0x40020004u, 32u,
                                  UINT32_C(0x12345678)) == PL_SILICON_OK);
-    assert(pl_silicon_mmio_read(&region, (uintptr_t)0x40020004u, 32u,
+    assert(pl_silicon_region_mmio_read(&region, (uintptr_t)0x40020004u, 32u,
                                 &value) == PL_SILICON_OK);
     assert(value == UINT32_C(0x12345678));
-    assert(pl_silicon_mmio_write(&region, (uintptr_t)0x40020001u, 32u, 1u) ==
+    assert(pl_silicon_region_mmio_write(&region, (uintptr_t)0x40020001u, 32u, 1u) ==
            PL_SILICON_INVALID_ARGUMENT);
-    assert(pl_silicon_mmio_read(&region, (uintptr_t)0x40020008u, 8u, &value) ==
+    assert(pl_silicon_region_mmio_read(&region, (uintptr_t)0x40020008u, 8u, &value) ==
            PL_SILICON_OUT_OF_RANGE);
-    assert(pl_silicon_mmio_write(&region, (uintptr_t)0x40020000u, 8u, 256u) ==
+    assert(pl_silicon_region_mmio_write(&region, (uintptr_t)0x40020000u, 8u, 256u) ==
            PL_SILICON_OUT_OF_RANGE);
 
     assert(pl_silicon_mmio_region_init(
         &region, (uintptr_t)0x1000u, registers, sizeof(registers),
         PL_SILICON_WIDTH_32, PL_SILICON_MMIO_READ,
         PL_SILICON_BARRIER_DATA, PL_SILICON_BARRIER_DATA) == PL_SILICON_OK);
-    assert(pl_silicon_mmio_write(&region, (uintptr_t)0x1000u, 32u, 7u) ==
+    assert(pl_silicon_region_mmio_write(&region, (uintptr_t)0x1000u, 32u, 7u) ==
            PL_SILICON_PERMISSION_DENIED);
     assert(pl_silicon_mmio_region_init(
         &region, UINTPTR_MAX - 3u, registers, sizeof(registers),
