@@ -19,7 +19,7 @@ python tools/memory_insights.py --cpu-limit 85 --memory-limit 88 --swap-limit 20
 
 The report schema is `pytyliki.telemetry-analysis.v1`. It includes a non-identifying host profile ID, sample statistics, p95 estimates, configurable threshold alerts and explicit collection limits. The profile ID is a hash of platform and processor-class metadata; it does not include account name, hostname or network addresses.
 
-Linux reads `/proc/stat`, `/proc/meminfo`, `/proc/loadavg` and process-directory entries. Windows reads system CPU times and memory counters through Win32. The first sample has no CPU percentage because a delta is not yet available. Per-process accounting, hardware sensors, fan/clock controls and system tuning are outside this read-only application.
+Linux reads `/proc/stat`, `/proc/meminfo`, `/proc/loadavg`, process-directory entries and `/proc/interrupts` when readable. It reports the aggregate interrupt count and five largest per-source counters. Windows reads system CPU times and memory counters through Win32; interrupt-source details, process count and load average are unavailable in that adapter. The first sample has no CPU percentage because a delta is not yet available. Per-process accounting, hardware sensors, fan/clock controls and system tuning are outside this read-only application.
 
 The application does not change processor, scheduler, firmware, cooling, affinity or devices. Output files are written only when the caller explicitly supplies an output path to the CLI; the desktop workflow uses no output file.
 
