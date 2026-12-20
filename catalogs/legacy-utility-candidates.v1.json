@@ -218,11 +218,27 @@
     {
       "id": "hex-diff",
       "family": "filesystem",
-      "status": "historical_candidate",
-      "implementation_status": "not_verified",
-      "effect_class": "read_only_candidate",
-      "default_policy": "no_execution_until_specified_and_reviewed",
-      "summary": "Historical utility name recovered from prior project planning; exact behavior and implementation must be verified before promotion."
+      "status": "accepted",
+      "implementation_status": "partial",
+      "effect_class": "read_only",
+      "default_policy": "read_only_no_mutation",
+      "summary": "Implemented as a bounded C11 streaming comparator with a read-only CLI, capped difference output, EOF-aware length reporting and focused regression tests; exact-head CI qualification is pending.",
+      "implementation_evidence": {
+        "source": [
+          "src/hex_diff.h",
+          "src/hex_diff.c",
+          "src/hex_diff_cli.c"
+        ],
+        "tests": [
+          "tests/test_hex_diff.c"
+        ],
+        "documentation": [
+          "docs/HEX_DIFF.md"
+        ],
+        "cmake_target": "pytyliki-hex-diff",
+        "ctest": "pytyliki-hex-diff-readonly",
+        "verification": "pending_exact_head_ci"
+      }
     },
     {
       "id": "file-magic-db",
