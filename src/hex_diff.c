@@ -26,6 +26,28 @@ static int write_difference(FILE *output, uint64_t offset,
     return written < 0 || ferror(output) ? PL_HEX_DIFF_IO_ERROR : PL_HEX_DIFF_OK;
 }
 
+static int read_chunk(FILE *input, unsigned char *buffer,
+                      size_t capacity, size_t *read_count)
+{
+    size_t total = 0u;
+
+    if (input == NULL || buffer == NULL || read_count == NULL) {
+        return PL_HEX_DIFF_INVALID_ARGUMENT;
+    }
+
+    while (total < capacity) {
+        const size_t amount = fread(buffer + total, 1u, capacity - total, input);
+        total += amount;
+
+        if (ferror(input)) return PL_HEX_DIFF_IO_ERROR;
+        if (feof(input)) break;
+        if (amount == 0u) return PL_HEX_DIFF_IO_ERROR;
+    }
+
+    *read_count = total;
+    return PL_HEX_DIFF_OK;
+}
+
 int pl_hex_diff_stream(FILE *left, FILE *right, FILE *output,
                        uint64_t max_rows, pl_hex_diff_result *result)
 {
@@ -39,12 +61,16 @@ int pl_hex_diff_stream(FILE *left, FILE *right, FILE *output,
     }
 
     for (;;) {
-        const size_t left_count = fread(left_buffer, 1u, sizeof left_buffer, left);
-        const size_t right_count = fread(right_buffer, 1u, sizeof right_buffer, right);
-        const size_t span = left_count > right_count ? left_count : right_count;
+        size_t left_count = 0u;
+        size_t right_count = 0u;
+        size_t span;
         size_t index;
 
-        if (ferror(left) || ferror(right)) return PL_HEX_DIFF_IO_ERROR;
+        if (read_chunk(left, left_buffer, sizeof left_buffer, &left_count) != PL_HEX_DIFF_OK ||
+            read_chunk(right, right_buffer, sizeof right_buffer, &right_count) != PL_HEX_DIFF_OK) {
+            return PL_HEX_DIFF_IO_ERROR;
+        }
+        span = left_count > right_count ? left_count : right_count;
         if (span == 0u) break;
 
         for (index = 0u; index < span; ++index) {
