@@ -37,6 +37,9 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 
 - [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — audience, product promise, naming and evidence-led promotion.
 
+
+- [hex-diff](HEX_DIFF.md) — C11 streaming binary comparison, read-only input handling and bounded difference output.
+
 ## Recovered legacy work
 
 - [Legacy ecosystem adoption v1](LEGACY_ECOSYSTEM_ADOPTION_V1.md) — ToolNG, Kloz, SaintSI and BlopScore ownership mapping.
