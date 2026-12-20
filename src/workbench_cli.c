@@ -224,7 +224,8 @@ static int inspect_file(const char *path)
     }
 
     printf("File signature: %s\n", pl_file_kind_name(report.kind));
-    printf("Bytes: %" PRIu64 "\n", report.bytes);
+    printf("Bytes: %" PRIu64 " | empty file: %s\n", report.bytes,
+           report.bytes == 0u ? "yes" : "no");
     printf("BOM: %s\n", pl_file_bom_name(report.bom));
     printf("Line endings: CRLF=%" PRIu64 " LF=%" PRIu64 " CR=%" PRIu64 "\n",
            report.crlf_count, report.lf_only_count, report.cr_only_count);
