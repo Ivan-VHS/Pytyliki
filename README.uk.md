@@ -31,7 +31,7 @@ Pytyliki перевіряє можливості процесора хоста �
 cmake -S . -B build -DBUILD_TESTING=OFF
 cmake --build build --config Release --target pytyliki-workbench-cli
 python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" desktop/pytyliki_desktop.py
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "catalogs/workbench-capabilities.v1.json;catalogs" desktop/pytyliki_desktop.py
 ~~~
 
 ## Можливості та межі
