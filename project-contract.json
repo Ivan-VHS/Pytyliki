@@ -190,15 +190,11 @@
       ]
     },
     {
-      "id": "audio.loudness-r128-48k.v1",
+      "id": "audio.dsp-migration-boundary.v1",
       "status": "implemented",
-      "summary": "C11 offline EBU R128/ITU-R BS.1770-5 measurement for 48 kHz mono/stereo float buffers: ungated 400 ms momentary and 3 s short-term loudness, gated integrated loudness, and bounded deterministic JSON serialization.",
+      "summary": "Audio generation and offline DSP are owned by VentuSample; Pytyliki retains only the versioned migration and repository-ownership boundary.",
       "evidence": [
-        "src/audio_dsp.h",
-        "src/audio_loudness.c",
-        "tests/test_audio_loudness.c",
-        "docs/AUDIO_LOUDNESS_V1.md",
-        "schemas/pytyliki.audio-loudness.v1.schema.json"
+        "docs/PYTYLIKI_DSP_MIGRATION.md"
       ]
     },
     {
