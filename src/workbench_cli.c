@@ -151,6 +151,17 @@ static int parse_max_rows(const char *text, uint64_t *value)
     return 0;
 }
 
+static FILE *open_binary_readonly(const char *path)
+{
+#ifdef _MSC_VER
+    FILE *stream = NULL;
+    if (path == NULL || fopen_s(&stream, path, "rb") != 0) return NULL;
+    return stream;
+#else
+    return path == NULL ? NULL : fopen(path, "rb");
+#endif
+}
+
 static int compare_files(const char *left_path, const char *right_path,
                          uint64_t max_rows)
 {
@@ -197,17 +208,6 @@ static int compare_files(const char *left_path, const char *right_path,
     return ferror(stdout) ? 2 : 0;
 }
 
-static FILE *open_binary_readonly(const char *path)
-{
-#ifdef _MSC_VER
-    FILE *stream = NULL;
-    if (path == NULL || fopen_s(&stream, path, "rb") != 0) return NULL;
-    return stream;
-#else
-    return path == NULL ? NULL : fopen(path, "rb");
-#endif
-}
-
 static int inspect_file(const char *path)
 {
     FILE *input;
@@ -219,7 +219,7 @@ static int inspect_file(const char *path)
         return 2;
     }
 
-    input = fopen(path, "rb");
+    input = open_binary_readonly(path);
     if (input == NULL) {
         fprintf(stderr, "cannot open file: %s\n", path);
         return 2;
