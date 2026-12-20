@@ -107,6 +107,26 @@ def load_catalog(path: Path = CATALOG) -> dict[str, Any]:
     if counts != EXPECTED_SUITES:
         raise ValueError("suite membership does not match declared capability counts")
 
+    subcapability_ids: list[str] = []
+    for parent in capabilities:
+        for subcapability in parent.get("subcapabilities", []):
+            if not isinstance(subcapability, dict):
+                raise ValueError(f"{parent['id']}: nested capability must be an object")
+            sub_id = subcapability.get("id")
+            if not isinstance(sub_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", sub_id):
+                raise ValueError(f"{parent['id']}: nested capability ID is invalid")
+            subcapability_ids.append(sub_id)
+            if subcapability.get("maturity") != "planned" or subcapability.get("enabled") is not False:
+                raise ValueError(f"{sub_id}: supplemental capability must remain disabled until implemented")
+            if subcapability.get("effect_policy") not in ALLOWED_EFFECTS:
+                raise ValueError(f"{sub_id}: invalid effect policy")
+            if not isinstance(subcapability.get("name"), str) or not subcapability["name"].strip():
+                raise ValueError(f"{sub_id}: missing display name")
+    if len(subcapability_ids) != 4 or len(subcapability_ids) != len(set(subcapability_ids)):
+        raise ValueError("exactly four unique supplemental capabilities are required")
+    if summary.get("additional_subcapabilities") != len(subcapability_ids):
+        raise ValueError("supplemental capability count does not match nested items")
+
     serialized = json.dumps(payload, ensure_ascii=False)
     if any(label.casefold() in serialized.casefold() for label in FORBIDDEN_PRODUCT_LABELS):
         raise ValueError("retired product labels must not appear in the active catalogue")
