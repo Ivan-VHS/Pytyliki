@@ -17,6 +17,7 @@
 #include "trimatrix_autoforge.h"
 #include "embedded.h"
 #include "json_output.h"
+#include "errors.h"
 #include "processor_languages_cli.h"
 #include "ras_evidence.h"
 #include "ras_provider_cli.h"
@@ -427,7 +428,7 @@ int main(int argc,char **argv) {
         return pl_thread_recovery_cli(argv[2]);
     if (argc > 1 && strcmp(argv[1], "--embedded") == 0)
         return pl_embedded_cli(argc - 1, argv + 1);
-    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0,systems=0,systems_lab=0,architectures=0; const char *architecture_name=NULL; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL;
+    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0,systems=0,systems_lab=0,architectures=0; const char *architecture_name=NULL; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL,*explain_code=NULL;
     int json_stdout=0;
     unsigned repeat=1u;
     pl_pipeline_target pipeline_target=PL_TARGET_C11; pl_role policy_role=PL_ROLE_VIEWER; pl_action policy_action=PL_ACTION_READ;
@@ -437,6 +438,25 @@ int main(int argc,char **argv) {
     const char *budget_scenario="weekly";
     for(int i=1;i<argc;i++) {
         if(!strcmp(argv[i],"--profile")) profile=1;
+        else if(!strcmp(argv[i],"--architectures")) architectures=1;
+        else if(!strcmp(argv[i],"--systems-lab")) systems_lab=1;
+        else if(!strcmp(argv[i],"--budget")) budget=1;
+        else if(!strcmp(argv[i],"--budget-amount")&&i+1<argc) {
+            if(parse_i64(argv[++i],&budget_limit)!=0 ||
+               budget_limit<0 || budget_limit>PL_BUDGET_MAX_UAH) return 2;
+            budget=1;
+        }
+        else if(!strcmp(argv[i],"--budget-scenario")&&i+1<argc) {
+            budget_scenario=argv[++i]; budget=1;
+        }
+        else if(!strcmp(argv[i],"--budget-set")&&i+2<argc) {
+            const int category=budget_category_index(argv[++i]);
+            int64_t amount=0;
+            if(category<0 || parse_i64(argv[++i],&amount)!=0 ||
+               amount<0 || amount>PL_BUDGET_MAX_UAH) return 2;
+            budget_set[category]=1; budget_values[category]=amount; budget=1;
+        }
+        else if(!strcmp(argv[i],"--explain")&&i+1<argc) explain_code=argv[++i];
         else if(!strcmp(argv[i],"--e2k-profile")) e2k_profile=1;
         else if(!strcmp(argv[i],"--capabilities")) capabilities=1;
         else if(!strcmp(argv[i],"--benchmark")) bench=1;
@@ -458,7 +478,10 @@ int main(int argc,char **argv) {
         else if(!strcmp(argv[i],"--target")&&i+1<argc){const char *v=argv[++i];if(!strcmp(v,"c11"))pipeline_target=PL_TARGET_C11;else if(!strcmp(v,"c23"))pipeline_target=PL_TARGET_C23;else return 2;}
         else if(!strcmp(argv[i],"--policy-check")&&i+2<argc){policy=1;if(pl_policy_parse_role(argv[++i],&policy_role)!=0||pl_policy_parse_action(argv[++i],&policy_action)!=0)return 2;}
         else if((!strcmp(argv[i],"--review-processor")||!strcmp(argv[i],"--analyze"))&&i+1<argc) analyze=argv[++i];
-        else if(!strcmp(argv[i],"--json")&&i+1<argc) json=argv[++i];
+        else if(!strcmp(argv[i],"--json")) {
+            if(i+1<argc && argv[i+1][0]!='-') json=argv[++i];
+            else json_stdout=1;
+        }
         else if(!strcmp(argv[i],"--help")){usage();return 0;}
         else {fprintf(stderr,"Unknown or incomplete option: %s\n",argv[i]);usage();return 2;}
     }
@@ -469,14 +492,63 @@ int main(int argc,char **argv) {
     if(systems_lab) print_systems_lab();
     if(architectures) print_architecture_atlas();
     if(architecture_name) return print_architecture_profile(architecture_name);
+    if(explain_code!=NULL) {
+        const pl_error_entry *entry=pl_error_find(explain_code);
+        if(entry==NULL) {
+            fprintf(stderr,"Unknown error code: %s\n",explain_code);
+            return 2;
+        }
+        pl_error_print(stdout,entry);
+    }
+    if(budget) {
+        pl_budget_plan plan;
+        if(pl_budget_init(&plan,budget_limit)!=0 ||
+           pl_budget_apply_scenario(&plan,budget_scenario)!=0) {
+            fprintf(stderr,"Invalid budget scenario or limit.\n");
+            return 2;
+        }
+        for(size_t category=0u;category<PL_BUDGET_CATEGORY_COUNT;++category) {
+            if(budget_set[category] &&
+               pl_budget_set_allocation(&plan,category,budget_values[category])!=0) {
+                fprintf(stderr,"Invalid budget allocation.\n");
+                return 2;
+            }
+        }
+        pl_budget_print(stdout,&plan);
+    }
     if(improvement_plan) print_improvement_plan();
     if(hw_rules) print_hw_report();
     if(pipeline||catalog||policy) print_foundations(pipeline,catalog,policy,pipeline_target,policy_role,policy_action);
     if(policy && !pl_policy_authorize(policy_role,policy_action)) return 3;
-    if((improvement_plan || syntax_pie || trimatrix || e2k_profile) && (argc==2 || (trimatrix && argc<=3))) return 0;
-    if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile){profile=1;bench=1;}
+    if((improvement_plan || syntax_pie || trimatrix || e2k_profile ||
+        architectures || systems_lab) && (argc==2 || (trimatrix && argc<=3))) return 0;
+    if((budget || explain_code!=NULL) && !profile && !bench && !suite) return 0;
+    if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!json_stdout&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile&&!architectures&&!systems_lab&&!budget&&explain_code==NULL){profile=1;bench=1;}
     pl_cpu_info cpu; pl_benchmark b={0}; pl_analysis a={0}; char details[8192]={0};
+
     if(pl_cpu_profile(&cpu)!=0)return 1;
+    if(json_stdout) {
+        pl_processor_snapshot snapshot;
+        pl_suite_result runs[100];
+        const unsigned warmup = suite && repeat>1u ? 1u : 0u;
+        if(pl_processor_scan(&snapshot)!=0) return 1;
+        if(suite) {
+            for(unsigned run=0u;run<repeat;++run) {
+                if(pl_processor_benchmark_suite(UINT64_C(12000000),8u,4u,&runs[run])!=0) {
+                    fprintf(stderr,"Processor suite failed on run %u.\n",run+1u);
+                    return 1;
+                }
+            }
+        }
+        fputs("{\"schema\":\"pytyliki.report.v1\",",stdout);
+        if(profile || capabilities) print_profile_json(stdout,&snapshot);
+        if(suite) {
+            if(profile || capabilities) fputc(',',stdout);
+            print_suite_json(stdout,runs,repeat,warmup);
+        }
+        fputs("}\n",stdout);
+        return 0;
+    }
     if((profile||capabilities))print_profile();
     if(bench){if(pl_run_benchmark(UINT64_C(10000000),&b)!=0)return 1;printf("Benchmark: %llu iterations, %.3f ms, %.1f iterations/ms\n",(unsigned long long)b.iterations,b.elapsed_ms,b.score);}
     if(suite){pl_suite_result sr;int rc=pl_processor_benchmark_suite(UINT64_C(12000000),8,4,&sr);if(rc!=0){fprintf(stderr,"Processor suite failed (%d).\n",rc);return 1;}printf("Suite: integer %.2f ms | memory %.2f ms | matrix %.2f ms | checksum %llu | integrity %s\n",sr.integer_ms,sr.memory_ms,sr.matrix_ms,(unsigned long long)sr.checksum,sr.integrity_ok?"PASS":"CHECK");}
