@@ -17,6 +17,10 @@
 #include "trimatrix_autoforge.h"
 #include "embedded.h"
 #include "json_output.h"
+#include "processor_languages_cli.h"
+#include "ras_evidence.h"
+#include "ras_provider_cli.h"
+#include "processor_thread_recovery_cli.h"
 #include <stdio.h>
 #include <inttypes.h>
 #include <math.h>
