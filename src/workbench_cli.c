@@ -197,6 +197,42 @@ static int compare_files(const char *left_path, const char *right_path,
     return ferror(stdout) ? 2 : 0;
 }
 
+static int inspect_file(const char *path)
+{
+    FILE *input;
+    pl_file_inspection_report report = {0};
+    int status;
+
+    if (path == NULL || path[0] == '\0') {
+        fputs("a file path is required\n", stderr);
+        return 2;
+    }
+
+    input = fopen(path, "rb");
+    if (input == NULL) {
+        fprintf(stderr, "cannot open file: %s\n", path);
+        return 2;
+    }
+
+    status = pl_file_inspect_stream(input, &report);
+    if (fclose(input) != 0 && status == PL_FILE_COMPARE_OK) {
+        status = PL_FILE_COMPARE_IO_ERROR;
+    }
+    if (status != PL_FILE_COMPARE_OK) {
+        fprintf(stderr, "file inspection failed (%d)\n", status);
+        return 2;
+    }
+
+    printf("File signature: %s\n", pl_file_kind_name(report.kind));
+    printf("Bytes: %" PRIu64 "\n", report.bytes);
+    printf("BOM: %s\n", pl_file_bom_name(report.bom));
+    printf("Line endings: CRLF=%" PRIu64 " LF=%" PRIu64 " CR=%" PRIu64 "\n",
+           report.crlf_count, report.lf_only_count, report.cr_only_count);
+    printf("NUL bytes: %" PRIu64 " | other control bytes: %" PRIu64 "\n",
+           report.nul_bytes, report.control_bytes);
+    return ferror(stdout) ? 2 : 0;
+}
+
 static int run_file_command(int argc, char **argv)
 {
     const char *left_path = NULL;
@@ -205,9 +241,27 @@ static int run_file_command(int argc, char **argv)
     int index;
 
     if (argc < 2 || strcmp(argv[1], "--files") != 0) return -1;
+
+    if (argc >= 3 && strcmp(argv[2], "inspect") == 0) {
+        const char *path = NULL;
+        for (index = 3; index < argc; ++index) {
+            if (strcmp(argv[index], "--path") == 0 && index + 1 < argc) {
+                path = argv[++index];
+            } else {
+                fprintf(stderr, "unknown file inspection option: %s\n", argv[index]);
+                return 2;
+            }
+        }
+        if (path == NULL) {
+            fputs("Usage: pytyliki-workbench-cli --files inspect --path PATH\n", stderr);
+            return 2;
+        }
+        return inspect_file(path);
+    }
+
     if (argc < 3 || strcmp(argv[2], "compare") != 0) {
-        fputs("Usage: pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]\n",
-              stderr);
+        fputs("Usage: pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]\n"
+              "       pytyliki-workbench-cli --files inspect --path PATH\n", stderr);
         return 2;
     }
 
@@ -241,9 +295,10 @@ static void print_usage(void)
          "  pytyliki-workbench-cli --profile --json\n"
          "  pytyliki-workbench-cli --suite --repeat 1..10 --json\n"
          "  pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]\n"
+         "  pytyliki-workbench-cli --files inspect --path PATH\n"
          "  pytyliki-workbench-cli --help\n"
          "\n"
-         "File comparison is read-only. Processor profiles are read-only;\n"
+         "File inspection and comparison are read-only. Processor profiles are read-only;\n"
          "the measurement suite uses bounded local CPU and memory workloads.");
 }
 
