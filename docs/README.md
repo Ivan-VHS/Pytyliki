@@ -38,12 +38,8 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — audience, product promise, naming and evidence-led promotion.
 
 
-- [hex-diff](HEX_DIFF.md) — C11 streaming binary comparison, read-only input handling and bounded difference output.
-
-## Recovered legacy work
-
-- [Legacy ecosystem adoption v1](LEGACY_ECOSYSTEM_ADOPTION_V1.md) — ToolNG, Kloz, SaintSI and BlopScore ownership mapping.
-- Legacy utility candidates v1: `catalogs/legacy-utility-candidates.v1.json` — 96 recovered command names; hex-diff has an accepted partial implementation and the remaining candidates are explicitly unverified until source and tests exist.
+- [Integrated Workbench capabilities v1](WORKBENCH_CAPABILITIES_V1.md) — eight functional application surfaces and 96 new stable capability IDs.
+- [Machine-readable Workbench capability catalogue](../catalogs/workbench-capabilities.v1.json) — implementation maturity, canonical owner and effect policy for each capability.
 
 ## Start here
 
