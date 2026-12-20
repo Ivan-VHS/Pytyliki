@@ -238,12 +238,13 @@ static void print_usage(void)
 {
     puts("Pytyliki Workbench native diagnostic CLI\n"
          "Usage:\n"
-         "  pytyliki --profile --json\n"
-         "  pytyliki --suite --repeat 1..10 --json\n"
-         "  pytyliki --help\n"
+         "  pytyliki-workbench-cli --profile --json\n"
+         "  pytyliki-workbench-cli --suite --repeat 1..10 --json\n"
+         "  pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]\n"
+         "  pytyliki-workbench-cli --help\n"
          "\n"
-         "Processor profile is read-only. The suite runs bounded local CPU,\n"
-         "memory and matrix workloads; it does not change firmware or devices.");
+         "File comparison is read-only. Processor profiles are read-only;\n"
+         "the measurement suite uses bounded local CPU and memory workloads.");
 }
 
 int main(int argc, char **argv)
