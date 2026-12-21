@@ -74,6 +74,12 @@ typedef enum {
     PYTYLIKI_DIAG_SEVERITY_FATAL = 4
 } pytyliki_diagnostic_severity_v1;
 
+/* Same-process v1 views over the immutable native metric catalogue.
+ * The result array contains pointers to static descriptors owned by Pytyliki. */
+typedef pl_metric_query_t pytyliki_metric_query_v1;
+typedef const pl_metric_operation_t *pytyliki_metric_operation_v1;
+typedef pl_metric_search_result_t pytyliki_metric_search_result_v1;
+
 /*
  * Caller-owned output record. All fields are fixed-width. The caller provides
  * at least struct_size writable bytes; the callee writes only the known v1
@@ -270,11 +276,20 @@ PYTYLIKI_FFI_API int32_t pytyliki_rfs01_core_restore_v1(
  * Implementations never retain caller pointers or allocate caller-owned data. */
 PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_abi_version(void);
 PYTYLIKI_FFI_API uint32_t PYTYLIKI_FFI_CALL pytyliki_diagnostics_abi_version(void);
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_describe(
+    int32_t diagnostic_code, uint32_t requested_abi_version,
+    uint32_t out_size, pytyliki_diagnostic_v1 *out);
 PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_init(
+    uint32_t out_size, pytyliki_diagnostic_v1 *out);
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_describe(
+    int32_t diagnostic_code, uint32_t requested_abi_version,
     uint32_t out_size, pytyliki_diagnostic_v1 *out);
 PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
     const double *left, const double *right, uint64_t count, double *out,
     uint32_t diagnostic_buffer_size, pytyliki_diagnostic_v1 *diagnostic);
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_describe(
+    int32_t diagnostic_code, uint32_t requested_abi_version, uint32_t out_size,
+    pytyliki_diagnostic_v1 *out);
 PYTYLIKI_FFI_API int32_t pytyliki_v1_dot_f64(const double *, const double *, uint64_t, double *);
 PYTYLIKI_FFI_API int32_t pytyliki_v1_norm_f64(const double *, uint64_t, double *);
 PYTYLIKI_FFI_API int32_t pytyliki_v1_distance_f64(const double *, const double *, uint64_t, double *);

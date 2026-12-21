@@ -425,8 +425,8 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
     const pl_processor_fabric_model *model,
     const pl_processor_topology_snapshot *topology,
     const pl_placement_task *tasks, size_t task_count,
-    pl_placement_pressure *pressure,
-    pl_placement_result *out,
+    const pl_placement_pressure *pressure,
+    pl_placement_result *out, size_t out_capacity, size_t *out_count,
     pl_processor_fabric_workspace *workspace,
     pl_processor_fabric_summary *summary,
     pl_processor_fabric_error *error
@@ -440,7 +440,7 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
 
     clear_error(error);
     if (model == NULL || topology == NULL || pressure == NULL || out == NULL ||
-        workspace == NULL || summary == NULL ||
+        out_count == NULL || workspace == NULL || summary == NULL ||
         (task_count != 0u && tasks == NULL))
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
                     0u, 0u, 0u, "graph, topology, pressure and output buffers are required");
@@ -451,7 +451,8 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
     if (model->generation != topology->generation ||
         pressure->generation != topology->generation)
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_GENERATION,
-                    0u, 0u, 0u, "PPF graph, topology and pressure generations must match");
+                    0u, 0u, 0u, "PPF graph, topology and placement generations must match");
+    placement_input = pressure->input;
 
     pl_processor_fabric_status status =
         pl_processor_fabric_validate(model, workspace, summary, error);
@@ -752,10 +753,9 @@ pl_processor_fabric_status pl_processor_fabric_build_host_model(
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT, 0u, 0u, 0u,
                     "topology snapshot, node buffer and model are required");
     if (topology->logical_processor_count > PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS ||
-        topology->logical_processor_count > 64u ||
         node_capacity > PL_PROCESSOR_FABRIC_MAX_NODES)
         return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED, 0u, 0u, 0u,
-                    "host graph currently supports up to 64 logical processors and bounded PPF nodes");
+                    "host graph exceeds the bounded topology or PPF node capacity");
     memset(model, 0, sizeof(*model));
     memset(packages, 0, sizeof(packages));
     memset(dies, 0, sizeof(dies));
@@ -1076,9 +1076,20 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
                     0u, 0u, 0u, "topology and caller-owned graph buffers are required");
     *node_count = 0u;
     *edge_count = 0u;
-    if (pl_processor_topology_validate(topology) != PL_TOPOLOGY_OK)
+    if (topology->generation == 0u ||
+        topology->logical_processor_count == 0u ||
+        topology->logical_processor_count > PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS ||
+        topology->online_logical_processor_count > topology->logical_processor_count ||
+        topology->cache_count > PL_TOPOLOGY_MAX_CACHES ||
+        topology->numa_node_count > PL_TOPOLOGY_MAX_NUMA_NODES)
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_GENERATION,
-                    0u, 0u, 0u, "topology evidence is invalid");
+                    0u, 0u, 0u, "topology evidence has invalid bounds or generation");
+    for (size_t cpu_index = 0u; cpu_index < topology->logical_processor_count; ++cpu_index) {
+        const pl_topology_logical_processor *cpu = &topology->logical_processors[cpu_index];
+        if (cpu->logical_id != cpu_index || cpu->online > 1u)
+            return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
+                        cpu->logical_id, 0u, 0u, "topology logical processor record is invalid");
+    }
     if (node_capacity > PL_PROCESSOR_FABRIC_MAX_NODES)
         node_capacity = PL_PROCESSOR_FABRIC_MAX_NODES;
     if (edge_capacity > PL_PROCESSOR_FABRIC_MAX_EDGES)

@@ -21,6 +21,9 @@
 #define PL_TOPOLOGY_ISA_AES        (UINT32_C(1) << 5)
 #define PL_TOPOLOGY_ISA_FMA        (UINT32_C(1) << 6)
 #define PL_TOPOLOGY_ISA_VIRTUALIZE (UINT32_C(1) << 7)
+#define PL_TOPOLOGY_ISA_ARM_NEON   (UINT32_C(1) << 8)
+#define PL_TOPOLOGY_ISA_ARM_AES    (UINT32_C(1) << 9)
+#define PL_TOPOLOGY_ISA_SVE        (UINT32_C(1) << 10)
 
 typedef enum {
     PL_TOPOLOGY_CACHE_UNKNOWN = 0,

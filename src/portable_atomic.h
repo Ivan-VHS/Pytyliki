@@ -86,6 +86,12 @@ static inline void pl_atomic_u32_store(pl_atomic_u32 *value, uint32_t desired,
     (void)_InterlockedExchange(value, (long)desired);
 }
 
+static inline int pl_atomic_u32_is_lock_free(const pl_atomic_u32 *value) {
+    (void)value;
+    /* MSVC Interlocked 32-bit operations are hardware-backed and lock-free. */
+    return 1;
+}
+
 static inline void pl_atomic_size_init(pl_atomic_size *value, size_t initial) {
 #if defined(_WIN64)
     (void)_InterlockedExchange64(value, (long long)initial);
@@ -173,6 +179,10 @@ static inline uint32_t pl_atomic_u32_fetch_add(pl_atomic_u32 *value,
 static inline void pl_atomic_u32_store(pl_atomic_u32 *value, uint32_t desired,
                                        pl_atomic_memory_order order) {
     atomic_store_explicit(value, desired, pl_atomic_native_order(order));
+}
+
+static inline int pl_atomic_u32_is_lock_free(const pl_atomic_u32 *value) {
+    return atomic_is_lock_free(value);
 }
 static inline void pl_atomic_size_init(pl_atomic_size *value, size_t initial) {
     atomic_init(value, initial);
