@@ -137,7 +137,6 @@ int pl_tr_windows_whea_collect(pl_tr_evidence_ledger *ledger,
     return 0;
 }
 
-
 typedef struct {
     HANDLE ready_event;
     volatile LONG active_callbacks;
