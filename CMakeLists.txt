@@ -251,6 +251,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_fabric.c
     src/processor_ide.c
     src/native_intelligence.c
+    src/platform_linux_edac.c
     src/platform_windows_whea.c
     src/platform_linux_edac.c
     src/processor_placement.c
@@ -349,9 +350,12 @@ target_sources(pytyliki_core PRIVATE
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(WIN32)
-  # platform_windows_whea.c calls the Windows Event Log API directly.
   target_link_libraries(pytyliki_core PUBLIC wevtapi)
 endif()
+
+add_executable(pytyliki-ptfr src/ptfr_cli.c)
+target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
+
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
     pytyliki_locale_tag
@@ -458,7 +462,6 @@ target_sources(pytyliki PRIVATE
     src/processor_languages.c
     src/processor_languages_cli.c
     src/processor_thread_recovery_cli.c
-    src/ras_provider_cli.c
 )
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
