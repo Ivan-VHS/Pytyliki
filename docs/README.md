@@ -6,6 +6,8 @@
 
 ## Executable implementation
 
+- [CHRONO-SYNAPSE native core v1](CHRONO_SYNAPSE_NATIVE_V1.md) — C17 fixed-point ABI, bounded math, shared Reaper vector and release gates.
+
 - [Executable preservation and SASV kernels v1](EXECUTABLE_PRESERVATION_SASV_V1.md) — C11 fixity manifests and research-sample qualification with explicit non-authorization flags.
 - [HopeYouRise Native Provider Boundary v1](HOPE_YOU_RISE_NATIVE_PROVIDER_V1.md) — standalone C11 validators for pipeline identity, render-facing SoA, asset chunk/package ranges and deterministic streaming admission; no GPU execution claimed.
 

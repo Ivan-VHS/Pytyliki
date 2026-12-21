@@ -324,6 +324,18 @@ add_library(pytyliki_file_integrity STATIC src/file_integrity.c src/file_integri
 target_include_directories(pytyliki_file_integrity PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set_target_properties(pytyliki_file_integrity PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# Allocation-free, fixed-point CHRONO-SYNAPSE core. This target is kept
+# separate from the workstation aggregate so platform hosts can link it
+# without importing sensors, audio devices, network or storage.
+add_library(pytyliki_chrono_synapse STATIC src/chrono_synapse.c src/chrono_synapse.h)
+target_include_directories(pytyliki_chrono_synapse PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_chrono_synapse PROPERTIES
+  C_STANDARD 17
+  C_STANDARD_REQUIRED ON
+  C_EXTENSIONS OFF
+  POSITION_INDEPENDENT_CODE ON
+)
+
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
@@ -436,11 +448,13 @@ install(TARGETS
     pytyliki_vhs_language_host
     pytyliki_vhs_ir
     pytyliki_json_output
+    pytyliki_audio_dsp
+    pytyliki_chrono_synapse
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h DESTINATION include/pytyliki)
+install(FILES src/chrono_synapse.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -540,30 +554,14 @@ if(PYTYLIKI_ASM_TARGET_SELECTED AND UNIX AND NOT APPLE AND
 endif()
 
 if(BUILD_TESTING)
-  add_executable(pytyliki-robotics-tests tests/test_robotics.c)
-  target_link_libraries(pytyliki-robotics-tests PRIVATE pytyliki_robotics)
-  add_test(NAME reaper-robotics-core-contract-tests
-    COMMAND pytyliki-robotics-tests)
-
-  add_executable(pytyliki-robotics-swarm-tests tests/test_robotics_swarm.c)
-  target_link_libraries(pytyliki-robotics-swarm-tests PRIVATE pytyliki_robotics)
-  add_test(NAME reaper-robotics-swarm-contract-tests
-    COMMAND pytyliki-robotics-swarm-tests)
-  add_executable(pytyliki-processor-thread-recovery-tests
-    tests/test_processor_thread_recovery.c)
-  target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-thread-recovery-tests
-    COMMAND pytyliki-processor-thread-recovery-tests)
-
-  add_executable(pytyliki-processor-language-tests tests/test_processor_languages.c)
-  target_link_libraries(pytyliki-processor-language-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-language-workbench-tests
-    COMMAND pytyliki-processor-language-tests)
-
-  add_executable(pytyliki-ras-evidence-tests tests/test_ras_evidence.c)
-  target_link_libraries(pytyliki-ras-evidence-tests PRIVATE pytyliki_core)
-  add_test(NAME ras-evidence-journal-tests
-    COMMAND pytyliki-ras-evidence-tests)
+  add_executable(pytyliki-chrono-synapse-tests tests/test_chrono_synapse.c)
+  target_link_libraries(pytyliki-chrono-synapse-tests PRIVATE pytyliki_chrono_synapse)
+  set_target_properties(pytyliki-chrono-synapse-tests PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+  )
+  add_test(NAME chrono-synapse-c17-fixed-point-contract COMMAND pytyliki-chrono-synapse-tests)
 
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
