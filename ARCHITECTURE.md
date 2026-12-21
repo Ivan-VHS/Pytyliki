@@ -1,58 +1,42 @@
-# Pytyliki — Silicon Trace Architecture
+# Pytyliki — System Core
 
-## Product identity
+**Pytyliki** is a hardware-characterization and performance-evidence laboratory. Its single evidence chain is:
 
-**Pytyliki is a hardware-characterization and performance-evidence laboratory.** Its job is to discover the host's capabilities, run controlled workloads, measure what actually happened, and produce reproducible evidence. It is not a general utility warehouse, audio workstation, compiler, operating system, or driver installer.
+```text
+Host Snapshot → Capability Profile → Measurement Plan
+              → Bounded Workload → Evidence Receipt → Comparison
+```
 
-The new organizing idea is **Silicon Trace**: every useful result follows one auditable chain:
+It is not an operating system, general utility warehouse, compiler, audio workstation or privileged device controller.
 
-`Host Snapshot → Capability Profile → Measurement Plan → Workload Run → Evidence Receipt`
+## Compact measurement model
 
-## Domain vocabulary
-
-| Canonical name | Responsibility |
+| Core part | Responsibility |
 |---|---|
-| **Atlas** | Stable inventory of CPU topology, instruction sets, cache and platform facts. |
-| **Probe** | Short-lived, source-attributed observations from the running host. |
-| **Gauge** | Measurement engine for bounded CPU, memory and numerical workloads. |
-| **Runbook** | Versioned benchmark plan: workload, warm-up, repetitions, affinity and stop conditions. |
-| **Receipt** | Reproducible result containing inputs, tool version, host profile, timing source and validity notes. |
-| **Compare** | Statistical comparison of compatible receipts, never a bare score leaderboard. |
-| **Workbench** | CLI and desktop projections over the same domain services. |
+| **Atlas** | Stable CPU topology, instruction-set, cache and platform facts. |
+| **Probe** | Short-lived, source-attributed observations. |
+| **Gauge** | Bounded CPU, memory and numerical measurement engine. |
+| **Runbook** | Versioned workload, warm-up, repetitions, affinity and stop policy. |
+| **Receipt** | Inputs, tool version, host profile, clock source, validity and results. |
+| **Compare** | Statistical comparison of compatible receipts. |
+| **Workbench / CLI** | Optional views over the same portable C11 measurement core. |
 
-These names describe responsibilities, not extra products or independent runtimes.
+## Measurement contract
 
-## Ownership boundaries
+A run consumes an immutable host snapshot and explicit measurement plan. Use typed units and checked conversions for Hz, bytes, cycles and durations. Record monotonic clock source, warm-up, sample count, affinity, throttling, background load and rejected samples. Results may be **inconclusive**; missing hardware facts stay unknown, never guessed. Raw observations remain separate from derived statistics. Comparisons reject incompatible workloads instead of producing misleading leaderboards.
 
-- **Pytyliki owns** processor discovery, benchmark design, measurement integrity, host profiles and performance evidence.
-- **VentuSample owns** all audio generation, DSP, musical analysis and sample-production logic. Audio/genre/DSP modules currently present in Pytyliki are out of domain and should be retired or transferred only after dependency and test review.
-- **Reaper owns** language semantics, compilation, IR and language tooling. Pytyliki supplies target facts; it does not host a second compiler.
-- **OPlague owns** driver-package inspection and controlled device/driver lifecycle operations.
-- **Duck owns** kernel policy and privileged hardware access. Pytyliki must not become a kernel control path.
+Keep the tool useful offline and headless. UI and OS adapters are optional and do not own measurement semantics.
 
-No repository calls another repository's internal functions. Exchange versioned artifacts such as `hardware-profile.v1` and `benchmark-run.v1`; each consumer validates the schema and may reject stale or incomplete evidence.
+## Product and ownership
 
-## Runtime design
+The Workbench combines inventory, controlled probes, benchmark plans, results, receipt review and export. Pytyliki owns processor discovery, benchmark design, measurement integrity, host profiles and performance evidence. **VentuSample owns all audio/DSP**; Reaper owns language/compiler semantics; OPlague owns device/driver lifecycle; DAK owns privileged kernel and hardware access. Exchange versioned artifacts such as `hardware-profile.v1` and `benchmark-run.v1`; validate schema and freshness at each consumer.
 
-Keep measurement logic in a portable C11 core. The CLI and Workbench are adapters, not separate implementations. A run receives an explicit immutable host snapshot and a measurement plan; it does not read mutable process-global state throughout execution. Use domain types for Hz, bytes, frames, cycles and durations, with checked conversions.
+## Verification and invariants
 
-Measurement validity is first-class: record monotonic-clock source, warm-up policy, sample count, affinity, observed throttling, background-load warnings and rejected samples. A benchmark may return **inconclusive**; it must never manufacture a confident result from poor conditions. Raw observations remain distinguishable from derived statistics.
+Require bounds, cancellation, validity and repeatability tests; fuzz schema parsing and malformed plans; cross-check statistics against deterministic fixtures.
 
-## First vertical slice
-
-1. Define and validate `hardware-profile.v1` and `benchmark-run.v1`.
-2. Make Atlas produce one canonical profile from the existing processor discovery paths.
-3. Route one CPU benchmark through Gauge and Runbook, emitting a Receipt.
-4. Make CLI and Workbench display that same Receipt.
-5. Add property/fuzz tests for schema validation, duration boundaries, repeatability and malformed measurement plans.
-6. Inventory and retire out-of-domain features without deleting working code before downstream users and tests are mapped.
-
-## Invariants
-
-- A score is never detached from the workload and host evidence that produced it.
-- Detection, measurement and interpretation are separate stages.
-- No benchmark may run without explicit resource and time bounds.
-- Missing hardware facts are represented as unknown, not guessed.
-- Pytyliki remains useful offline and headless; the UI is optional.
-
-This document defines the target architecture. It does not claim that every named layer is already implemented.
+- Scores stay attached to workload and host evidence.
+- Detection, measurement and interpretation remain separate.
+- Every workload has explicit time and resource bounds.
+- No audio/DSP modules belong in this repository.
+- Hardware access remains diagnostic; no privileged control path.
