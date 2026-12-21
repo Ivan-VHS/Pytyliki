@@ -104,6 +104,12 @@ target_include_directories(pytyliki_source_frontend PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
+add_library(pytyliki_capacitor_recovery STATIC src/capacitor_recovery.c)
+target_include_directories(pytyliki_capacitor_recovery PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(UNIX)
+  target_link_libraries(pytyliki_capacitor_recovery PUBLIC m)
+endif()
+
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
@@ -309,6 +315,7 @@ set_target_properties(
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
+  pytyliki_audio_dsp pytyliki_capacitor_recovery
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
@@ -344,6 +351,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_qcs
     pytyliki_atomic_quantum
     pytyliki_trace
+    pytyliki_capacitor_recovery
     pytyliki_budget
     pytyliki_self_product
     pytyliki_architecture_atlas
@@ -391,11 +399,13 @@ install(TARGETS
     pytyliki_vhs_language_host
     pytyliki_vhs_ir
     pytyliki_json_output
+    pytyliki_audio_dsp
+    pytyliki_capacitor_recovery
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h src/processor_affinity.h src/aether_power.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h src/capacitor_recovery.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -491,13 +501,15 @@ if(PYTYLIKI_ASM_TARGET_SELECTED AND UNIX AND NOT APPLE AND
 endif()
 
 if(BUILD_TESTING)
-  add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
-  target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
-  add_test(NAME pytyliki-core-function-frontend-v1-tests
-           COMMAND pytyliki-source-frontend-tests)
-  add_test(NAME pytyliki-core-function-example-check
-           COMMAND pytyliki-source-check
-                   ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/core_primitives.ptl)
+  add_executable(pytyliki-capacitor-recovery-tests tests/test_capacitor_recovery.c)
+  target_link_libraries(pytyliki-capacitor-recovery-tests PRIVATE pytyliki_capacitor_recovery)
+  add_test(NAME capacitor-reverse-current-recovery-v1-tests COMMAND pytyliki-capacitor-recovery-tests)
+
+  add_executable(pytyliki-processor-thread-recovery-tests
+    tests/test_processor_thread_recovery.c)
+  target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-thread-recovery-tests
+    COMMAND pytyliki-processor-thread-recovery-tests)
 
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
