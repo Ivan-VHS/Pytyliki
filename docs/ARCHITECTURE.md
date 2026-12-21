@@ -14,6 +14,7 @@
 |---|---|---|
 | `pytyliki_division` | Checked Euclidean division and balanced partitioning | Static leaf; no dependency on workstation core |
 | `pytyliki_locale_tag` | Bounded locale-tag validation and canonical casing | Static leaf; no dependency on workstation core |
+| `pytyliki_hope_you_rise` | Reaper/HopeYouRise native validation boundary for render scene, pipeline lifecycle, asset chunks and stream batches | Standalone C11 static leaf; no GPU or OS authority |
 | `pytyliki_qcs` | Bounded QCS parser and AST construction | Static leaf; CLI consumes its API |
 | `pytyliki_atomic_quantum` | Bounded state-vector numerical engine | Static leaf; declares its own UNIX math dependency |
 | `pytyliki_trace` | Measurement records and cadence analysis | Static leaf; declares its own UNIX math dependency |
@@ -25,7 +26,7 @@
 | `pytyliki_ffi` | Versioned native ABI and diagnostics adapter | Depends on core |
 | CLI / Win32 GUI | Arguments, interaction and reports | Clients of public core interfaces |
 
-The workstation preserves explicit safety boundaries between read-only discovery, bounded native computation, policy evaluation and user-facing presentation. These boundaries prevent inspection from becoming an implicit hardware-mutation path.
+The workstation preserves explicit safety boundaries between read-only discovery, bounded native computation, policy evaluation and user-facing presentation. The only opt-in host-control path is a reversible affinity lease for the calling benchmark thread; discovery never applies it implicitly.
 
 ## Functional layers
 

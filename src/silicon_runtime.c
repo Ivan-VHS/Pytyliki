@@ -323,7 +323,7 @@ int pl_silicon_mmio_add(pl_silicon_mmio_bank *bank, const char *name,
     return PL_SILICON_OK;
 }
 
-int pl_silicon_mmio_read(pl_silicon_runtime *runtime,
+int pl_silicon_runtime_mmio_read(pl_silicon_runtime *runtime,
                          const pl_silicon_mmio_bank *bank,
                          const char *name, uint32_t *out_value) {
     const pl_silicon_mmio_desc *entry = find_mmio_name(bank, name);
@@ -339,7 +339,7 @@ int pl_silicon_mmio_read(pl_silicon_runtime *runtime,
     return PL_SILICON_OK;
 }
 
-int pl_silicon_mmio_write(pl_silicon_runtime *runtime,
+int pl_silicon_runtime_mmio_write(pl_silicon_runtime *runtime,
                           const pl_silicon_mmio_bank *bank,
                           const char *name, uint32_t value) {
     const pl_silicon_mmio_desc *entry = find_mmio_name(bank, name);
@@ -362,7 +362,7 @@ int pl_silicon_hardware_guard_check(pl_silicon_runtime *runtime,
                                     uint32_t forbidden_error_mask,
                                     uint32_t *out_register_value) {
     uint32_t value = 0u;
-    int status = pl_silicon_mmio_read(runtime, bank, name, &value);
+    int status = pl_silicon_runtime_mmio_read(runtime, bank, name, &value);
     if (status != PL_SILICON_OK) return status;
     if (out_register_value) *out_register_value = value;
     return ((value & required_ready_mask) == required_ready_mask &&
