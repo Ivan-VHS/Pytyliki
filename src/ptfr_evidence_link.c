@@ -95,7 +95,7 @@ int pl_tr_evidence_ingest_worker_fault(
     if(pl_tr_evidence_verify(evidence)!=PL_TR_EVIDENCE_OK ||
        pl_tr_worker_links_verify(links)!=PL_TR_LINK_OK)
         return PL_TR_LINK_INTEGRITY;
-    if(links->count>=PL_TR_LINK_CAPACITY) return PL_TR_LINK_CAPACITY;
+    if(links->count>=PL_TR_LINK_CAPACITY) return PL_TR_LINK_CAPACITY_ERROR;
 
     source=&evidence->entries[(size_t)evidence_sequence-1u];
     if(source->sequence!=evidence_sequence) return PL_TR_LINK_INVALID;

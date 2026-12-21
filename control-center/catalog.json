@@ -17,6 +17,12 @@
       "title": "Системные приложения",
       "items": [
         {
+          "name": "Pytyliki PocketLab",
+          "path": "mini-apps/index.html",
+          "detail": "Отдельное приложение-контейнер с пятью локальными мини-приложениями Pytyliki.",
+          "status": "host"
+        },
+        {
           "name": "Native CLI",
           "path": "src/cli.c",
           "detail": "Командный интерфейс аппаратного профиля и измерений.",

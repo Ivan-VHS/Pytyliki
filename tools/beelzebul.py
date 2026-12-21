@@ -351,7 +351,10 @@ def scan_repository(root: Path, policy_path: Path, base_ref: str | None = None) 
     entropy_token = re.compile(r"[A-Za-z0-9_+/=-]{40,}")
     hidden_codes = {0x061C, 0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069}
     conflict_marker = re.compile(r"^\s*(?:<{7}|>{7})(?:\s|$)|^\s*={7}\s*$")
-    suspicious_regex = re.compile(r"\([^)\n]{0,200}[+*][^)\n]{0,200}\)[+*{]")
+    suspicious_regex = re.compile(r"\([^\)\n]{0,200}[+*][^\)\n]{0,200}\)[+*{]")
+    quoted_literal = re.compile(
+        r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')"""
+    )
 
     dependency_change = False
     for rel in paths:
@@ -426,7 +429,10 @@ def scan_repository(root: Path, policy_path: Path, base_ref: str | None = None) 
                     word in context for word in ("token", "secret", "key", "password", "credential")
                 ):
                     add("A-03", name, line_no, "high-entropy credential-like string; value redacted")
-            if suspicious_regex.search(line) and rel.suffix.lower() not in {".pyc"}:
+            if rel.suffix.lower() not in {".pyc"} and any(
+                suspicious_regex.search(match.group(0)[1:-1])
+                for match in quoted_literal.finditer(line)
+            ):
                 add("A-07", name, line_no, "nested regex quantifier may cause excessive backtracking")
 
         if name.startswith(".github/workflows/") and rel.suffix.lower() in {".yml", ".yaml"}:

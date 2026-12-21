@@ -43,9 +43,9 @@ jobs:
       - name: Configure C11 runtime
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Build silicon runtime tests
-        run: cmake --build build --config Release --parallel --target pytyliki-silicon-runtime-tests
+        run: cmake --build build --config Release --parallel --target pytyliki-processor-silicon-tests
       - name: Run silicon runtime contract
-        run: ctest --test-dir build -C Release --output-on-failure -R '^silicon-runtime-contract-tests$'
+        run: ctest --test-dir build -C Release --output-on-failure -R '^processor-silicon-tests$'
       - name: Check Reaper silicon profile
         env:
           PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
