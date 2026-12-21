@@ -215,6 +215,10 @@
           "acceptance": {
             "type": "string",
             "minLength": 1
+          },
+          "not_applicable_reason": {
+            "type": "string",
+            "minLength": 20
           }
         },
         "allOf": [
@@ -225,10 +229,14 @@
                   "const": "not_applicable"
                 }
               },
-              "required": ["status"]
+              "required": [
+                "status"
+              ]
             },
             "then": {
-              "required": ["not_applicable_reason"]
+              "required": [
+                "not_applicable_reason"
+              ]
             }
           }
         ]

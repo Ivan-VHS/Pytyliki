@@ -58,7 +58,7 @@
       "target": "Allocation, memory arena and buffer ownership",
       "acceptance": "Close missing acceptance conditions across implementation, tests, documentation, configuration and distribution artifacts.",
       "evidence": [
-        "src/memory.c",
+        "modules/memory/src/memory.c",
         "tests/test_memory.c"
       ]
     },
@@ -97,11 +97,11 @@
         "coverage": "Многогранность",
         "defect": "Дефекты"
       },
-      "target": "WAV/DSP ingestion and local audio processing",
-      "acceptance": "Review functional behavior, security, resource use, accessibility, compatibility and documentation as one change set.",
+      "target": "Read-only processor hardware evidence and telemetry",
+      "acceptance": "Review evidence normalization, bounded buffers, source identity, integrity verification, platform isolation, and deterministic read-only collection as one change set.",
       "evidence": [
-        "src/dsp_engine.c",
-        "tests/test_dsp_engine.c"
+        "src/processor_evidence.c",
+        "tests/test_processor_evidence.c"
       ]
     },
     {
@@ -142,8 +142,11 @@
       "target": "Native Win32 workstation and platform integration",
       "acceptance": "Update toolchains, platforms and dependencies deliberately, then run the affected build and regression matrix.",
       "evidence": [
-        "src/win_gui.c",
-        "tests/test_core.c"
+        "src/vhs_foundry_win32.c",
+        "desktop/pytyliki_desktop.py",
+        "tests/test_processor_ide_contract.py",
+        "docs/MORA_DESKTOP_INTEGRATION.md",
+        ".github/workflows/desktop-build.yml"
       ]
     },
     {
@@ -237,11 +240,12 @@
         "coverage": "Безграничность",
         "defect": "Неисправности"
       },
-      "target": "CI failures, DSP regression and bounded recovery",
+      "target": "Native thread-fault detection, bounded recovery decisions and CI containment",
       "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time.",
       "evidence": [
-        ".github/workflows/ci.yml",
-        "tests/test_dsp_engine.c"
+        "src/processor_thread_recovery.c",
+        "tests/test_processor_thread_recovery.c",
+        ".github/workflows/ci.yml"
       ]
     },
     {
