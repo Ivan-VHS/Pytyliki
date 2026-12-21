@@ -34,16 +34,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-      - name: Checkout DAK desktop qualification tools
-        uses: actions/checkout@v4
-        with:
-          repository: Ivan-VHS/DAK
-          ref: feat/native-desktop-window-qualification
-          path: .dak-qa
-      - name: Configure C11 release build
-        run: cmake -S . -B build -DBUILD_TESTING=OFF
-      - name: Build focused native workbench CLI
-        run: cmake --build build --config Release --target pytyliki-workbench-cli --parallel
+      - name: Configure C11 release build and native regression tests
+        run: cmake -S . -B build -DBUILD_TESTING=ON
+      - name: Build native Workbench CLI and path-policy tests
+        run: cmake --build build --config Release --target pytyliki-workbench-cli pytyliki-project-path-policy-tests --parallel
+      - name: Run native path-policy and desktop adapter tests
+        run: ctest --test-dir build -C Release -R "native-project-path-policy-v1|native-control-center-adapter-v1" --output-on-failure
       - name: Verify desktop CLI profile and bounded suite
         shell: pwsh
         run: |
@@ -64,7 +60,7 @@ jobs:
       - name: Package desktop workbench with native CLI
         shell: pwsh
         run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" desktop/pytyliki_desktop.py
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "control-center/catalog.json;control-center" desktop/pytyliki_desktop.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller packaging failed." }
       - name: Verify frozen desktop package
         shell: pwsh

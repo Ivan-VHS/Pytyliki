@@ -37,7 +37,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
-import pytyliki_embedded as embedded
+from control_center import ControlCenterWindow
 
 
 def _candidate_cli_paths() -> list[Path]:
@@ -324,8 +324,11 @@ class PytylikiWorkbench(tk.Tk):
             anchor="w", pady=(0, 8)
         )
 
-        deck = ttk.Panedwindow(root, orient="horizontal")
-        deck.pack(fill="both", expand=True)
+        view_menu = tk.Menu(menu, tearoff=False)
+        view_menu.add_command(label="Открыть нативный Control Center", command=self.open_control_center)
+        view_menu.add_command(label="Перейти к последним результатам", command=self._show_latest_output)
+        view_menu.add_command(label="Фокус на журнале", command=self.output.focus_set)
+        menu.add_cascade(label="Вид и навигация", menu=view_menu)
 
         left = ttk.Frame(deck, padding=8)
         center = ttk.Frame(deck, padding=8)
@@ -625,7 +628,42 @@ class PytylikiWorkbench(tk.Tk):
                 ("All files", "*.*"),
             ),
         )
-        if not selected:
+        menu.add_cascade(label="Справка и система", menu=help_menu)
+
+        self.configure(menu=menu)
+
+    def open_control_center(self) -> None:
+        """Open the repository catalogue as a native Workbench window."""
+        existing = getattr(self, "_control_center_window", None)
+        if existing is not None:
+            try:
+                if existing.winfo_exists():
+                    existing.deiconify()
+                    existing.lift()
+                    existing.focus_force()
+                    return
+            except tk.TclError:
+                self._control_center_window = None
+
+        try:
+            self._control_center_window = ControlCenterWindow(self, cli_path=self._cli)
+        except (OSError, RuntimeError, ValueError) as exc:
+            messagebox.showerror("Control Center", str(exc), parent=self)
+
+    def _show_latest_output(self) -> None:
+        self.output.see("end")
+        self.output.focus_set()
+
+    def configure_measurements(self) -> None:
+        value = simpledialog.askinteger(
+            "Параметры измерений",
+            "Количество повторов для каждого замера (1–20):",
+            parent=self,
+            initialvalue=self.repeat_count,
+            minvalue=1,
+            maxvalue=20,
+        )
+        if value is None:
             return
         source_path = Path(selected)
         relative = Path("linker") / source_path.name
@@ -1032,7 +1070,82 @@ def run_package_smoke_test() -> int:
     if not app._cli:
         print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: native CLI is missing", file=sys.stderr)
         return 1
-    return app._smoke_commands()
+
+    commands = (
+        ("processor profile", ["--profile", "--json"]),
+        ("bounded measurement suite", ["--suite", "--repeat", "3", "--json"]),
+    )
+    for label, arguments in commands:
+        try:
+            completed = subprocess.run(
+                [cli, *arguments],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=120,
+                check=False,
+                shell=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label}: {exc}", file=sys.stderr)
+            return 1
+        if completed.returncode != 0:
+            print(
+                f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} exited {completed.returncode}: "
+                f"{completed.stderr[-2000:]}",
+                file=sys.stderr,
+            )
+            return 1
+        try:
+            report = json.loads(completed.stdout)
+        except json.JSONDecodeError as exc:
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned invalid JSON: {exc}", file=sys.stderr)
+            return 1
+        if report.get("schema") != "pytyliki.report.v1":
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned an unknown report schema", file=sys.stderr)
+            return 1
+        if label == "processor profile" and not report.get("profile", {}).get("architecture"):
+            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: processor architecture is missing", file=sys.stderr)
+            return 1
+        if label == "bounded measurement suite":
+            suite = report.get("suite", {})
+            if suite.get("measured_runs") != 3 or suite.get("integrity_ok") is not True:
+                print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
+                return 1
+
+    path_checks = (
+        ("control-center/catalog.json", True),
+        ("../outside-repository.txt", False),
+    )
+    for relative_path, should_be_safe in path_checks:
+        try:
+            path_result = subprocess.run(
+                [cli, "--validate-path", relative_path],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=5,
+                check=False,
+                shell=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: native path validation: {exc}", file=sys.stderr)
+            return 1
+
+        accepted = path_result.returncode == 0 and path_result.stdout.strip() == "safe"
+        if accepted != should_be_safe:
+            print(
+                "PYTYLIKI_DESKTOP_PACKAGE_SMOKE: native path policy mismatch for "
+                f"{relative_path!r}: exit={path_result.returncode}, "
+                f"stdout={path_result.stdout!r}, stderr={path_result.stderr!r}",
+                file=sys.stderr,
+            )
+            return 1
+
+    print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")
+    return 0
 
 
 if __name__ == "__main__":
