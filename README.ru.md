@@ -117,9 +117,8 @@ Pytyliki распространяется по лицензии [Apache-2.0](LIC
 
 ## Общая визуальная система
 
-Репозиторий использует [цветовую систему IVHS Triad 22](design-system/IVHS_COLOR_SYSTEM_V1.md). Проверить канонический набор из 22 цветовых токенов можно командой python design-system/validate_palette.py.
+- [Начало работы](GETTING_STARTED.ru.md)
+- [FAQ](FAQ.ru.md)
 
-## Материалы для новых участников
-
-- [Начало работы](GETTING_STARTED.ru.md) — сборка, запуск и проверка первого поддерживаемого сценария.
-- [Частые вопросы](FAQ.ru.md) — ответы на типичные вопросы и описание границ проекта.
+## Полнота инженерной организации репозитория
+Карта приёмки проекта по шкале 0→100: [профиль инженерной полноты](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md). Машинный контракт путей и workflow: [repository-completeness.v1.json](repository-completeness.v1.json). Проверка запускается командой `python tools/verify_repository_completeness.py`.

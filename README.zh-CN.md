@@ -132,9 +132,8 @@ Pytyliki 按 [Apache-2.0](LICENSE) 许可发布。
 
 ## 共享视觉系统
 
-本仓库遵循 [IVHS Triad 22 色彩系统](design-system/IVHS_COLOR_SYSTEM_V1.md)。运行 python design-system/validate_palette.py 可验证标准的 22 色令牌契约。
+- [入门指南](GETTING_STARTED.zh-CN.md)
+- [FAQ](FAQ.zh-CN.md)
 
-## 新贡献者资源
-
-- [开始使用](GETTING_STARTED.zh-CN.md) — 构建、运行并验证第一个受支持流程。
-- [常见问题](FAQ.zh-CN.md) — 解答常见问题并说明项目边界。
+## 仓库工程完整性
+项目 0→100 验收地图见[工程完整性配置](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md)。路径与工作流机器契约见[repository-completeness.v1.json](repository-completeness.v1.json)。运行 `python tools/verify_repository_completeness.py` 进行检查。
