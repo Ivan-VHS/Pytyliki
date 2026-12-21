@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "native_intelligence.h"
+#include "metric_registry.h"
 #if defined(_WIN32)
 #  if defined(PYTYLIKI_FFI_BUILD)
 #    define PYTYLIKI_FFI_API __declspec(dllexport)
@@ -41,7 +42,12 @@ enum {
     PYTYLIKI_ABI_NOT_FOUND = -4,
     PYTYLIKI_ABI_LIMIT_EXCEEDED = -5,
     PYTYLIKI_ABI_NON_FINITE_INPUT = -6,
-    PYTYLIKI_ABI_NUMERIC_OVERFLOW = -7
+    PYTYLIKI_ABI_NUMERIC_OVERFLOW = -7,
+    PYTYLIKI_ABI_BACKEND_UNAVAILABLE = -8,
+    PYTYLIKI_ABI_STALE_GENERATION = -9,
+    PYTYLIKI_ABI_ACCESS_DENIED = -10,
+    PYTYLIKI_ABI_INVALID_STATE = -11,
+    PYTYLIKI_ABI_NATIVE_ERROR = -12
 };
 
 #define PYTYLIKI_DIAGNOSTICS_ABI_VERSION 1u
@@ -56,7 +62,9 @@ typedef enum {
     PYTYLIKI_DIAG_UNSUPPORTED_ABI = 1003,
     PYTYLIKI_DIAG_LIMIT_EXCEEDED = 1004,
     PYTYLIKI_DIAG_NON_FINITE_INPUT = 1005,
-    PYTYLIKI_DIAG_NUMERIC_OVERFLOW = 1006
+    PYTYLIKI_DIAG_NUMERIC_OVERFLOW = 1006,
+    PYTYLIKI_DIAG_NOT_FOUND = 1007,
+    PYTYLIKI_DIAG_INTERNAL = 1008
 } pytyliki_diagnostic_code_v1;
 
 typedef enum {
@@ -65,6 +73,12 @@ typedef enum {
     PYTYLIKI_DIAG_SEVERITY_ERROR = 3,
     PYTYLIKI_DIAG_SEVERITY_FATAL = 4
 } pytyliki_diagnostic_severity_v1;
+
+/* Same-process v1 views over the immutable native metric catalogue.
+ * The result array contains pointers to static descriptors owned by Pytyliki. */
+typedef pl_metric_query_t pytyliki_metric_query_v1;
+typedef const pl_metric_operation_t *pytyliki_metric_operation_v1;
+typedef pl_metric_search_result_t pytyliki_metric_search_result_v1;
 
 /*
  * Caller-owned output record. All fields are fixed-width. The caller provides
