@@ -191,6 +191,9 @@ pl_ll_status pl_ll_memory_map_init(pl_ll_memory_map *memory_map,
                                    uint8_t address_bits);
 pl_ll_status pl_ll_memory_map_add(pl_ll_memory_map *memory_map,
                                   const pl_ll_memory_region *region);
+/* Returns a region only when the complete request and region fit the declared
+ * address width and the region metadata is structurally valid. Unknown flags,
+ * wrapped ranges and malformed caller-owned entries fail closed. */
 const pl_ll_memory_region *pl_ll_memory_map_find(
     const pl_ll_memory_map *memory_map, uint64_t address, uint64_t size,
     uint32_t required_flags);
