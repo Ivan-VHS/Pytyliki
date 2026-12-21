@@ -77,8 +77,8 @@ static HWND g_motion_mode_combo = NULL;
 static HWND g_motion_eco_check = NULL;
 static HWND g_motion_expressive_check = NULL;
 
-static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_TONIC : MORA_LIGHT_PAGE; }
-static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : MORA_LIGHT_HEADER; }
+static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_PAGE : RGB(241,245,247); }
+static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : RGB(255,255,255); }
 static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
     if (pl_ui_text_contrast_meets(
         GetRValue(proposed), GetGValue(proposed), GetBValue(proposed),
@@ -94,16 +94,16 @@ static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
 }
 static COLORREF text_color(void) {
     return contrast_safe_text(
-        g_dark_mode ? MORA_IMPERIAL_TEXT : MORA_LIGHT_TEXT, page_color()
+        g_dark_mode ? MORA_IMPERIAL_TEXT : RGB(18,45,60), page_color()
     );
 }
-static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : MORA_LIGHT_SURFACE; }
-static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : MORA_LIGHT_LOG; }
-static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_DOMINANT : MORA_LIGHT_BRAND; }
-static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : MORA_LIGHT_BRAND_HOVER; }
-static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : MORA_LIGHT_ERROR; }
-static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : MORA_LIGHT_SIGNAL; }
-static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : MORA_LIGHT_BORDER; }
+static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : RGB(255,255,255); }
+static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : RGB(8,27,41); }
+static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : RGB(40,103,131); }
+static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : RGB(31,83,106); }
+static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(162,55,55); }
+static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : RGB(143,58,58); }
+static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : RGB(191,205,211); }
 static COLORREF button_ink(int primary, int danger) {
     if (primary) return g_dark_mode ? MORA_IMPERIAL_ON_BRAND : MORA_LIGHT_ON_BRAND;
     if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_SIGNAL : MORA_LIGHT_ON_SIGNAL;
@@ -839,7 +839,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     case WM_CTLCOLOREDIT: {
         HDC dc=(HDC)p; HWND control=(HWND)l;
         if (control==g_log) {
-            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_MEDIANT : MORA_LIGHT_SECONDARY);
+            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(54,86,102));
             SetBkColor(dc,log_color()); return (LRESULT)g_log_brush;
         }
         SetTextColor(dc,text_color()); SetBkColor(dc,input_color());
@@ -860,7 +860,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             int danger=(id==ID_CLEAR), primary=primary_button(id);
             COLORREF fill=danger?((selected||hot)?red_hover_color():red_color()):
                 primary?((selected||hot)?blue_hover_color():blue_color()):
-                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:MORA_LIGHT_SELECTION):input_color());
+                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:RGB(216,231,237)):input_color());
             COLORREF ink=button_ink(primary,danger);
             HBRUSH brush=CreateSolidBrush(fill);
             HPEN pen=CreatePen(PS_SOLID,1,danger?red_color():primary?blue_color():border_color());
@@ -883,7 +883,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         RECT header={0,0,r.right,82}; HBRUSH hb=CreateSolidBrush(header_color()); FillRect(dc,&header,hb); DeleteObject(hb);
         SetBkMode(dc,TRANSPARENT); SetTextColor(dc,MORA_IMPERIAL_TEXT);
         HFONT old=(HFONT)SelectObject(dc,g_font); RECT title={22,10,r.right-20,42}; DrawTextA(dc,"PYTYLIKI  /  PROCESSOR SYSTEMS WORKSTATION  /  IVAN-VHS",-1,&title,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
-        SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(218,231,245)); RECT sub={23,43,r.right-20,70}; DrawTextA(dc,"LOCAL-FIRST / READ-ONLY / EVIDENCE-LED    CPU diagnostics | metrics | source review",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
+        SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(54,86,102)); RECT sub={23,43,r.right-20,70}; DrawTextA(dc,"LOCAL-FIRST / READ-ONLY / EVIDENCE-LED    CPU diagnostics | metrics | source review",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
         SelectObject(dc,old);
         {
             RECT accent_band = {0,82,r.right,86};
@@ -954,12 +954,12 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         RECT header;
         RECT accent;
         RECT card;
-        HBRUSH background = CreateSolidBrush(RGB(248, 250, 253));
-        HBRUSH navy = CreateSolidBrush(RGB(20, 55, 105));
-        HBRUSH blue = CreateSolidBrush(RGB(36, 105, 190));
-        HBRUSH red = CreateSolidBrush(RGB(210, 40, 55));
+        HBRUSH background = CreateSolidBrush(RGB(241, 245, 247));
+        HBRUSH navy = CreateSolidBrush(RGB(16, 43, 61));
+        HBRUSH blue = CreateSolidBrush(RGB(40, 103, 131));
+        HBRUSH red = CreateSolidBrush(RGB(162, 55, 55));
         HBRUSH white = CreateSolidBrush(RGB(255, 255, 255));
-        HBRUSH border = CreateSolidBrush(RGB(215, 225, 238));
+        HBRUSH border = CreateSolidBrush(RGB(191, 205, 211));
         char *details = (char *)GetWindowLongPtrA(window, GWLP_USERDATA);
 
         GetClientRect(window, &client);
@@ -975,7 +975,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         card.left = 24; card.top = 120; card.right = client.right - 24; card.bottom = client.bottom - 24;
         FillRect(dc, &card, white);
         FrameRect(dc, &card, border);
-        draw_text(dc, "SYSTEM PROFILE", 44, 138, 280, 26, -18, FW_BOLD, RGB(36, 105, 190));
+        draw_text(dc, "SYSTEM PROFILE", 44, 138, 280, 26, -18, FW_BOLD, RGB(40, 103, 131));
         draw_text(dc, details != NULL ? details : "CPU profile unavailable.",
                   44, 174, client.right - 88, client.bottom - 205,
                   -16, FW_NORMAL, RGB(38, 48, 62));
