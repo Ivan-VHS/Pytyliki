@@ -31,6 +31,8 @@ jobs:
         run: python -m unittest discover -s tests -p "test_markdown_inventory.py" -v
       - name: Test local-first ecosystem cloud adapter contract
         run: python -m unittest discover -s tests -p "test_ecosystem_cloud_contract.py" -v
+      - name: Test benchmark report distribution
+        run: python -m unittest discover -s tests -p "test_benchmark_spread.py" -v
       - name: Configure
         run: cmake --preset release
       - name: Build
