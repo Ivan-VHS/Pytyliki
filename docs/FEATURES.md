@@ -6,10 +6,10 @@
 | PTFR | periodic fault correlation, CSV import, bounded recovery plans | task recovery stays within application-owned workers |
 | RAS providers | WHEA-Logger events and Linux EDAC CE/UE counter deltas | event evidence; no inferred worker attribution or automatic remediation |
 | RAS evidence journal | 128-entry bounded ring, deduplication, atomic snapshot checkpoint | caller-selected local file; CRC integrity, no hardware writes |
-| Thread placement | reversible current-thread affinity / CPU Set selection | explicit consent; no global CPU offlining |
+| Thread placement | live, reversible current-thread affinity for bounded benchmark runs | explicit consent; only OS-permitted CPUs; no process-wide CPU-set changes or global CPU offlining |
 | Benchmarks | CPU, memory, matrices, partitioning | bounded local tests |
 | Source review | static diagnostics | no compile/run/rewrite |
-| DSP | PCM16 WAV, filter, compression, saturation | local buffers |
+| Legacy audio analysis | Caller-owned mono/stereo float-buffer peak, RMS, crest, stereo and band-envelope measurements; profile comparison | Read-only, synchronous, allocation-free C11 companion library; not a WAV decoder, processor, effect rack or real-time engine |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
 | TRACE Ledger v1 | bounded append-only measurement history, duplicate/conflict checks and latest-pair comparison | caller-owned C11 memory; no polling or persistence |
