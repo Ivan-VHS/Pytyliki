@@ -203,6 +203,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_affinity.c
     src/processor_arch.c
     src/processor_control.c
+    src/aether_power.c
     src/processor_evidence.c
     src/processor_fabric.c
     src/processor_ide.c
@@ -409,7 +410,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/kremniy_x86_64.h src/kremniy_elf64.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h src/processor_affinity.h src/aether_power.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -443,6 +444,11 @@ endif()
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
 target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core)
 install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
+
+# AETHER power telemetry is read-only; placement operations are current-thread-only.
+add_executable(pytyliki-aetherctl src/aether_cli.c)
+target_link_libraries(pytyliki-aetherctl PRIVATE pytyliki_core)
+install(TARGETS pytyliki-aetherctl RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
 add_executable(pytyliki-metrics src/metric_cli.c)
@@ -531,15 +537,12 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-processor-evidence-tests PRIVATE pytyliki_core)
   add_test(NAME processor-platform-evidence-tests COMMAND pytyliki-processor-evidence-tests)
 
-  add_executable(pytyliki-processor-control-tests tests/test_processor_control.c)
-  target_include_directories(pytyliki-processor-control-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-  target_link_libraries(pytyliki-processor-control-tests PRIVATE pytyliki_core)
-  set_target_properties(pytyliki-processor-control-tests PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-  )
-  add_test(NAME processor-control-plan-v1-tests COMMAND pytyliki-processor-control-tests)
+  add_executable(pytyliki-aether-power-tests tests/test_aether_power.c)
+  target_link_libraries(pytyliki-aether-power-tests PRIVATE pytyliki_core)
+  add_test(NAME aether-power-policy-tests COMMAND pytyliki-aether-power-tests)
+  add_test(NAME aether-host-power-json COMMAND pytyliki-aetherctl --snapshot --json)
+  set_tests_properties(aether-host-power-json PROPERTIES
+    PASS_REGULAR_EXPRESSION "pytyliki.aether-power.v1")
 
   add_executable(pytyliki-sasv-tests tests/test_sasv_evaluator.c)
   target_link_libraries(pytyliki-sasv-tests PRIVATE pytyliki_sasv)

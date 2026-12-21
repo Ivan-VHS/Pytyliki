@@ -49,12 +49,25 @@ ctest --test-dir build --output-on-failure -R 'pytyliki-core-function-'
 | Embedded and hardware models | Typed contracts, estimates and fake/test backends | No physical MMIO/DMA backend, firmware programmer or driver installer is shipped |
 | Kaskad K3 calculator | Canonical formatting and checked signed arithmetic | The native calculator is bounded to signed int64; it is not arbitrary precision |
 
-Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
-The legacy `pytyliki --review-processor FILE` inspection path now reads at most 1 MiB and ignores markers inside C comments and string/character literals. This remains an advisory lexical heuristic; it is not a parser, type checker, security proof or build gate. The supported Workbench release path remains the focused native CLI adapter above.
+Processor discovery remains read-only. The separate AETHER API adds read-only host power telemetry and an explicit reversible affinity lease for the calling thread only; it does not change voltage or frequency, freeze other processes, or write firmware. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
 
 ## Build and verify
 
-**Requirements:** CMake 3.16+, a C11 compiler (MSVC, GCC or Clang) and Git.
+## AETHER-2X host power control
+
+The initial native slice adds a shared telemetry ABI (0x00040200), read-only battery/power-source and online-CPU collection, bounded Eco/Survival/Quiet policy decisions, and a reversible current-thread affinity lease.
+
+Run a read-only snapshot:
+
+~~~sh
+pytyliki-aetherctl --snapshot --json
+~~~
+
+The policy requires caller-supplied recent interaction, audio/network, thermal and idle-prediction context. Thread placement is opt-in; the caller must choose a permitted CPU from trusted topology evidence and restore the lease on the same thread.
+
+See [AETHER-2X implementation boundaries](docs/AETHER_2X_POWER_CONTROL.md).
+
+## Data flow
 
 ### Linux
 
