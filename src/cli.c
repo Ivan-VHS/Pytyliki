@@ -1,15 +1,15 @@
 #include "core.h"
-#include "budget.h"
-#include "division.h"
 #include "division_cli.h"
 #include "processor.h"
-#include "audio_dsp.h"
 #include "improvement.h"
 #include "hw_rules.h"
-#include "processor_catalog.h"
+#include "improvement.h"
 #include "pipeline.h"
 #include "policy.h"
-#include "evolution.h"
+#include "processor.h"
+#include "processor_catalog.h"
+#include "processor_languages_cli.h"
+#include "processor_thread_recovery_cli.h"
 #include "syntax_pie.h"
 #include "berry_core.h"
 #include "ironclad_systems.h"
@@ -18,10 +18,17 @@
 #include "trimatrix_autoforge.h"
 #include "embedded.h"
 #include "json_output.h"
+#include "errors.h"
+#include "processor_languages_cli.h"
+#include "ras_evidence.h"
+#include "ras_provider_cli.h"
+#include "processor_thread_recovery_cli.h"
 #include <stdio.h>
 #include <inttypes.h>
 #include <math.h>
 #include <errno.h>
+#include <inttypes.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -143,35 +150,13 @@ static FILE *open_report_file(const char *path) {
 #endif
 }
 
-static void print_wav_info_json(FILE *out, const pl_audio_buffer *audio,
-                                const pl_audio_stats *stats) {
-    const double rms_dbfs = stats->rms > 0.0 ? 20.0 * log10(stats->rms) : -INFINITY;
-    const double peak_dbfs = stats->peak > 0.0 ? 20.0 * log10(stats->peak) : -INFINITY;
-    fputs("{\"schema\":\"pytyliki.wav-info.v1\",\"read_only\":true,", out);
-    fprintf(out,
-        "\"sample_rate\":%u,\"channels\":%u,\"frames\":%llu,"
-        "\"duration_seconds\":%.9f,\"peak\":%.9f,\"peak_dbfs\":",
-        audio->sample_rate, audio->channels, (unsigned long long)audio->frames,
-        (double)audio->frames / audio->sample_rate, stats->peak, stats->peak);
-    if (isfinite(peak_dbfs)) fprintf(out, "%.6f", peak_dbfs); else fputs("null", out);
-    fprintf(out, ",\"rms\":%.9f,\"rms_dbfs\":", stats->rms);
-    if (isfinite(rms_dbfs)) fprintf(out, "%.6f", rms_dbfs); else fputs("null", out);
-    fprintf(out,
-        ",\"dc_offset\":%.9f,\"crest_db\":%.6f,"
-        "\"clipped_samples\":%llu,\"container\":\"RIFF/WAVE PCM16\"}",
-        stats->dc, stats->crest_db, (unsigned long long)stats->clipped_samples);
-}
-
 static void usage(void) {
     puts("Pytyliki Processor Systems Workstation 0.7.0\n"
          "Usage:\n"
          "  pytyliki [--profile] [--capabilities] [--benchmark] [--suite] [--e2k-profile]\n"
          "           [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--policy-check ROLE ACTION] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json FILE]\n"
-         "  pytyliki --tone-out FILE.wav [--frequency HZ] [--seconds N]\n"
-         "  pytyliki --audio-info FILE.wav\n"
          "  pytyliki --budget [--budget-amount UAH] [--budget-scenario weekly|groceries|transport|coffee|household|learning|reserve]\n"
          "           [--budget-set food|transport|household|digital|leisure|reserve UAH]\n"
-         "  pytyliki --process-wav INPUT.wav OUTPUT.wav [--lowpass HZ]\n"
          "  pytyliki --divide INTEGER INTEGER | --partition ITEMS WORKERS [MIN_GRAIN]\n"
          "  pytyliki --partition-auto ITEMS [MIN_GRAIN]\n"
          "  pytyliki --thread-recovery FILE.csv | --thread-recovery-demo | --ras-whea\n"
@@ -209,76 +194,78 @@ static int dispatch_berry_core(const char *name, unsigned core) {
            result.command_name, result.target_logical_core, result.operation);
     return 0;
 }
-static int parse_i64(const char *s, int64_t *out) { char *end=NULL; errno=0; long long v=strtoll(s,&end,10); if(!s[0]||!end||end==s||*end||errno==ERANGE) return -1; *out=(int64_t)v; return 0; }
 static int budget_category_index(const char *name) { const char *names[] = {"food","transport","household","digital","leisure","reserve"}; for (int i=0;i<6;i++) if(strcmp(name,names[i])==0) return i; return -1; }
-static int parse_double(const char *s,double *out) {
-    char *end=NULL; errno=0; double v=strtod(s,&end); if(!s[0]||!end||end==s||*end||errno==ERANGE||!isfinite(v)) return -1; *out=v; return 0;
-}
-
 static int parse_i64(const char *s, int64_t *out) {
     char *end = NULL;
-    long long value;
-    if (s == NULL || s[0] == '\0' || out == NULL) return -1;
+    unsigned long value;
+    if (text == NULL || text[0] == '\0' || text[0] == '-' || out == NULL) return -1;
     errno = 0;
-    value = strtoll(s, &end, 10);
-    if (end == s || *end != '\0' || errno == ERANGE) return -1;
-    *out = (int64_t)value;
+    value = strtoul(text, &end, 10);
+    if (errno == ERANGE || end == text || *end != '\0' ||
+        value < minimum || value > maximum) return -1;
+    *out = (unsigned)value;
     return 0;
 }
 
-static int parse_u64(const char *s, uint64_t *out) {
-    char *end = NULL;
-    unsigned long long value;
-    if (s == NULL || s[0] == '\0' || s[0] == '-' || out == NULL) return -1;
-    errno = 0;
-    value = strtoull(s, &end, 10);
-    if (end == s || *end != '\0' || errno == ERANGE) return -1;
-    *out = (uint64_t)value;
+static void print_usage(void) {
+    puts("Pytyliki C11 workstation");
+    puts("Usage:");
+    puts("  pytyliki [--profile] [--benchmark] [--suite] [--repeat N]");
+    puts("  pytyliki --review-processor FILE [--json REPORT.json]");
+    puts("  pytyliki --pipeline [--target c11|c23]");
+    puts("  pytyliki --policy-check ROLE ACTION");
+    puts("  pytyliki --processor-catalog | --improvement-plan | --syntax-pie | --hw-rules");
+    puts("  pytyliki --language catalog|show|detect|inspect|target|plan ...");
+    puts("  pytyliki --thread-recovery FILE.csv | --thread-recovery-demo");
+    puts("  pytyliki --embedded profiles|profile ID|budget ID ...");
+    puts("  pytyliki --divide INTEGER INTEGER | --partition ITEMS WORKERS [MIN_GRAIN]");
+    puts("All inspection and planning commands are read-only; no host tuning is performed.");
+}
+
+static int print_profile(void) {
+    pl_processor_snapshot snapshot;
+    if (pl_processor_scan(&snapshot) != 0) {
+        fputs("Processor scan failed.\n", stderr);
+        return 1;
+    }
+    printf("Architecture: %s\nCPU: %s\nVendor: %s\nLogical processors: %u\n",
+           snapshot.architecture, snapshot.base.model, snapshot.base.vendor,
+           snapshot.base.logical_cpus);
+    printf("Family/model: %u/%u\nPhysical memory: %" PRIu64
+           " MiB | available: %" PRIu64 " MiB\n",
+           snapshot.base.family, snapshot.base.model_id,
+           snapshot.physical_memory_mib, snapshot.available_memory_mib);
+    printf("ISA: SSE2=%u SSE4.2=%u AVX-HW=%u OSXSAVE=%u AVX-OS=%u "
+           "AVX=%u AVX2=%u AVX512F=%u AES=%u FMA=%u virtualization=%u\n",
+           snapshot.sse2, snapshot.sse42, snapshot.avx_hw, snapshot.osxsave,
+           snapshot.avx_os_state, snapshot.avx, snapshot.avx2,
+           snapshot.avx512f, snapshot.aes, snapshot.fma,
+           snapshot.virtualization);
     return 0;
 }
 
-static int print_division(int64_t dividend, int64_t divisor) {
-    pl_division_result result;
-    if (pl_division_euclidean(dividend, divisor, &result) != 0) {
-        fputs("Division rejected: zero divisor or signed 64-bit overflow.\n", stderr);
-        return 2;
+static int print_benchmark(void) {
+    pl_benchmark benchmark;
+    if (pl_run_benchmark(UINT64_C(10000000), &benchmark) != 0) {
+        fputs("Benchmark rejected or failed.\n", stderr);
+        return 1;
     }
-    printf("Euclidean division: quotient=%" PRId64 " remainder=%" PRId64
-           " exact=%s\n",
-           result.quotient, result.remainder,
-           result.remainder == 0 ? "yes" : "no");
+    printf("Benchmark: %" PRIu64 " iterations, %.3f ms, %.1f iterations/ms\n",
+           benchmark.iterations, benchmark.elapsed_ms, benchmark.score);
     return 0;
 }
 
-static int print_partition(uint64_t items, uint64_t available_workers,
-                           uint64_t minimum_grain) {
-    uint64_t workers = 0u;
-    pl_partition_plan plan;
-    if (pl_division_recommend_workers(items, available_workers,
-                                      minimum_grain, &workers) != 0) {
-        fputs("Partition request rejected: invalid worker count or minimum grain.\n", stderr);
-        return 2;
+static int print_suite(unsigned passes) {
+    pl_suite_result result;
+    if (pl_processor_benchmark_suite(UINT64_C(12000000), 8u, passes, &result) != 0) {
+        fputs("Processor benchmark suite failed.\n", stderr);
+        return 1;
     }
-    if (workers == 0u) {
-        puts("No work items: no partitions required.");
-        return 0;
-    }
-    if (pl_partition_plan_create(items, workers, &plan) != 0) {
-        fputs("Partition plan exceeds the configured safety limit.\n", stderr);
-        return 2;
-    }
-    printf("Balanced partition plan: items=%" PRIu64
-           " available-workers=%" PRIu64 " minimum-grain=%" PRIu64
-           " recommended-workers=%" PRIu64 "\n",
-           items, available_workers, minimum_grain, workers);
-    for (uint64_t i = 0u; i < workers; ++i) {
-        uint64_t offset = 0u, count = 0u;
-        if (pl_partition_plan_range(&plan, i, &offset, &count) != 0) return 1;
-        printf("  worker-%" PRIu64 ": offset=%" PRIu64 " count=%" PRIu64 "\n",
-               i, offset, count);
-    }
-    puts("Planning only: no threads are spawned and CPU affinity is unchanged.");
-    return 0;
+    printf("Suite: integer %.2f ms | memory %.2f ms | matrix %.2f ms | "
+           "checksum %" PRIu64 " | integrity %s\n",
+           result.integer_ms, result.memory_ms, result.matrix_ms,
+           result.checksum, result.integrity_ok ? "PASS" : "FAIL");
+    return result.integrity_ok ? 0 : 1;
 }
 
 static void print_trimatrix(unsigned depth) {
@@ -298,93 +285,28 @@ static void print_trimatrix(unsigned depth) {
                pl_tma_matrix_name(step.cell.matrix), step.cell.name);
 }
 
-static void print_clinical_catalog(void) {
-    size_t i;
-    pl_clinical_rule rule;
-    puts("Clinical workflow templates (not clinical instructions):");
-    for (i = 0; i < pl_clinical_catalog_count(); ++i) {
-        if (pl_clinical_catalog_get(i, &rule) == 0) {
-            printf("- %s | %s | %s | source=%s | expert-signoff=%s\n",
-                   rule.id, pl_clinical_domain_name(rule.domain), rule.title,
-                   rule.approved_source,
-                   rule.requires_expert_signoff ? "required" : "required-by-policy");
-        }
-    }
-    puts("Configure approved local sources and obtain qualified clinical validation before use.");
-}
 static void print_improvement_plan(void) {
     const pl_improvement_capability *items = NULL;
-    size_t count = pl_improvement_catalog(&items);
-    puts("Recursive processor improvement capability matrix:");
-    for (size_t i = 0u; i < count; ++i)
-        printf("%02u | %-16s | %-16s | %s\n", items[i].id,
-               items[i].engineering, items[i].optimization, items[i].automation);
-    puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine");
-    printf("Evidence-gated iteration target: %llu (maximum %llu)\n",
-           (unsigned long long)PL_IMPROVEMENT_DEFAULT_ITERATIONS,
-           (unsigned long long)PL_IMPROVEMENT_MAX_ITERATIONS);
-    puts("The 66,666,666x ambition is not a guaranteed multiplier; progress requires measured evidence.");
-    puts("Integration requires human approval. This command displays the plan; it does not rewrite or merge code.");
-}
-static void print_system_enhancements(void) {
-    const pl_system_enhancement *items = NULL;
-    size_t count = pl_system_enhancements(&items);
-    puts("Twenty-system engineering contract catalogue:");
+    const size_t count = pl_improvement_catalog(&items);
+    puts("Recursive improvement capability matrix:");
     for (size_t i = 0u; i < count; ++i) {
-        printf("%02u | %-22s | %-14s | %s\n",
-               items[i].id, items[i].name,
-               pl_system_domain_name(items[i].domain), items[i].objective);
+        printf("%02u | %-16s | %-16s | %s\\n",
+               items[i].id, items[i].engineering,
+               items[i].optimization, items[i].automation);
     }
-    puts("These are acceptance contracts and roadmap tracks, not claims of completed features.");
-}
-
-static void print_systems_lab(void) {
-    const pl_systems_function_info *items = NULL;
-    size_t count = pl_systems_lab_catalog(&items);
-    puts("33-function blockchain and processor systems lab:");
-    for (size_t i = 0u; i < count; ++i)
-        printf("%02u | %-36s | %-16s | %s\n", items[i].id,
-               items[i].name, pl_systems_mode_name(items[i].mode), items[i].description);
-    puts("Blockchain proofs use supplied cryptographic adapters; VM/CPU effects are local simulations or plans.");
-    puts("No provider limits are bypassed; no physical clock, voltage, PMU, CAT, firmware or microcode registers are written.");
-}
-
-static void print_architecture_atlas(void) {
-    const pl_architecture_profile *items = NULL;
-    size_t count = pl_architecture_atlas_catalog(&items);
-    puts("Architecture systems atlas (14 targets):");
-    for (size_t i = 0u; i < count; ++i) {
-        const pl_architecture_profile *p = &items[i];
-        printf("%02u | %-12s | %-16s | %2u-bit | %-12s | %s\n",
-               p->id, p->name, p->class_name, p->word_bits,
-               p->endianness, p->execution_model);
-        printf("    Toolchain: %s\n    Diagnostics: %s\n",
-               p->toolchain_hint, p->diagnostic_focus);
-    }
-    puts("Reference metadata only; no toolchain is assumed installed and no hardware is modified.");
-}
-static int print_architecture_profile(const char *name) {
-    pl_architecture_profile p;
-    int result = pl_architecture_atlas_find(name, &p);
-    if (result != 0) {
-        fprintf(stderr, "Unknown architecture profile: %s\n", name ? name : "(null)");
-        return 2;
-    }
-    printf("%s | %s | %s | %u-bit | %s-endian\n",
-           p.name, p.family, p.class_name, p.word_bits, p.endianness);
-    printf("Execution: %s\nToolchains: %s\nDiagnostics: %s\n",
-           p.execution_model, p.toolchain_hint, p.diagnostic_focus);
-    puts("This is a reference profile, not a live compatibility or toolchain-availability verdict.");
-    return 0;
+    puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> review -> integrate.");
+    puts("The plan is advisory; it does not rewrite code, change hardware or merge changes.");
 }
 
 static void print_syntax_pie(void) {
     const pl_syntax_pie_layer *items = NULL;
     size_t count = pl_syntax_pie_catalog(&items);
     puts("Syntax-pie function layers (20 levels):");
-    for (size_t i = 0u; i < count; ++i)
-        printf("%02u | %-16s | %-16s | %s\n", items[i].id,
-               items[i].engineering, items[i].optimization, items[i].automation);
+    for (size_t i = 0u; i < count; ++i) {
+        printf("%02u | %-22s | %-18s | %s\n", items[i].id,
+               items[i].function_name, items[i].room_name, items[i].level_name);
+        printf("     %s\n", items[i].operation);
+    }
     puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine");
     printf("Evidence-gated iteration target: %llu (maximum %llu)\n",
            (unsigned long long)PL_IMPROVEMENT_DEFAULT_ITERATIONS,
@@ -392,89 +314,108 @@ static void print_syntax_pie(void) {
     puts("The 66,666,666x ambition is not a guaranteed multiplier; progress requires measured evidence.");
     puts("Integration requires human approval. This command displays the plan; it does not rewrite or merge code.");
 }
-static void print_hw_report(void) {
-    pl_hw_metrics metrics = {0};
+
+static int print_hardware_rules(void) {
+    const pl_hw_metrics metrics = {0};
     pl_hw_report report;
-    size_t i;
-    if (pl_hw_evaluate(&metrics, &report) != 0) { fputs("Hardware rule evaluation failed.\n", stderr); return; }
-    printf("Hardware rules evaluated: %zu (implemented rules only)\n", report.rules_evaluated);
-    puts("No live hardware-counter input was supplied; these are evidence/process gates, not measured CPU defects.");
-    for (i = 0; i < report.findings_count; ++i) {
-        const pl_hw_finding *f = &report.findings[i];
-        printf("  [%03u] %s / %s: %s\n      %s\n", f->id, pl_hw_domain_name(f->domain), pl_hw_severity_name(f->severity), f->title, f->recommendation);
+    if (pl_hw_evaluate(&metrics, &report) != 0) {
+        fputs("Hardware rule evaluation failed.\n", stderr);
+        return 1;
     }
-}
-static void print_foundations(int pipeline, int catalog, int policy, pl_pipeline_target target, pl_role role, pl_action action) {
-    if (pipeline) {
-        pl_pipeline_plan plan; size_t i;
-        if (pl_pipeline_build(target, &plan) != 0) { fputs("Pipeline plan failed.\n", stderr); return; }
-        printf("Reference pipeline for %s:\n", pl_pipeline_target_name(target));
-        for (i = 0; i < plan.stage_count; ++i) printf("%u. %s\n", (unsigned)(i + 1u), pl_pipeline_stage_name(plan.stages[i]));
-        puts("Semantic equivalence and human review are mandatory; this is a plan, not an active transpiler.");
+    printf("Implemented hardware rules evaluated: %zu\n", report.rules_evaluated);
+    puts("No profiler input was supplied; these are evidence/process checks, not live measurements.");
+    for (size_t i = 0u; i < report.findings_count; ++i) {
+        const pl_hw_finding *finding = &report.findings[i];
+        printf("[%03u] %s / %s: %s\n  %s\n",
+               finding->id, pl_hw_domain_name(finding->domain),
+               pl_hw_severity_name(finding->severity), finding->title,
+               finding->recommendation);
     }
-    if (catalog) {
-        size_t i; pl_processor_rule rule;
-        puts("Processor engineering workflow catalogue:");
-        for (i = 0; i < pl_processor_catalog_count(); ++i) if (pl_processor_catalog_get(i, &rule) == 0)
-            printf("- %s | %s | %s | source=%s | expert-signoff=required\n", rule.id, pl_processor_domain_name(rule.domain), rule.title, rule.evidence_source);
-    }
-    if (policy) {
-        int allowed = pl_policy_authorize(role, action);
-        printf("Authorization: %s (role=%s, action=%s)\n", allowed ? "ALLOW" : "DENY", pl_policy_role_name(role), pl_policy_action_name(action));
-    }
+    return 0;
 }
 
-static void print_e2k_profile(void) {
-    pl_processor_snapshot profile;
-    if (pl_processor_scan(&profile) != 0) {
-        fputs("Target profile scan failed.\n", stderr);
-        return;
+static int print_pipeline(pl_pipeline_target target) {
+    pl_pipeline_plan plan;
+    if (pl_pipeline_build(target, &plan) != 0) {
+        fputs("Pipeline target is not supported.\n", stderr);
+        return 2;
     }
-    printf("Build architecture: %s\n", profile.architecture);
-    puts("Compiler identification: unavailable in the current processor snapshot ABI");
-    puts("VLIW scheduling and software pipelining: delegated to the actual target compiler");
-    puts("AETHER-ANAS native backend: not implemented (target profile only)");
-    puts("No fixed issue width, ALU count, register count, or cycle model is assumed.");
+    printf("Reference build plan for %s (%zu stages)\n",
+           pl_pipeline_target_name(target), plan.stage_count);
+    for (size_t i = 0u; i < plan.stage_count; ++i) {
+        printf("%02zu | %s\n", i + 1u, pl_pipeline_stage_name(plan.stages[i]));
+    }
+    printf("deterministic=%s semantic-equivalence=%s human-review=%s\n",
+           plan.deterministic ? "yes" : "no",
+           plan.semantic_equivalence_required ? "required" : "not-required",
+           plan.human_review_required ? "required" : "not-required");
+    puts("This is a reference plan; it does not compile or execute source code.");
+    return 0;
 }
 
-static void print_profile(void) {
-    pl_processor_snapshot p; if(pl_processor_scan(&p)!=0){fprintf(stderr,"Processor scan failed.\n");return;}
-    printf("Architecture: %s\nCPU: %s\nVendor: %s\nLogical processors: %u\nFamily/model: %u/%u\nPhysical memory: %llu MiB | available: %llu MiB\n",
-           p.architecture,p.base.model,p.base.vendor,p.base.logical_cpus,p.base.family,p.base.model_id,
-           (unsigned long long)p.physical_memory_mib,(unsigned long long)p.available_memory_mib);
-    printf("ISA: SSE2=%u SSE4.2=%u AVX-HW=%u OSXSAVE=%u AVX-OS=%u AVX-usable=%u AVX2-usable=%u AVX512F-usable=%u AES=%u FMA-usable=%u virtualization=%u\n",
-           p.sse2,p.sse42,p.avx_hw,p.osxsave,p.avx_os_state,p.avx,p.avx2,p.avx512f,p.aes,p.fma,p.virtualization);
-    puts("AVX-family usable flags include OS-managed XCR0 vector-state validation; capability reporting does not execute SIMD instructions.");
-}
-int main(int argc,char **argv) {
+int main(int argc, char **argv) {
+    int show_profile = 0;
+    int run_benchmark = 0;
+    int run_suite = 0;
+    int show_processor_catalog = 0;
+    int show_improvement = 0;
+    int show_syntax_pie = 0;
+    int show_hw_rules = 0;
+    int show_pipeline = 0;
+    int have_policy_check = 0;
+    const char *review_path = NULL;
+    const char *json_path = NULL;
+    unsigned suite_passes = 4u;
+    pl_pipeline_target pipeline_target = PL_TARGET_C11;
+    pl_role policy_role = PL_ROLE_VIEWER;
+    pl_action policy_action = PL_ACTION_READ;
+    pl_cpu_info cpu = {0};
+    pl_benchmark benchmark = {0};
+    pl_analysis analysis = {0};
+    char details[8192] = {0};
+    int have_cpu = 0;
+
+    if (argc > 1 && strcmp(argv[1], "--help") == 0) {
+        print_usage();
+        return 0;
+    }
     if (argc > 1 && strcmp(argv[1], "--language") == 0)
         return pl_language_cli(argc - 1, argv + 1);
-    if (argc > 1) {
-        int division_status = pl_division_cli(argc, argv);
-        if (division_status >= 0) return division_status;
-    }
-    if (argc == 2 && strcmp(argv[1], "--ras-whea") == 0)
-        return pl_ras_provider_cli();
-    if (argc == 3 && strcmp(argv[1], "--ras-evidence") == 0)
-        return pl_ras_evidence_cli(argv[2]);
-    if (argc == 2 && strcmp(argv[1], "--thread-recovery-demo") == 0)
+    if (argc > 1 && strcmp(argv[1], "--thread-recovery-demo") == 0 && argc == 2)
         return pl_thread_recovery_demo_cli();
-    if (argc == 3 && strcmp(argv[1], "--thread-recovery") == 0)
+    if (argc > 1 && strcmp(argv[1], "--thread-recovery") == 0 && argc == 3)
         return pl_thread_recovery_cli(argv[2]);
     if (argc > 1 && strcmp(argv[1], "--embedded") == 0)
         return pl_embedded_cli(argc - 1, argv + 1);
-    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0,systems=0,systems_lab=0,architectures=0; const char *architecture_name=NULL; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL;
+    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0,systems=0,systems_lab=0,architectures=0; const char *architecture_name=NULL; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL,*explain_code=NULL;
     int json_stdout=0;
     unsigned repeat=1u;
     pl_pipeline_target pipeline_target=PL_TARGET_C11; pl_role policy_role=PL_ROLE_VIEWER; pl_action policy_action=PL_ACTION_READ;
     unsigned evolution_rounds=8u;
-    double frequency=440.0,seconds=3.0,lowpass=0.0,threshold=-12.0,ratio=4.0,saturation=0.0,gain=0.0;
-    int use_compressor=0,use_gain=0;
     int budget=0, budget_set[PL_BUDGET_CATEGORY_COUNT]={0};
     int64_t budget_limit=500, budget_values[PL_BUDGET_CATEGORY_COUNT]={0};
     const char *budget_scenario="weekly";
     for(int i=1;i<argc;i++) {
         if(!strcmp(argv[i],"--profile")) profile=1;
+        else if(!strcmp(argv[i],"--architectures")) architectures=1;
+        else if(!strcmp(argv[i],"--systems-lab")) systems_lab=1;
+        else if(!strcmp(argv[i],"--budget")) budget=1;
+        else if(!strcmp(argv[i],"--budget-amount")&&i+1<argc) {
+            if(parse_i64(argv[++i],&budget_limit)!=0 ||
+               budget_limit<0 || budget_limit>PL_BUDGET_MAX_UAH) return 2;
+            budget=1;
+        }
+        else if(!strcmp(argv[i],"--budget-scenario")&&i+1<argc) {
+            budget_scenario=argv[++i]; budget=1;
+        }
+        else if(!strcmp(argv[i],"--budget-set")&&i+2<argc) {
+            const int category=budget_category_index(argv[++i]);
+            int64_t amount=0;
+            if(category<0 || parse_i64(argv[++i],&amount)!=0 ||
+               amount<0 || amount>PL_BUDGET_MAX_UAH) return 2;
+            budget_set[category]=1; budget_values[category]=amount; budget=1;
+        }
+        else if(!strcmp(argv[i],"--explain")&&i+1<argc) explain_code=argv[++i];
         else if(!strcmp(argv[i],"--e2k-profile")) e2k_profile=1;
         else if(!strcmp(argv[i],"--capabilities")) capabilities=1;
         else if(!strcmp(argv[i],"--benchmark")) bench=1;
@@ -485,7 +426,57 @@ int main(int argc,char **argv) {
             if(!end||*end||n<1u||n>100u) {
                 fprintf(stderr,"Repeat count must be 1..100.\n"); return 2;
             }
-            repeat=(unsigned)n;
+            run_suite = 1;
+        } else if (strcmp(argv[i], "--processor-catalog") == 0) {
+            show_processor_catalog = 1;
+        } else if (strcmp(argv[i], "--improvement-plan") == 0) {
+            show_improvement = 1;
+        } else if (strcmp(argv[i], "--syntax-pie") == 0) {
+            show_syntax_pie = 1;
+        } else if (strcmp(argv[i], "--hw-rules") == 0) {
+            show_hw_rules = 1;
+        } else if (strcmp(argv[i], "--pipeline") == 0) {
+            show_pipeline = 1;
+        } else if (strcmp(argv[i], "--target") == 0 && i + 1 < argc) {
+            const char *value = argv[++i];
+            if (strcmp(value, "c11") == 0) pipeline_target = PL_TARGET_C11;
+            else if (strcmp(value, "c23") == 0) pipeline_target = PL_TARGET_C23;
+            else {
+                fputs("Target must be c11 or c23.\n", stderr);
+                return 2;
+            }
+        } else if (strcmp(argv[i], "--policy-check") == 0 && i + 2 < argc) {
+            if (pl_policy_parse_role(argv[++i], &policy_role) != 0 ||
+                pl_policy_parse_action(argv[++i], &policy_action) != 0) {
+                fputs("Unknown policy role or action.\n", stderr);
+                return 2;
+            }
+            have_policy_check = 1;
+        } else if ((strcmp(argv[i], "--review-processor") == 0 ||
+                    strcmp(argv[i], "--analyze") == 0) && i + 1 < argc) {
+            review_path = argv[++i];
+        } else if (strcmp(argv[i], "--json") == 0 && i + 1 < argc) {
+            json_path = argv[++i];
+        } else {
+            fprintf(stderr, "Unknown or incomplete option: %s\n", argv[i]);
+            print_usage();
+            return 2;
+        }
+    }
+
+    if (show_profile || run_benchmark || run_suite || review_path != NULL ||
+        json_path != NULL) {
+        if (pl_cpu_profile(&cpu) != 0) {
+            fputs("Processor profile failed.\n", stderr);
+            return 1;
+        }
+        have_cpu = 1;
+    }
+    if (show_profile && print_profile() != 0) return 1;
+    if (run_benchmark) {
+        if (pl_run_benchmark(UINT64_C(10000000), &benchmark) != 0) {
+            fputs("Benchmark failed.\n", stderr);
+            return 1;
         }
         else if(!strcmp(argv[i],"--improvement-plan")) improvement_plan=1;
         else if(!strcmp(argv[i],"--hw-rules")) hw_rules=1;
@@ -496,16 +487,10 @@ int main(int argc,char **argv) {
         else if(!strcmp(argv[i],"--target")&&i+1<argc){const char *v=argv[++i];if(!strcmp(v,"c11"))pipeline_target=PL_TARGET_C11;else if(!strcmp(v,"c23"))pipeline_target=PL_TARGET_C23;else return 2;}
         else if(!strcmp(argv[i],"--policy-check")&&i+2<argc){policy=1;if(pl_policy_parse_role(argv[++i],&policy_role)!=0||pl_policy_parse_action(argv[++i],&policy_action)!=0)return 2;}
         else if((!strcmp(argv[i],"--review-processor")||!strcmp(argv[i],"--analyze"))&&i+1<argc) analyze=argv[++i];
-        else if(!strcmp(argv[i],"--json")&&i+1<argc) json=argv[++i];
-        else if(!strcmp(argv[i],"--tone-out")&&i+1<argc) tone_out=argv[++i];
-        else if(!strcmp(argv[i],"--audio-info")&&i+1<argc) audio_info=argv[++i];
-        else if(!strcmp(argv[i],"--process-wav")&&i+2<argc){process_in=argv[++i];process_out=argv[++i];}
-        else if(!strcmp(argv[i],"--frequency")&&i+1<argc){if(parse_double(argv[++i],&frequency))return 2;}
-        else if(!strcmp(argv[i],"--seconds")&&i+1<argc){if(parse_double(argv[++i],&seconds))return 2;}
-        else if(!strcmp(argv[i],"--lowpass")&&i+1<argc){if(parse_double(argv[++i],&lowpass))return 2;}
-        else if(!strcmp(argv[i],"--compress")&&i+2<argc){if(parse_double(argv[++i],&threshold)||parse_double(argv[++i],&ratio))return 2;use_compressor=1;}
-        else if(!strcmp(argv[i],"--saturate")&&i+1<argc){if(parse_double(argv[++i],&saturation))return 2;}
-        else if(!strcmp(argv[i],"--gain")&&i+1<argc){if(parse_double(argv[++i],&gain))return 2;use_gain=1;}
+        else if(!strcmp(argv[i],"--json")) {
+            if(i+1<argc && argv[i+1][0]!='-') json=argv[++i];
+            else json_stdout=1;
+        }
         else if(!strcmp(argv[i],"--help")){usage();return 0;}
         else {fprintf(stderr,"Unknown or incomplete option: %s\n",argv[i]);usage();return 2;}
     }
@@ -516,31 +501,63 @@ int main(int argc,char **argv) {
     if(systems_lab) print_systems_lab();
     if(architectures) print_architecture_atlas();
     if(architecture_name) return print_architecture_profile(architecture_name);
+    if(explain_code!=NULL) {
+        const pl_error_entry *entry=pl_error_find(explain_code);
+        if(entry==NULL) {
+            fprintf(stderr,"Unknown error code: %s\n",explain_code);
+            return 2;
+        }
+        pl_error_print(stdout,entry);
+    }
+    if(budget) {
+        pl_budget_plan plan;
+        if(pl_budget_init(&plan,budget_limit)!=0 ||
+           pl_budget_apply_scenario(&plan,budget_scenario)!=0) {
+            fprintf(stderr,"Invalid budget scenario or limit.\n");
+            return 2;
+        }
+        for(size_t category=0u;category<PL_BUDGET_CATEGORY_COUNT;++category) {
+            if(budget_set[category] &&
+               pl_budget_set_allocation(&plan,category,budget_values[category])!=0) {
+                fprintf(stderr,"Invalid budget allocation.\n");
+                return 2;
+            }
+        }
+        pl_budget_print(stdout,&plan);
+    }
     if(improvement_plan) print_improvement_plan();
     if(hw_rules) print_hw_report();
     if(pipeline||catalog||policy) print_foundations(pipeline,catalog,policy,pipeline_target,policy_role,policy_action);
     if(policy && !pl_policy_authorize(policy_role,policy_action)) return 3;
-    if(tone_out) {
-        pl_audio_buffer a={0}; int rc=pl_audio_generate_tone(&a,48000,2,frequency,seconds);
-        if(rc!=0){fprintf(stderr,"Tone parameters rejected (%d).\n",rc);return 1;}
-        rc=pl_audio_write_wav(tone_out,&a); pl_audio_free(&a);
-        if(rc!=0){fprintf(stderr,"Could not write WAV: %s\n",tone_out);return 1;}
-        printf("Generated %s (%g Hz, %g s, stereo 48 kHz PCM16).\n",tone_out,frequency,seconds); return 0;
-    }
-
-    if (pipeline_requested && print_pipeline(target) != 0) return 1;
-    if (clinical_requested) print_clinical_catalog();
-    if (policy_requested) {
-        const int allowed = pl_policy_authorize(role, action);
-        printf("Authorization: %s (role=%s, action=%s)\n",
-               allowed ? "ALLOW" : "DENY",
-               pl_policy_role_name(role), pl_policy_action_name(action));
-        if (!allowed) return 3;
-    }
-    if((improvement_plan || syntax_pie || trimatrix || e2k_profile) && (argc==2 || (trimatrix && argc<=3))) return 0;
-    if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile){profile=1;bench=1;}
+    if((improvement_plan || syntax_pie || trimatrix || e2k_profile ||
+        architectures || systems_lab) && (argc==2 || (trimatrix && argc<=3))) return 0;
+    if((budget || explain_code!=NULL) && !profile && !bench && !suite) return 0;
+    if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!json_stdout&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile&&!architectures&&!systems_lab&&!budget&&explain_code==NULL){profile=1;bench=1;}
     pl_cpu_info cpu; pl_benchmark b={0}; pl_analysis a={0}; char details[8192]={0};
+
     if(pl_cpu_profile(&cpu)!=0)return 1;
+    if(json_stdout) {
+        pl_processor_snapshot snapshot;
+        pl_suite_result runs[100];
+        const unsigned warmup = suite && repeat>1u ? 1u : 0u;
+        if(pl_processor_scan(&snapshot)!=0) return 1;
+        if(suite) {
+            for(unsigned run=0u;run<repeat;++run) {
+                if(pl_processor_benchmark_suite(UINT64_C(12000000),8u,4u,&runs[run])!=0) {
+                    fprintf(stderr,"Processor suite failed on run %u.\n",run+1u);
+                    return 1;
+                }
+            }
+        }
+        fputs("{\"schema\":\"pytyliki.report.v1\",",stdout);
+        if(profile || capabilities) print_profile_json(stdout,&snapshot);
+        if(suite) {
+            if(profile || capabilities) fputc(',',stdout);
+            print_suite_json(stdout,runs,repeat,warmup);
+        }
+        fputs("}\n",stdout);
+        return 0;
+    }
     if((profile||capabilities))print_profile();
     if(bench){if(pl_run_benchmark(UINT64_C(10000000),&b)!=0)return 1;printf("Benchmark: %llu iterations, %.3f ms, %.1f iterations/ms\n",(unsigned long long)b.iterations,b.elapsed_ms,b.score);}
     if(suite){pl_suite_result sr;int rc=pl_processor_benchmark_suite(UINT64_C(12000000),8,4,&sr);if(rc!=0){fprintf(stderr,"Processor suite failed (%d).\n",rc);return 1;}printf("Suite: integer %.2f ms | memory %.2f ms | matrix %.2f ms | checksum %llu | integrity %s\n",sr.integer_ms,sr.memory_ms,sr.matrix_ms,(unsigned long long)sr.checksum,sr.integrity_ok?"PASS":"CHECK");}

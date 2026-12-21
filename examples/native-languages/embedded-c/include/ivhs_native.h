@@ -8,8 +8,14 @@
 extern "C" {
 #endif
 
+/* Returns false on overflow or a null output pointer; leaves output untouched. */
 bool ivhs_checked_add_i32(int32_t lhs, int32_t rhs, int32_t *out_value);
 
+/*
+ * x86-64 System V ABI examples. These instructions return the low 64 bits of
+ * the sum (two's-complement modulo 2^64); they are deliberately not checked
+ * arithmetic. Do not substitute them for ivhs_checked_add_i32.
+ */
 #if defined(IVHS_HAVE_X86_64_GAS)
 int64_t ivhs_asm_add_gas(int64_t lhs, int64_t rhs);
 #endif
