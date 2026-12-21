@@ -2,11 +2,26 @@
 
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — Pytyliki" width="100%"></p>
 
-**看清你的机器。精准测量。让每一项结果都可解释。**
+Pytyliki 检查主机处理器能力，并运行有界 CPU、内存和数值工作负载。每项结果都会记录机器信息、运行配置和校验数据。用户可通过原生 CLI 或 Pytyliki Workbench 桌面界面使用这些功能。
 
 Pytyliki 是一款基于原生 C11 核心的本地处理器系统工作站。它将机器信息发现、有界测量和源码检查转化为可重复、可比较、可审查的结构化结果。
 
-设计原则：**观察 → 测量 → 解释**。每项能力都有明确范围；参考契约不会被描述成已经交付的硬件功能。
+## 桌面应用
+
+[**下载 Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
+
+便携版包含桌面工作台及其原生 CLI 依赖。版本标签 v* 会构建 ZIP 并将其附加到 GitHub Release。受支持的桌面路径通过专用 C11 适配器调用处理器配置和有界测量 API；历史上命令繁多且尚未协调的 CLI 不属于该路径。
+
+构建原生 Workbench 后端，并从源码启动桌面界面：
+
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release --target pytyliki-workbench-cli
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" desktop/pytyliki_desktop.py
+~~~
+
+## 功能与边界
 
 [快速入门](docs/ONBOARDING.md) · [功能与成熟度](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [TRACE 测量账本](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [安全边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [文档索引](docs/README.md)
 
@@ -25,71 +40,101 @@ Pytyliki 是一款基于原生 C11 核心的本地处理器系统工作站。它
 
 | 领域 | 当前状态 | 状态含义 |
 |---|---|---|
-| C11 处理器发现、有界 CPU/内存工作负载、内存和数值原语、静态诊断、版本化 C ABI | **DONE** | 已交付的本地检查与原生互操作 |
-| 嵌入式工作台和底层硬件契约 | **PARTIAL** | 参考契约与模拟/测试后端；不是物理 MMIO 或 DMA |
-| Kaskad K3 原生整数引擎和 CLI | **IMPLEMENTED** | 精确语法与有符号 `int64` 范围内的检查算术 |
-| 离线音频分析 | **PARTIAL** | 只读内存中的 mono/stereo 缓冲区 |
-| 物理设备访问、固件编程和 Pytyliki 源码编译器 | **NOT SHIPPED** | 目录、契约或路线图不代表功能已交付 |
+| 处理器配置 | 身份、逻辑拓扑、内存和报告的 ISA 能力 | 只读主机信息 |
+| 测量套件 | 有界 CPU、内存和数值工作负载 | 结果仅适用于记录的主机和运行 |
+| 结果格式 | 版本化 pytyliki.report.v1 JSON | 测量证据，不是通用排名 |
+| 内存原语 | 已检查的视图、切片、arena 和 pool | 边界明确，生命周期由调用方控制 |
+| 源码诊断 | 检查源码并报告诊断信息 | 不会暗中编译、运行或改写输入 |
+| 嵌入式示例 | MCU、寄存器和 MMIO 契约 | fake/test 后端，不访问真实设备 |
 
-**DONE** 必须有已交付实现和相应验证。**PARTIAL** 只表示明确列出的已实现部分。**STUB**、**MISSING** 和 **DEPRECATED** 保持其字面含义。参见[功能矩阵](docs/FEATURES.md)与[工程门槛](docs/ENGINEERING.md)。
+处理器发现不会更改寄存器、时钟、电压、CPU 亲和性、调度、固件或设备。嵌入式 MMIO 和 DMA 示例只是测试模型，不会访问真实硬件。
 
-## 构建与验证
+历史文件 src/win_gui.c 默认不参与构建，因为它引用已移除的 src/dsp.h 接口。受支持的 Pytyliki Workbench 位于 desktop/pytyliki_desktop.py：它调用经过验证的原生 CLI 来读取处理器配置并执行有界测量，不会调整硬件。
 
-**要求：** CMake 3.16+、C11 编译器（MSVC、GCC 或 Clang）和 Git。原生核心及 CLI 可移植；桌面 GUI 是 Windows/Win32 应用。
+## 数据流
 
-### Linux
+~~~text
+主机处理器
+     |
+     v
+只读配置
+     |
+     +----> 有界测量套件
+                    |
+                    v
+             统计数据和校验和
+                    |
+                    v
+             pytyliki.report.v1
+~~~
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-./build/pytyliki --profile
-./build/pytyliki --suite --repeat 3
-./build/pytyliki --profile --suite --repeat 3 --json
-./build/pytyliki-k3 parse 50k0k
-```
+每项测量都对应一台主机、一个构建、一个工作负载和一次运行。比较结果时请记录重复次数。ISA 能力报告不代表每条所列指令都实际执行过。
 
-Windows/MSVC：
+## 环境要求
+
+- CMake 3.16 或更新版本。
+- C11 编译器：GCC、Clang 或 MSVC。
+- Git。
+- 桌面 Workbench 需要 Python 3.10+ 和 Tkinter。Tkinter 随标准 Windows Python 发行版提供。
+- 目前单独发布的桌面安装包面向 Windows。
+
+## 构建受支持的原生 Workbench
+
+Windows 和 MSVC：
 
 ~~~powershell
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure
-.\build\Release\pytyliki.exe --profile
-.\build\Release\pytyliki.exe --suite --repeat 3
-```
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release --target pytyliki-workbench-cli
+.\build\Release\pytyliki-workbench-cli.exe --profile --json
+.\build\Release\pytyliki-workbench-cli.exe --suite --repeat 3 --json
+~~~
 
-GCC/Clang 的 sanitizer 构建使用 `-DPYTYLIKI_ENABLE_SANITIZERS=ON`。标准开发流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+Linux 和 GCC 或 Clang：
 
-## 信任与安全边界
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build --target pytyliki-workbench-cli
+./build/pytyliki-workbench-cli --profile --json
+./build/pytyliki-workbench-cli --suite --repeat 3 --json
+~~~
 
-- 处理器发现仅执行只读操作。Pytyliki 不修改 CPU 寄存器、调度、亲和性、电压或频率。
-- 它不会安装、更新或重新配置驱动，不会刷新固件，也不会修改设备配置。
-- 核心诊断在本地运行，不发送自动遥测。可选集成需要明确选择和配置。
-- 工作负载与解析器有明确限制。基准结果只描述特定机器上的特定运行，不构成通用性能排名。
-- MMIO/寄存器示例使用模拟或测试后端，不代表已具备物理硬件访问能力。
-- 导入的配置和被检查的源码均视为不可信输入；工具不会被静默安装或启动。
+独立的历史多命令程序 src/cli.c 仍用于 API 协调工作，不属于桌面发布路径。请勿将其用作 Workbench 后端。
 
-## 项目导航
+## Workbench 命令
 
-| 主题 | 入口文档 |
-|---|---|
-| 首次运行与 CLI | [入门指南](docs/ONBOARDING.md) |
-| 功能与实现状态 | [功能矩阵](docs/FEATURES.md) |
-| 架构与模块职责 | [架构](docs/ARCHITECTURE.md) |
-| 测量来源与历史 | [TRACE 账本](docs/PYTYLIKI_TRACE_LEDGER_V1.md) |
-| C ABI 与报告格式 | [报告封装](docs/REPORT_ENVELOPE.md) |
-| 数学与数值契约 | [数学索引](math/README.md) |
-| 架构决策 | [ADR](docs/adr/README.md) |
+- --profile --json：只读报告 CPU 身份、内存和 ISA 能力。
+- --suite --repeat 1..10 --json：先执行一次预热，再运行有界 CPU、内存和矩阵测量，并为每次运行生成校验和。
+- JSON 输出使用 pytyliki.report.v1 格式。
 
-## 工作站界面
 
-下图是 Pytyliki 工作站 UI 的实际截图，展示的是宿主操作系统中的应用界面；它不代表内核权限或物理设备控制能力。
+## 构建选项
 
-![Pytyliki 工作站 UI 截图](assets/screenshots/pytyliki-workstation.png)
+| 选项 | 默认值 | 用途 |
+|---|---:|---|
+| BUILD_TESTING | 项目默认值 | 配置测试目标 |
+| PYTYLIKI_ENABLE_SANITIZERS | OFF | 使用 GCC 或 Clang 启用 ASan 和 UBSan |
+| PYTYLIKI_ENABLE_RUST_EDAC | OFF | 启用可选的只读 Linux EDAC 适配器 |
+| PYTYLIKI_BUILD_LEGACY_WIN32_GUI | OFF | 启用已取代的 Win32 GUI 源码；它不属于受支持的 Workbench |
+| REAPER_SOURCE_DIR | 空 | 为可选 PytyRe 桥接指定本地 Reaper 检出目录 |
 
-更多界面信息：[工作站预览](assets/pytyliki-workstation-preview.svg)与[仪表盘视觉图](assets/readme/dashboard.svg)。
+可选的伙伴仓库集成不会自动下载。启用时请提供可信的本地源码路径。
 
-Kaskad K3 组件保留独立的 Apache-2.0 来源与许可；Pytyliki 其余部分采用 [MIT License](LICENSE)。参见[第三方声明](THIRD_PARTY_NOTICES.md)。修改代码前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，漏洞报告请遵循 [SECURITY.md](SECURITY.md)。
+## 架构与文档
 
-**看清机器。在有界范围内测量。只相信证据。**
+- [架构](docs/ARCHITECTURE.md)
+- [功能矩阵与实现边界](docs/FEATURES.md)
+- [首次构建和结果说明](docs/ONBOARDING.md)
+- [安全与信任边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+- [文档索引](docs/README.md)
+- [贡献指南](CONTRIBUTING.md)
+
+Pytyliki 按 [Apache-2.0](LICENSE) 许可发布。
+
+## 共享视觉系统
+
+本仓库遵循 [IVHS Triad 22 色彩系统](design-system/IVHS_COLOR_SYSTEM_V1.md)。运行 python design-system/validate_palette.py 可验证标准的 22 色令牌契约。
+
+## 新贡献者资源
+
+- [开始使用](GETTING_STARTED.zh-CN.md) — 构建、运行并验证第一个受支持流程。
+- [常见问题](FAQ.zh-CN.md) — 解答常见问题并说明项目边界。
