@@ -2,7 +2,7 @@
 
 | Area | Scope | Boundary |
 |---|---|---|
-| CPU | identity, topology, memory, ISA/XCR0 | read-only |
+| CPU | identity, topology, memory, x86 CPUID/XCR0 and ARM NEON/AES/SVE evidence | read-only |
 | PTFR | periodic fault correlation, CSV import, bounded recovery plans | task recovery stays within application-owned workers |
 | RAS providers | WHEA-Logger events and Linux EDAC CE/UE counter deltas | read-only; system-wide evidence, no inferred worker attribution |
 | RAS evidence journal | 128-entry bounded ring, deduplication, atomic snapshot checkpoint | caller-selected local file; CRC integrity, no hardware writes |
