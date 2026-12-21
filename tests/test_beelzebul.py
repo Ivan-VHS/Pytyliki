@@ -31,6 +31,30 @@ class BeelzebulTests(unittest.TestCase):
     def report(self):
         return scan_repository(self.root, POLICY)
 
+    def test_security_assurance_steps_fail_closed_without_suppressing_diagnostics(self):
+        workflow = (ROOT / ".github" / "workflows" / "security-assurance.yml").read_text(encoding="utf-8")
+        self.assertNotIn("continue-on-error: true", workflow)
+        self.assertIn("if: always()", workflow)
+        self.assertIn("Calculate unified assurance score", workflow)
+        self.assertIn("Upload redacted assurance reports", workflow)
+
+    def test_security_workflows_pin_every_external_action_and_reusable_workflow(self):
+        paths = (
+            ROOT / ".github" / "workflows" / "security-assurance.yml",
+            ROOT / ".github" / "workflows" / "publish-delivery.yml",
+        )
+        for path in paths:
+            for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                stripped = line.strip()
+                if not stripped.startswith("uses:"):
+                    continue
+                reference = stripped.split(":", 1)[1].strip()
+                self.assertRegex(
+                    reference,
+                    r"@(?:[0-9a-f]{40})$",
+                    f"{path.name}:{line_number} must pin its action/workflow to a commit SHA",
+                )
+
     def test_policy_contains_exactly_66_rules_in_five_groups(self):
         policy = load_policy(POLICY)
         self.assertEqual(policy["rule_count"], 66)
@@ -137,6 +161,17 @@ jobs:
         finding = next(item for item in report["findings"] if item["rule_id"] == "Y-04")
         self.assertEqual(finding["enforcement"], "block")
         self.assertEqual(report["verdict"], "blocked")
+
+    def test_nested_regex_quantifier_in_string_literal_is_reviewed(self):
+        self.write("src/patterns.py", 'import re\nre.compile(r"(a+)+$")\n')
+        report = self.report()
+        finding = next(item for item in report["findings"] if item["rule_id"] == "A-07")
+        self.assertEqual(finding["enforcement"], "review")
+
+    def test_c_function_pointer_syntax_is_not_misread_as_regex(self):
+        self.write("vendor/parser.c", "static uint32_t parse_primary(Parser *p){\n")
+        report = self.report()
+        self.assertNotIn("A-07", {item["rule_id"] for item in report["findings"]})
 
     def test_context_managed_path_open_is_not_flagged(self):
         self.write("src/managed.py", """from pathlib import Path
