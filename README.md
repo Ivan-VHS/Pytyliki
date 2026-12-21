@@ -77,22 +77,8 @@ The JSON report uses a versioned envelope. It is intended for inspection and exp
 - Hardware-facing examples use reference contracts or fake/test backends unless a physical backend is explicitly documented as shipped.
 - Imported profiles and source files are untrusted input. Tools are not silently installed or launched, and core diagnostics do not send automatic telemetry.
 
-## Interface identity
-
-Pytyliki's desktop presentation is part of the shared **MORA** visual system for Ivan-VHS applications. The ecosystem's theme names are **MORA Light** and **MORA Dark**. Processor and measurement indicators keep their own domain meaning; the visual theme does not change measurements or hardware behavior.
-
-## Documentation, contribution and license
-
-Start with the [documentation index](docs/README.md), [project quality profile](docs/PROJECT_QUALITY_V1.md) and [architecture](docs/ARCHITECTURE.md). Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes and use [SECURITY.md](SECURITY.md) for vulnerability reports.
-
-The main Pytyliki project is distributed under the [MIT License](LICENSE). The native Kaskad K3 component retains its separate Apache-2.0 attribution and terms; see [third-party notices](THIRD_PARTY_NOTICES.md).
-
 Pytyliki is distributed under [Apache-2.0](LICENSE).
 
-## Shared visual system
+## Sovereign repository operations
 
-This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
-
-## Ecosystem mesh
-
-This repository participates in the reciprocal [Ivan-VHS eight-repository mesh](docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The local peer profile defines its exports, imports and boundaries; runtime integration is claimed only after pair-level verification.
+See [Sovereign repository operations](.ivhs/README.md) for origin auditing, verified offline Git bundles, guarded internal mirroring, and Forgejo migration procedures.
