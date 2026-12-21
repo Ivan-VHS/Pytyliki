@@ -1,4 +1,6 @@
 #include "processor.h"
+#include "processor_affinity.h"
+#include "processor_control.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -28,11 +30,8 @@ static void print_json_string(const char *value)
         case '\r': fputs("\\r", stdout); break;
         case '\t': fputs("\\t", stdout); break;
         default:
-            if (ch < 0x20u) {
-                printf("\\u%04x", (unsigned)ch);
-            } else {
-                putchar((int)ch);
-            }
+            if (ch < 0x20u) printf("\\u%04x", (unsigned)ch);
+            else putchar((int)ch);
             break;
         }
     }
@@ -93,15 +92,41 @@ static int print_profile_json(void)
     print_bool(snapshot.fma);
     fputs(",\"virtualization\":", stdout);
     print_bool(snapshot.virtualization);
-    fputs("}}}\n", stdout);
+    fputs("},\"thread_affinity\":", stdout);
+    print_thread_affinity_json();
+    fputs("}}\n", stdout);
     return ferror(stdout) ? 1 : 0;
 }
 
-static int run_suite(unsigned repeat)
+static int run_suite(unsigned repeat, int affinity_requested,
+                     uint32_t affinity_group, uint32_t affinity_cpu)
 {
     pl_suite_result results[WORKBENCH_MAX_REPEAT];
     pl_suite_result warmup;
+    pl_tr_affinity_lease lease;
     unsigned index;
+    int affinity_applied = 0;
+    int run_status = 1;
+
+    pl_tr_affinity_lease_init(&lease);
+    if (affinity_requested) {
+        const pl_processor_control_status admitted =
+            pl_processor_control_operation_admit(PL_PROCESSOR_OP_SET_AFFINITY, 1, 1);
+        if (admitted != PL_PROCESSOR_CONTROL_OK) {
+            fprintf(stderr, "thread affinity request rejected: %s\n",
+                    pl_processor_control_status_name(admitted));
+            return 1;
+        }
+        if (pl_tr_affinity_preview(affinity_group, affinity_cpu) != 0) {
+            fputs("requested processor is outside the calling thread's allowed CPU set\n", stderr);
+            return 1;
+        }
+        if (pl_tr_affinity_apply_current(affinity_group, affinity_cpu, &lease) != 0) {
+            fputs("operating system refused the scoped thread-affinity request\n", stderr);
+            return 1;
+        }
+        affinity_applied = 1;
+    }
 
     if (pl_processor_benchmark_suite(WORKBENCH_ITERATIONS,
                                      WORKBENCH_MEMORY_MIB,
@@ -121,6 +146,14 @@ static int run_suite(unsigned repeat)
             return print_error_json("PYT-E0109", "integrity", "processor benchmark run failed its integrity check");
         }
     }
+    run_status = 0;
+
+cleanup:
+    if (affinity_applied && pl_tr_affinity_restore_current(&lease) != 0) {
+        fputs("critical: could not restore the benchmark thread's previous CPU affinity\n", stderr);
+        run_status = 1;
+    }
+    if (run_status != 0) return 1;
 
     fputs("{\"schema\":\"pytyliki.report.v1\",\"suite\":{\"repeat\":", stdout);
     printf("%u,\"measured_runs\":%u,\"warmup_runs\":1,\"iterations\":%" PRIu64
@@ -139,7 +172,18 @@ static int run_suite(unsigned repeat)
         print_bool((unsigned)(result->integrity_ok != 0));
         putchar('}');
     }
-    fputs("],\"integrity_ok\":true}}\n", stdout);
+
+    fputs("],\"integrity_ok\":true,\"thread_affinity\":", stdout);
+    if (affinity_requested) {
+        fputs("{\"requested\":true,\"applied\":true,\"group\":", stdout);
+        printf("%u,\"logical_processor\":%u,\"restored\":true,"
+               "\"scope\":\"calling benchmark thread only\"}",
+               affinity_group, affinity_cpu);
+    } else {
+        fputs("{\"requested\":false,\"applied\":false,"
+              "\"scope\":\"calling benchmark thread only\"}", stdout);
+    }
+    fputs("}}\n", stdout);
     return ferror(stdout) ? 1 : 0;
 }
 
@@ -149,18 +193,23 @@ static void print_usage(void)
          "Usage:\n"
          "  pytyliki --profile --json\n"
          "  pytyliki --suite --repeat 1..10 --json\n"
+         "  pytyliki --suite --repeat 1..10 --affinity-group N --affinity-cpu N --json\n"
          "  pytyliki --help\n"
          "\n"
-         "Processor profile is read-only. The suite runs bounded local CPU,\n"
-         "memory and matrix workloads; it does not change firmware or devices.");
+         "Affinity is opt-in, applies only to the calling benchmark thread, and is restored\n"
+         "after the bounded suite. Frequency, voltage, firmware and device settings are untouched.");
 }
 
 int main(int argc, char **argv)
 {
     unsigned repeat = WORKBENCH_DEFAULT_REPEAT;
+    uint32_t affinity_group = 0u;
+    uint32_t affinity_cpu = 0u;
     int profile_requested = 0;
     int suite_requested = 0;
     int json_requested = 0;
+    int affinity_group_set = 0;
+    int affinity_cpu_set = 0;
     int index;
 
     (void)setlocale(LC_NUMERIC, "C");
@@ -182,6 +231,18 @@ int main(int argc, char **argv)
                 return print_error_json("PYT-E0107", "arguments", "--repeat must be an integer from 1 through 10");
             }
             repeat = (unsigned)parsed;
+        } else if (strcmp(argv[index], "--affinity-group") == 0 && index + 1 < argc) {
+            if (parse_u32(argv[++index], &affinity_group) != 0) {
+                fputs("--affinity-group must be an unsigned 32-bit integer\n", stderr);
+                return 2;
+            }
+            affinity_group_set = 1;
+        } else if (strcmp(argv[index], "--affinity-cpu") == 0 && index + 1 < argc) {
+            if (parse_u32(argv[++index], &affinity_cpu) != 0) {
+                fputs("--affinity-cpu must be an unsigned 32-bit integer\n", stderr);
+                return 2;
+            }
+            affinity_cpu_set = 1;
         } else if (strcmp(argv[index], "--help") == 0) {
             print_usage();
             return 0;
@@ -196,7 +257,15 @@ int main(int argc, char **argv)
     if (!json_requested) {
         return print_error_json("PYT-E0107", "arguments", "the workbench CLI currently requires --json");
     }
+    if (affinity_group_set != affinity_cpu_set) {
+        fputs("--affinity-group and --affinity-cpu must be supplied together\n", stderr);
+        return 2;
+    }
+    if (affinity_group_set && !suite_requested) {
+        fputs("thread affinity can only be requested for --suite\n", stderr);
+        return 2;
+    }
 
     if (profile_requested) return print_profile_json();
-    return run_suite(repeat);
+    return run_suite(repeat, affinity_group_set, affinity_group, affinity_cpu);
 }

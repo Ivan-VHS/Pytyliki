@@ -14,3 +14,8 @@ No color-only status signals. GUI claims remain Windows-only unless a separate p
 ## UI/UX 2026 convergence
 
 See [UI_UX_2026_CONVERGENCE.md](UI_UX_2026_CONVERGENCE.md) for shared semantic tokens, accessibility, responsive behavior and motion budgets. Native Win32 and product-specific constraints above remain authoritative.
+
+
+## Technical Atlas adapter
+
+The shared [Ivan-VHS Technical Atlas Visual System](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md) supplies the grid, type, semantic states and light/dark color roles. Pytyliki keeps its processor-workstation hierarchy and opaque numeric/log surfaces; the new palette is presentation-only. The existing live Win32 screenshot workflow remains the source of README captures.
