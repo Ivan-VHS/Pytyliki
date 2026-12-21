@@ -14,7 +14,7 @@ jobs:
     name: Windows x64 Pytyliki Workbench
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref || github.ref_name }}
       - name: Configure C11 release build
@@ -43,8 +43,8 @@ jobs:
       - name: Verify frozen desktop package and bundled native CLI
         shell: pwsh
         run: |
-          & "dist/Pytyliki-Workbench.exe" --smoke-test
-          if ($LASTEXITCODE -ne 0) { throw "Frozen desktop package smoke test failed." }
+          $smoke = Start-Process -FilePath "dist/Pytyliki-Workbench.exe" -ArgumentList "--smoke-test" -PassThru -Wait
+          if ($smoke.ExitCode -ne 0) { throw "Frozen desktop package smoke test failed (exit $($smoke.ExitCode))." }
       - name: Prepare portable distribution
         shell: pwsh
         run: |
