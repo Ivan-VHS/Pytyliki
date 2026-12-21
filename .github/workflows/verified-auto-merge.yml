@@ -4,7 +4,6 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
-  workflow_dispatch:
   pull_request_review:
     types: [submitted, edited, dismissed]
   pull_request_target:
@@ -47,10 +46,8 @@ jobs:
 
   evaluate-and-enable:
     if: >-
-      (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      (github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review' ||
-       ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'))
+      (github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review') &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
