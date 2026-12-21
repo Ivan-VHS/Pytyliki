@@ -31,6 +31,30 @@ class BeelzebulTests(unittest.TestCase):
     def report(self):
         return scan_repository(self.root, POLICY)
 
+    def test_security_assurance_steps_fail_closed_without_suppressing_diagnostics(self):
+        workflow = (ROOT / ".github" / "workflows" / "security-assurance.yml").read_text(encoding="utf-8")
+        self.assertNotIn("continue-on-error: true", workflow)
+        self.assertIn("if: always()", workflow)
+        self.assertIn("Calculate unified assurance score", workflow)
+        self.assertIn("Upload redacted assurance reports", workflow)
+
+    def test_security_workflows_pin_every_external_action_and_reusable_workflow(self):
+        paths = (
+            ROOT / ".github" / "workflows" / "security-assurance.yml",
+            ROOT / ".github" / "workflows" / "publish-delivery.yml",
+        )
+        for path in paths:
+            for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                stripped = line.strip()
+                if not stripped.startswith("uses:"):
+                    continue
+                reference = stripped.split(":", 1)[1].strip()
+                self.assertRegex(
+                    reference,
+                    r"@(?:[0-9a-f]{40})$",
+                    f"{path.name}:{line_number} must pin its action/workflow to a commit SHA",
+                )
+
     def test_policy_contains_exactly_66_rules_in_five_groups(self):
         policy = load_policy(POLICY)
         self.assertEqual(policy["rule_count"], 66)

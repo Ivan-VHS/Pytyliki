@@ -14,9 +14,7 @@
 
 Pytyliki проверяет возможности процессора хоста и выполняет ограниченные CPU-, memory- и числовые нагрузки. Он фиксирует характеристики машины, параметры запуска и свидетельства результатов. Работать можно через нативный CLI или настольный интерфейс Pytyliki Workbench.
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
+Pytyliki — локальная рабочая станция для исследования процессорных систем на основе нативного ядра C11. Она превращает обнаружение характеристик машины, ограниченные измерения и анализ исходного кода в структурированные результаты, которые можно повторить, сравнить и проверить.
 
 
 ## Настольное приложение
