@@ -84,4 +84,12 @@ Start with the [documentation index](docs/README.md), [project quality profile](
 
 The main Pytyliki project is distributed under the [MIT License](LICENSE). The native Kaskad K3 component retains its separate Apache-2.0 attribution and terms; see [third-party notices](THIRD_PARTY_NOTICES.md).
 
-**Observe carefully. Measure within bounds. Trust only what the evidence supports.**
+Pytyliki is distributed under [Apache-2.0](LICENSE).
+
+## Shared visual system
+
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+
+## Ecosystem mesh
+
+This repository participates in the reciprocal [Ivan-VHS eight-repository mesh](docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The local peer profile defines its exports, imports and boundaries; runtime integration is claimed only after pair-level verification.
