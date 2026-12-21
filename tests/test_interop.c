@@ -124,7 +124,7 @@ int main(void) {
     assert(embedded_count==3u);
     assert(pytyliki_v1_embedded_profile_at(0u,&embedded_profile)==PYTYLIKI_ABI_OK);
     assert(strcmp(embedded_profile.id,"cortex-m4-reference")==0);
-    assert(embedded_profile.clock_hz==UINT64_C(84000000));
+    assert(embedded_profile.clock_hz==UINT64_C(168000000));
     assert(embedded_profile.flash_size_bytes==UINT64_C(512)*1024u);
     assert(pytyliki_v1_embedded_profile_at(embedded_count,&embedded_profile)==PYTYLIKI_ABI_INVALID_ARGUMENT);
     assert(pytyliki_v1_embedded_budget_evaluate("cortex-m4-reference",&embedded_sections,&embedded_budget)==PYTYLIKI_ABI_OK);
