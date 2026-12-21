@@ -53,15 +53,52 @@ int pl_partition_plan_create(uint64_t item_count, uint64_t partition_count,
 
 int pl_partition_plan_range(const pl_partition_plan *plan, uint64_t index,
                             uint64_t *offset, uint64_t *count) {
-    if (plan == NULL || offset == NULL || count == NULL ||
+    uint64_t computed_offset;
+    uint64_t computed_count;
+    uint64_t base_offset;
+    uint64_t extra_offset;
+
+    if (plan == NULL || offset == NULL || count == NULL || offset == count ||
         plan->partition_count == 0u ||
         plan->partition_count > PL_DIVISION_MAX_PARTITIONS ||
         index >= plan->partition_count) {
         return -1;
     }
-    *count = plan->base_count + (index < plan->remainder_count ? 1u : 0u);
-    *offset = index * plan->base_count +
-        (index < plan->remainder_count ? index : plan->remainder_count);
+
+    /* The plan is a public value type, so callers may construct or mutate it.
+     * Reject inconsistent fields instead of trusting a stale derived layout. */
+    if (plan->base_count != plan->item_count / plan->partition_count ||
+        plan->remainder_count != plan->item_count % plan->partition_count) {
+        return -1;
+    }
+
+    if (index != 0u && plan->base_count > UINT64_MAX / index) {
+        return -1;
+    }
+    base_offset = index * plan->base_count;
+    extra_offset = index < plan->remainder_count
+        ? index : plan->remainder_count;
+    if (extra_offset > UINT64_MAX - base_offset) {
+        return -1;
+    }
+    computed_offset = base_offset + extra_offset;
+
+    computed_count = plan->base_count;
+    if (index < plan->remainder_count) {
+        if (computed_count == UINT64_MAX) {
+            return -1;
+        }
+        ++computed_count;
+    }
+
+    if (computed_offset > plan->item_count ||
+        computed_count > plan->item_count - computed_offset) {
+        return -1;
+    }
+
+    /* Publish both outputs only after the entire range is validated. */
+    *offset = computed_offset;
+    *count = computed_count;
     return 0;
 }
 
