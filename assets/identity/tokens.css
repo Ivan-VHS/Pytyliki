@@ -1,0 +1,6 @@
+/* Pytyliki semantic identity tokens v1.0.0; presentation only. */
+@layer tokens {
+:root,[data-theme="dark"]{color-scheme:dark;--color-canvas:#080B0F;--color-surface:#111820;--color-elevated:#19242C;--color-text:#F4F7FA;--color-secondary:#D0D8DE;--color-muted:#A8B3BC;--color-border:#32414B;--color-brand:#E6B64C;--color-on-brand:#18212A;--color-brand-subtle:#332A16;--color-accent:#56C8D5;--color-success:#67C49A;--color-warning:#F0B44B;--color-danger:#E47772;--color-info:#77B8DF;--color-focus:#71D6E3;--space-unit:4px;--radius-control:8px;--radius-card:12px;--radius-panel:16px;--focus-width:2px;--target-min:44px;--font-ui:Inter,"Segoe UI",Arial,sans-serif;--font-display:Bahnschrift,Inter,"Segoe UI",sans-serif;--font-code:"Cascadia Code",Consolas,monospace}
+[data-theme="light"]{color-scheme:light;--color-canvas:#F5F1E8;--color-surface:#FFFCF5;--color-elevated:#FFFFFF;--color-text:#202B33;--color-secondary:#384952;--color-muted:#667780;--color-border:#D7D0C1;--color-brand:#806000;--color-on-brand:#FFFFFF;--color-brand-subtle:#F3E8C8;--color-accent:#007B86;--color-success:#276B4A;--color-warning:#8A5700;--color-danger:#A33C39;--color-info:#146D9C;--color-focus:#007D8A;}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
