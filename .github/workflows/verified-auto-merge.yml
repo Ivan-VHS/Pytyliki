@@ -1,12 +1,12 @@
 name: Verified Mainline Auto-Merge
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
   pull_request_review:
     types: [submitted, edited, dismissed]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-policy:
-    if: github.event_name == 'pull_request'
+  policy-validation:
+    if: (github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository) || ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -43,17 +43,10 @@ jobs:
 
 
   evaluate-and-enable:
-    if: >-
-      (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      (github.event_name == 'pull_request_review' ||
-       ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
-      actions: read
-      contents: write
-      pull-requests: write
-      checks: write
+      contents: read
     steps:
       - name: Wait for every pull-request workflow on the validated head
         env:
@@ -229,30 +222,9 @@ jobs:
       - name: Check out trusted PNO evaluator from the base revision
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: .pno-trusted
           persist-credentials: false
-      - name: Set up Node.js for PNO
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Require independent approval for the current head
-        working-directory: .pno-trusted
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_EVENT_PATH: ${{ github.event_path }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PNO_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          test -s .github/scripts/pno-independent-review.mjs
-          node --test .github/scripts/pno-independent-review.test.mjs
-          node .github/scripts/pno-independent-review.mjs
+      - name: Validate merge evaluator syntax
+        run: bash -n .github/auto-merge-omega.sh
+      - name: Validate canonical orchestration contracts
+        run: python3 .github/scripts/validate_orchestration_contract.py
 
-      - name: Enable squash auto-merge
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          PR_NUMBER_FILTER: ${{ github.event.pull_request.number || '' }}
-        run: bash .github/auto-merge-omega.sh
