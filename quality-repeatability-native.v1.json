@@ -5,8 +5,8 @@
     "name": "Pytyliki",
     "runtime": "C11",
     "native_surfaces": [
-      "C11 processor core",
-      "native DSP pipeline",
+      "C11 processor and evidence core",
+      "processor inspection and topology",
       "embedded and platform boundaries"
     ]
   },
@@ -21,7 +21,7 @@
           "verification": "Memory regression tests exercise the memory subsystem.",
           "evidence": {
             "implementation": [
-              "src/memory.c"
+              "modules/memory/src/memory.c"
             ],
             "verification": [
               "tests/test_memory.c"
@@ -125,17 +125,20 @@
           }
         },
         {
-          "id": "native-dsp",
+          "id": "processor-systems-contract",
           "status": "implemented",
-          "requirement": "DSP operations remain in the native processing path with explicit interfaces.",
-          "verification": "DSP engine tests guard the native processing boundary.",
+          "requirement": "Processor inspection, bounded placement, and native workstation interfaces remain explicit and auditable.",
+          "verification": "Processor IDE, topology, and evidence tests cover the native systems boundary.",
           "evidence": {
             "implementation": [
-              "src/dsp.c",
-              "src/dsp_engine.c"
+              "src/processor.c",
+              "src/processor_ide.c",
+              "src/processor_topology.c"
             ],
             "verification": [
-              "tests/test_dsp_engine.c"
+              "tests/test_processor_ide.c",
+              "tests/test_processor_topology.c",
+              "tests/test_processor_evidence.c"
             ]
           }
         },
