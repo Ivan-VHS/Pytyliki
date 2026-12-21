@@ -327,3 +327,66 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Concept surface pass — tactile depth without changing the product's semantic palette. */
+.app-frame { background: var(--page); }
+.sidebar {
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.055), transparent 34%),
+    var(--surface);
+  box-shadow: 10px 0 34px rgba(0,0,0,.18), inset -1px 0 rgba(255,255,255,.035);
+}
+.brand-mark {
+  border-radius: 11px;
+  box-shadow: 0 7px 18px rgba(255,230,0,.18), inset 1px 1px 2px rgba(255,255,255,.85), inset -2px -3px 5px rgba(0,0,0,.2);
+}
+.workspace-switch, .sidebar-status, .command-trigger, .icon-button, .github-link {
+  box-shadow: inset 1px 1px rgba(255,255,255,.07), inset -1px -1px rgba(0,0,0,.12), 0 5px 14px rgba(0,0,0,.1);
+}
+.topbar {
+  background: color-mix(in srgb, var(--page) 94%, transparent);
+  box-shadow: 0 7px 22px rgba(0,0,0,.08);
+}
+.metric-card, .surface-panel, .component-card, .hero-panel {
+  box-shadow: var(--shadow-panel), 0 12px 30px rgba(0,0,0,.12);
+}
+.metric-card, .surface-panel, .component-card {
+  background-image: linear-gradient(145deg, rgba(255,255,255,.045), transparent 48%);
+}
+.hero-panel {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--line));
+  box-shadow: inset 1px 1px rgba(255,255,255,.11), inset -1px -1px rgba(0,0,0,.28), 0 24px 56px rgba(0,0,0,.22);
+}
+.button-primary, .button-secondary, .button-quiet, .command-trigger, .icon-button, .mini-action {
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background-color .12s ease;
+}
+.button-primary { box-shadow: 0 7px 18px rgba(255,230,0,.16), inset 1px 1px rgba(255,255,255,.52), inset -1px -2px rgba(0,0,0,.14); }
+.button-primary:active, .button-secondary:active, .button-quiet:active, .icon-button:active, .mini-action:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.2);
+}
+.nav-link, .workspace-popover button, .more-menu button, .more-menu a {
+  transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+}
+.nav-link.active { box-shadow: inset 3px 0 var(--accent), inset 0 1px rgba(255,255,255,.06), 0 4px 12px rgba(0,0,0,.1); }
+input, select, textarea, .search-field, .inventory-table {
+  border-radius: 9px;
+}
+button:disabled, input:disabled, select:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+html[data-theme="light"] .sidebar,
+html[data-theme="light"] .metric-card,
+html[data-theme="light"] .surface-panel,
+html[data-theme="light"] .component-card,
+html[data-theme="light"] .hero-panel {
+  box-shadow: inset 1px 1px rgba(255,255,255,.9), inset -1px -1px rgba(0,0,0,.035), 0 12px 28px rgba(37,34,18,.075);
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-primary, .button-secondary, .button-quiet, .command-trigger,
+  .icon-button, .mini-action, .nav-link { transition: none; }
+  .button-primary:active, .button-secondary:active, .button-quiet:active,
+  .icon-button:active, .mini-action:active { transform: none; }
+}
