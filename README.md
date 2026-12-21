@@ -124,6 +124,7 @@ Pytyliki is distributed under [Apache-2.0](LICENSE).
 
 This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
 
-## Governance: approvals, amounts and language choice
 
-See [the approval, amounts and language policy](docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md) and [its machine-readable profile](governance/approval-policy.v1.json). C, C++ and C# are accepted by module ownership and target constraints; no blanket migration is required. Money remains blocked until a currency, budget ceiling and approval bands are explicitly configured. Policy files do not replace GitHub Rulesets or verified CI enforcement.
+## Folder Command Deck
+
+See [desktop/COMMAND_DECK.md](desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. This specification preserves the current implementation and adapter boundaries.
