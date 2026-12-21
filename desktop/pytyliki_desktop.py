@@ -20,6 +20,9 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design-system"))
+from concept_tk import apply_concept_tk
+
 
 DEFAULT_REPEAT = 3
 MIN_REPEAT = 1
@@ -269,14 +272,31 @@ class PytylikiWorkbench(tk.Tk):
         style.configure(".", background=palette["surface"], foreground=palette["text"])
         style.configure("TFrame", background=palette["surface"])
         style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
-        style.configure("Page.TFrame", background=palette["page"])
-        style.configure("Surface.TFrame", background=palette["surface"])
-        style.configure("Raised.TFrame", background=palette["raised"])
-        style.configure(
-            "Hero.TLabel",
-            background=palette["page"],
-            foreground=palette["text"],
-            font=("Segoe UI Semibold", 24),
+        style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
+        style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
+        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 8))
+        style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
+        style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
+        style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
+        style.configure("TEntry", fieldbackground=palette["raised"], foreground=palette["text"], insertcolor=palette["accent"], bordercolor=palette["border"])
+        style.configure("TCombobox", fieldbackground=palette["raised"], background=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
+        style.map("TCombobox", fieldbackground=[("readonly", palette["raised"])], foreground=[("readonly", palette["text"])])
+        style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["text"], bordercolor=palette["border"], rowheight=28)
+        style.configure("Treeview.Heading", background=palette["raised"], foreground=palette["secondary"], relief="flat")
+        style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["accent"])])
+        style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
+        style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
+        style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
+        apply_concept_tk(self, style, "chronos")
+
+    def _build_ui(self) -> None:
+        root = ttk.Frame(self, padding=18)
+        root.pack(fill="both", expand=True)
+        heading = ttk.Frame(root)
+        heading.pack(fill="x")
+        ttk.Label(heading, text="PYTYLIKI", font=("Segoe UI Semibold", 19)).pack(side="left")
+        ttk.Label(heading, text="PROCESSOR DIAGNOSTICS / MEASUREMENT", font=("Segoe UI", 9)).pack(
+            side="left", padx=(14, 0), pady=(8, 0)
         )
         style.configure(
             "Eyebrow.TLabel",
