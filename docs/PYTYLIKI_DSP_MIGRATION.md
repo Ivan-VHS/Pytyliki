@@ -44,3 +44,7 @@ A passing evidence-path check verifies that the ownership record is present; it 
 ## Maintenance rule
 
 Changes to the migrated audio implementation are made in VentuSample only. Pytyliki may update this boundary record and the federation contract when a public interface or ownership decision changes, but must not reintroduce a second implementation.
+
+## Audio-analysis ABI ownership update
+
+The additional bounded PCM analysis, genre-envelope comparator and EBU R128 C11 implementation (`audio_dsp`, `audio_genre`, `audio_loudness`) and their test vectors have also been transferred to `VentuSample/src/native_dsp/compat/pytyliki/`. The canonical engine equivalents remain in VentuSample's native analysis modules. Pytyliki no longer builds, tests, installs or advertises these audio modules; the compatibility ABI is maintained by VentuSample while consumers migrate.

@@ -22,6 +22,17 @@ typedef struct {
     pl_tr_affinity_storage storage;
 } pl_tr_affinity_lease;
 
+#define PL_TR_AFFINITY_MAX_PROCESSORS 64u
+typedef struct {
+    uint32_t processor_group_count;
+    uint32_t current_group;
+    uint32_t processor_count;
+    uint32_t logical_processors[PL_TR_AFFINITY_MAX_PROCESSORS];
+} pl_tr_affinity_info;
+
+/* Read only the calling thread's effective OS-permitted processor set. */
+int pl_tr_affinity_query_current(pl_tr_affinity_info *out);
+
 /* Initialize before the first apply; restore is performed by the same thread. */
 void pl_tr_affinity_lease_init(pl_tr_affinity_lease *lease);
 
