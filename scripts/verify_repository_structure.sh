@@ -40,7 +40,6 @@ fi
 
 case "$repo" in
   Pytyliki)
-    # Public C11 headers are colocated with implementations in src/.
     for path in src cmake fixtures; do require_dir "$path"; done
     for path in CMakeLists.txt project-contract.json; do require_file "$path"; done
     ;;

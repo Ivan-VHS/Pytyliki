@@ -20,11 +20,24 @@ The repository now includes the first bounded, function-first Pytyliki Core sour
 
 This is a bootstrap parser/type checker, **not yet a native compiler or runtime**. The existing KREMNIY hardware/layout profile remains separate.
 
-~~~sh
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --target pytyliki-source-check pytyliki-source-frontend-tests
-ctest --test-dir build --output-on-failure -R 'pytyliki-core-function-'
-./build/pytyliki-source-check examples/function-first/core_primitives.ptl
+[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
+[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
+
+
+## Desktop application
+
+[**Download Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
+
+The portable release contains the desktop workbench and its native CLI dependency. Version tags (v*) build the ZIP and attach it to the GitHub Release. The supported desktop path is a focused C11 adapter over the processor profile and bounded measurement APIs; it does not pull in the unreconciled historical all-command CLI.
+
+Build the native workbench backend and run the desktop UI from source:
+
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release --target pytyliki-workbench-cli
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "catalogs/workbench-capabilities.v1.json;catalogs" --add-data "tools/memory_insights.py;tools" desktop/pytyliki_desktop.py
 ~~~
 
 - [Function-first Core v1 specification](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
@@ -77,7 +90,7 @@ The policy requires caller-supplied recent interaction, audio/network, thermal a
 
 Processor discovery remains read-only. The separate host qualification command can temporarily change affinity for its calling thread only when explicitly requested with `--pin-cpu`; it restores the previous affinity before returning. Neither path changes registers, clock settings, voltage, firmware or device state. Embedded MMIO and DMA examples remain test models and do not access physical hardware.
 
-The obsolete, unbuilt Win32 audio workbench has been removed after audio ownership moved to VentuSample. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
+The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
 
 ## Data flow
 
@@ -179,8 +192,7 @@ This is an active host workload, not a physical DIMM certification or a device d
 |---|---:|---|
 | BUILD_TESTING | Project default | Configure test targets |
 | PYTYLIKI_ENABLE_SANITIZERS | OFF | Enable ASan and UBSan with GCC or Clang |
-| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional Linux EDAC counter provider |
-| PYTYLIKI_BUILD_LEGACY_WIN32_GUI | OFF | Opt in to the superseded Win32 GUI source; it is not part of the supported workbench |
+| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional read-only Linux EDAC adapter |
 | REAPER_SOURCE_DIR | Empty | Explicit local Reaper checkout for the optional PytyRe bridge |
 
 Optional peer integrations are not downloaded automatically. Supply a trusted local source path when enabling one.

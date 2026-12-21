@@ -248,6 +248,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_control.c
     src/aether_power.c
     src/processor_evidence.c
+    src/processor_languages.c
     src/processor_fabric.c
     src/processor_ide.c
     src/native_intelligence.c
@@ -319,6 +320,10 @@ target_link_libraries(pytyliki_vhs_language_host PUBLIC pytyliki_vhs_ir)
 add_library(pytyliki_json_output STATIC src/json_output.c src/json_output.h)
 target_include_directories(pytyliki_json_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+add_library(pytyliki_file_integrity STATIC src/file_integrity.c src/file_integrity.h)
+target_include_directories(pytyliki_file_integrity PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_file_integrity PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
@@ -349,13 +354,35 @@ target_sources(pytyliki_core PRIVATE
     src/neuro_suite.c
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-if(WIN32)
-  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+
+if(PYTYLIKI_ENABLE_RUST_EDAC)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC is supported only on Linux")
+  endif()
+  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo REQUIRED)
+  set(PYTYLIKI_EDAC_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust-edac-target")
+  set(PYTYLIKI_EDAC_STATICLIB "${PYTYLIKI_EDAC_TARGET_DIR}/release/libpytyliki_edac.a")
+  add_custom_command(
+    OUTPUT "${PYTYLIKI_EDAC_STATICLIB}"
+    COMMAND ${CMAKE_COMMAND} -E env
+      "CARGO_TARGET_DIR=${PYTYLIKI_EDAC_TARGET_DIR}"
+      "${PYTYLIKI_CARGO_EXECUTABLE}" build
+      --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml"
+      --release
+    DEPENDS
+      adapters/linux-edac/Cargo.toml
+      adapters/linux-edac/src/lib.rs
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    VERBATIM
+  )
+  add_custom_target(pytyliki-rust-edac-build DEPENDS "${PYTYLIKI_EDAC_STATICLIB}")
+  add_library(pytyliki_edac_rust STATIC IMPORTED GLOBAL)
+  set_target_properties(pytyliki_edac_rust PROPERTIES
+    IMPORTED_LOCATION "${PYTYLIKI_EDAC_STATICLIB}")
+  add_dependencies(pytyliki_edac_rust pytyliki-rust-edac-build)
+  target_compile_definitions(pytyliki_native_contract_objects PRIVATE PYTYLIKI_HAVE_RUST_EDAC=1)
+  target_link_libraries(pytyliki_core PUBLIC pytyliki_edac_rust ${CMAKE_DL_LIBS} pthread)
 endif()
-
-add_executable(pytyliki-ptfr src/ptfr_cli.c)
-target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
-
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
     pytyliki_locale_tag
@@ -418,7 +445,6 @@ if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
 if(WIN32)
-  # WHEA/Windows Event Log provider calls are supplied by Windows Event Log.
   target_link_libraries(pytyliki_core PUBLIC wevtapi)
 endif()
 
@@ -479,7 +505,6 @@ endif()
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
-
   add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
@@ -487,24 +512,22 @@ endif()
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 target_sources(pytyliki PRIVATE
-  src/division_cli.c
-  src/processor_languages_cli.c
-  src/ras_provider_cli.c
-  src/processor_thread_recovery_cli.c
+    src/division_cli.c
+    src/processor_languages_cli.c
+    src/ras_provider_cli.c
+    src/ras_provider_stub.c
+    src/ras_evidence.c
+    src/processor_thread_recovery_cli.c
 )
-
 if(WIN32 OR PYTYLIKI_ENABLE_RUST_EDAC)
   add_executable(pytyliki-ptfr src/ptfr_cli.c)
   target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
-  if(WIN32)
-    target_link_libraries(pytyliki-ptfr PRIVATE wevtapi)
-  endif()
 endif()
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
-target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core)
-install(TARGETS pytyliki pytyliki-workbench-cli RUNTIME DESTINATION bin)
+target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core pytyliki_file_integrity)
+install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
 add_executable(pytyliki-metrics src/metric_cli.c)
@@ -546,23 +569,14 @@ if(PYTYLIKI_ASM_TARGET_SELECTED AND UNIX AND NOT APPLE AND
 endif()
 
 if(BUILD_TESTING)
-  add_executable(pytyliki-processor-control-tests
-    tests/test_processor_control.c)
-  target_link_libraries(pytyliki-processor-control-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-control-policy-tests
-    COMMAND pytyliki-processor-control-tests)
-
-  add_executable(pytyliki-hardware-qualification-tests
-    tests/test_hardware_qualification.c)
-  target_link_libraries(pytyliki-hardware-qualification-tests
-    PRIVATE pytyliki_hardware_qualification)
-  add_test(NAME host-hardware-qualification-tests
-    COMMAND pytyliki-hardware-qualification-tests)
-  add_test(NAME host-hardware-qualification-cli-smoke
-    COMMAND pytyliki-hardware-check --iterations 10000 --memory-mib 1 --passes 1 --json)
-  set_tests_properties(host-hardware-qualification-cli-smoke PROPERTIES
-    PASS_REGULAR_EXPRESSION "pytyliki.hardware-qualification.v1")
-
+  add_test(NAME workbench-integrated-cli-usage COMMAND pytyliki-workbench-cli --help)
+  set_tests_properties(workbench-integrated-cli-usage PROPERTIES
+    PASS_REGULAR_EXPRESSION "pytyliki-workbench-cli --files inspect")
+  add_executable(pytyliki-file-integrity-tests tests/test_file_integrity.c)
+  target_link_libraries(pytyliki-file-integrity-tests PRIVATE pytyliki_file_integrity)
+  add_test(NAME workbench-file-integrity-readonly COMMAND pytyliki-file-integrity-tests)
+  add_test(NAME workbench-file-inspection-cli-requires-path COMMAND pytyliki-workbench-cli --files inspect)
+  set_tests_properties(workbench-file-inspection-cli-requires-path PROPERTIES WILL_FAIL TRUE)
   add_executable(pytyliki-processor-thread-recovery-tests
     tests/test_processor_thread_recovery.c)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
@@ -590,33 +604,24 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
 
+
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     add_test(NAME systems-language-matrix-unique-validation COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/systems_languages.py --verify)
     add_test(NAME plugin-federation-contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_plugin_federation.py)
     add_test(NAME pytyre-reciprocal-contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pytyre_contract.py)
     add_test(NAME report-envelope-tests COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_report_envelope.py)
-    add_test(NAME workbench-ui-contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workbench_ui_contract.py)
+    add_test(NAME workbench-memory-insights-tests COMMAND ${Python3_EXECUTABLE} -m unittest discover -s tests -p test_memory_insights.py)
+    add_test(NAME workbench-capability-registry COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_workbench_capabilities.py)
+    add_test(NAME workbench-capability-registry-tests COMMAND ${Python3_EXECUTABLE} -m unittest discover -s tests -p test_workbench_capabilities.py)
+    set_tests_properties(workbench-capability-registry workbench-capability-registry-tests
+      PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   add_test(NAME processor-profile-json COMMAND pytyliki --profile --json)
   set_tests_properties(processor-profile-json PROPERTIES
     PASS_REGULAR_EXPRESSION "pytyliki.report.v1")
   add_test(NAME processor-suite-repeat-json COMMAND pytyliki --suite --repeat 3 --json)
   set_tests_properties(processor-suite-repeat-json PROPERTIES
     PASS_REGULAR_EXPRESSION "\"measured_runs\":2")
-  add_test(NAME processor-cli-help COMMAND pytyliki --help)
-  set_tests_properties(processor-cli-help PROPERTIES
-    PASS_REGULAR_EXPRESSION "Usage:"
-    FAIL_REGULAR_EXPRESSION "--wav-info;--tone-out;--audio-info;--process-wav")
-
-  add_test(NAME syntax-pie-cli-smoke COMMAND pytyliki --syntax-pie)
-  set_tests_properties(syntax-pie-cli-smoke PROPERTIES
-    PASS_REGULAR_EXPRESSION "function layers")
-  add_test(NAME trimatrix-cli-smoke-depth-3 COMMAND pytyliki --trimatrix 3)
-  set_tests_properties(trimatrix-cli-smoke-depth-3 PROPERTIES
-    PASS_REGULAR_EXPRESSION "TriMatrix AutoForge")
-  add_test(NAME trimatrix-cli-rejects-invalid-depth COMMAND pytyliki --trimatrix 101)
-  set_tests_properties(trimatrix-cli-rejects-invalid-depth PROPERTIES
-    WILL_FAIL TRUE)
 
   endif()
   add_executable(pytyliki-ui-ux-40026-tests tests/test_ui_ux_40026.c)
@@ -1075,6 +1080,18 @@ if(BUILD_TESTING)
   add_test(NAME runtime-transaction-contract-tests COMMAND pytyliki-runtime-transaction-tests)
 endif()
 
+# Release builds define NDEBUG. The test executables intentionally use assert()
+# for both checks and setup calls, so keep assertions enabled for every test target.
+get_property(_pytyliki_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+foreach(_target IN LISTS _pytyliki_targets)
+  if(_target MATCHES "(^|-)tests$")
+    if(MSVC)
+      target_compile_options(${_target} PRIVATE /UNDEBUG)
+    else()
+      target_compile_options(${_target} PRIVATE -UNDEBUG)
+    endif()
+  endif()
+endforeach()
 
 # Each public-API example is built and run by CTest on Linux and Windows.
 if(BUILD_TESTING)

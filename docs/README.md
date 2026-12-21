@@ -56,6 +56,11 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 
 - [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — audience, product promise, naming and evidence-led promotion.
 
+
+- [Memory Insights](MEMORY_INSIGHTS.md) — read-only host CPU, RAM, swap, load and pressure analysis.
+- [File Integrity and integrated Workbench capabilities](WORKBENCH_CAPABILITIES_V1.md) — eight functional application surfaces and 96 new stable capability IDs.
+- [Machine-readable Workbench capability catalogue](../catalogs/workbench-capabilities.v1.json) — implementation maturity, canonical owner and effect policy for each capability.
+
 ## Start here
 
 - [First steps](ONBOARDING.md) — configure a clean build, run the CLI and interpret a local diagnostic session.
@@ -124,6 +129,5 @@ Describe behavior from source, build configuration, schemas, tests and CI eviden
 
 - [QCS source syntax v2](QCS_SOURCE_SYNTAX_V2.md) — ASCII keyword frames, simple attributes and mobile-friendly examples.
 
-## Language identity additions
 
-- [PFL Surface Notation v1](PFL_SURFACE_NOTATION_V1.md) — proposed typed measurement-graph source frontend over the existing C11 PFL core.
+Audio/DSP implementation and its detailed analysis specifications are owned by [VentuSample](https://github.com/Ivan-VHS/VentuSample); these pages were moved with the source port. Pytyliki retains the system-diagnostics and native-measurement domain only.

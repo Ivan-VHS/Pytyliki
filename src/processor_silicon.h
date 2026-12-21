@@ -169,11 +169,11 @@ int pl_silicon_mmio_region_init(pl_silicon_mmio_region *region,
                                 uint32_t permissions,
                                 pl_silicon_barrier barrier_before,
                                 pl_silicon_barrier barrier_after);
-int pl_silicon_mmio_read(const pl_silicon_mmio_region *region,
+int pl_silicon_region_mmio_read(const pl_silicon_mmio_region *region,
                          uintptr_t address,
                          unsigned width_bits,
                          uint32_t *out_value);
-int pl_silicon_mmio_write(const pl_silicon_mmio_region *region,
+int pl_silicon_region_mmio_write(const pl_silicon_mmio_region *region,
                           uintptr_t address,
                           unsigned width_bits,
                           uint32_t value);

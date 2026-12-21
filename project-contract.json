@@ -188,6 +188,14 @@
         "examples/processor-domain/05_physical_decay.syntax",
         "examples/processor-domain/06_detector_stream.syntax"
       ]
+    },
+    {
+      "id": "audio.dsp-migration-boundary.v1",
+      "status": "implemented",
+      "summary": "Audio generation and offline DSP are owned by VentuSample; Pytyliki retains only the versioned migration and repository-ownership boundary.",
+      "evidence": [
+        "docs/PYTYLIKI_DSP_MIGRATION.md"
+      ]
     }
   ],
   "interfaces": [
@@ -263,7 +271,7 @@
       "mode": "native-ffi",
       "status": "planned",
       "opt_in": true,
-      "summary": "A direct VentuSample-to-Pytyliki native metrics adapter remains a future opt-in path; the interface is limited to numeric processor metrics and does not transfer audio-processing ownership."
+      "summary": "A future opt-in native metric adapter may consume bounded processor measurements; audio generation, rendering and DSP remain owned solely by VentuSample."
     }
   ],
   "safety_boundaries": [

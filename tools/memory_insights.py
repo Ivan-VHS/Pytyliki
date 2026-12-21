@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Ivan-VHS
 # SPDX-License-Identifier: MIT
-"""Pytyliki Watch: a read-only host telemetry and trend-analysis workbench."""
+"""Memory Insights: read-only host telemetry and pressure analysis."""
 from __future__ import annotations
 import argparse, csv, ctypes, hashlib, json, os, platform, statistics, sys, time
 from datetime import datetime, timezone
@@ -45,6 +45,27 @@ def _linux_interrupts(stat_text: str) -> int | None:
                 return None
     return None
 
+def _linux_interrupt_sources(interrupts_text: str) -> dict[str, int]:
+    """Return aggregate counts by Linux interrupt source without changing state."""
+    result: dict[str, int] = {}
+    for line in interrupts_text.splitlines():
+        if ":" not in line:
+            continue
+        label, remainder = line.split(":", 1)
+        label = label.strip()
+        if not label:
+            continue
+        counts: list[int] = []
+        for field in remainder.split():
+            try:
+                counts.append(int(field))
+            except ValueError:
+                break
+        if counts:
+            result[label] = sum(counts)
+    return result
+
+
 def _linux_load_average(loadavg_text: str) -> tuple[float, float, float] | None:
     try:
         values = tuple(float(value) for value in loadavg_text.split()[:3])
@@ -61,7 +82,8 @@ def calculate_cpu_percent(previous: tuple[int, int] | None, current: tuple[int, 
     return round(min(100.0, max(0, total_delta - idle_delta) * 100.0 / total_delta), 1)
 
 def parse_linux_snapshot(stat_text: str, meminfo_text: str, process_count: int | None = None,
-                         loadavg_text: str | None = None) -> dict[str, Any]:
+                         loadavg_text: str | None = None,
+                         interrupts_text: str | None = None) -> dict[str, Any]:
     counters = _linux_cpu_counters(stat_text)
     total, available, swap_total, swap_free = _linux_memory(meminfo_text)
     return {
@@ -69,7 +91,9 @@ def parse_linux_snapshot(stat_text: str, meminfo_text: str, process_count: int |
         "logical_processors": os.cpu_count() or 0, "cpu_counters": counters, "cpu_percent": None,
         "memory_total_bytes": total, "memory_available_bytes": available,
         "swap_total_bytes": swap_total, "swap_free_bytes": swap_free,
-        "interrupts": _linux_interrupts(stat_text), "process_count": process_count,
+        "interrupts": _linux_interrupts(stat_text),
+        "interrupts_by_source": _linux_interrupt_sources(interrupts_text or ""),
+        "process_count": process_count,
         "load_average": _linux_load_average(loadavg_text or ""),
     }
 
@@ -84,7 +108,13 @@ def _read_linux_snapshot() -> dict[str, Any]:
         loadavg_text = Path("/proc/loadavg").read_text(encoding="ascii", errors="replace")
     except OSError:
         loadavg_text = ""
-    return parse_linux_snapshot(stat_text, meminfo_text, process_count, loadavg_text)
+    try:
+        interrupts_text = Path("/proc/interrupts").read_text(encoding="ascii", errors="replace")
+    except OSError:
+        interrupts_text = ""
+    return parse_linux_snapshot(
+        stat_text, meminfo_text, process_count, loadavg_text, interrupts_text
+    )
 
 def _windows_snapshot() -> dict[str, Any]:
     class FILETIME(ctypes.Structure):
@@ -116,7 +146,8 @@ def _windows_snapshot() -> dict[str, Any]:
         "cpu_counters": (kernel.as_int() + user.as_int(), idle.as_int()), "cpu_percent": None,
         "memory_total_bytes": int(memory.ullTotalPhys), "memory_available_bytes": int(memory.ullAvailPhys),
         "swap_total_bytes": swap_total, "swap_free_bytes": min(page_free, swap_total),
-        "interrupts": None, "process_count": None, "load_average": None,
+        "interrupts": None, "interrupts_by_source": {},
+        "process_count": None, "load_average": None,
     }
 
 def host_profile() -> dict[str, Any]:
@@ -210,6 +241,14 @@ def run(interval: float, count: int, output_format: str, output_path: str | None
             print(f'{datetime.fromtimestamp(row["timestamp"], timezone.utc).isoformat()}  '
                   f'CPU {cpu:>6}  RAM {row["memory_percent"]:5.1f}%  '
                   f'SWAP {row["swap_percent"]:5.1f}%  PROCS {process_count}')
+            top_interrupts = sorted(
+                row.get("interrupts_by_source", {}).items(),
+                key=lambda item: (-item[1], item[0]),
+            )[:5]
+            if top_interrupts:
+                print("  IRQ sources: " + "  ".join(
+                    f"{name}={value}" for name, value in top_interrupts
+                ))
         if len(rows) < count:
             time.sleep(interval)
     if output_path:

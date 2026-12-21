@@ -54,12 +54,7 @@ PAGE_META = {
 
 def _candidate_cli_paths() -> list[Path]:
     candidates: list[Path] = []
-    executable_names = (
-        "pytyliki-workbench-cli.exe",
-        "pytyliki-workbench-cli",
-        "pytyliki.exe",
-        "pytyliki",
-    )
+    executable_names = ("pytyliki-workbench-cli.exe", "pytyliki-workbench-cli")
     bundle_root = getattr(sys, "_MEIPASS", None)
     if bundle_root:
         candidates.extend(Path(bundle_root) / "bin" / name for name in executable_names)
@@ -78,7 +73,17 @@ def find_cli() -> str | None:
     for candidate in _candidate_cli_paths():
         if candidate.is_file():
             return str(candidate)
-    return shutil.which("pytyliki-workbench-cli") or shutil.which("pytyliki")
+    return shutil.which("pytyliki-workbench-cli")
+
+
+def _capability_catalog_path() -> Path | None:
+    candidates: list[Path] = []
+    bundle_root = getattr(sys, "_MEIPASS", None)
+    if bundle_root:
+        candidates.append(Path(bundle_root) / "catalogs" / "workbench-capabilities.v1.json")
+    source_root = Path(__file__).resolve().parents[1]
+    candidates.append(source_root / "catalogs" / "workbench-capabilities.v1.json")
+    return next((path for path in candidates if path.is_file()), None)
 
 
 def format_report_summary(payload: object | None) -> str:
@@ -394,8 +399,16 @@ class PytylikiWorkbench(tk.Tk):
         self.profile_button.pack(side="left")
         self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton")
         self.suite_button.pack(side="left", padx=8)
+        self.memory_button = ttk.Button(actions, text="Memory Insights", command=self.run_memory_insights)
+        self.memory_button.pack(side="left", padx=4)
+        self.files_button = ttk.Button(actions, text="Compare files…", command=self.compare_files)
+        self.files_button.pack(side="left", padx=4)
+        self.inspect_button = ttk.Button(actions, text="Inspect file…", command=self.inspect_file)
+        self.inspect_button.pack(side="left", padx=4)
+        self.capabilities_button = ttk.Button(actions, text="Capability map…", command=self.show_capabilities)
+        self.capabilities_button.pack(side="left", padx=4)
         self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
-        self.save_button.pack(side="left", padx=8)
+        self.save_button.pack(side="left", padx=4)
         self.status = tk.StringVar(value="Ready · local read-only session")
         ttk.Label(actions, textvariable=self.status, style="Status.TLabel").pack(side="right")
         ttk.Label(
@@ -479,10 +492,20 @@ class PytylikiWorkbench(tk.Tk):
         process_menu.add_command(label="Запустить серию измерений", command=self.run_suite)
         menu.add_cascade(label="Процесс", menu=process_menu)
 
-        diagnostic_menu = tk.Menu(menu, tearoff=False, background=PALETTE["surface"], foreground=PALETTE["text"], activebackground=PALETTE["selection"], activeforeground=PALETTE["accent"])
-        diagnostic_menu.add_command(label="Снять профиль процессора", command=self.inspect_profile)
-        diagnostic_menu.add_command(label="Очистить журнал", command=self.clear_output)
-        menu.add_cascade(label="Диагностика", menu=diagnostic_menu)
+        diagnostics_menu = tk.Menu(menu, tearoff=False)
+        diagnostics_menu.add_command(
+            label="Снять профиль процессора",
+            command=self.inspect_profile,
+        )
+        diagnostics_menu.add_command(label="Очистить журнал", command=self.clear_output)
+        diagnostics_menu.add_separator()
+        diagnostics_menu.add_command(label="Memory Insights — CPU / RAM / swap", command=self.run_memory_insights)
+        diagnostics_menu.add_command(label="Карта встроенных возможностей", command=self.show_capabilities)
+        menu.add_cascade(label="Диагностика и анализ", menu=diagnostics_menu)
+
+        file_integrity_menu = tk.Menu(menu, tearoff=False)
+        file_integrity_menu.add_command(label="Сравнить два файла…", command=self.compare_files)
+        menu.add_cascade(label="Целостность файлов", menu=file_integrity_menu)
 
         object_menu = tk.Menu(menu, tearoff=False)
         object_menu.add_command(
@@ -701,10 +724,14 @@ class PytylikiWorkbench(tk.Tk):
             return
 
         self._busy = True
-        self._sync_run_buttons()
-        self._set_status(f"ВЫПОЛНЕНИЕ · {label.upper()} · НАТИВНЫЙ CLI")
-        self._append(f"\n$ {Path(self._cli).name} {' '.join(args)}\n")
-        self._navigate_if_needed_for_run(label)
+        self.profile_button.configure(state="disabled")
+        self.suite_button.configure(state="disabled")
+        self.memory_button.configure(state="disabled")
+        self.files_button.configure(state="disabled")
+        self.inspect_button.configure(state="disabled")
+        self.save_button.configure(state="disabled")
+        self.status.set(f"Running {label.lower()}…")
+        self._append(f"\n$ pytyliki-workbench-cli {' '.join(args)}\n")
 
         def worker() -> None:
             try:
@@ -726,11 +753,167 @@ class PytylikiWorkbench(tk.Tk):
 
         threading.Thread(target=worker, name="pytyliki-workbench-cli", daemon=True).start()
 
-    def _navigate_if_needed_for_run(self, label: str) -> None:
-        if label == "Processor profile":
-            self._navigate("processor")
-        else:
-            self._navigate("measurements")
+    def _run_python(self, label: str, script: Path, args: list[str], timeout: int) -> None:
+        if self._busy:
+            return
+        if not script.is_file():
+            messagebox.showerror(
+                "Memory Insights unavailable",
+                f"The bundled read-only telemetry module was not found: {script}",
+                parent=self,
+            )
+            return
+
+        self._busy = True
+        for button in (
+            self.profile_button, self.suite_button, self.memory_button,
+            self.files_button, self.inspect_button, self.save_button,
+        ):
+            button.configure(state="disabled")
+        self.status.set(f"Running {label.lower()}…")
+        self._append(f"\n$ Memory Insights ({script.name}) {' '.join(args)}\n")
+
+        def worker() -> None:
+            try:
+                completed = subprocess.run(
+                    [sys.executable, str(script), *args],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=timeout,
+                    check=False,
+                    shell=False,
+                )
+                self._results.put((label, completed.returncode, completed.stdout, completed.stderr))
+            except subprocess.TimeoutExpired:
+                self._results.put((label, 124, "", f"Telemetry session exceeded the {timeout}s time limit."))
+            except OSError as exc:
+                self._results.put((label, 127, "", f"Could not start the telemetry module: {exc}"))
+
+        threading.Thread(target=worker, name="pytyliki-memory-insights", daemon=True).start()
+
+    def run_memory_insights(self) -> None:
+        bundle_root = getattr(sys, "_MEIPASS", None)
+        candidates = []
+        if bundle_root:
+            candidates.append(Path(bundle_root) / "tools" / "memory_insights.py")
+        source_root = Path(__file__).resolve().parents[1]
+        candidates.append(source_root / "tools" / "memory_insights.py")
+        script = next((path for path in candidates if path.is_file()), candidates[0])
+        self._run_python(
+            "Memory Insights",
+            script,
+            ["--count", "3", "--interval", "0.5", "--format", "table"],
+            15,
+        )
+
+    def compare_files(self) -> None:
+        selected = filedialog.askopenfilenames(
+            title="Select two files for read-only comparison",
+            filetypes=(("All files", "*.*"),),
+        )
+        if not selected:
+            return
+        if len(selected) != 2:
+            messagebox.showinfo("Select two files", "Choose exactly two files to compare.", parent=self)
+            return
+        self._run(
+            "File integrity comparison",
+            ["--files", "compare", "--left", selected[0], "--right", selected[1], "--max-rows", "64"],
+            300,
+        )
+
+    def inspect_file(self) -> None:
+        selected = filedialog.askopenfilename(
+            title="Select a file for read-only inspection",
+            filetypes=(("All files", "*.*"),),
+        )
+        if not selected:
+            return
+        self._run("File format and text-marker inspection", ["--files", "inspect", "--path", selected], 300)
+
+    def show_capabilities(self) -> None:
+        source = _capability_catalog_path()
+        if source is None:
+            messagebox.showerror(
+                "Capability map unavailable",
+                "The integrated workbench capability catalogue was not found.",
+                parent=self,
+            )
+            return
+        try:
+            payload = json.loads(source.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            messagebox.showerror("Cannot read capability map", str(exc), parent=self)
+            return
+
+        window = tk.Toplevel(self)
+        window.title("Integrated Workbench Capabilities")
+        window.geometry("980x640")
+        window.configure(background="#050505")
+        frame = ttk.Frame(window, padding=14)
+        frame.pack(fill="both", expand=True)
+        summary = payload.get("summary", {})
+        ttk.Label(
+            frame,
+            text=(
+                f"INTEGRATED CAPABILITIES  ·  {summary.get('total_capabilities', 0)} primary entries  ·  "
+                f"{summary.get('additional_subcapabilities', 0)} nested actions  ·  "
+                f"{summary.get('implemented_or_existing', 0)} available  ·  "
+                f"{summary.get('pending', 0)} primary planned"
+            ),
+            font=("Segoe UI Semibold", 11),
+        ).pack(anchor="w", pady=(0, 10))
+        search = tk.StringVar()
+        ttk.Label(frame, text="Filter by application, capability or owner").pack(anchor="w")
+        entry = ttk.Entry(frame, textvariable=search)
+        entry.pack(fill="x", pady=(0, 10))
+        columns = ("application", "capability", "owner", "status")
+        tree = ttk.Treeview(frame, columns=columns, show="headings", height=22)
+        tree.heading("application", text="APPLICATION")
+        tree.heading("capability", text="CAPABILITY")
+        tree.heading("owner", text="OWNER")
+        tree.heading("status", text="STATUS")
+        tree.column("application", width=220, anchor="w")
+        tree.column("capability", width=300, anchor="w")
+        tree.column("owner", width=210, anchor="w")
+        tree.column("status", width=130, anchor="center")
+        tree.pack(side="left", fill="both", expand=True)
+        scrollbar = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        scrollbar.pack(side="right", fill="y")
+        tree.configure(yscrollcommand=scrollbar.set)
+
+        suites = {item["id"]: item for item in payload.get("suites", [])}
+        capabilities = payload.get("capabilities", [])
+        rows: list[dict[str, object]] = []
+        for item in capabilities:
+            rows.append(item)
+            for child in item.get("subcapabilities", []):
+                rows.append({
+                    "suite": item.get("suite"),
+                    "name": f"{item.get('name', 'Capability')} / {child.get('name', 'Planned action')}",
+                    "owner": item.get("owner"),
+                    "maturity": child.get("maturity", "planned"),
+                })
+
+        def refresh(*_args: object) -> None:
+            needle = search.get().strip().casefold()
+            tree.delete(*tree.get_children())
+            for item in rows:
+                suite = suites.get(item.get("suite"), {})
+                application = suite.get("name", item.get("suite", "Unknown"))
+                fields = (application, item.get("name", ""), item.get("owner", ""), item.get("maturity", "planned"))
+                if needle and not any(needle in str(value).casefold() for value in fields):
+                    continue
+                tree.insert("", "end", values=fields)
+
+        entry.bind("<KeyRelease>", refresh)
+        refresh()
+        entry.focus_set()
+
+    def inspect_profile(self) -> None:
+        self._run("Processor profile", ["--profile", "--json"], 30)
 
     def _sync_run_buttons(self) -> None:
         buttons = list(getattr(self, "_header_run_buttons", [])) + self._run_buttons
@@ -756,6 +939,12 @@ class PytylikiWorkbench(tk.Tk):
             while True:
                 label, code, stdout, stderr = self._results.get_nowait()
                 self._busy = False
+                self.profile_button.configure(state="normal")
+                self.suite_button.configure(state="normal")
+                self.memory_button.configure(state="normal")
+                self.files_button.configure(state="normal")
+                self.inspect_button.configure(state="normal")
+                self.status.set(f"{label}: {'complete' if code == 0 else f'exit {code}'}")
                 if stdout:
                     try:
                         self._record_report(json.loads(stdout))
