@@ -6,7 +6,7 @@
     "runtime": "C11",
     "native_surfaces": [
       "C11 processor core",
-      "native DSP pipeline",
+      "native compute operations",
       "embedded and platform boundaries"
     ]
   },
@@ -21,7 +21,7 @@
           "verification": "Memory regression tests exercise the memory subsystem.",
           "evidence": {
             "implementation": [
-              "src/memory.c"
+              "modules/memory/src/memory.c"
             ],
             "verification": [
               "tests/test_memory.c"
@@ -125,17 +125,16 @@
           }
         },
         {
-          "id": "native-dsp",
+          "id": "native-compute",
           "status": "implemented",
-          "requirement": "DSP operations remain in the native processing path with explicit interfaces.",
-          "verification": "DSP engine tests guard the native processing boundary.",
+          "requirement": "Generic numerical and array-composition operations remain in the native C11 path; offline audio DSP is owned by VentuSample under the documented migration boundary.",
+          "verification": "The compute-operations regression test exercises bounded scalar, vector, convolution, factorization and statistics behavior.",
           "evidence": {
             "implementation": [
-              "src/dsp.c",
-              "src/dsp_engine.c"
+              "src/compute_ops.c"
             ],
             "verification": [
-              "tests/test_dsp_engine.c"
+              "tests/test_compute_ops.c"
             ]
           }
         },
