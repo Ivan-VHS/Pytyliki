@@ -7,6 +7,8 @@
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <float.h>
+#include <math.h>
 #include <string.h>
 
 _Static_assert(sizeof(pytyliki_diagnostic_v1) == PYTYLIKI_DIAGNOSTIC_V1_SIZE,
@@ -41,6 +43,13 @@ typedef struct {
 
 int main(void) {
     pytyliki_diagnostic_v1 record;
+    pytyliki_diagnostic_v1 diagnostic;
+    const double left[2] = {0.0, 0.0};
+    const double right[2] = {3.0, 4.0};
+    const double non_finite[2] = {0.0, NAN};
+    const double huge_left[1] = {DBL_MAX};
+    const double huge_right[1] = {-DBL_MAX};
+    double output = -17.0;
     struct {
         pytyliki_diagnostic_v1 v1;
         uint8_t future_extension[8];

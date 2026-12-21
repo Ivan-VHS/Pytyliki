@@ -2,9 +2,24 @@
   "schema": "pytyliki.module-boundaries.v2",
   "version": 2,
   "repository": "Ivan-VHS/Pytyliki",
-  "status": "static-leaf-and-object-group-decomposition-staged",
+  "status": "native-module-graph-and-single-owner-targets-staged-ci-pending",
   "aggregate_target": "pytyliki_core",
   "modules": [
+    {
+      "id": "memory",
+      "target": "pytyliki_memory",
+      "kind": "STATIC",
+      "path": "modules/memory",
+      "sources": [
+        "modules/memory/src/memory.c",
+        "modules/memory/include/pytyliki/memory.h"
+      ],
+      "tests": [
+        "tests/test_memory.c"
+      ],
+      "role": "Standalone bounded memory views, checked slices, arenas, rewind checkpoints and fixed-block pools; no processor discovery or UI dependencies.",
+      "depends_on": []
+    },
     {
       "id": "division",
       "target": "pytyliki_division",
@@ -39,7 +54,7 @@
       "tests": [
         "tests/test_qcs.c"
       ],
-      "role": "Bounded QCS parser and AST construction.",
+      "role": "Bounded QCS lexer/parser and validated AST construction.",
       "depends_on": []
     },
     {
@@ -52,7 +67,7 @@
       "tests": [
         "tests/test_atomic_quantum.c"
       ],
-      "role": "Bounded state-vector numerical engine.",
+      "role": "Bounded state-vector operations with explicit dimensions and deterministic noise seeds.",
       "system_dependencies": [
         "m on UNIX"
       ],
@@ -68,7 +83,7 @@
       "tests": [
         "tests/test_trace.c"
       ],
-      "role": "Bounded measurement records and cadence analysis.",
+      "role": "Context-bound measurement records, cadence analysis and record comparison.",
       "system_dependencies": [
         "m on UNIX"
       ],
@@ -84,7 +99,7 @@
       "tests": [
         "tests/test_budget.c"
       ],
-      "role": "Bounded deterministic budget plans.",
+      "role": "Deterministic budget planning and bounded scenario allocation.",
       "depends_on": []
     },
     {
@@ -97,7 +112,7 @@
       "tests": [
         "tests/test_self_product.c"
       ],
-      "role": "Bounded matrix self-composition.",
+      "role": "Bounded deterministic matrix self-product and overflow reporting.",
       "depends_on": []
     },
     {
@@ -110,7 +125,7 @@
       "tests": [
         "tests/test_architecture_atlas.c"
       ],
-      "role": "Read-only architecture profile catalog.",
+      "role": "Read-only architecture profile catalogue and lookup.",
       "depends_on": []
     },
     {
@@ -147,7 +162,6 @@
       "kind": "OBJECT",
       "sources": [
         "src/compute_ops.c",
-        "src/memory.c",
         "src/metric_geometry.c",
         "src/metric_registry.c",
         "src/systems_accel.c",
@@ -207,9 +221,16 @@
       "kind": "STATIC",
       "sources": [
         "src/audio_dsp.c",
-        "src/audio_genre.c"
+        "src/audio_dsp.h",
+        "src/audio_genre.c",
+        "src/audio_genre.h"
       ],
-      "depends_on": []
+      "depends_on": [],
+      "tests": [
+        "tests/test_audio_dsp.c",
+        "tests/test_audio_genre.c",
+        "tests/test_genreflow_audio_boundary.c"
+      ]
     },
     {
       "id": "ffi",
@@ -220,7 +241,7 @@
         "src/diagnostics_abi.c"
       ],
       "depends_on": [
-        "pytyliki_core"
+        "core"
       ]
     },
     {
@@ -232,82 +253,88 @@
         "src/division_cli.c"
       ],
       "depends_on": [
-        "pytyliki_core"
+        "core",
+        "json-output"
       ]
     },
     {
-      "id": "trace",
-      "target": "pytyliki_trace",
+      "id": "core",
+      "target": "pytyliki_core",
+      "kind": "STATIC",
       "sources": [
-        "src/trace.c"
+        "src/silicon_runtime.c",
+        "src/silicon_runtime_integrity.c"
+      ],
+      "role": "Compatibility aggregate over single-owner subsystem leaf libraries and compile-only object groups; no presentation implementation is embedded.",
+      "depends_on": [
+        "division",
+        "locale-tag",
+        "qcs",
+        "atomic-quantum",
+        "trace",
+        "budget",
+        "self-product",
+        "architecture-atlas",
+        "foundation-group",
+        "processor-group",
+        "compute-group",
+        "measurement-group",
+        "flow-runtime-group",
+        "evolution-group",
+        "memory"
+      ]
+    },
+    {
+      "id": "k3",
+      "target": "pytyliki_k3",
+      "kind": "STATIC",
+      "sources": [
+        "src/k3.c",
+        "src/k3.h"
       ],
       "tests": [
-        "tests/test_trace.c"
+        "tests/test_k3.c"
       ],
-      "role": "Context-bound measurement records, cadence analysis and record comparison.",
+      "role": "Standalone K3 system language and runtime contract.",
       "depends_on": []
     },
     {
-      "id": "budget",
-      "target": "pytyliki_budget",
+      "id": "vhs-language-host",
+      "target": "pytyliki_vhs_language_host",
+      "kind": "STATIC",
       "sources": [
-        "src/budget.c"
+        "src/vhs_language_host.c",
+        "src/vhs_language_host.h"
       ],
       "tests": [
-        "tests/test_budget.c"
+        "tests/test_vhs_language_host.c"
       ],
-      "role": "Deterministic budget planning and bounded scenario allocation.",
+      "role": "Host boundary for the VHS language runtime, isolated from workstation presentation.",
       "depends_on": []
     },
     {
-      "id": "qcs",
-      "target": "pytyliki_qcs",
+      "id": "vhs-ir-verifier",
+      "target": "pytyliki_vhs_ir",
+      "kind": "STATIC",
       "sources": [
-        "src/qcs.c"
+        "src/vhs_ir_verify.c",
+        "src/vhs_ir_verify.h"
       ],
       "tests": [
-        "tests/test_qcs.c"
+        "tests/test_vhs_ir_verify.c"
       ],
-      "role": "Bounded QCS lexer/parser and validated AST construction.",
+      "role": "Independent validation of the versioned VHS intermediate representation.",
       "depends_on": []
     },
     {
-      "id": "atomic-quantum",
-      "target": "pytyliki_atomic_quantum",
+      "id": "json-output",
+      "target": "pytyliki_json_output",
+      "kind": "STATIC",
       "sources": [
-        "src/atomic_quantum.c"
+        "src/json_output.c",
+        "src/json_output.h"
       ],
-      "tests": [
-        "tests/test_atomic_quantum.c"
-      ],
-      "role": "Bounded state-vector operations with explicit dimensions and deterministic noise seeds.",
-      "system_dependencies": [
-        "m on UNIX"
-      ],
-      "depends_on": []
-    },
-    {
-      "id": "self-product",
-      "target": "pytyliki_self_product",
-      "sources": [
-        "src/self_product.c"
-      ],
-      "tests": [
-        "tests/test_self_product.c"
-      ],
-      "role": "Bounded deterministic matrix self-product and overflow reporting.",
-      "depends_on": []
-    },
-    {
-      "id": "architecture-atlas",
-      "target": "pytyliki_architecture_atlas",
-      "sources": [
-        "src/architecture_atlas.c"
-      ],
-      "tests": [
-        "tests/test_architecture_atlas.c"
-      ],
-      "role": "Read-only architecture profile catalogue and lookup.",
+      "role": "Bounded machine-readable CLI output serialization.",
       "depends_on": []
     }
   ],
@@ -319,7 +346,8 @@
     "pytyliki_trace",
     "pytyliki_budget",
     "pytyliki_self_product",
-    "pytyliki_architecture_atlas"
+    "pytyliki_architecture_atlas",
+    "pytyliki_memory"
   ],
   "dependency_rules": [
     "Static leaf modules do not depend on pytyliki_core.",
@@ -327,7 +355,10 @@
     "pytyliki_core remains the compatibility aggregate and composes the object groups plus leaf libraries.",
     "Processor and GUI/CLI clients consume public contracts; native modules do not import presentation code.",
     "TRACE and atomic quantum declare their own UNIX math dependency.",
-    "Audio DSP remains independent of processor core and FFI."
+    "Audio DSP remains independent of processor core and FFI.",
+    "Every CMake target referenced by a consumer or focused test must have one explicit owner declaration; no target may be declared twice.",
+    "VHS language host, VHS IR verifier, JSON output and offline audio DSP are independent static leaves; they do not import presentation or the pytyliki_core aggregate.",
+    "Object-group source ownership excludes implementations already owned by independently linkable leaf libraries."
   ],
   "remaining_hotspots": [
     "processor object group and target-specific platform probes",
