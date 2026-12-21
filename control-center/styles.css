@@ -327,3 +327,25 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* IVHS UI Resolution & Layout v2 — large-screen density and consistent gutters. */
+@media (min-width: 1600px) {
+  .app-frame { grid-template-columns: clamp(258px, 13vw, 320px) minmax(0, 1fr); }
+  .screen {
+    width: min(100%, 2048px);
+    padding: clamp(32px, 2vw, 58px) clamp(28px, 2.4vw, 72px) 56px;
+  }
+  .topbar { padding-inline: clamp(20px, 3vw, 72px); }
+}
+@media (min-width: 2560px) {
+  .screen { width: min(100%, 2200px); }
+  .hero-panel { min-height: clamp(300px, 16vw, 420px); }
+  .surface-panel { padding: clamp(18px, .85vw, 28px); }
+  .metric-card { min-height: clamp(110px, 5.5vw, 150px); padding: clamp(13px, .7vw, 20px); }
+}
+@media (max-width: 420px) {
+  .screen { padding-inline: 12px; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inspector-facts, .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal-backdrop { padding: 8px; }
+}
