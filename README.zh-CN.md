@@ -1,32 +1,45 @@
-# Pytyliki — C11 处理器系统工作站与硬件诊断工具
+# Pytyliki
 
-Pytyliki 是面向开发者的 C11 工作站，用于检查计算机、测量有界工作负载并保存可重复的结果。它结合了原生核心与 CLI，可查看 CPU 拓扑、ISA、内存和数值诊断，并提供独立的 Windows 桌面界面。
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — Pytyliki" width="100%"></p>
 
-## 深入了解你的系统
+**看清你的机器。精准测量。让每一项结果都可解释。**
 
-**观察 → 测量 → 解释。** Pytyliki 面向可重复的本地测量，而不是通用硬件排行榜。
+Pytyliki 是一款基于原生 C11 核心的本地处理器系统工作站。它将机器信息发现、有界测量和源码检查转化为可重复、可比较、可审查的结构化结果。
 
-- 读取处理器型号、逻辑拓扑、内存和可用 ISA。
-- 执行带重复次数和 checksum 的有界 CPU、内存与数值工作负载。
-- 输出供后续分析使用的 pytyliki.report.v1 JSON 报告。
-- 检查源码与诊断信息，不会隐式启动外部工具。
-- 提供可移植 C11 核心和 CLI；Win32 工作站是独立桌面目标。
+设计原则：**观察 → 测量 → 解释**。每项能力都有明确范围；参考契约不会被描述成已经交付的硬件功能。
 
-## 为可控探索而设计
+[快速入门](docs/ONBOARDING.md) · [功能与成熟度](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [TRACE 测量账本](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [安全边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [文档索引](docs/README.md)
 
-Pytyliki 对主机处理器和固件采用只读策略：
+## 功能
 
-- 不更改 CPU 寄存器、affinity、调度、电压或频率。
-- 不安装驱动、不刷写 firmware，也不修改设备设置。
-- MMIO、寄存器和 DMA 示例使用 fake/test backend，不访问真实硬件。
-- 结果取决于机器、构建、运行条件和负载，不构成实时保证或通用排名。
-- 不声称已认证 ARM64 或未经验证的平台。
+- **处理器发现。** 查看 CPU 型号、逻辑拓扑、内存总量和报告的指令集能力。
+- **验证向量状态可用性。** AVX 系列能力会考虑由操作系统管理的 XCR0 状态；能力报告本身不会执行 SIMD 指令。
+- **有界工作负载测量。** 运行 CPU、内存和矩阵测试，明确重复次数、预热阶段、校验和与完整性标记。
+- **保留测量证据。** TRACE 账本记录经过验证的运行，并比较兼容的观测结果，不会暗中轮询硬件或写入文件。
+- **不执行源码的静态检查。** 静态诊断和 QCS 检查源码结构，不执行或改写被检查的程序。
+- **原生基础组件。** 提供类型化内存视图、经过检查的切片、有界 arena、固定块池和数值原语。
+- **Kaskad K3 原生算术。** 独立的 C11 程序 `pytyliki-k3` 支持严格 radix-1000 解析、规范化格式和有符号 `int64` 范围内的安全算术。
+- **结构化结果交换。** 版本化 JSON 报告和使用调用方缓冲区的版本化 C ABI。
 
-## 开始使用
+## 已交付范围与限制
 
-**要求：** CMake 3.16+、C11 编译器（MSVC、GCC 或 Clang）以及 Git。
+| 领域 | 当前状态 | 状态含义 |
+|---|---|---|
+| C11 处理器发现、有界 CPU/内存工作负载、内存和数值原语、静态诊断、版本化 C ABI | **DONE** | 已交付的本地检查与原生互操作 |
+| 嵌入式工作台和底层硬件契约 | **PARTIAL** | 参考契约与模拟/测试后端；不是物理 MMIO 或 DMA |
+| Kaskad K3 原生整数引擎和 CLI | **IMPLEMENTED** | 精确语法与有符号 `int64` 范围内的检查算术 |
+| 离线音频分析 | **PARTIAL** | 只读内存中的 mono/stereo 缓冲区 |
+| 物理设备访问、固件编程和 Pytyliki 源码编译器 | **NOT SHIPPED** | 目录、契约或路线图不代表功能已交付 |
 
-~~~sh
+**DONE** 必须有已交付实现和相应验证。**PARTIAL** 只表示明确列出的已实现部分。**STUB**、**MISSING** 和 **DEPRECATED** 保持其字面含义。参见[功能矩阵](docs/FEATURES.md)与[工程门槛](docs/ENGINEERING.md)。
+
+## 构建与验证
+
+**要求：** CMake 3.16+、C11 编译器（MSVC、GCC 或 Clang）和 Git。原生核心及 CLI 可移植；桌面 GUI 是 Windows/Win32 应用。
+
+### Linux
+
+```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
@@ -34,39 +47,49 @@ ctest --test-dir build --output-on-failure
 ./build/pytyliki --suite --repeat 3
 ./build/pytyliki --profile --suite --repeat 3 --json
 ./build/pytyliki-k3 parse 50k0k
-./build/pytyliki-k3 add 999k999 1
-~~~
+```
 
-### Windows (MSVC)
+Windows/MSVC：
 
 ~~~powershell
 cmake -S . -B build -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
-~~~
+.\build\Release\pytyliki.exe --profile
+.\build\Release\pytyliki.exe --suite --repeat 3
+```
 
-## 功能
+GCC/Clang 的 sanitizer 构建使用 `-DPYTYLIKI_ENABLE_SANITIZERS=ON`。标准开发流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-- **CPU：** 处理器识别、拓扑、ISA 和操作系统 extended-state 检查。
-- **Benchmarks：** 可重复测试、warm-up、checksums 和完整性报告。
-- **Memory：** 有界分配和内存工作负载诊断。
-- **Numerics：** 具有明确表示范围的算术工具。
-- **Reports：** 带版本化 schema 的结构化 JSON envelope。
-- **Developer tools：** 源码检查、诊断、trace 和硬件实验工作流。
+## 信任与安全边界
 
-## 构建与验证
+- 处理器发现仅执行只读操作。Pytyliki 不修改 CPU 寄存器、调度、亲和性、电压或频率。
+- 它不会安装、更新或重新配置驱动，不会刷新固件，也不会修改设备配置。
+- 核心诊断在本地运行，不发送自动遥测。可选集成需要明确选择和配置。
+- 工作负载与解析器有明确限制。基准结果只描述特定机器上的特定运行，不构成通用性能排名。
+- MMIO/寄存器示例使用模拟或测试后端，不代表已具备物理硬件访问能力。
+- 导入的配置和被检查的源码均视为不可信输入；工具不会被静默安装或启动。
 
-在 GCC 或 Clang 上可通过 PYTYLIKI_ENABLE_SANITIZERS 选项启用 AddressSanitizer 和 UndefinedBehaviorSanitizer。上方 CI、native desktop 和 CodeQL 徽章链接到实时 Actions 结果。2026-12-08 最近一次检查中，C11 CI 和桌面构建失败，而 CodeQL 成功完成。Win32 截图工作流也在 GUI 构建步骤失败，因此上方保存的图像不是最新 capture。
+## 项目导航
 
-## 深入探索工具集
+| 主题 | 入口文档 |
+|---|---|
+| 首次运行与 CLI | [入门指南](docs/ONBOARDING.md) |
+| 功能与实现状态 | [功能矩阵](docs/FEATURES.md) |
+| 架构与模块职责 | [架构](docs/ARCHITECTURE.md) |
+| 测量来源与历史 | [TRACE 账本](docs/PYTYLIKI_TRACE_LEDGER_V1.md) |
+| C ABI 与报告格式 | [报告封装](docs/REPORT_ENVELOPE.md) |
+| 数学与数值契约 | [数学索引](math/README.md) |
+| 架构决策 | [ADR](docs/adr/README.md) |
 
-- [入门指南](docs/ONBOARDING.md) · [功能矩阵](docs/FEATURES.md)
-- [架构](docs/ARCHITECTURE.md) · [安全与信任边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
-- [Backend Runtime v1](docs/BACKEND_RUNTIME_V1.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md)
-- [工程治理](docs/ENGINEERING_GOVERNANCE_V1.md) · [文档索引](docs/README.md)
+## 工作站界面
 
-## 工程原则
+下图是 Pytyliki 工作站 UI 的实际截图，展示的是宿主操作系统中的应用界面；它不代表内核权限或物理设备控制能力。
 
-只测量工具确实能够观察到的内容。限制每一个工作负载。将运行条件和 checksums 与结果一同保存。区分模拟硬件契约与真实设备访问。
+![Pytyliki 工作站 UI 截图](assets/screenshots/pytyliki-workstation.png)
 
-修改 C ABI、数值行为或 benchmark 契约前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。Pytyliki 使用 [Apache-2.0](LICENSE) 许可证。
+更多界面信息：[工作站预览](assets/pytyliki-workstation-preview.svg)与[仪表盘视觉图](assets/readme/dashboard.svg)。
+
+Kaskad K3 组件保留独立的 Apache-2.0 来源与许可；Pytyliki 其余部分采用 [MIT License](LICENSE)。参见[第三方声明](THIRD_PARTY_NOTICES.md)。修改代码前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，漏洞报告请遵循 [SECURITY.md](SECURITY.md)。
+
+**看清机器。在有界范围内测量。只相信证据。**
