@@ -1,7 +1,7 @@
 """Pytyliki desktop workbench backed by the verified native CLI.
 
-The UI only exposes read-only processor inspection and bounded measurements.
-It never changes firmware, voltage, clocks, affinity, scheduling or devices.
+Optional CPU placement is limited to the benchmark thread and restored by the
+native affinity lease before a successful result is returned.
 """
 from __future__ import annotations
 
@@ -110,7 +110,9 @@ class PytylikiWorkbench(tk.Tk):
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
         self._busy = False
         self._last_json: object | None = None
-        self.repeat_count = 3
+        self._affinity_options: dict[str, tuple[int, int]] = {}
+        self._pin_affinity = tk.BooleanVar(self, value=False)
+        self._affinity_choice = tk.StringVar(self, value="")
         self._build_ui()
         self._build_menu()
         self.after(100, self._poll_results)
@@ -172,11 +174,33 @@ class PytylikiWorkbench(tk.Tk):
         self.suite_button.pack(side="left", padx=8)
         self.save_button = ttk.Button(actions, text="Save JSON report · Ctrl+S", command=self.save_report, state="disabled", takefocus=True)
         self.save_button.pack(side="left", padx=8)
-        self.status = tk.StringVar(value="Ready · local read-only session")
+        self.status = tk.StringVar(value="Ready · local scoped-control session")
         ttk.Label(actions, textvariable=self.status).pack(side="right")
+
+        affinity_panel = ttk.LabelFrame(root, text="Scoped CPU control", padding=10)
+        affinity_panel.pack(fill="x", pady=(0, 10))
+        self.affinity_check = ttk.Checkbutton(
+            affinity_panel,
+            text="Pin benchmark thread to one allowed logical CPU",
+            variable=self._pin_affinity,
+            command=self._update_affinity_controls,
+            state="disabled",
+        )
+        self.affinity_check.pack(side="left")
+        self.affinity_combo = ttk.Combobox(
+            affinity_panel,
+            textvariable=self._affinity_choice,
+            state="disabled",
+            width=22,
+        )
+        self.affinity_combo.pack(side="left", padx=(12, 10))
+        self.affinity_hint = tk.StringVar(
+            value="Inspect processor to discover the CPUs allowed by the operating system."
+        )
+        ttk.Label(affinity_panel, textvariable=self.affinity_hint).pack(side="left", fill="x", expand=True)
         ttk.Label(
             root,
-            text="Read-only host inspection. Measurements are evidence for this machine and run, not a universal ranking.",
+            text="Inspection is read-only. CPU pinning is optional, affects only the benchmark thread, and is restored after the run.",
             wraplength=1000,
         ).pack(anchor="w", pady=(0, 10))
         self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
@@ -184,128 +208,40 @@ class PytylikiWorkbench(tk.Tk):
         self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=2, highlightbackground="#4A4A4A", highlightcolor="#F7FF00", takefocus=True)
         foot = ttk.Frame(root)
         foot.pack(fill="x", pady=(10, 0))
-        ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
-        self.clear_button = ttk.Button(foot, text="Clear output · Ctrl+L", command=self.clear_output, takefocus=True)
-        self.clear_button.pack(side="right")
+        ttk.Label(foot, text="No voltage / clock / firmware writes · Thread-scoped CPU placement only").pack(side="left")
+        ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
 
-        self.bind_all("<F5>", lambda event: self._run_shortcut(event, self.inspect_profile), add="+")
-        self.bind_all("<Control-F5>", lambda event: self._run_shortcut(event, self.run_suite), add="+")
-        self.bind_all("<Control-s>", lambda event: self._run_shortcut(event, self.save_report), add="+")
-        self.bind_all("<Control-l>", lambda event: self._run_shortcut(event, self.clear_output), add="+")
-        self.profile_button.focus_set()
+    def _update_affinity_controls(self) -> None:
+        has_targets = bool(self._affinity_options)
+        self.affinity_check.configure(state="normal" if has_targets and not self._busy else "disabled")
+        enabled = self._pin_affinity.get() and has_targets and not self._busy
+        self.affinity_combo.configure(state="readonly" if enabled else "disabled")
+        if not has_targets:
+            self.affinity_hint.set("Inspect processor to discover the CPUs allowed by the operating system.")
+        elif self._pin_affinity.get():
+            self.affinity_hint.set("Pinned for this bounded run only; previous thread affinity is restored.")
+        else:
+            self.affinity_hint.set("Choose only from the current thread's OS-permitted CPU set.")
 
-    def _run_shortcut(self, _event: tk.Event, action: object) -> str:
-        """Dispatch a window-level shortcut without leaking its key to child controls."""
-        if callable(action):
-            action()
-        return "break"
-
-    def _build_menu(self) -> None:
-        menu = tk.Menu(self)
-
-        file_menu = tk.Menu(menu, tearoff=False)
-        file_menu.add_command(label="Открыть отчёт…", command=self.open_report, accelerator="Ctrl+O")
-        file_menu.add_command(label="Сохранить отчёт JSON…", command=self.save_report, accelerator="Ctrl+Shift+S")
-        file_menu.add_separator()
-        file_menu.add_command(label="Выход", command=self.destroy)
-        menu.add_cascade(label="Файл", menu=file_menu)
-
-        edit_menu = tk.Menu(menu, tearoff=False)
-        edit_menu.add_command(
-            label="Копировать выделенное",
-            command=lambda: self.output.event_generate("<<Copy>>"),
-            accelerator="Ctrl+C",
-        )
-        edit_menu.add_command(
-            label="Выделить всё",
-            command=lambda: self.output.tag_add("sel", "1.0", "end-1c"),
-            accelerator="Ctrl+A",
-        )
-        menu.add_cascade(label="Изменить", menu=edit_menu)
-
-        view_menu = tk.Menu(menu, tearoff=False)
-        view_menu.add_command(label="Перейти к последним результатам", command=self._show_latest_output)
-        view_menu.add_command(label="Фокус на журнале", command=self.output.focus_set)
-        menu.add_cascade(label="Вид и навигация", menu=view_menu)
-
-        process_menu = tk.Menu(menu, tearoff=False)
-        process_menu.add_command(
-            label="Запустить серию измерений",
-            command=self.run_suite,
-        )
-        menu.add_cascade(label="Процесс и выполнение", menu=process_menu)
-
-        diagnostics_menu = tk.Menu(menu, tearoff=False)
-        diagnostics_menu.add_command(
-            label="Снять профиль процессора",
-            command=self.inspect_profile,
-        )
-        diagnostics_menu.add_command(label="Очистить журнал", command=self.clear_output)
-        menu.add_cascade(label="Диагностика и анализ", menu=diagnostics_menu)
-
-        object_menu = tk.Menu(menu, tearoff=False)
-        object_menu.add_command(
-            label="Количество повторов измерения…",
-            command=self.configure_measurements,
-        )
-        menu.add_cascade(label="Параметры объекта", menu=object_menu)
-
-        help_menu = tk.Menu(menu, tearoff=False)
-        help_menu.add_command(
-            label="О Pytyliki Workbench",
-            command=lambda: messagebox.showinfo(
-                "Pytyliki Workbench",
-                "Локальная диагностика процессора и ограниченные измерения. "
-                "Приложение работает только на чтение: прошивка, напряжения, "
-                "частоты, привязка потоков и устройства не изменяются.",
-                parent=self,
-            ),
-        )
-        menu.add_cascade(label="Справка и система", menu=help_menu)
-
-        self.configure(menu=menu)
-
-    def _show_latest_output(self) -> None:
-        self.output.see("end")
-        self.output.focus_set()
-
-    def configure_measurements(self) -> None:
-        value = simpledialog.askinteger(
-            "Параметры измерений",
-            "Количество повторов для каждого замера (1–20):",
-            parent=self,
-            initialvalue=self.repeat_count,
-            minvalue=1,
-            maxvalue=20,
-        )
-        if value is None:
-            return
-        self.repeat_count = value
-        self.status.set(f"Measurement repetitions: {self.repeat_count}")
-
-    def open_report(self) -> None:
-        source = filedialog.askopenfilename(
-            title="Open a Pytyliki report",
-            filetypes=(("JSON and text reports", "*.json *.txt *.log"), ("All files", "*.*")),
-        )
-        if not source:
-            return
-        try:
-            raw = Path(source).read_text(encoding="utf-8")
-        except OSError as exc:
-            messagebox.showerror("Cannot open report", str(exc), parent=self)
-            return
-        try:
-            self._last_json = json.loads(raw)
-            rendered = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
-            self.save_button.configure(state="normal")
-        except json.JSONDecodeError:
-            self._last_json = None
-            rendered = raw
-            self.save_button.configure(state="disabled")
-        self.output.delete("1.0", "end")
-        self.output.insert("1.0", rendered)
-        self.status.set(f"Opened {Path(source).name}")
+    def _set_affinity_choices(self, profile: object) -> None:
+        self._affinity_options.clear()
+        if isinstance(profile, dict):
+            info = profile.get("thread_affinity", {})
+            if isinstance(info, dict) and info.get("supported") is True:
+                group = info.get("current_group")
+                processors = info.get("allowed_processors", [])
+                if isinstance(group, int) and not isinstance(group, bool) and isinstance(processors, list):
+                    for processor in processors:
+                        if isinstance(processor, int) and not isinstance(processor, bool) and processor >= 0:
+                            self._affinity_options[f"Group {group} · CPU {processor}"] = (group, processor)
+        choices = list(self._affinity_options)
+        self.affinity_combo.configure(values=choices)
+        if choices:
+            self._affinity_choice.set(choices[0])
+        else:
+            self._affinity_choice.set("")
+            self._pin_affinity.set(False)
+        self._update_affinity_controls()
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
@@ -327,6 +263,7 @@ class PytylikiWorkbench(tk.Tk):
         self.profile_button.configure(state="disabled")
         self.suite_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
+        self._update_affinity_controls()
         self.status.set(f"Running {label.lower()}…")
         self._append(f"\n$ pytyliki {' '.join(args)}\n")
 
@@ -354,7 +291,24 @@ class PytylikiWorkbench(tk.Tk):
         self._run("Processor profile", ["--profile", "--json"], 30)
 
     def run_suite(self) -> None:
-        self._run("Bounded measurement suite", ["--suite", "--repeat", str(self.repeat_count), "--json"], 180)
+        arguments = ["--suite", "--repeat", "3"]
+        if self._pin_affinity.get():
+            selected = self._affinity_options.get(self._affinity_choice.get())
+            if selected is None:
+                messagebox.showwarning("CPU target unavailable", "Inspect the processor and choose an allowed logical CPU.")
+                return
+            group, processor = selected
+            approved = messagebox.askyesno(
+                "Apply scoped CPU affinity?",
+                f"Limit only the benchmark thread to logical CPU {processor} in group {group}?\n\n"
+                "Its previous affinity will be restored when the measurement finishes. "
+                "No clock, voltage, firmware or device setting will be changed.",
+            )
+            if not approved:
+                return
+            arguments.extend(["--affinity-group", str(group), "--affinity-cpu", str(processor)])
+        arguments.append("--json")
+        self._run("Bounded measurement suite", arguments, 180)
 
     def _poll_results(self) -> None:
         try:
@@ -363,10 +317,14 @@ class PytylikiWorkbench(tk.Tk):
                 self._busy = False
                 self.profile_button.configure(state="normal")
                 self.suite_button.configure(state="normal")
+                self._update_affinity_controls()
                 self.status.set(f"{label}: {'complete' if code == 0 else f'exit {code}'}")
                 if stdout:
                     try:
                         self._last_json = json.loads(stdout)
+                        if label == "Processor profile" and code == 0:
+                            profile = self._last_json.get("profile", {}) if isinstance(self._last_json, dict) else {}
+                            self._set_affinity_choices(profile)
                         rendered = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
                         self.save_button.configure(state="normal")
                     except json.JSONDecodeError:
@@ -413,6 +371,7 @@ def run_package_smoke_test() -> int:
         ("processor profile", ["--profile", "--json"]),
         ("bounded measurement suite", ["--suite", "--repeat", "3", "--json"]),
     )
+    profile_report: dict[str, object] | None = None
     for label, arguments in commands:
         try:
             completed = subprocess.run(
@@ -443,6 +402,8 @@ def run_package_smoke_test() -> int:
         if report.get("schema") != "pytyliki.report.v1":
             print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned an unknown report schema", file=sys.stderr)
             return 1
+        if label == "processor profile":
+            profile_report = report
         if label == "processor profile" and not report.get("profile", {}).get("architecture"):
             print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: processor architecture is missing", file=sys.stderr)
             return 1
@@ -451,6 +412,38 @@ def run_package_smoke_test() -> int:
             if suite.get("measured_runs") != 3 or suite.get("integrity_ok") is not True:
                 print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
                 return 1
+
+    profile = profile_report.get("profile", {}) if isinstance(profile_report, dict) else {}
+    affinity = profile.get("thread_affinity", {}) if isinstance(profile, dict) else {}
+    allowed = affinity.get("allowed_processors", []) if isinstance(affinity, dict) else []
+    group = affinity.get("current_group", 0) if isinstance(affinity, dict) else 0
+    if isinstance(affinity, dict) and affinity.get("supported") is True and isinstance(allowed, list) and allowed:
+        processor = allowed[0]
+        if not isinstance(group, int) or isinstance(group, bool) or not isinstance(processor, int) or isinstance(processor, bool):
+            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: malformed affinity profile", file=sys.stderr)
+            return 1
+        try:
+            pinned = subprocess.run(
+                [cli, "--suite", "--repeat", "1", "--affinity-group", str(group),
+                 "--affinity-cpu", str(processor), "--json"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=120, check=False, shell=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: scoped affinity: {exc}", file=sys.stderr)
+            return 1
+        if pinned.returncode != 0:
+            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: pinned suite failed: " + pinned.stderr[-2000:], file=sys.stderr)
+            return 1
+        try:
+            pinned_report = json.loads(pinned.stdout)
+        except json.JSONDecodeError as exc:
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: pinned suite returned invalid JSON: {exc}", file=sys.stderr)
+            return 1
+        state = pinned_report.get("suite", {}).get("thread_affinity", {})
+        if state.get("applied") is not True or state.get("restored") is not True:
+            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: affinity apply/restore contract failed", file=sys.stderr)
+            return 1
 
     print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")
     return 0

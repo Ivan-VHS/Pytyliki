@@ -177,6 +177,7 @@ pl_processor_control_status pl_processor_control_operation_admit(
     case PL_PROCESSOR_OP_EXPORT_REPORT:
         return PL_PROCESSOR_CONTROL_OK;
     case PL_PROCESSOR_OP_SET_AFFINITY:
+        return PL_PROCESSOR_CONTROL_OK;
     case PL_PROCESSOR_OP_SET_FREQUENCY:
     case PL_PROCESSOR_OP_SET_VOLTAGE:
     case PL_PROCESSOR_OP_WRITE_FIRMWARE:

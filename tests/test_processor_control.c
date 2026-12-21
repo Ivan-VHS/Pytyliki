@@ -79,6 +79,9 @@ static void test_revision_and_operation_policy(void) {
     assert(pl_processor_control_revision_admit(&active, &candidate, 1U) == PL_PROCESSOR_CONTROL_INCOMPATIBLE_ABI);
 
     assert(pl_processor_control_operation_admit(PL_PROCESSOR_OP_INVENTORY, 1, 1) == PL_PROCESSOR_CONTROL_OK);
+    assert(pl_processor_control_operation_admit(PL_PROCESSOR_OP_SET_AFFINITY, 1, 1) == PL_PROCESSOR_CONTROL_OK);
+    assert(pl_processor_control_operation_admit(PL_PROCESSOR_OP_SET_AFFINITY, 0, 1) == PL_PROCESSOR_CONTROL_DENIED);
+    assert(pl_processor_control_operation_admit(PL_PROCESSOR_OP_SET_AFFINITY, 1, 0) == PL_PROCESSOR_CONTROL_DENIED);
     assert(pl_processor_control_operation_admit(PL_PROCESSOR_OP_SET_FREQUENCY, 1, 1) == PL_PROCESSOR_CONTROL_DENIED);
     assert(pl_processor_control_operation_admit(PL_PROCESSOR_OP_WRITE_MSR, 1, 1) == PL_PROCESSOR_CONTROL_DENIED);
     assert(pl_processor_control_operation_admit(PL_PROCESSOR_OP_MEASURE, 0, 1) == PL_PROCESSOR_CONTROL_DENIED);
