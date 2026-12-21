@@ -18,6 +18,9 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "design-system"))
+from concept_tk import apply_concept_tk
+
 
 def _candidate_cli_paths() -> list[Path]:
     candidates: list[Path] = []
@@ -134,6 +137,7 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
         style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
         style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
+        apply_concept_tk(self, style, "chronos")
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=18)
