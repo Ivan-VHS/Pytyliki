@@ -39,6 +39,10 @@ typedef int (*pl_rt_migration_fn)(const unsigned char *input, size_t input_size,
                                   const unsigned char **output, size_t *output_size,
                                   void *context);
 
+/* A pure postcondition check over the staged payload and schema version. */
+typedef int (*pl_rt_validator_fn)(const unsigned char *data, size_t size,
+                                  uint32_t schema_version, void *context);
+
 typedef struct {
     uint64_t expected_generation;
     int pending;
@@ -75,6 +79,10 @@ pl_rt_status pl_rt_hot_swap(pl_runtime_transaction *tx, const void *data, size_t
 pl_rt_status pl_rt_migrate(pl_runtime_transaction *tx, uint32_t target_schema,
                            pl_rt_migration_fn migration, void *context);
 pl_rt_status pl_rt_flash(pl_runtime_transaction *tx, uint64_t expected_generation);
+/* Verifies staged semantics before atomically publishing committed bytes. */
+pl_rt_status pl_rt_flash_verified(pl_runtime_transaction *tx,
+                                  uint64_t expected_generation,
+                                  pl_rt_validator_fn validator, void *context);
 pl_rt_status pl_rt_reflash(pl_runtime_transaction *tx, uint64_t expected_generation);
 pl_rt_status pl_rt_sync(pl_runtime_transaction *tx);
 pl_rt_status pl_rt_rollback(pl_runtime_transaction *tx);
@@ -83,6 +91,7 @@ pl_rt_status pl_rt_yield(pl_runtime_transaction *tx, const char *checkpoint_name
 pl_rt_status pl_rt_throw(pl_runtime_transaction *tx, const char *message);
 pl_rt_status pl_rt_panic(pl_runtime_transaction *tx, const char *message);
 pl_rt_status pl_rt_assert(pl_runtime_transaction *tx, int condition, const char *message);
+/* PL_RT_LIMIT leaves the pending error untouched; retry with sufficient capacity. */
 pl_rt_status pl_rt_catch(pl_runtime_transaction *tx, char *message, size_t capacity);
 pl_rt_status pl_rt_return(pl_rt_status value);
 pl_rt_task pl_rt_async(pl_runtime_transaction *tx);
