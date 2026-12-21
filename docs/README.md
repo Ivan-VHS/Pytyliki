@@ -133,6 +133,6 @@ Describe behavior from source, build configuration, schemas, tests and CI eviden
 
 - [QCS source syntax v2](QCS_SOURCE_SYNTAX_V2.md) — ASCII keyword frames, simple attributes and mobile-friendly examples.
 
-## Human continuity research
+## Language identity additions
 
-- [HC-CRG Facility Telemetry Contract v1](HC_CRG_FACILITY_TELEMETRY_V1.md) — bounded local-only read-only facility measurements; no actuator, clinical or cryogenic control path.
+- [PFL Surface Notation v1](PFL_SURFACE_NOTATION_V1.md) — proposed typed measurement-graph source frontend over the existing C11 PFL core.
