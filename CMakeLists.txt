@@ -227,6 +227,8 @@ pytyliki_add_core_module(pytyliki_evolution_objects
 
 
 pytyliki_add_core_module(pytyliki_native_contract_objects
+    src/processor_languages.c
+    src/ras_evidence.c
     src/abi_layout.c
     src/errors.c
     src/evidence_record.c
@@ -265,41 +267,12 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/virtual_programmer.c
 )
 
-if(PYTYLIKI_ENABLE_RUST_EDAC)
-  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC is supported on Linux only")
-  endif()
-
-  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo)
-  if(NOT PYTYLIKI_CARGO_EXECUTABLE)
-    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC requires Cargo")
-  endif()
-  find_package(Threads REQUIRED)
-
-  target_sources(pytyliki_native_contract_objects PRIVATE src/platform_linux_edac.c)
-  target_compile_definitions(pytyliki_native_contract_objects PRIVATE
-    PYTYLIKI_HAVE_RUST_EDAC=1)
-
-  set(PYTYLIKI_EDAC_MANIFEST
-    "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml")
-  set(PYTYLIKI_EDAC_LIBRARY
-    "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/target/release/libpytyliki_edac.a")
-  add_custom_command(
-    OUTPUT "${PYTYLIKI_EDAC_LIBRARY}"
-    COMMAND "${PYTYLIKI_CARGO_EXECUTABLE}" build
-      --manifest-path "${PYTYLIKI_EDAC_MANIFEST}" --release
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac"
-    DEPENDS
-      "${PYTYLIKI_EDAC_MANIFEST}"
-      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/src/lib.rs"
-    COMMENT "Building the read-only Rust EDAC adapter"
-    VERBATIM)
-  add_custom_target(pytyliki-edac-rust-build
-    DEPENDS "${PYTYLIKI_EDAC_LIBRARY}")
-  add_library(pytyliki_edac_rust STATIC IMPORTED GLOBAL)
-  set_target_properties(pytyliki_edac_rust PROPERTIES
-    IMPORTED_LOCATION "${PYTYLIKI_EDAC_LIBRARY}")
-  add_dependencies(pytyliki_edac_rust pytyliki-edac-rust-build)
+# Platform-specific provider: collect real WHEA records on Windows and return
+# an explicit unsupported status on hosts without a native RAS provider.
+if(WIN32)
+  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_windows.c)
+else()
+  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_stub.c)
 endif()
 
 # Compatibility aggregate: executables and FFI consumers keep the same target
@@ -345,27 +318,11 @@ target_link_libraries(pytyliki_vhs_language_host PUBLIC pytyliki_vhs_ir)
 add_library(pytyliki_json_output STATIC src/json_output.c src/json_output.h)
 target_include_directories(pytyliki_json_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_audio_dsp STATIC
-    src/audio_dsp.c
-    src/audio_dsp.h
-    src/audio_genre.c
-    src/audio_genre.h
-)
-target_include_directories(pytyliki_audio_dsp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-if(UNIX)
-    target_link_libraries(pytyliki_audio_dsp PUBLIC m)
-endif()
-
-# Native responsive panel geometry shared by local desktop workbenches.
-add_library(pytyliki_workspace_layout STATIC src/workspace_layout.c src/workspace_layout.h)
-target_include_directories(pytyliki_workspace_layout PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
-  pytyliki_audio_dsp pytyliki_workspace_layout
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
@@ -409,14 +366,8 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_observation_frame
 )
 if(WIN32)
-  # WHEA event collection is part of the native core on Windows.
+  # Event Log APIs back the read-only Windows WHEA evidence adapter.
   target_link_libraries(pytyliki_core PUBLIC wevtapi)
-endif()
-
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  find_package(Threads REQUIRED)
-  target_link_libraries(pytyliki_native_contract_objects PRIVATE Threads::Threads)
-  target_link_libraries(pytyliki_core PUBLIC Threads::Threads)
 endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
@@ -450,13 +401,11 @@ install(TARGETS
     pytyliki_vhs_language_host
     pytyliki_vhs_ir
     pytyliki_json_output
-    pytyliki_audio_dsp
-    pytyliki_workspace_layout
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/hope_you_rise_native.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -507,8 +456,15 @@ target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 target_sources(pytyliki PRIVATE
     src/division_cli.c
     src/processor_languages_cli.c
+    src/ras_provider_cli.c
     src/processor_thread_recovery_cli.c
 )
+
+if(WIN32)
+  # Standalone read-only WHEA evidence collector used by the platform workflow.
+  add_executable(pytyliki-ptfr src/ptfr_cli.c)
+  target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
+endif()
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
@@ -614,20 +570,6 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
 
-  add_executable(pytyliki-hope-you-rise-tests tests/test_hope_you_rise_native.c)
-  target_link_libraries(pytyliki-hope-you-rise-tests PRIVATE pytyliki_hope_you_rise)
-  add_test(NAME hope-you-rise-native-contract-v1-tests COMMAND pytyliki-hope-you-rise-tests)
-
-  add_executable(pytyliki-audio-dsp-tests tests/test_audio_dsp.c)
-  target_link_libraries(pytyliki-audio-dsp-tests PRIVATE pytyliki_audio_dsp)
-  add_test(NAME offline-audio-analysis-v1-tests COMMAND pytyliki-audio-dsp-tests)
-  add_executable(pytyliki-audio-genre-tests tests/test_audio_genre.c)
-  target_link_libraries(pytyliki-audio-genre-tests PRIVATE pytyliki_audio_dsp)
-  add_test(NAME offline-audio-genre-v1-tests COMMAND pytyliki-audio-genre-tests)
-  add_executable(pytyliki-genreflow-audio-boundary-tests tests/test_genreflow_audio_boundary.c)
-  target_link_libraries(pytyliki-genreflow-audio-boundary-tests PRIVATE pytyliki_audio_dsp)
-  add_test(NAME genreflow-rendered-pcm-analysis-boundary COMMAND pytyliki-genreflow-audio-boundary-tests)
-
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     add_test(NAME systems-language-matrix-unique-validation COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/systems_languages.py --verify)
@@ -641,9 +583,20 @@ if(BUILD_TESTING)
   add_test(NAME processor-suite-repeat-json COMMAND pytyliki --suite --repeat 3 --json)
   set_tests_properties(processor-suite-repeat-json PROPERTIES
     PASS_REGULAR_EXPRESSION "\"measured_runs\":2")
-  add_test(NAME processor-catalog-cli-option COMMAND pytyliki --help)
-  set_tests_properties(processor-catalog-cli-option PROPERTIES
-    PASS_REGULAR_EXPRESSION "--processor-catalog")
+  add_test(NAME processor-cli-help COMMAND pytyliki --help)
+  set_tests_properties(processor-cli-help PROPERTIES
+    PASS_REGULAR_EXPRESSION "Usage:"
+    FAIL_REGULAR_EXPRESSION "--wav-info;--tone-out;--audio-info;--process-wav")
+
+  add_test(NAME syntax-pie-cli-smoke COMMAND pytyliki --syntax-pie)
+  set_tests_properties(syntax-pie-cli-smoke PROPERTIES
+    PASS_REGULAR_EXPRESSION "function layers")
+  add_test(NAME trimatrix-cli-smoke-depth-3 COMMAND pytyliki --trimatrix 3)
+  set_tests_properties(trimatrix-cli-smoke-depth-3 PROPERTIES
+    PASS_REGULAR_EXPRESSION "TriMatrix AutoForge")
+  add_test(NAME trimatrix-cli-rejects-invalid-depth COMMAND pytyliki --trimatrix 101)
+  set_tests_properties(trimatrix-cli-rejects-invalid-depth PROPERTIES
+    WILL_FAIL TRUE)
 
   endif()
   add_executable(pytyliki-ui-ux-40026-tests tests/test_ui_ux_40026.c)

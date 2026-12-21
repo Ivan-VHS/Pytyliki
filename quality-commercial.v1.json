@@ -3,7 +3,7 @@
   "project": {
     "id": "pytyliki",
     "name": "Pytyliki",
-    "scope": "Read-only processor discovery, bounded measurements, source diagnostics, memory and local DSP."
+    "scope": "Read-only processor discovery, bounded measurements, source diagnostics, memory utilities and local systems evidence."
   },
   "scoring": {
     "implemented": 1,

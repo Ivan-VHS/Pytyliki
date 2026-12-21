@@ -263,7 +263,7 @@
       "mode": "native-ffi",
       "status": "planned",
       "opt_in": true,
-      "summary": "Audio algorithms, offline analysis, loudness measurement and genre-profile processing are exclusively owned by VentuSample. Pytyliki provides no audio/DSP adapter or duplicate audio implementation."
+      "summary": "A direct VentuSample-to-Pytyliki native metrics adapter remains a future opt-in path; the interface is limited to numeric processor metrics and does not transfer audio-processing ownership."
     }
   ],
   "safety_boundaries": [

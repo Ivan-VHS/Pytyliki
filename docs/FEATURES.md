@@ -10,7 +10,6 @@
 | Benchmarks | CPU, memory, matrices, partitioning | bounded local workloads; results are host/run-specific |
 | Host hardware qualification | Live CPU profile, active CPU/matrix workload, process-heap write/readback verification, optional leased current-thread affinity | writes only private heap memory; affinity is restored; no physical-device, MMIO, DMA, firmware or MSR writes |
 | Source review | static diagnostics | no compile/run/rewrite |
-| Legacy audio analysis | Caller-owned mono/stereo float-buffer peak, RMS, crest, stereo and band-envelope measurements; profile comparison | Read-only, synchronous, allocation-free C11 companion library; not a WAV decoder, processor, effect rack or real-time engine |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
 | TRACE Ledger v1 | bounded append-only measurement history, duplicate/conflict checks and latest-pair comparison | caller-owned C11 memory; no polling or persistence |

@@ -1,6 +1,7 @@
 #include "interop.h"
 #include "metric_geometry.h"
 
+#include <float.h>
 #include <math.h>
 #include <string.h>
 #include "metric_geometry.h"
@@ -38,6 +39,7 @@ uint32_t PYTYLIKI_FFI_CALL pytyliki_diagnostics_abi_version(void) {
     return PYTYLIKI_DIAGNOSTICS_ABI_VERSION;
 }
 
+
 static void write_diagnostic(
     pytyliki_diagnostic_v1 *out,
     int32_t code,
@@ -45,7 +47,7 @@ static void write_diagnostic(
     uint64_t detail,
     const char *message
 ) {
-    size_t length = strlen(message) + 1u;
+    const size_t message_length = strlen(message) + 1u;
     memset(out, 0, sizeof(*out));
     out->struct_size = PYTYLIKI_DIAGNOSTIC_V1_SIZE;
     out->abi_version = PYTYLIKI_DIAGNOSTICS_ABI_VERSION;
@@ -54,87 +56,119 @@ static void write_diagnostic(
     out->source_offset = PYTYLIKI_DIAGNOSTIC_NO_SOURCE;
     out->source_length = 0u;
     out->detail = detail;
-    if (length > sizeof(out->message)) length = sizeof(out->message);
-    out->message_size = (uint32_t)length;
-    memcpy(out->message, message, length - 1u);
-    out->message[length - 1u] = '\0';
+    out->message_size = (uint32_t)message_length;
+    memcpy(out->message, message, message_length);
 }
 
-int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_init(
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_diagnostic_init(
     uint32_t out_size,
     pytyliki_diagnostic_v1 *out
 ) {
     if (out == NULL) return PYTYLIKI_ABI_INVALID_ARGUMENT;
     if (out_size < PYTYLIKI_DIAGNOSTIC_V1_SIZE)
         return PYTYLIKI_ABI_BUFFER_TOO_SMALL;
-    memset(out, 0, sizeof(*out));
     write_diagnostic(out, PYTYLIKI_DIAG_OK, PYTYLIKI_DIAG_SEVERITY_INFO,
                      0u, "ok");
     return PYTYLIKI_ABI_OK;
 }
 
-int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
+PYTYLIKI_FFI_API int32_t PYTYLIKI_FFI_CALL pytyliki_v1_distance_f64_ex(
     const double *left,
     const double *right,
     uint64_t count,
-    double *out_value,
-    uint32_t out_size,
-    pytyliki_diagnostic_v1 *out_diagnostic
+    double *out,
+    uint32_t diagnostic_buffer_size,
+    pytyliki_diagnostic_v1 *diagnostic
 ) {
-    double distance = 0.0;
-    uint64_t index;
+    double scale = 0.0;
+    double sum_squares = 1.0;
+    double result;
+    size_t index;
+    uint64_t element_count;
 
-    if (out_diagnostic == NULL || out_value == NULL)
-        return PYTYLIKI_ABI_INVALID_ARGUMENT;
-    if (out_size < PYTYLIKI_DIAGNOSTIC_V1_SIZE)
+    if (diagnostic == NULL) return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    if (diagnostic_buffer_size < PYTYLIKI_DIAGNOSTIC_V1_SIZE ||
+        diagnostic->struct_size < PYTYLIKI_DIAGNOSTIC_V1_SIZE)
         return PYTYLIKI_ABI_BUFFER_TOO_SMALL;
-    if (out_diagnostic->struct_size < PYTYLIKI_DIAGNOSTIC_V1_SIZE)
-        return PYTYLIKI_ABI_BUFFER_TOO_SMALL;
-    if (out_diagnostic->struct_size > PYTYLIKI_DIAGNOSTIC_V1_SIZE)
+    if (diagnostic->struct_size > PYTYLIKI_DIAGNOSTIC_V1_SIZE)
         return PYTYLIKI_ABI_INVALID_ARGUMENT;
-    if (out_diagnostic->abi_version != PYTYLIKI_DIAGNOSTICS_ABI_VERSION)
+    if (diagnostic->abi_version != PYTYLIKI_DIAGNOSTICS_ABI_VERSION)
         return PYTYLIKI_ABI_UNSUPPORTED_ABI;
-    if (left == NULL || right == NULL)
-        return PYTYLIKI_ABI_INVALID_ARGUMENT;
-    if (count == 0u) {
-        write_diagnostic(out_diagnostic, PYTYLIKI_DIAG_INVALID_ARGUMENT,
-                         PYTYLIKI_DIAG_SEVERITY_ERROR, 0u,
-                         "point count must be nonzero");
+    if (out == NULL || left == NULL || right == NULL || count == 0u) {
+        write_diagnostic(diagnostic, PYTYLIKI_DIAG_INVALID_ARGUMENT,
+                         PYTYLIKI_DIAG_SEVERITY_ERROR, count,
+                         "nonzero count and valid buffers are required");
         return PYTYLIKI_ABI_INVALID_ARGUMENT;
     }
-    if (count > UINT64_C(4096)) {
-        write_diagnostic(out_diagnostic, PYTYLIKI_DIAG_LIMIT_EXCEEDED,
-                         PYTYLIKI_DIAG_SEVERITY_ERROR, UINT64_C(4096),
-                         "point count exceeds the 4096 element limit");
+    if (count > PL_METRIC_MAX_DIMENSION) {
+        write_diagnostic(diagnostic, PYTYLIKI_DIAG_LIMIT_EXCEEDED,
+                         PYTYLIKI_DIAG_SEVERITY_ERROR,
+                         PL_METRIC_MAX_DIMENSION,
+                         "distance dimension exceeds the supported limit");
         return PYTYLIKI_ABI_LIMIT_EXCEEDED;
     }
-
-    for (index = 0u; index < count; ++index) {
-        double delta;
+    element_count = count;
+    for (index = 0u; index < (size_t)element_count; ++index) {
+        double difference;
+        double magnitude;
         if (!isfinite(left[index]) || !isfinite(right[index])) {
-            write_diagnostic(out_diagnostic, PYTYLIKI_DIAG_NON_FINITE_INPUT,
-                             PYTYLIKI_DIAG_SEVERITY_ERROR, index,
-                             "input coordinates must be finite");
+            write_diagnostic(diagnostic, PYTYLIKI_DIAG_NON_FINITE_INPUT,
+                             PYTYLIKI_DIAG_SEVERITY_ERROR, (uint64_t)index,
+                             "distance input contains a non-finite value");
             return PYTYLIKI_ABI_NON_FINITE_INPUT;
         }
-        delta = left[index] - right[index];
-        if (!isfinite(delta)) {
-            write_diagnostic(out_diagnostic, PYTYLIKI_DIAG_NUMERIC_OVERFLOW,
-                             PYTYLIKI_DIAG_SEVERITY_ERROR, index,
-                             "coordinate difference overflowed");
+
+        /* Detect subtraction overflow before evaluating it (MSVC long double
+         * has the same range as double, so widening alone is not sufficient). */
+        if ((left[index] >= 0.0 && right[index] < 0.0 &&
+             left[index] > DBL_MAX + right[index]) ||
+            (left[index] < 0.0 && right[index] >= 0.0 &&
+             left[index] < -DBL_MAX + right[index])) {
+            write_diagnostic(diagnostic, PYTYLIKI_DIAG_NUMERIC_OVERFLOW,
+                             PYTYLIKI_DIAG_SEVERITY_ERROR, (uint64_t)index,
+                             "distance result exceeds the float64 range");
             return PYTYLIKI_ABI_NUMERIC_OVERFLOW;
         }
-        distance = hypot(distance, delta);
-        if (!isfinite(distance)) {
-            write_diagnostic(out_diagnostic, PYTYLIKI_DIAG_NUMERIC_OVERFLOW,
-                             PYTYLIKI_DIAG_SEVERITY_ERROR, index,
-                             "distance accumulation overflowed");
+        difference = left[index] - right[index];
+        if (!isfinite(difference)) {
+            write_diagnostic(diagnostic, PYTYLIKI_DIAG_NUMERIC_OVERFLOW,
+                             PYTYLIKI_DIAG_SEVERITY_ERROR, (uint64_t)index,
+                             "distance result exceeds the float64 range");
+            return PYTYLIKI_ABI_NUMERIC_OVERFLOW;
+        }
+        magnitude = fabs(difference);
+        if (magnitude == 0.0) continue;
+        if (scale < magnitude) {
+            const double ratio = scale / magnitude;
+            sum_squares = 1.0 + sum_squares * ratio * ratio;
+            scale = magnitude;
+        } else {
+            const double ratio = magnitude / scale;
+            sum_squares += ratio * ratio;
+        }
+    }
+
+    if (scale == 0.0) {
+        result = 0.0;
+    } else {
+        const double factor = sqrt(sum_squares);
+        if (!isfinite(factor) || factor > DBL_MAX / scale) {
+            write_diagnostic(diagnostic, PYTYLIKI_DIAG_NUMERIC_OVERFLOW,
+                             PYTYLIKI_DIAG_SEVERITY_ERROR, count,
+                             "distance result exceeds the float64 range");
+            return PYTYLIKI_ABI_NUMERIC_OVERFLOW;
+        }
+        result = scale * factor;
+        if (!isfinite(result)) {
+            write_diagnostic(diagnostic, PYTYLIKI_DIAG_NUMERIC_OVERFLOW,
+                             PYTYLIKI_DIAG_SEVERITY_ERROR, count,
+                             "distance result exceeds the float64 range");
             return PYTYLIKI_ABI_NUMERIC_OVERFLOW;
         }
     }
 
-    *out_value = distance;
-    write_diagnostic(out_diagnostic, PYTYLIKI_DIAG_OK,
+    *out = result;
+    write_diagnostic(diagnostic, PYTYLIKI_DIAG_OK,
                      PYTYLIKI_DIAG_SEVERITY_INFO, count, "ok");
     return PYTYLIKI_ABI_OK;
 }

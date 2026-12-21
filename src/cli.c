@@ -144,11 +144,21 @@ static void print_suite_json(FILE *out, const pl_suite_result *runs,
         matrix_sum / measured, median_of(matrix_ms + warmup_count, measured));
 }
 
+static FILE *open_report_file(const char *path) {
+#if defined(_MSC_VER)
+    FILE *file = NULL;
+    if (fopen_s(&file, path, "wb") != 0) return NULL;
+    return file;
+#else
+    return fopen(path, "wb");
+#endif
+}
+
 static void usage(void) {
     puts("Pytyliki Processor Systems Workstation 0.7.0\n"
          "Usage:\n"
          "  pytyliki [--profile] [--capabilities] [--benchmark] [--suite] [--e2k-profile]\n"
-         "           [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--policy-check ROLE ACTION] [--systems] [--systems-lab] [--architectures] [--architecture NAME] [--berry-list] [--berry NAME [CORE]] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json FILE]\n"
+         "           [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--policy-check ROLE ACTION] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json FILE]\n"
          "  pytyliki --budget [--budget-amount UAH] [--budget-scenario weekly|groceries|transport|coffee|household|learning|reserve]\n"
          "           [--budget-set food|transport|household|digital|leisure|reserve UAH]\n"
          "  pytyliki --divide INTEGER INTEGER | --partition ITEMS WORKERS [MIN_GRAIN]\n"
@@ -347,8 +357,9 @@ static void print_syntax_pie(void) {
     }
     puts("Syntax-pie function layers (20 levels):");
     for (size_t i = 0u; i < count; ++i)
-        printf("%02u | %-24s | %-20s | %-16s | %s\n", items[i].id,
-               items[i].function_name, items[i].room_name, items[i].level_name, items[i].operation);
+        printf("%02u | %-18s | %-18s | %-24s | %s\n", items[i].id,
+               items[i].function_name, items[i].room_name,
+               items[i].level_name, items[i].operation);
     puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine");
     printf("Evidence-gated iteration target: %llu (maximum %llu)\n",
            (unsigned long long)PL_IMPROVEMENT_DEFAULT_ITERATIONS,
@@ -435,7 +446,7 @@ int main(int argc,char **argv) {
     unsigned repeat=1u;
     pl_pipeline_target pipeline_target=PL_TARGET_C11; pl_role policy_role=PL_ROLE_VIEWER; pl_action policy_action=PL_ACTION_READ;
     unsigned evolution_rounds=8u;
-    unsigned trimatrix_depth=4u;
+    unsigned trimatrix_depth=10u;
     int budget=0, budget_set[PL_BUDGET_CATEGORY_COUNT]={0};
     int64_t budget_limit=500, budget_values[PL_BUDGET_CATEGORY_COUNT]={0};
     const char *budget_scenario="weekly";
@@ -460,24 +471,11 @@ int main(int argc,char **argv) {
             if(i+1<argc && argv[i+1][0]!='-') {
                 char *end=NULL;
                 unsigned long depth=strtoul(argv[++i],&end,10);
-                if(!end || *end || depth<1u || depth>100u) {
-                    fputs("TriMatrix depth must be 1..100.\\n",stderr); return 2;
+                if(!end || *end!='\0' || depth<1u || depth>100u) {
+                    fputs("TriMatrix depth must be 1..100.\n",stderr);
+                    return 2;
                 }
                 trimatrix_depth=(unsigned)depth;
-            }
-        }
-        else if(!strcmp(argv[i],"--systems")) systems=1;
-        else if(!strcmp(argv[i],"--systems-lab")) systems_lab=1;
-        else if(!strcmp(argv[i],"--architectures")) architectures=1;
-        else if(!strcmp(argv[i],"--architecture") && i+1<argc) architecture_name=argv[++i];
-        else if(!strcmp(argv[i],"--berry-list")) berry_list=1;
-        else if(!strcmp(argv[i],"--berry") && i+1<argc) {
-            berry_name=argv[++i];
-            if(i+1<argc && argv[i+1][0]!='-') {
-                char *end=NULL;
-                unsigned long core=strtoul(argv[++i],&end,10);
-                if(!end || *end || core>UINT_MAX) { fputs("Invalid logical core index.\\n",stderr); return 2; }
-                berry_core=(unsigned)core;
             }
         }
         else if(!strcmp(argv[i],"--hw-rules")) hw_rules=1;
