@@ -157,7 +157,7 @@ static void test_faults_and_thread_budget(pl_silicon_runtime *runtime) {
         assert(pl_silicon_fault_ring_push(&ring, &event) == PL_SILICON_OK);
     }
     assert(pl_silicon_fault_ring_push(&ring, &event) == PL_SILICON_EFULL);
-    assert(atomic_load(&ring.dropped) == 1u);
+    assert(pl_silicon_atomic_load(&ring.dropped) == 1u);
     for (i = 0u; i < PL_SILICON_FAULT_RING_CAP; ++i) {
         assert(pl_silicon_fault_ring_pop(&ring, &received) == PL_SILICON_OK);
         assert(received.vector == i);

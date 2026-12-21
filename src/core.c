@@ -4,6 +4,16 @@
 #include <string.h>
 #include <time.h>
 
+static FILE *pl_open_file(const char *path, const char *mode) {
+#if defined(_MSC_VER)
+    FILE *file = NULL;
+    if (fopen_s(&file, path, mode) != 0) return NULL;
+    return file;
+#else
+    return fopen(path, mode);
+#endif
+}
+
 #if defined(_WIN32)
 #include <windows.h>
 #include <intrin.h>
@@ -195,7 +205,7 @@ int pl_analyze_file(const char *path, pl_analysis *totals, char *details, size_t
         {"alignas", "explicit data alignment; validate ABI and allocation alignment"}
     };
     if (!path || !totals || !details || cap == 0) return -1;
-    FILE *f = fopen(path, "rb");
+    FILE *f = pl_open_file(path, "rb");
     if (!f) { totals->read_errors++; return -1; }
     char line[2048]; unsigned line_no = 0; details[0] = '\0'; totals->files_scanned++;
     while (fgets(line, sizeof(line), f)) {
@@ -242,7 +252,7 @@ int pl_write_json(const char *path, const pl_cpu_info *cpu,
     int bad;
 
     if (path == NULL || cpu == NULL || bench == NULL || analysis == NULL) return -1;
-    f = fopen(path, "wb");
+    f = pl_open_file(path, "wb");
     if (f == NULL) return -1;
 
     fputs("{\n  \"version\": \"0.5.0\",\n  \"cpu\": {\"vendor\":", f);

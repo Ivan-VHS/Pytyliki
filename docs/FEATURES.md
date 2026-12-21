@@ -14,6 +14,7 @@
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
 | TRACE Ledger v1 | bounded append-only measurement history, duplicate/conflict checks and latest-pair comparison | caller-owned C11 memory; no polling or persistence |
 | PFL | typed measurement dependencies, atomic generations, explain, watch cursor and readiness layers | bounded C11 core; no parser, polling or concurrent scheduler |
+| Backend Runtime v1 | bounded caller-owned task slots, admission rejection, weighted priority/FIFO, cooperative yield, deadlines, cancellation and bounded shutdown | single-thread cooperative runtime; no parallel worker pool, network listener or implicit host I/O |
 | Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | simulation |
 | Hardware syntax | C11 structural parser for twenty hardware construct families | syntax-only; no hardware access |
 | SystemArray sigils | metadata-only operator registry | no operator execution |
@@ -26,4 +27,4 @@
 | Semantic Hardware Compiler | bounded .shw frontend, dimension/effect checks, typed Hardware IR, Reaper interchange, pure C17 subset | partial; MMIO is declarative IR only |
 | Native Code Apparatus | versioned target-compilation request schema and backend maturity contract | contract-only; no assembly/object backend or physical device access |
 
-Catalogues: 66 unique processor-language profiles, 14 processor profiles and 33 systems-lab functions. Counts are inventory, not compiler coverage or certification.
+Catalogues: 66 unique processor-language profiles, 14 processor profiles, 33 systems-lab functions and 512 cross-language backend operation candidates. Candidate counts are an inventory, not shipped runtime functions, compiler coverage or certification.
