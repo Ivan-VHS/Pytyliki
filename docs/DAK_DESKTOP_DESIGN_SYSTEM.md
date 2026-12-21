@@ -81,3 +81,8 @@ The shared vocabulary and guardrails are defined in [the federation naming canon
 Do not rename Processor Inventory, Benchmark Suite, Static Source Review, TRACE, Metric Engine, Embedded C or QCS. CPU discovery remains read-only, benchmark workloads remain bounded, source review remains non-executing, and DSP remains local-buffer processing. Never use playful copy in safety notices, benchmark results or exported reports.
 
 A small feather/wing outline may be used as a quiet visual accent with the existing white-blue-red tokens. It must not introduce a new status color, reduce focus visibility or compete with primary actions. Optional Dak decoration must not be required to understand or operate the workstation.
+
+
+## Retro-Future visual layer
+
+The repository-wide visual reference is [RETRO_FUTURE_LUXURY_UI_STANDARD_V1.md](RETRO_FUTURE_LUXURY_UI_STANDARD_V1.md). It adds Symbian/Pocket PC command clarity, XP-like tactile control feedback and premium graphite/metal framing while preserving this document's white-blue-red action palette, 44 px targets, DPI behavior and read-only safety boundaries. Theme implementation remains owned by `src/mora_theme.h` and `src/win_gui.c`; real-monitor 4K/8K verification remains a manual release gate.

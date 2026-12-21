@@ -4,7 +4,7 @@
 
 export craft screen_valid(screen) {
     when kind(screen) != "text" { yield false }
-    yield screen == "overview" or screen == "processors" or screen == "isa" or screen == "benchmarks" or screen == "memory" or screen == "telemetry" or screen == "source_review" or screen == "qcs" or screen == "trace" or screen == "snapshots" or screen == "reports" or screen == "settings"
+    yield screen == "overview" or screen == "processors" or screen == "isa" or screen == "benchmarks" or screen == "memory" or screen == "telemetry" or screen == "source_review" or screen == "qcs" or screen == "trace" or screen == "snapshots" or screen == "reports" or screen == "domains" or screen == "settings"
 }
 
 export craft screen_capability(screen) {
@@ -18,6 +18,7 @@ export craft screen_capability(screen) {
     when screen == "trace" { yield "trace.read" }
     when screen == "snapshots" { yield "snapshot.local.manage" }
     when screen == "reports" { yield "report.local.export" }
+    when screen == "domains" { yield "workspace.catalog.read" }
     yield "workstation.preferences.write"
 }
 
@@ -33,6 +34,7 @@ export craft action_valid(screen, action) {
     when screen == "trace" { yield action == "inspect" or action == "filter" or action == "export-local" }
     when screen == "snapshots" { yield action == "inspect" or action == "create-local" or action == "compare" or action == "restore-view" }
     when screen == "reports" { yield action == "preview" or action == "export-local" }
+    when screen == "domains" { yield action == "list" or action == "inspect" or action == "compare" }
     yield action == "inspect" or action == "save-preferences"
 }
 
@@ -43,6 +45,33 @@ export craft action_decision(screen, action, capability_granted, scope) {
     when scope != "user_session" { yield "deny-scope" }
     when capability_granted != true { yield "deny-capability" }
     yield "dispatch-read-only-workstation-service"
+}
+
+export craft domain_id_valid(domain) {
+    when kind(domain) != "text" { yield false }
+    yield contains([
+        "reliability", "performance", "modularity", "diagnostics", "low-level",
+        "async", "api", "usability", "recovery", "portability", "compilation",
+        "security", "testing", "distributed", "memory", "extensibility",
+        "profiling", "automation", "experimental", "observability"
+    ], domain)
+}
+
+export craft domain_action_decision(domain, action, capability_granted, scope) {
+    when not domain_id_valid(domain) { yield "deny-unknown-domain" }
+    when kind(action) != "text" or kind(capability_granted) != "boolean" or kind(scope) != "text" {
+        yield "deny-invalid-authority"
+    }
+    when action == "driver.install" or action == "firmware.write" or action == "register.write"
+        or action == "clock.set" or action == "voltage.set" or action == "source.execute" {
+        yield "deny-read-only-boundary"
+    }
+    when action != "list" and action != "inspect" and action != "compare" {
+        yield "deny-unknown-domain-action"
+    }
+    when scope != "user_session" { yield "deny-scope" }
+    when capability_granted != true { yield "deny-capability" }
+    yield "dispatch-domain-catalog-read"
 }
 
 export craft hardware_mutation_decision(operation) {
