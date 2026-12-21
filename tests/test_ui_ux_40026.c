@@ -38,6 +38,11 @@ int main(void) {
     assert(pl_ui_clamp_font_size(50) == 20);
     assert(isfinite(pl_ui_contrast_ratio_rgb(0,0,0,0,0,0)));
 #ifdef _WIN32
+    /* Audio-derived roles stay tied to the Imperial Noir semantic palette. */
+    assert(MORA_IMPERIAL_TONIC == MORA_IMPERIAL_PAGE);
+    assert(MORA_IMPERIAL_MEDIANT == MORA_IMPERIAL_SECONDARY);
+    assert(MORA_IMPERIAL_DOMINANT == MORA_IMPERIAL_BRAND);
+    assert(MORA_IMPERIAL_ON_DOMINANT == MORA_IMPERIAL_ON_BRAND);
     /* Theme owner must define contrast-safe Warm Atelier roles for win_gui.c. */
     assert(MORA_IMPERIAL_PAGE != MORA_LIGHT_PAGE);
     assert(MORA_IMPERIAL_HEADER != MORA_LIGHT_HEADER);

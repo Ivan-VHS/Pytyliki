@@ -1,119 +1,81 @@
 # Pytyliki
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — Pytyliki" width="100%"></p>
 
-**C11 processor diagnostics and repeatable measurement toolkit.**
+[Ivan-VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
 
-Pytyliki inspects host processor capabilities and runs bounded CPU, memory and numerical workloads. It records machine facts, run configuration and result evidence. The verified user workflow is the command-line application.
+## What Pytyliki does
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
+Pytyliki is the low-level systems language track of the Ivan-VHS ecosystem and a local processor-systems workstation built around a focused C11 core. It brings hardware discovery, repeatable CPU and memory measurements, source diagnostics and numerical tools into one deliberate workspace—so you can move beyond a spec sheet and work with evidence from the machine in front of you. The current C11 core and bounded syntax surfaces do not yet constitute a complete end-to-end Pytyliki compiler or physical hardware backend.
 
-## Capabilities and limits
+Pytyliki helps developers, system maintainers and technically curious users understand the machine they are working on. Its native C11 core combines processor and memory inventory, repeatable workloads, reliability evidence, source inspection and numerical utilities. Results stay local, bounded and traceable to the conditions under which they were collected.
 
-| Subsystem | Current responsibility | Boundary |
+[First-run guide](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Build and verify](#build-and-verify) · [Architecture](docs/ARCHITECTURE.md) · [Safety boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md)
+
+## What you can do
+
+- **Understand the processor.** Inspect CPU identity, logical topology, memory and instruction-set capabilities. AVX-family reporting distinguishes hardware support from operating-system-enabled vector state.
+- **Measure a workload.** Run bounded CPU, memory and matrix tests with warm-up separation, repeat counts, checksums and integrity indicators.
+- **Inspect reliability evidence.** Review supported Windows WHEA-Logger events and Linux EDAC counter deltas without claiming that a system-wide event belongs to a particular application worker.
+- **Review source without running it.** Use static diagnostics and QCS syntax inspection; inspected source is not executed or rewritten.
+- **Work with native building blocks.** Use typed memory views, bounded arenas, pools, numerical operations, TRACE history and provenance-aware measurement models.
+- **Export results.** Produce versioned JSON reports and integrate through an explicit C ABI with caller-owned buffers.
+- **Use the Kaskad K3 utility.** The standalone native calculator supports strict radix-1000 syntax and checked arithmetic within signed 64-bit integers.
+
+## What is included — and where the limits are
+
+| Surface | Available scope | Important boundary |
 |---|---|---|
-| Processor profile | Identity, logical topology, memory and reported ISA capabilities | Read-only host inspection |
-| Measurement suites | Bounded CPU, memory and numerical workloads | Results apply to the recorded host and run |
-| Result envelope | Versioned pytyliki.report.v1 JSON | Evidence record, not a universal ranking |
-| Memory primitives | Checked views, slices, arenas and pools | Explicit bounds and caller-owned lifetimes |
-| Source diagnostics | Inspect source and report diagnostics | Does not silently compile, run or rewrite inspected input |
-| Embedded examples | MCU, register and MMIO contracts | Fake/test backend; no physical device access |
+| C11 core and CLI | Processor inventory, bounded workloads, reports and native utilities | Measurements describe one machine and one run; they are not universal rankings |
+| Windows desktop | Native Win32 workstation | The GUI is Windows-only |
+| Linux and Windows builds | Core/CLI build and test paths | Other CPU and operating-system targets need their own verification |
+| Reliability and placement tools | Read-only evidence plus explicitly requested, reversible current-thread placement controls | No global CPU offlining or persistent system-wide tuning |
+| Embedded and hardware models | Typed contracts, estimates and fake/test backends | No physical MMIO/DMA backend, firmware programmer or driver installer is shipped |
+| Kaskad K3 calculator | Canonical formatting and checked signed arithmetic | The native calculator is bounded to signed int64; it is not arbitrary precision |
 
-Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
+A capability is considered delivered only for the scope backed by source and relevant verification. The [feature matrix](docs/FEATURES.md) distinguishes implemented, partial, simulated and planned work.
 
-The repository contains Win32 GUI source, but the GUI target is not part of the verified build path: src/win_gui.c references an unavailable src/dsp.h interface. The implemented offline DSP interface is src/audio_dsp.h. Do not treat the GUI source as a released desktop application.
+## Build and verify
 
-## Data flow
+**Requirements:** CMake 3.16+, a C11 compiler (MSVC, GCC or Clang) and Git.
 
-~~~text
-host processor
-     |
-     v
-read-only profile
-     |
-     +----> bounded measurement suites
-                    |
-                    v
-             statistics + checksums
-                    |
-                    v
-             pytyliki.report.v1
-~~~
+### Linux
 
-A measurement is evidence about one host, build, workload and run. Record repeat settings when comparing results. An ISA capability report does not prove that every reported instruction was executed.
-
-## Requirements
-
-- CMake 3.16 or newer.
-- A C11 compiler: GCC, Clang or MSVC.
-- Git.
-- Windows is required only for the native Win32 GUI target.
-
-## Build and test
-
-Linux or another single-configuration CMake generator:
-
-~~~sh
+```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-~~~
 
-Windows with MSVC:
-
-~~~powershell
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure
-~~~
-
-Sanitizer build with GCC or Clang:
-
-~~~sh
-cmake -S . -B build-asan -DPYTYLIKI_ENABLE_SANITIZERS=ON -DBUILD_TESTING=ON
-cmake --build build-asan --parallel
-ctest --test-dir build-asan --output-on-failure
-~~~
-
-## Run a diagnostic session
-
-Linux:
-
-~~~sh
 ./build/pytyliki --profile
 ./build/pytyliki --suite --repeat 3
 ./build/pytyliki --profile --suite --repeat 3 --json
 ~~~
 
-Windows:
+### Windows — MSVC
 
-~~~powershell
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+
 .\build\Release\pytyliki.exe --profile
 .\build\Release\pytyliki.exe --suite --repeat 3
-.\build\Release\pytyliki.exe --profile --suite --repeat 3 --json
 ~~~
 
-The first repetition is treated as warm-up in the documented benchmark workflow. Keep run metadata and checksums with any report you publish.
+With Visual Studio or another multi-configuration generator, executables are placed under build/Release. See [onboarding](docs/ONBOARDING.md) for the complete first-run walkthrough and [engineering gates](docs/ENGINEERING.md) for verification requirements.
 
-## Build options
+## Read measurements correctly
 
-| Option | Default | Purpose |
-|---|---:|---|
-| BUILD_TESTING | Project default | Configure test targets |
-| PYTYLIKI_ENABLE_SANITIZERS | OFF | Enable ASan and UBSan with GCC or Clang |
-| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional read-only Linux EDAC adapter |
-| REAPER_SOURCE_DIR | Empty | Explicit local Reaper checkout for the optional PytyRe bridge |
+A benchmark result belongs to one machine, build, configuration and moment. Temperature, power policy, background processes, memory pressure and workload parameters can change the outcome. Compare compatible runs and keep the reported checksums and integrity flags with the result.
 
-Optional peer integrations are not downloaded automatically. Supply a trusted local source path when enabling one.
+The JSON report uses a versioned envelope. It is intended for inspection and explicit integration, not as a claim that one score predicts every real application.
 
-## Architecture and documentation
+## Safety and data handling
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Feature matrix and implementation boundaries](docs/FEATURES.md)
-- [First build and result interpretation](docs/ONBOARDING.md)
-- [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
-- [Documentation index](docs/README.md)
-- [Contributing](CONTRIBUTING.md)
+- Hardware inventory and reliability collection are local and read-only.
+- Optional current-thread placement controls require an explicit request and are reversible; they do not disable CPUs globally.
+- Pytyliki does not install or update drivers, change firmware, flash devices or alter voltage/frequency settings.
+- Hardware-facing examples use reference contracts or fake/test backends unless a physical backend is explicitly documented as shipped.
+- Imported profiles and source files are untrusted input. Tools are not silently installed or launched, and core diagnostics do not send automatic telemetry.
 
 Pytyliki is distributed under [Apache-2.0](LICENSE).
 
