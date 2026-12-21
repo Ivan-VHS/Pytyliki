@@ -1,6 +1,39 @@
 # Pytyliki documentation
 
-The root [README](../README.md) is the product entry point: purpose, supported capabilities, implementation maturity, quick build and safety boundaries. The [workstation UI screenshot](../assets/screenshots/pytyliki-workstation.png) shows the host application; it is not evidence of kernel privileges or device mutation.
+> Documentation review: 2026-12-01 · CMake project: 0.8.0 · Core language: C11
+
+## Key pages
+- [NEXUS system-service boundaries](NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md) — service ownership and evidence limits.
+
+The language-specific project README is the entry point for product scope, safety boundaries, supported build environments and first commands. This index maps the implementation documentation and records where claims require source, build, test or CI evidence.
+
+- [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
+
+## Environmental measurement research
+
+- [LCO environmental telemetry and measurement kernels](ENVIRONMENTAL_TELEMETRY_LCO_V1.md) — proposed bounded numeric pipeline for synchronized sensor/laboratory records, thermal profiles, water assays, low-light modalities and growth series.
+- [Native Observation Frame v1](../schemas/pytyliki.observation-frame.v1.schema.json) and [contract](NATIVE_OBSERVATION_CONTRACTS_V1.md) — bounded read-only measurement frame with clock uncertainty, units, calibration, buffer ownership and resource limits.
+- [LCO scientific continuity NEXT-10](engineering/next10/lco-scientific-continuity-v1.md) — ten evidence-gated repository-specific stages, dependencies, risks and Known/Inferred/Unknown status.
+
+## Engineering governance
+
+- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source of truth, CMake/CTest and file policy.
+- [Architecture Decision Records](adr/README.md) — accepted boundaries for native ownership and ABI.
+- [Mathematical traceability](../math/README.md) — selective algorithm-to-code references.
+- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — staged module isolation and dependency reduction.
+
+## Engineering governance
+
+- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source of truth, CMake/CTest and file policy.
+- [Architecture Decision Records](adr/README.md) — native ownership and ABI boundaries.
+- [Mathematical traceability](../math/README.md) — selected numerical and graph invariants.
+- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module isolation and migration gates.
+
+## Maturity and evidence
+
+Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation states, not promotional labels. A `DONE` claim requires shipped source plus relevant verification; a reference contract or roadmap item is not enough. Keep fake/test hardware backends, analysis-only DSP, platform-specific builds and opt-in native loading visibly scoped. The root README provides the concise capability summary; focused contracts remain authoritative for details.
+
+- [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — audience, product promise, naming and evidence-led promotion.
 
 ## Start here
 
