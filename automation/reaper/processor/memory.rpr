@@ -1,18 +1,15 @@
 # Memory growth planner. It emits proposals only; it never allocates or maps memory.
 
-const MAX_TRACKED_BYTES = 1099511627776
-const MAX_GENERATION = 1000000
-
-fn whole_between(value, minimum, maximum) {
-    return kind(value) == "number" and value % 1 == 0 and value >= minimum and value <= maximum
+fn whole_at_least(value, minimum) {
+    return kind(value) == "number" and value % 1 == 0 and value >= minimum
 }
 
 export fn propose_resize(current_bytes, requested_bytes, budget_bytes, generation) {
     let valid_input =
-        whole_between(current_bytes, 0, MAX_TRACKED_BYTES) and
-        whole_between(requested_bytes, 0, MAX_TRACKED_BYTES) and
-        whole_between(budget_bytes, 1, MAX_TRACKED_BYTES) and
-        whole_between(generation, 0, MAX_GENERATION)
+        whole_at_least(current_bytes, 0) and
+        whole_at_least(requested_bytes, 0) and
+        whole_at_least(budget_bytes, 1) and
+        whole_at_least(generation, 0)
 
     mut accepted = false
     mut status = "rejected"

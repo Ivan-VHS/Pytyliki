@@ -24,7 +24,9 @@ typedef struct {
  * Percentiles use nearest-rank ceil(p*N); MAD is the median of absolute
  * deviations from the sample median. The function is bounded to
  * PL_BENCHMARK_MAX_SAMPLES and returns -1 for invalid input or allocation
- * failure. No benchmark workload is started by this routine.
+ * failure. The caller's output structure is unchanged on every failure,
+ * including when finite inputs produce an unrepresentable statistic.
+ * No benchmark workload is started by this routine.
  */
 int pl_benchmark_stats_analyze(
     const double *samples,

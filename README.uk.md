@@ -1,84 +1,138 @@
 # Pytyliki
 
-**Набір засобів діагностики процесора та відтворюваних вимірювань на C11.**
+> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
 
-Pytyliki зчитує характеристики процесора хоста й запускає обмежені CPU-, memory- та числові тести. Результати супроводжуються профілем машини, параметрами запуску й контрольними сумами. Основний підтверджений користувацький інтерфейс — CLI.
+**Головний центр застосунку:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
+
+![Pytyliki unified UI/UX hero](docs/uiux/hero.svg)
+
+**Єдиний UI/UX 2026:** спільні компоненти, доступність і правила руху; [специфікація UX із 50 шаблонів](docs/UTKA_UNIFIED_UI_UX_2026.md) (каталог дизайну, не підтвердження реалізації).
+
+
+**Набір діагностики процесора та відтворюваних вимірювань на C11.**
+
+Pytyliki перевіряє можливості процесора хоста й запускає обмежені CPU-, memory- та числові навантаження. Він фіксує характеристики машини, параметри запуску та докази результатів. Працювати можна через нативний CLI або настільний інтерфейс Pytyliki Workbench.
+
+Pytyliki — локальна робоча станція для дослідження процесорних систем на основі нативного ядра C11. Вона перетворює виявлення характеристик машини, обмежені вимірювання та аналіз вихідного коду на структуровані результати, які можна повторити, порівняти й перевірити.
+
+
+## Настільний застосунок
+
+[**Завантажити Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
+
+Портативний реліз містить настільний робочий інструмент і його залежність — нативний CLI. Теги версій (v*) створюють ZIP та додають його до GitHub Release. Підтримуваний desktop-шлях використовує спеціалізований адаптер C11 для профілю процесора й обмежених API вимірювань; непогоджений історичний CLI з усіма командами до нього не входить.
+
+Зберіть нативну основу робочого інструмента та запустіть настільний інтерфейс із вихідного коду:
+
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release --target pytyliki-workbench-cli
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "catalogs/workbench-capabilities.v1.json;catalogs" --add-data "tools/memory_insights.py;tools" desktop/pytyliki_desktop.py
+~~~
 
 ## Можливості та межі
 
-| Підсистема | Призначення | Обмеження |
+| Підсистема | Поточна відповідальність | Межа |
 |---|---|---|
-| Профіль процесора | Ідентифікатор, логічна топологія, пам’ять та ISA-флаги | Лише читання даних хоста |
-| Набори вимірювань | Обмежені CPU-, memory- та числові навантаження | Результат стосується конкретної машини й запуску |
-| Формат звіту | Версіонований JSON pytyliki.report.v1 | Свідчення вимірювання, не універсальний рейтинг |
-| Пам’ять | Перевірені views, slices, arenas і pools | Явні межі доступу |
-| Діагностика джерел | Інспекція тексту й діагностика | Не компілює, не запускає й не переписує вхідні файли приховано |
-| Embedded-приклади | Контракти MCU, регістрів і MMIO | Fake/test backend, без доступу до фізичних пристроїв |
+| Профіль процесора | Ідентифікація, логічна топологія, пам’ять і заявлені можливості ISA | Лише читання даних хоста |
+| Набори вимірювань | Обмежені CPU-, memory- та числові навантаження | Результати стосуються зафіксованого хоста й запуску |
+| Формат звіту | Версіонований JSON pytyliki.report.v1 | Запис доказів, а не універсальний рейтинг |
+| Примітиви пам’яті | Перевірені views, slices, arenas і pools | Явні межі та життєвий цикл під контролем виклику |
+| Діагностика коду | Перевірка вихідного коду та звіти про діагностику | Не компілює, не запускає й не переписує вхідні дані непомітно |
+| Вбудовані приклади | Контракти MCU, регістрів і MMIO | Тестовий backend; без доступу до фізичних пристроїв |
 
-Інвентаризація процесора не змінює регістри, частоту, напругу, affinity, планування, firmware чи пристрої. Приклади MMIO та DMA є тестовими моделями.
+Виявлення характеристик процесора не змінює регістри, частоти, напругу, affinity, планування, firmware чи пристрої. Вбудовані приклади MMIO та DMA є тестовими моделями й не звертаються до фізичного обладнання.
 
-Вихідний код Win32 GUI присутній, але GUI не входить до підтвердженого шляху збирання: src/win_gui.c посилається на відсутній інтерфейс src/dsp.h. Реалізований offline DSP-інтерфейс міститься у src/audio_dsp.h. Не вважайте GUI готовим desktop-застосунком.
+Підтримуваний Pytyliki Workbench розташований у desktop/pytyliki_desktop.py: він викликає перевірений нативний CLI для огляду процесора й обмежених вимірювань та не налаштовує обладнання.
 
-## Збирання та тести
+## Потік даних
 
-Потрібні CMake 3.16+, компілятор C11 і Git.
-
-~~~sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+~~~text
+host processor
+     |
+     v
+read-only profile
+     |
+     +----> bounded measurement suites
+                    |
+                    v
+             statistics + checksums
+                    |
+                    v
+             pytyliki.report.v1
 ~~~
 
-Windows/MSVC:
+Вимірювання є доказом для конкретного хоста, збірки, навантаження та запуску. Під час порівняння зберігайте параметри повторів. Звіт про можливості ISA не доводить, що кожну зазначену інструкцію було виконано.
+
+## Вимоги
+
+- CMake версії 3.16 або новішої.
+- Компілятор C11: GCC, Clang або MSVC.
+- Git.
+- Python 3.10+ і Tkinter для настільного робочого інструмента (Tkinter входить до стандартних дистрибутивів Python для Windows).
+- Windows є поточною платформою для автономного desktop-пакета.
+
+## Збирання підтримуваного нативного робочого інструмента
+
+Windows із MSVC:
 
 ~~~powershell
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release --target pytyliki-workbench-cli
+.\build\Release\pytyliki-workbench-cli.exe --profile --json
+.\build\Release\pytyliki-workbench-cli.exe --suite --repeat 3 --json
 ~~~
 
-## Запуск діагностики
-
-Linux:
+Linux із GCC або Clang:
 
 ~~~sh
-./build/pytyliki --profile
-./build/pytyliki --suite --repeat 3
-./build/pytyliki --profile --suite --repeat 3 --json
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build --target pytyliki-workbench-cli
+./build/pytyliki-workbench-cli --profile --json
+./build/pytyliki-workbench-cli --suite --repeat 3 --json
 ~~~
 
-Windows:
+Окремий історичний виконуваний файл із багатьма командами (`src/cli.c`) збережено для узгодження API; він не використовується в desktop-релізі. Не застосовуйте його як backend робочого інструмента.
 
-~~~powershell
-.\build\Release\pytyliki.exe --profile
-.\build\Release\pytyliki.exe --suite --repeat 3
-.\build\Release\pytyliki.exe --profile --suite --repeat 3 --json
-~~~
+## Команди Workbench
 
-Перший повтор у документованому benchmark workflow використовується для прогріву. Зберігайте метадані запуску й контрольні суми разом зі звітом.
+- `--profile --json`: звіт лише для читання про ідентифікацію CPU, пам’ять і можливості ISA.
+- `--suite --repeat 1..10 --json`: один прогрівальний прохід, потім обмежені CPU-, memory- та матричні вимірювання з контрольними сумами кожного запуску.
+- JSON-вивід використовує контейнер `pytyliki.report.v1`.
 
-## Конфігурація та документація
 
-- PYTYLIKI_ENABLE_SANITIZERS — ASan і UBSan для GCC/Clang.
-- PYTYLIKI_ENABLE_RUST_EDAC — read-only Linux EDAC adapter.
-- REAPER_SOURCE_DIR — явний локальний checkout Reaper для додаткового PytyRe bridge.
+## Параметри збирання
 
-Зовнішні репозиторії автоматично не завантажуються. Для інтеграції вкажіть довірений локальний шлях.
+| Параметр | Типове значення | Призначення |
+|---|---:|---|
+| BUILD_TESTING | Типове для проєкту | Налаштувати тестові цілі |
+| PYTYLIKI_ENABLE_SANITIZERS | OFF | Увімкнути ASan і UBSan для GCC або Clang |
+| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Увімкнути додатковий read-only адаптер Linux EDAC |
+| REAPER_SOURCE_DIR | Порожньо | Явний локальний checkout Reaper для додаткового мосту PytyRe |
+
+Необов’язкові інтеграції сусідніх проєктів не завантажуються автоматично. Для їх увімкнення вкажіть довірений локальний шлях до вихідного коду.
+
+## Архітектура та документація
 
 - [Архітектура](docs/ARCHITECTURE.md)
-- [Матриця функцій](docs/FEATURES.md)
-- [Перший запуск і тлумачення результатів](docs/ONBOARDING.md)
-- [Межі безпеки](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+- [Матриця можливостей і межі реалізації](docs/FEATURES.md)
+- [Перша збірка та інтерпретація результатів](docs/ONBOARDING.md)
+- [Безпека та межі довіри](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
 - [Індекс документації](docs/README.md)
+- [Єдиний стандарт документації](docs/UNIFIED_DOCUMENTATION_STANDARD.md)
+- [Керування документацією](docs/DOCUMENTATION_CONTROL.md)
 - [Участь у розробці](CONTRIBUTING.md)
 
-Ліцензія: [Apache-2.0](LICENSE).
+Pytyliki поширюється за ліцензією [Apache-2.0](LICENSE).
 
-## Документація для початківців
+## Спільна візуальна система
 
-- [Початок роботи](GETTING_STARTED.uk.md)
-- [FAQ](FAQ.uk.md)
+Цей репозиторій використовує [колірну систему IVHS Triad 22](design-system/IVHS_COLOR_SYSTEM_V1.md). Перевірте канонічний контракт із 22 кольорових токенів командою `python design-system/validate_palette.py`.
+
+
+## Матеріали для нових учасників
+
+- [Початок роботи](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [Поширені запитання](FAQ.md) — answers to common beginner questions and project boundaries.
