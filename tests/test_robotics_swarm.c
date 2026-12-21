@@ -1,5 +1,8 @@
 #include "robotics_swarm.h"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
@@ -179,6 +182,26 @@ static void test_coincident_agents_separate_deterministically(void) {
     assert(state.agents[1].velocity_x > 0.0);
 }
 
+static void test_attractor_and_wind_influence(void) {
+    const pl_robotics_swarm_agent agents[] = {
+        { 1u, 20.0, 20.0, 0.0, 0.0 }
+    };
+    pl_robotics_swarm_config config = base_config();
+    pl_robotics_swarm_state state;
+    pl_robotics_swarm_metrics metrics;
+    config.separation_radius = 0.0;
+    config.alignment_radius = 0.0;
+    config.cohesion_radius = 0.0;
+    config.attractor_weight = 1.0;
+    config.wind_x = 1.0;
+    config.wind_weight = 0.5;
+
+    assert(pl_robotics_swarm_init(&state, &config, agents, 1u) == PL_ROBOTICS_OK);
+    assert(pl_robotics_swarm_step(&state, 0.1, &metrics) == PL_ROBOTICS_OK);
+    assert(state.agents[0].velocity_x > 0.0);
+    assert(state.agents[0].velocity_y > 0.0);
+}
+
 static void test_bad_configuration_and_nan_step_are_rejected(void) {
     const pl_robotics_swarm_agent agents[] = {
         { 1u, 20.0, 20.0, 0.0, 0.0 }
@@ -207,6 +230,7 @@ int main(void) {
     test_empty_swarm();
     test_agent_limit();
     test_coincident_agents_separate_deterministically();
+    test_attractor_and_wind_influence();
     test_bad_configuration_and_nan_step_are_rejected();
     puts("PYTYLIKI_ROBOTICS_SWARM:PASS");
     return 0;
