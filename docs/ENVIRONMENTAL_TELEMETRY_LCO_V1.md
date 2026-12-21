@@ -30,6 +30,10 @@ Every numeric result includes value and unit; method/model identifier and versio
 
 The module distinguishes measured, estimated, predicted and user-entered values. Missing, stale, invalid, saturated and below-detection-limit values remain distinct states.
 
+## Native frame binding
+
+The bounded transport form is specified by [Pytyliki Observation Frame v1](../schemas/pytyliki.observation-frame.v1.schema.json), with an explicit read-only source, clock domain and uncertainty, typed measurement values and UCUM units, calibration references, quality state, buffer ownership/lifetime and resource limits. This frame is a native adapter envelope; it does not replace DAK's LCO Observation v1 or define the scientific meaning of an LCO metric. Reaper performs domain validation and policy decisions.
+
 ## Domain requirements
 
 ### Thermal and material monitoring
