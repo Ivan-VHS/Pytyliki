@@ -43,85 +43,66 @@ def find_cli() -> str | None:
     return shutil.which("pytyliki")
 
 
-def _fallback_workspace_layout(viewport_width: int) -> dict[str, object]:
-    """Keep the desktop usable when an older or missing CLI has no layout command."""
-    if viewport_width >= 1000:
-        navigation = {"visible": True, "width": 224}
-        inspector = {"visible": True, "width": 256}
-    elif viewport_width >= 708:
-        navigation = {"visible": True, "width": 188}
-        inspector = {"visible": False, "width": 0}
-    elif viewport_width >= 520:
-        navigation = {"visible": False, "width": 0}
-        inspector = {"visible": False, "width": 0}
-    else:
-        raise ValueError("Workspace viewport must be at least 520 pixels.")
-    return {
-        "schema": "pytyliki.workspace-layout.v1",
-        "viewport_width": viewport_width,
-        "navigation": navigation,
-        "workspace": {
-            "width": viewport_width - int(navigation["width"]) - int(inspector["width"])
-        },
-        "inspector": inspector,
-    }
-
-
-def validate_workspace_layout(payload: object, viewport_width: int) -> dict[str, object]:
-    """Validate the native C11 planner response before it affects widget layout."""
-    if not isinstance(payload, dict) or payload.get("schema") != "pytyliki.workspace-layout.v1":
-        raise ValueError("Unsupported native workspace layout schema.")
-    if payload.get("viewport_width") != viewport_width:
-        raise ValueError("Native workspace layout returned a different viewport width.")
-
-    for panel_name in ("navigation", "inspector"):
-        panel = payload.get(panel_name)
-        if not isinstance(panel, dict):
-            raise ValueError(f"Missing workspace panel: {panel_name}.")
-        visible = panel.get("visible")
-        width = panel.get("width")
-        if type(visible) is not bool or not isinstance(width, int) or isinstance(width, bool):
-            raise ValueError(f"Invalid geometry for workspace panel: {panel_name}.")
-        if width < 0 or (not visible and width != 0) or (visible and width == 0):
-            raise ValueError(f"Inconsistent visibility and width for {panel_name}.")
-
-    workspace = payload.get("workspace")
-    if not isinstance(workspace, dict):
-        raise ValueError("Missing central workspace geometry.")
-    workspace_width = workspace.get("width")
-    if not isinstance(workspace_width, int) or isinstance(workspace_width, bool) or workspace_width < 520:
-        raise ValueError("Central workspace must remain at least 520 pixels wide.")
-    used_width = (
-        int(payload["navigation"]["width"])
-        + workspace_width
-        + int(payload["inspector"]["width"])
-    )
-    if used_width > viewport_width:
-        raise ValueError("Native panel geometry exceeds the viewport.")
-    return payload
-
-
-def load_workspace_layout(cli: str | None, viewport_width: int = 1280) -> dict[str, object]:
-    """Ask the native C11 workbench CLI for panel geometry, with a safe UI fallback."""
-    fallback = _fallback_workspace_layout(viewport_width)
-    if not cli:
-        return fallback
-    try:
-        completed = subprocess.run(
-            [cli, "--shell-layout", "--width", str(viewport_width)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=4,
-            check=False,
-            shell=False,
+def format_report_summary(payload: object | None) -> str:
+    """Render a compact, evidence-conscious summary from a report envelope."""
+    if not isinstance(payload, dict):
+        return (
+            "This file is not a structured pytyliki.report.v1 JSON record.\n"
+            "The original content remains available in the Raw report tab."
         )
-        if completed.returncode != 0:
-            return fallback
-        return validate_workspace_layout(json.loads(completed.stdout), viewport_width)
-    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError, TypeError, ValueError):
-        return fallback
+
+    def value_text(value: object) -> str:
+        if isinstance(value, bool):
+            return "yes" if value else "no"
+        if value is None:
+            return "not reported"
+        if isinstance(value, dict):
+            return f"{len(value)} fields"
+        if isinstance(value, list):
+            return f"{len(value)} items"
+        return str(value)
+
+    lines = [
+        "PYTYLIKI  /  EVIDENCE SUMMARY",
+        "",
+        f"Schema: {value_text(payload.get('schema'))}",
+        f"Report status: {value_text(payload.get('ok', 'not supplied'))}",
+    ]
+    for section_name, title in (("profile", "HOST PROFILE"), ("suite", "MEASUREMENT SUITE")):
+        section = payload.get(section_name)
+        if not isinstance(section, dict):
+            continue
+        lines.extend(("", title))
+        preferred = (
+            ("architecture", "Architecture"),
+            ("measured_runs", "Measured runs"),
+            ("integrity_ok", "Integrity checks"),
+        )
+        used: set[str] = set()
+        for key, label in preferred:
+            if key in section:
+                lines.append(f"{label}: {value_text(section[key])}")
+                used.add(key)
+        for key in sorted(section):
+            if key in used:
+                continue
+            item = section[key]
+            if isinstance(item, (str, int, float, bool)) or item is None:
+                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
+            elif isinstance(item, (dict, list)):
+                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
+    if len(lines) == 4:
+        lines.extend(("", "No profile or suite section was present in this JSON record."))
+    lines.extend(
+        (
+            "",
+            "INTERPRETATION",
+            "Facts and measurements belong to this host, build and run.",
+            "Compare only compatible workloads and preserve the original receipt.",
+            "The report is diagnostic evidence, not a universal hardware ranking.",
+        )
+    )
+    return "\n".join(lines)
 
 
 class PytylikiWorkbench(tk.Tk):
@@ -245,69 +226,41 @@ class PytylikiWorkbench(tk.Tk):
         )
         ttk.Separator(navigation).pack(fill="x", padx=6, pady=(12, 5))
         ttk.Label(
-            navigation,
-            text="READ-ONLY\nCPU · MEMORY · ISA\nBOUNDED WORKLOADS",
-            justify="left",
-        ).pack(anchor="w", padx=8, pady=5)
+            root,
+            text="Read-only host inspection. Measurements are evidence for this machine and run, not a universal ranking.",
+            wraplength=1000,
+        ).pack(anchor="w", pady=(0, 10))
+        report_tabs = ttk.Notebook(root)
+        report_tabs.pack(fill="both", expand=True)
+        summary_page = ttk.Frame(report_tabs, padding=8)
+        raw_page = ttk.Frame(report_tabs, padding=8)
+        report_tabs.add(summary_page, text="Summary")
+        report_tabs.add(raw_page, text="Raw report")
+        self.report_tabs = report_tabs
 
-        workspace = ttk.Frame(shell)
-        shell.add(workspace, weight=5)
-        ttk.Label(
-            workspace,
-            text="Host inspection is read-only. Measurements describe this machine and this run.",
-            wraplength=760,
-        ).pack(anchor="w", pady=(5, 9))
-        self.output = ScrolledText(workspace, wrap="word", font=("Cascadia Mono", 10), undo=False)
-        self.output.pack(fill="both", expand=True)
-        self.output.configure(
-            background="#0A0A0A",
-            foreground="#FFFFFF",
-            insertbackground="#FFE600",
-            selectbackground="#CCA000",
-            selectforeground="#0A0A0A",
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground="#4A4A4A",
+        self.summary_output = ScrolledText(
+            summary_page, wrap="word", font=("Cascadia Mono", 10), undo=False,
+            state="disabled",
+        )
+        self.summary_output.pack(fill="both", expand=True)
+        self.summary_output.configure(
+            background="#0A0A0A", foreground="#FFFFFF",
+            insertbackground="#FFE600", selectbackground="#CCA000",
+            selectforeground="#0A0A0A", relief="flat",
+            highlightthickness=1, highlightbackground="#4A4A4A",
             highlightcolor="#F7FF00",
         )
 
-        self.inspector_cli = tk.StringVar(value="Available" if self._cli else "Not found")
-        self.inspector_mode = tk.StringVar(value="Local · read-only")
-        self.inspector_repeat = tk.StringVar(value=str(self.repeat_count))
-        self.inspector_operation = tk.StringVar(value=self._last_operation)
-        self.inspector_report = tk.StringVar(value=self._last_report)
-        inspector = ttk.Frame(shell, width=int(self._shell_layout["inspector"]["width"]))
-        if self._shell_layout["inspector"]["visible"]:
-            shell.add(inspector, weight=1)
-            self._shell_inspector_visible = True
-        self._shell_inspector = inspector
-        if self._shell_layout["inspector"]["visible"]:
-            ttk.Label(inspector, text="INSPECTOR", font=("Segoe UI Semibold", 9)).pack(
-                anchor="w", padx=8, pady=(8, 6)
-            )
-            inspector_body = ttk.Frame(inspector, padding=(10, 4))
-            inspector_body.pack(fill="both", expand=True)
-            for label, variable in (
-                ("NATIVE CLI", self.inspector_cli),
-                ("EXECUTION POLICY", self.inspector_mode),
-                ("REPEAT COUNT", self.inspector_repeat),
-                ("LAST OPERATION", self.inspector_operation),
-                ("REPORT", self.inspector_report),
-            ):
-                ttk.Label(inspector_body, text=label, foreground="#FFE600").pack(
-                    anchor="w", pady=(10, 2)
-                )
-                ttk.Label(inspector_body, textvariable=variable, wraplength=220, justify="left").pack(
-                    anchor="w", fill="x"
-                )
-            ttk.Separator(inspector_body).pack(fill="x", pady=14)
-            ttk.Label(
-                inspector_body,
-                text="No firmware tuning\nNo driver changes\nNo clock or voltage writes",
-                wraplength=220,
-                justify="left",
-            ).pack(anchor="w")
-
+        self.output = ScrolledText(raw_page, wrap="word", font=("Cascadia Mono", 10), undo=False)
+        self.output.pack(fill="both", expand=True)
+        self.output.configure(
+            background="#0A0A0A", foreground="#FFFFFF",
+            insertbackground="#FFE600", selectbackground="#CCA000",
+            selectforeground="#0A0A0A", relief="flat",
+            highlightthickness=1, highlightbackground="#4A4A4A",
+            highlightcolor="#F7FF00",
+        )
+        self._write_summary("No report loaded. Inspect the host or run a bounded measurement suite.")
         foot = ttk.Frame(root)
         foot.pack(fill="x")
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
@@ -469,10 +422,20 @@ class PytylikiWorkbench(tk.Tk):
             self.save_button.configure(state="disabled")
         self.output.delete("1.0", "end")
         self.output.insert("1.0", rendered)
+        self._summarize_report(self._last_json)
         self.status.set(f"Opened {Path(source).name}")
         self._last_report = Path(source).name
         self._last_operation = "Report opened"
         self._refresh_inspector()
+
+    def _write_summary(self, value: str) -> None:
+        self.summary_output.configure(state="normal")
+        self.summary_output.delete("1.0", "end")
+        self.summary_output.insert("1.0", value.rstrip() + "\n")
+        self.summary_output.configure(state="disabled")
+
+    def _summarize_report(self, payload: object | None) -> None:
+        self._write_summary(format_report_summary(payload))
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
@@ -482,6 +445,7 @@ class PytylikiWorkbench(tk.Tk):
     def clear_output(self) -> None:
         self.output.delete("1.0", "end")
         self._last_json = None
+        self._write_summary("No report loaded. Inspect the host or run a bounded measurement suite.")
         self.save_button.configure(state="disabled")
 
     def _run(self, label: str, args: list[str], timeout: int) -> None:
@@ -569,6 +533,7 @@ class PytylikiWorkbench(tk.Tk):
                     except json.JSONDecodeError:
                         self._last_json = None
                         rendered = stdout
+                    self._summarize_report(self._last_json)
                     self._append(rendered + ("" if rendered.endswith("\n") else "\n"))
                 if stderr:
                     self._append("\n[stderr]\n" + stderr + ("" if stderr.endswith("\n") else "\n"))
