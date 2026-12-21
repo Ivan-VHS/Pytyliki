@@ -17,6 +17,18 @@ Write code that reads like careful, idiomatic work maintained by a person.
 
 See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
 
+## VHS three-workstream routing (mandatory)
+
+Use the [VHS Language Work Router v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md) and its [machine-readable registry](https://github.com/Ivan-VHS/Reaper/blob/main/.vhs/language-work-router.v1.json) before every non-trivial cross-language or hardware task.
+Read this repository's local `.vhs/workstream-map.v1.json` and validate it with the mirrored `.vhs/workstream-map.v1.schema.json`; local scope refines the central route but never overrides canonical language ownership.
+
+- Classify the task as exactly one primary workstream: Language Engineering, Hardware & Native Engineering, or Domain & Integration Engineering. Add another stream only for a concrete, versioned cross-repository boundary.
+- For a broad request such as “улучшить железо”, Pytyliki is the default primary repository and native implementation target. Refine the target from source and evidence before changing code.
+- Keep Reaper as owner of general policy, compiler semantics and cross-project orchestration. Route read-only device/driver/package evidence to OPlague; route offline audio DSP to VentuSample; route decision snapshots and durable rationale to Ynifed.
+- A Pytyliki language/toolchain proposal, parser slice, fake backend or schema is not evidence of a complete compiler or physical hardware backend. Check the live feature matrix and tests.
+- Keep hardware discovery read-only by default. MMIO, DMA, firmware and privileged writes require separate capability, authorization and recovery contracts.
+- Treat registry path anchors as navigation hints. Preserve module ownership, public ABI and existing migration/compatibility gates; do not mass-move files to create artificial workstream directories.
+
 ## Reaper + Pytyliki-only target
 
 - Pytyliki is the target language for native systems, processor, device, memory and compute behavior. Reaper owns application/domain policy and orchestration.
@@ -32,10 +44,43 @@ See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
 
 Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
 
-
 ## ASCII-first source syntax
 
 - First-party DSL syntax, identifiers and keywords that users type must use ASCII words and ordinary keyboard punctuation only.
 - Prefer lower-case English words and space-separated phrases; do not require Unicode glyphs, mathematical symbols, case-only distinctions or punctuation sequences such as ^^^ or //*.
 - UTF-8 remains allowed in comments, documentation, UI labels and quoted text where the format supports it.
 - A syntax version change must update the parser, AST schema, examples, tests, bridge validators and downstream consumers together.
+
+## NEXT-10 Development Forecast (mandatory)
+
+For every non-trivial coding, architecture, debugging, migration, research-tooling or release task, follow [NEXT-10 Development Forecast](NEXT10_DEVELOPMENT_FORECAST.md). Before writing, forecast ten evidence-backed, project-specific next stages; execute only ready work; refresh the rolling horizon after discoveries and milestones. Track dependencies, acceptance gates, confidence, risks and Known/Inferred/Unknown. Never present predictions as completed work or fabricate verification. Preserve this repository's existing domain, language, architecture and safety rules.
+
+## NEXT-10 is an execution loop, not a prediction-only plan
+
+For every requested substantial task, immediately execute the first ready forecast stage, verify it, inspect the resulting repository state, regenerate the next ten stages, and execute the newly ready work. Repeat this cycle in the same task until the requested outcome is delivered or a genuine blocker / safety boundary / execution limit is reached. Do not stop after writing a forecast or after one stage merely because the horizon was refreshed. Implement predicted work, run checks, repair failures and reforecast from evidence. Report implementation and verification truthfully. Ordinary reversible repo edits are within the user's requested work; destructive, release, deployment, publishing, credential-sensitive or risky hardware actions still require appropriate approval.
+
+## Quality, clarity and diagnostic integrity
+
+Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to native mechanisms, measurements, memory, buffers and DSP. Verify units, limits, overflow, ownership, determinism and signal integrity with exact reference vectors. Preserve the Reaper/Pytyliki language boundary; do not add third-language validators or runtime dependencies to automate this standard.
+
+## AutoForge native-mechanism hardening
+
+Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the Pytyliki section only; keep Reaper policy and DAK OS ownership outside this repository.
+
+- Specify ownership, widths, alignment, capacity, errors and versioning for every public native ABI boundary.
+- Validate ISA support separately from OS-enabled execution state. Never execute unsupported hardware instructions as part of discovery.
+- Use checked bounds, explicit numerical/overflow semantics, deterministic reference vectors and reproducible benchmark evidence.
+- Keep hardware read-only by default; require separate explicit capabilities and recovery plans for write, erase, firmware and protection operations.
+- Treat the current C11/Python compatibility code as migration scaffolding until a Pytyliki replacement passes ABI and behavior parity.
+
+
+## Continuity Doctrine — mandatory
+
+Before changing code, data, documentation, automation, CI or release behavior, read [Continuity Doctrine v1](docs/CONTINUITY_DOCTRINE_V1.md).
+
+- Treat its ten laws and all 100 controls (C001–C100) as normative repository rules.
+- Each control must have a stack-native executable tool, validator, test, CI gate, runtime guard or equivalent verifiable mechanism, with owner and evidence. No empty controls, waivers or inapplicable status.
+- Preserve existing repository-specific architecture, ownership, security, product and AutoForge rules. The doctrine supplements them; it does not authorize cross-repository ownership changes or generic rewrites.
+- Do not use names, characters, factions, places, slogans, symbols, distinctive iconography or copied text from another fictional setting. Keep all terminology original and neutral.
+- Do not claim implementation or production readiness from a policy, roadmap, mock, manifest, catalog or unrun check. Report exact evidence and remaining gaps.
+- For every change, preserve contracts, use bounded resources, test failure paths, keep rollback possible and update the evidence ledger.

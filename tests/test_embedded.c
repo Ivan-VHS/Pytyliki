@@ -3,6 +3,7 @@
 #undef NDEBUG
 #endif
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 int main(void) {
     const pl_embedded_profile *profile;
@@ -12,6 +13,13 @@ int main(void) {
     uint32_t value = 0u;
     size_t i;
 
+    const pl_embedded_target *target = NULL;
+    assert(pl_embedded_target_count() == 7u);
+    assert(pl_embedded_target_at(0u, &target) == 0);
+    assert(target != NULL && strcmp(target->id, "native-c11") == 0);
+    assert(pl_embedded_target_find("avr-atmega328p", &target) == 0);
+    assert(target != NULL && target->word_bits == 8u);
+    assert(pl_embedded_target_find("missing-target", &target) != 0 && target == NULL);
     assert(pl_embedded_profile_count() == 3u);
     profile = pl_embedded_profile_find("cortex-m4-reference");
     assert(profile != NULL);

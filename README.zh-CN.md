@@ -47,9 +47,9 @@ ctest --test-dir build --output-on-failure
 ./build/pytyliki-k3 parse 50k0k
 ```
 
-### Windows (MSVC)
+Windows/MSVC：
 
-```powershell
+~~~powershell
 cmake -S . -B build -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
