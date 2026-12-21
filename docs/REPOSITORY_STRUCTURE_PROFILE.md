@@ -10,7 +10,7 @@ This profile maps the shared logical structure to Pytyliki's existing C11/CMake 
 |---|---|---|
 | Public project entry | `README*.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | Scope, supported platforms, contribution, security and legal terms |
 | Architecture and engineering | `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/ENGINEERING.md`, `docs/UNIFIED_PROJECT_CONTRACT.md` | Navigation, module boundaries, maturity and project contracts |
-| Native implementation | `src/`, `include/` | C11 implementation and published native interfaces |
+| Native implementation | `src/` | C11 implementation and public headers; CMake installs published headers under `include/pytyliki` |
 | Build integration | `CMakeLists.txt`, `cmake/` | Targets, configuration and platform-specific build logic |
 | Verification | `tests/`, `fixtures/` | CTest/unit/integration checks and deterministic input data |
 | Machine contracts | `schemas/`, `contracts/`, root versioned contract JSON | Versioned schemas, ABI and repository-level requirements |
