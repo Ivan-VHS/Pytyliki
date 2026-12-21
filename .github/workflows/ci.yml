@@ -30,11 +30,11 @@ jobs:
       - name: Test local-first ecosystem cloud adapter contract
         run: python -m unittest discover -s tests -p "test_ecosystem_cloud_contract.py" -v
       - name: Configure
-        run: cmake -S . -B build -DBUILD_TESTING=ON
+        run: cmake --preset release
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build --preset release --parallel
       - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --preset release
       - name: Validate APSIA evolution-lock schema JSON
         run: python -c "import json; json.load(open('apsia/evolution-lock.schema.json', encoding='utf-8'))"
       - name: Verify architecture contract
@@ -49,11 +49,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure with ASan and UBSan
-        run: cmake -S . -B build-sanitized -DBUILD_TESTING=ON -DPYTYLIKI_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+        run: cmake --preset sanitized
       - name: Build sanitized binaries
-        run: cmake --build build-sanitized --parallel
+        run: cmake --build --preset sanitized --parallel
       - name: Run tests under sanitizers
         env:
           ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
-        run: ctest --test-dir build-sanitized --output-on-failure
+        run: ctest --preset sanitized
