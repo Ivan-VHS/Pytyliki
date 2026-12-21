@@ -437,7 +437,7 @@ static int pl_silicon_mmio_barriers_check(const pl_silicon_mmio_region *region) 
     return PL_SILICON_OK;
 }
 
-int pl_silicon_mmio_read(const pl_silicon_mmio_region *region,
+int pl_silicon_region_mmio_read(const pl_silicon_mmio_region *region,
                          uintptr_t address,
                          unsigned width_bits,
                          uint32_t *out_value) {
@@ -462,7 +462,7 @@ int pl_silicon_mmio_read(const pl_silicon_mmio_region *region,
     return pl_silicon_barrier_execute(region->barrier_after);
 }
 
-int pl_silicon_mmio_write(const pl_silicon_mmio_region *region,
+int pl_silicon_region_mmio_write(const pl_silicon_mmio_region *region,
                           uintptr_t address,
                           unsigned width_bits,
                           uint32_t value) {

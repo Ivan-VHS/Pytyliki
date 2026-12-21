@@ -6,7 +6,8 @@
 /*
  * Bounded byte/string builder for deterministic report and metadata assembly.
  * Zero-initialize before first init. max_length limits payload bytes; the
- * trailing NUL is additional. Appended input must not alias internal storage.
+ * trailing NUL is additional. An appended range may refer to any part of the
+ * current logical payload; it is rebased safely if growth moves the buffer.
  */
 typedef struct {
     unsigned char *data;
