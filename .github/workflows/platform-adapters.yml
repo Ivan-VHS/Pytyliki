@@ -15,6 +15,7 @@ on:
       - "tests/test_ptfr_evidence_link.c"
       - "adapters/linux-edac/**"
       - "adapters/swift-evidence/**"
+      - "adapters/swift/**"
       - "adapters/typescript-evidence/**"
       - "automation/reaper/platform_evidence.rpr"
       - "docs/PLATFORM_ADAPTERS.md"
@@ -36,6 +37,7 @@ on:
       - "tests/test_ptfr_evidence_link.c"
       - "adapters/linux-edac/**"
       - "adapters/swift-evidence/**"
+      - "adapters/swift/**"
       - "adapters/typescript-evidence/**"
       - "automation/reaper/platform_evidence.rpr"
       - "docs/PLATFORM_ADAPTERS.md"
@@ -105,6 +107,26 @@ jobs:
       - name: Run TypeScript evidence tests
         working-directory: adapters/typescript-evidence
         run: npm test
+
+  swift-ios-platform:
+    name: Swift platform adapter — macOS tests and iOS simulator compile
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report Apple toolchains
+        run: |
+          swift --version
+          xcodebuild -version
+      - name: Test platform evidence library
+        run: swift test --package-path adapters/swift
+      - name: Compile the Foundation-only library for iOS Simulator
+        run: |
+          xcrun --sdk iphonesimulator swiftc \
+            -target arm64-apple-ios16.0-simulator \
+            -parse-as-library -emit-module \
+            -module-name PTFRPlatform \
+            adapters/swift/Sources/PTFRPlatform/RASReport.swift \
+            -o "$RUNNER_TEMP/PTFRPlatform.swiftmodule"
 
   swift-evidence:
     runs-on: macos-latest
