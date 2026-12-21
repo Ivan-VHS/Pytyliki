@@ -1,5 +1,6 @@
 #include "core.h"
 #include "budget.h"
+#include "errors.h"
 #include "division.h"
 #include "division_cli.h"
 #include "processor.h"
@@ -19,6 +20,10 @@
 #include "architecture_atlas.h"
 #include "systems_accel.h"
 #include "trimatrix_autoforge.h"
+#include "processor_languages_cli.h"
+#include "ras_provider_cli.h"
+#include "ras_evidence.h"
+#include "processor_thread_recovery_cli.h"
 #include "embedded.h"
 #include "json_output.h"
 #include <stdio.h>
@@ -140,12 +145,9 @@ static void usage(void) {
     puts("Pytyliki Processor Systems Workstation 0.7.0\n"
          "Usage:\n"
          "  pytyliki [--profile] [--capabilities] [--benchmark] [--suite] [--e2k-profile]\n"
-         "           [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--policy-check ROLE ACTION] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json FILE]\n"
-         "  pytyliki --tone-out FILE.wav [--frequency HZ] [--seconds N]\n"
-         "  pytyliki --audio-info FILE.wav\n"
+         "           [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--architectures] [--architecture NAME] [--systems] [--systems-lab] [--explain CODE] [--policy-check ROLE ACTION] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json [FILE]]\n"
          "  pytyliki --budget [--budget-amount UAH] [--budget-scenario weekly|groceries|transport|coffee|household|learning|reserve]\n"
          "           [--budget-set food|transport|household|digital|leisure|reserve UAH]\n"
-         "  pytyliki --process-wav INPUT.wav OUTPUT.wav [--lowpass HZ]\n"
          "  pytyliki --divide INTEGER INTEGER | --partition ITEMS WORKERS [MIN_GRAIN]\n"
          "  pytyliki --partition-auto ITEMS [MIN_GRAIN]\n"
          "  pytyliki --thread-recovery FILE.csv | --thread-recovery-demo | --ras-whea\n"
@@ -419,6 +421,19 @@ int main(int argc,char **argv) {
             repeat=(unsigned)n;
         }
         else if(!strcmp(argv[i],"--improvement-plan")) improvement_plan=1;
+        else if(!strcmp(argv[i],"--trimatrix")) {
+            uint64_t depth=1u;
+            trimatrix=1;
+            if(i+1<argc && argv[i+1][0]!='-') {
+                if(parse_u64(argv[i+1],&depth)!=0 || depth<1u || depth>100u) {
+                    fputs("TriMatrix depth must be 1..100.\n",stderr);
+                    return 2;
+                }
+                ++i;
+            }
+            trimatrix_depth=(unsigned)depth;
+        }
+        else if(!strcmp(argv[i],"--syntax-pie")) syntax_pie=1;
         else if(!strcmp(argv[i],"--hw-rules")) hw_rules=1;
         else if(!strcmp(argv[i],"--pipeline")) pipeline=1;
         else if(!strcmp(argv[i],"--processor-catalog")) catalog=1;
@@ -456,8 +471,11 @@ int main(int argc,char **argv) {
     if(systems_lab) print_systems_lab();
     if(architectures) print_architecture_atlas();
     if(architecture_name) return print_architecture_profile(architecture_name);
+    if(systems || systems_lab || architectures) return 0;
     if(improvement_plan) print_improvement_plan();
     if(hw_rules) print_hw_report();
+    if(trimatrix) print_trimatrix(trimatrix_depth);
+    if(syntax_pie) print_syntax_pie();
     if(pipeline||catalog||policy) print_foundations(pipeline,catalog,policy,pipeline_target,policy_role,policy_action);
     if(policy && !pl_policy_authorize(policy_role,policy_action)) return 3;
     if (syntax_pie) print_syntax_pie();
@@ -471,7 +489,49 @@ int main(int argc,char **argv) {
        !e2k_profile&&!systems&&!systems_lab&&!architectures&&!architecture_name&&
        !berry_list&&!berry_name){profile=1;bench=1;}
     pl_cpu_info cpu; pl_benchmark b={0}; pl_analysis a={0}; char details[8192]={0};
+    if(budget) {
+        pl_budget_plan plan;
+        size_t category;
+        if(pl_budget_init(&plan,budget_limit)!=0 ||
+           pl_budget_apply_scenario(&plan,budget_scenario)!=0) {
+            fputs("Invalid budget plan or scenario.\n",stderr); return 2;
+        }
+        for(category=0u;category<PL_BUDGET_CATEGORY_COUNT;++category) {
+            if(budget_set[category] &&
+               pl_budget_set_allocation(&plan,category,budget_values[category])!=0) {
+                fputs("Invalid budget allocation.\n",stderr); return 2;
+            }
+        }
+        pl_budget_print(stdout,&plan);
+        return plan.over_budget ? 3 : 0;
+    }
     if(pl_cpu_profile(&cpu)!=0)return 1;
+    if(json_stdout) {
+        pl_processor_snapshot snapshot;
+        int have_profile=(profile||capabilities);
+        fputs("{\"schema\":\"pytyliki.report.v1\"",stdout);
+        if(have_profile) {
+            if(pl_processor_scan(&snapshot)!=0) {
+                fputs("Processor snapshot failed.\n",stderr); return 1;
+            }
+            fputc(',',stdout);
+            print_profile_json(stdout,&snapshot);
+        }
+        if(suite) {
+            pl_suite_result runs[100];
+            unsigned index;
+            const unsigned warmup=repeat>1u?1u:0u;
+            for(index=0u;index<repeat;++index) {
+                if(pl_processor_benchmark_suite(UINT64_C(12000000),8u,4u,&runs[index])!=0) {
+                    fputs("Processor suite failed.\n",stderr); return 1;
+                }
+            }
+            fputc(',',stdout);
+            print_suite_json(stdout,runs,repeat,warmup);
+        }
+        fputs("}\n",stdout);
+        return ferror(stdout)?1:0;
+    }
     if((profile||capabilities))print_profile();
     if(bench){if(pl_run_benchmark(UINT64_C(10000000),&b)!=0)return 1;printf("Benchmark: %llu iterations, %.3f ms, %.1f iterations/ms\n",(unsigned long long)b.iterations,b.elapsed_ms,b.score);}
     if(suite){pl_suite_result sr;int rc=pl_processor_benchmark_suite(UINT64_C(12000000),8,4,&sr);if(rc!=0){fprintf(stderr,"Processor suite failed (%d).\n",rc);return 1;}printf("Suite: integer %.2f ms | memory %.2f ms | matrix %.2f ms | checksum %llu | integrity %s\n",sr.integer_ms,sr.memory_ms,sr.matrix_ms,(unsigned long long)sr.checksum,sr.integrity_ok?"PASS":"CHECK");}
