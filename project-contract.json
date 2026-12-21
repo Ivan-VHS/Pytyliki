@@ -263,7 +263,7 @@
       "mode": "native-ffi",
       "status": "planned",
       "opt_in": true,
-      "summary": "A direct VentuSample-to-Pytyliki native metric/DSP adapter remains a future opt-in path; current pack descriptor comparison is orchestrated by Reaper and does not claim native audio rendering."
+      "summary": "Audio algorithms, offline analysis, loudness measurement and genre-profile processing are exclusively owned by VentuSample. Pytyliki provides no audio/DSP adapter or duplicate audio implementation."
     }
   ],
   "safety_boundaries": [
@@ -288,7 +288,6 @@
     "Versioned system-array syntax AST for future typed array declarations and Reaper hardware-dialect integration.",
     "Versioned target and memory-region descriptors plus capability-gated bus/IRQ adapter contracts for future x86-64, ARM, RISC-V and MCU backends.",
     "Machine-readable mapping of 100 low-level principles to implemented, partial, target-specific, not-physical and planned engineering requirements.",
-    "Explicit genre-envelope comparison over caller-supplied offline audio analysis reports; no automatic genre recognition or audio mutation.",
     "native.reaper-stream-primitives.target.v1: Reaper Stream Native Primitives v1: bounded native kernels target for the proposed Reaper flow profile; specified only, no stream runtime or new ABI shipped."
   ]
 }
