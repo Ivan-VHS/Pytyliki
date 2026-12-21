@@ -448,60 +448,31 @@ if(WIN32)
   target_link_libraries(pytyliki_core PUBLIC wevtapi)
 endif()
 
-if(PYTYLIKI_ENABLE_RUST_EDAC)
-  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC is supported only on Linux")
-  endif()
-
-  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo)
-  if(NOT PYTYLIKI_CARGO_EXECUTABLE)
-    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC requires cargo on PATH")
-  endif()
-  find_package(Threads REQUIRED)
-
-  set(PYTYLIKI_EDAC_MANIFEST
-      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml")
-  set(PYTYLIKI_EDAC_SOURCE
-      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/src/lib.rs")
-  set(PYTYLIKI_EDAC_TARGET_DIR
-      "${CMAKE_CURRENT_BINARY_DIR}/cargo-edac")
-  set(PYTYLIKI_EDAC_STATICLIB
-      "${PYTYLIKI_EDAC_TARGET_DIR}/release/libpytyliki_edac.a")
-
-  add_custom_command(
-    OUTPUT "${PYTYLIKI_EDAC_STATICLIB}"
-    COMMAND "${PYTYLIKI_CARGO_EXECUTABLE}" build
-            --manifest-path "${PYTYLIKI_EDAC_MANIFEST}"
-            --release
-            --target-dir "${PYTYLIKI_EDAC_TARGET_DIR}"
-    DEPENDS "${PYTYLIKI_EDAC_MANIFEST}" "${PYTYLIKI_EDAC_SOURCE}"
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-    COMMENT "Building the read-only Linux EDAC Rust adapter"
-    VERBATIM
-  )
-  add_custom_target(pytyliki-edac-rust-build
-    DEPENDS "${PYTYLIKI_EDAC_STATICLIB}")
-  add_dependencies(pytyliki_core pytyliki-edac-rust-build)
-  target_sources(pytyliki_core PRIVATE src/platform_linux_edac.c)
-  target_compile_definitions(pytyliki_core PRIVATE PYTYLIKI_HAVE_RUST_EDAC=1)
-  target_link_libraries(pytyliki_core PUBLIC
-    "${PYTYLIKI_EDAC_STATICLIB}"
-    ${CMAKE_DL_LIBS}
-    Threads::Threads
-  )
-endif()
-
 target_sources(pytyliki_core PRIVATE
-    src/silicon_runtime.c
-    src/silicon_runtime_integrity.c
-    src/processor_languages.c
-    src/ras_evidence.c
+  src/silicon_runtime.c
+  src/silicon_runtime_integrity.c
+  src/processor_silicon.c
+  src/virtual_programmer.c
+  src/processor_thread_recovery.c
+  src/processor_topology.c
+  src/processor_placement.c
+  src/processor_fabric.c
+  src/processor_evidence.c
+  src/ptfr_evidence_link.c
+  src/sha256.c
+  src/processor_affinity.c
+  src/platform_windows_whea.c
+  src/abi_layout.c
+  src/kremniy_elf64.c
+  src/hardware_syntax.c
+  src/godra.c
+  src/layout_contract.c
+  src/errors.c
+  src/system_sigil.c
+  src/neuro_suite.c
+  src/pulse_contract.c
+  src/project_quality.c
 )
-if(WIN32)
-  target_sources(pytyliki_core PRIVATE src/ras_provider_windows.c)
-else()
-  target_sources(pytyliki_core PRIVATE src/ras_provider_stub.c)
-endif()
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
@@ -867,6 +838,10 @@ if(BUILD_TESTING)
   set_tests_properties(apsia-cli-plugin-without-wasm PROPERTIES WILL_FAIL TRUE)
   add_test(NAME apsia-cli-sandbox-without-wasm COMMAND pytyliki-apsia cpu 2.0 0.05 0.10 0 0 0 1)
   set_tests_properties(apsia-cli-sandbox-without-wasm PROPERTIES WILL_FAIL TRUE)
+
+  add_executable(pytyliki-processor-thread-recovery-tests tests/test_processor_thread_recovery.c)
+  target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-thread-recovery-tests COMMAND pytyliki-processor-thread-recovery-tests)
 
   add_executable(pytyliki-processor-silicon-tests tests/test_processor_silicon.c)
   target_link_libraries(pytyliki-processor-silicon-tests PRIVATE pytyliki_core)
