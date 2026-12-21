@@ -301,7 +301,7 @@ target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_i
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
-  # The historical src/win_gui.c still consumes a removed DSP interface.
+  # The legacy Win32 shell remains excluded until its native UI is revalidated.
   # The supported desktop UI is desktop/pytyliki_desktop.py over the verified CLI.
   if(PYTYLIKI_BUILD_LEGACY_WIN32_GUI)
     add_executable(pytyliki-gui WIN32 src/win_gui.c)
@@ -354,15 +354,6 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
 
-  add_executable(pytyliki-audio-dsp-tests tests/test_audio_dsp.c)
-  target_link_libraries(pytyliki-audio-dsp-tests PRIVATE pytyliki_audio_dsp)
-  add_test(NAME offline-audio-analysis-v1-tests COMMAND pytyliki-audio-dsp-tests)
-  add_executable(pytyliki-audio-genre-tests tests/test_audio_genre.c)
-  target_link_libraries(pytyliki-audio-genre-tests PRIVATE pytyliki_audio_dsp)
-  add_test(NAME offline-audio-genre-v1-tests COMMAND pytyliki-audio-genre-tests)
-  add_executable(pytyliki-genreflow-audio-boundary-tests tests/test_genreflow_audio_boundary.c)
-  target_link_libraries(pytyliki-genreflow-audio-boundary-tests PRIVATE pytyliki_audio_dsp)
-  add_test(NAME genreflow-rendered-pcm-analysis-boundary COMMAND pytyliki-genreflow-audio-boundary-tests)
 
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
@@ -377,9 +368,6 @@ if(BUILD_TESTING)
   add_test(NAME processor-suite-repeat-json COMMAND pytyliki --suite --repeat 3 --json)
   set_tests_properties(processor-suite-repeat-json PROPERTIES
     PASS_REGULAR_EXPRESSION "\"measured_runs\":2")
-  add_test(NAME wav-info-cli-option COMMAND pytyliki --help)
-  set_tests_properties(wav-info-cli-option PROPERTIES
-    PASS_REGULAR_EXPRESSION "--wav-info")
 
   endif()
   add_executable(pytyliki-ui-ux-40026-tests tests/test_ui_ux_40026.c)
@@ -579,7 +567,6 @@ if(BUILD_TESTING)
   add_test(NAME system-enhancement-cli-smoke COMMAND pytyliki --systems)
   set_tests_properties(system-enhancement-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "Twenty-system engineering contract catalogue")
 
-  # Superseded by the focused audio DSP/genre/boundary tests above.
 
   add_executable(pytyliki-forge66-tests tests/test_forge66.c)
   target_link_libraries(pytyliki-forge66-tests PRIVATE pytyliki_core)
@@ -818,7 +805,4 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-example-benchmark-stats PRIVATE pytyliki_core)
   add_test(NAME example-benchmark-stats COMMAND pytyliki-example-benchmark-stats)
 
-  add_executable(pytyliki-example-audio-analysis examples/05_audio_analysis.c)
-  target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
-  add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
 endif()

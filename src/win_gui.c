@@ -9,7 +9,6 @@
 #include <math.h>
 #include "core.h"
 #include "processor.h"
-#include "dsp.h"
 #include "metric_geometry.h"
 #include "metric_registry.h"
 #include "embedded.h"
@@ -23,14 +22,6 @@
 #define ID_PROFILE 1001
 #define ID_SUITE 1002
 #define ID_REVIEW 1003
-#define ID_LOAD_WAV 1004
-#define ID_TONE 1005
-#define ID_LOWPASS 1006
-#define ID_COMPRESS 1007
-#define ID_SATURATE 1008
-#define ID_MEASURE 1009
-#define ID_EXPORT 1010
-#define ID_GAIN 1011
 #define ID_CLEAR 1012
 #define ID_SAVE_REPORT 1013
 #define ID_METRIC_LAB 1014
@@ -46,11 +37,6 @@
 #define ID_PROCESS_CONTEXT 1026
 #define ID_ABOUT 1027
 #define ID_EXPORT_CSV 1028
-#define ID_CUTOFF 1101
-#define ID_THRESHOLD 1102
-#define ID_RATIO 1103
-#define ID_DRIVE 1104
-#define ID_GAIN_VALUE 1105
 #define ID_MOTION_REDUCE 1301
 #define ID_MOTION_ECO 1302
 #define ID_MOTION_SYNC 1303
@@ -197,7 +183,6 @@ static void rebuild_brushes(void) {
     g_input_brush = CreateSolidBrush(input_color());
     g_log_brush = CreateSolidBrush(log_color());
 }
-static pl_audio_buffer g_audio = {0};
 
 static void log_format(const char *fmt, ...);
 static void apply_font(HWND control);
@@ -260,11 +245,11 @@ static LRESULT CALLBACK motion_dialog_proc(HWND dialog, UINT message, WPARAM wpa
         g_motion_expressive_check = CreateWindowExA(0, "BUTTON", "Expressive Motion - stronger native spring-like presentation",
             WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 22, 94, 430, 28,
             dialog, (HMENU)(INT_PTR)ID_MOTION_EXPRESSIVE, GetModuleHandleA(NULL), NULL);
-        HWND sync = CreateWindowExA(0, "BUTTON", "Sync to Transport / BPM (unavailable: no audio transport)",
+        HWND sync = CreateWindowExA(0, "BUTTON", "Sync to external clock (not connected)",
             WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 22, 132, 430, 44,
             dialog, (HMENU)(INT_PTR)ID_MOTION_SYNC, GetModuleHandleA(NULL), NULL);
         HWND note = CreateWindowExA(0, "STATIC",
-            "Normal: balanced motion. Expressive: longer window entrance. Reduced Motion: no spatial transition. BPM sync is unavailable in this workstation.",
+            "Normal: balanced motion. Expressive: longer window entrance. Reduced Motion: no spatial transition. External clock synchronization is not connected in this workstation.",
             WS_CHILD | WS_VISIBLE | SS_LEFT, 22, 184, 430, 46, dialog, NULL, GetModuleHandleA(NULL), NULL);
         HWND save = CreateWindowExA(0, "BUTTON", "Save", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
             270, 242, 82, (int)pl_ui_preferred_target_px(), dialog, (HMENU)(INT_PTR)ID_MOTION_SAVE, GetModuleHandleA(NULL), NULL);
@@ -349,12 +334,6 @@ static void log_format(const char *fmt, ...) {
     va_end(args); log_text(buffer);
 }
 static void apply_font(HWND control) { if (g_font) SendMessageA(control, WM_SETFONT, (WPARAM)g_font, TRUE); }
-static double read_parameter(int id, double fallback) {
-    char text[64], *end=NULL; GetWindowTextA(GetDlgItem(g_main,id),text,(int)sizeof(text));
-    double value=strtod(text,&end);
-    if (!text[0] || !end || *end || value!=value) return fallback;
-    return value;
-}
 static HWND add_button(HWND parent, const char *label, int id) {
     HWND h=CreateWindowExA(0,"BUTTON",label,WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,0,0,10,10,parent,(HMENU)(INT_PTR)id,GetModuleHandleA(NULL),NULL);
     apply_font(h); return h;
@@ -377,12 +356,21 @@ static void run_suite(void) {
          r.integer_ms,r.memory_ms,r.memory_mib,r.passes,r.matrix_ms,(unsigned long long)r.checksum,r.integrity_ok?"PASS":"CHECK");
     log_text("Scores are local comparative measurements, not processor certification. Close other high-load applications for more repeatable runs.\r\n");
 }
-static int choose_file(char *path,size_t cap,int save) {
-    OPENFILENAMEA ofn; memset(&ofn,0,sizeof(ofn)); path[0]='\0';
-    ofn.lStructSize=sizeof(ofn); ofn.hwndOwner=GetActiveWindow(); ofn.lpstrFile=path; ofn.nMaxFile=(DWORD)cap;
-    ofn.lpstrFilter="DSP test vectors (*.wav)\0*.wav\0C/C++/Rust source (*.c;*.h;*.cpp;*.rs)\0*.c;*.h;*.cpp;*.rs\0All files (*.*)\0*.*\0";
-    ofn.nFilterIndex=save?1:3; ofn.lpstrDefExt=save?"wav":NULL; ofn.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|(save?(OFN_OVERWRITEPROMPT|OFN_EXPLORER):(OFN_FILEMUSTEXIST|OFN_EXPLORER));
-    return save?GetSaveFileNameA(&ofn):GetOpenFileNameA(&ofn);
+static int choose_file(char *path, size_t capacity) {
+    OPENFILENAMEA dialog;
+    memset(&dialog, 0, sizeof(dialog));
+    path[0] = '\0';
+    dialog.lStructSize = sizeof(dialog);
+    dialog.hwndOwner = g_main;
+    dialog.lpstrFile = path;
+    dialog.nMaxFile = (DWORD)capacity;
+    dialog.lpstrFilter =
+        "C/C++/Rust source (*.c;*.h;*.cpp;*.rs)\0*.c;*.h;*.cpp;*.rs\0"
+        "All files (*.*)\0*.*\0";
+    dialog.nFilterIndex = 1;
+    dialog.Flags = OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR |
+                   OFN_FILEMUSTEXIST | OFN_EXPLORER;
+    return GetOpenFileNameA(&dialog);
 }
 static int choose_report(char *path,size_t cap) {
     OPENFILENAMEA ofn; memset(&ofn,0,sizeof(ofn)); path[0]='\0';
@@ -592,46 +580,13 @@ static void export_csv_profile(void) {
 }
 
 static void review_source(void) {
-    char path[1024]; if(!choose_file(path,sizeof(path),0)) return;
+    char path[1024]; if(!choose_file(path, sizeof(path))) return;
     pl_analysis a={0}; char details[8192]={0};
     if(pl_analyze_file(path,&a,details,sizeof(details))!=0) { log_format("[PROCESSOR CODE REVIEW] Could not read: %s\r\n",path); return; }
     log_format("\r\n[PROCESSOR CODE REVIEW] %s\r\nFiles: %u | review flags: %u | read errors: %u\r\n%s",
          path,a.files_scanned,a.findings,a.read_errors,details[0]?details:"No heuristic flags found.\r\n");
     log_text("Flags are review prompts, not vulnerability verdicts. Source files are never executed or modified.\r\n");
 }
-static void load_wav(void) {
-    char path[1024]; if(!choose_file(path,sizeof(path),0)) return;
-    int rc=pl_audio_load_wav(path,&g_audio);
-    if(rc!=0) { log_format("[DSP VECTOR IMPORT] WAV load failed (%d). Expected PCM 16-bit mono/stereo WAV, 8–192 kHz, bounded file size.\r\n",rc); return; }
-    log_format("\r\n[DSP TEST-VECTOR IMPORT] %s | %u Hz | %u channel(s) | %lu frames\r\n",path,g_audio.sample_rate,g_audio.channels,(unsigned long)g_audio.frames);
-    pl_audio_stats s; if(pl_audio_measure(&g_audio,&s)==0) log_format("Peak %.4f | RMS %.4f | crest %.2f dB | clipped samples %lu\r\n",s.peak,s.rms,s.crest_db,(unsigned long)s.clipped_samples);
-}
-static void generate_tone(void) {
-    int rc=pl_audio_generate_tone(&g_audio,48000,2,440.0,3.0);
-    if(rc!=0) { log_format("[DSP VECTOR GENERATOR] Tone generation failed (%d).\r\n",rc); return; }
-    log_text("\r\n[DSP VECTOR GENERATOR] Created 440 Hz stereo test tone, 48 kHz, 3 seconds, -3.1 dBFS peak.\r\n");
-}
-static void audio_effect(int id) {
-    if(!g_audio.samples) { log_text("[DSP] Load a DSP test vector or generate a test vector first.\r\n"); return; }
-    int rc=0; const char *name="";
-    if(id==ID_LOWPASS) { double cutoff=read_parameter(ID_CUTOFF,5000.0); rc=pl_audio_apply_lowpass(&g_audio,cutoff); log_format("[DSP PROCESS] One-pole low-pass %.1f Hz: %s\r\n",cutoff,rc==0?"applied":"invalid parameter"); return; }
-    else if(id==ID_COMPRESS) { double threshold=read_parameter(ID_THRESHOLD,-12.0), ratio=read_parameter(ID_RATIO,4.0); rc=pl_audio_apply_compressor(&g_audio,threshold,ratio); log_format("[DSP PROCESS] Compressor %.1f dB / %.2f:1: %s\r\n",threshold,ratio,rc==0?"applied":"invalid parameter"); return; }
-    else if(id==ID_SATURATE) { double drive=read_parameter(ID_DRIVE,1.8); rc=pl_audio_apply_saturation(&g_audio,drive); log_format("[DSP PROCESS] Soft saturation %.2fx: %s\r\n",drive,rc==0?"applied":"invalid parameter"); return; }
-    else if(id==ID_GAIN) { double gain=read_parameter(ID_GAIN_VALUE,-3.0); rc=pl_audio_apply_gain(&g_audio,gain); log_format("[DSP PROCESS] Gain %.1f dB: %s\r\n",gain,rc==0?"applied":"invalid parameter"); return; }
-    if(rc==0) log_format("[DSP PROCESS] Applied %s.\r\n",name); else log_format("[DSP PROCESS] %s rejected the current buffer.\r\n",name);
-}
-static void measure_audio(void) {
-    pl_audio_stats s; if(pl_audio_measure(&g_audio,&s)!=0) { log_text("[DSP METER] No valid audio buffer.\r\n"); return; }
-    log_format("\r\n[DSP METER] Peak %.5f | RMS %.5f | DC %.6f | crest %.2f dB | clipped %lu\r\n",
-         s.peak,s.rms,s.dc,s.crest_db,(unsigned long)s.clipped_samples);
-}
-static void export_wav(void) {
-    if(!g_audio.samples) { log_text("[DSP VECTOR EXPORT] No audio buffer to export.\r\n"); return; }
-    char path[1024]; if(!choose_file(path,sizeof(path),1)) return;
-    if(pl_audio_write_wav(path,&g_audio)==0) log_format("[DSP VECTOR EXPORT] Wrote PCM16 WAV: %s\r\n",path);
-    else log_format("[DSP VECTOR EXPORT] Write failed: %s\r\n",path);
-}
-
 static void show_embedded_profiles(void) {
     size_t i;
     log_text("\r\n[EMBEDDED C] Native MCU profile catalogue\r\n");
@@ -714,7 +669,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         add_button(w,"ZOOM IN",ID_ZOOM_IN); add_button(w,"ZOOM OUT",ID_ZOOM_OUT); add_button(w,"RESET ZOOM",ID_ZOOM_RESET);
         add_button(w,"PROCESS CONTEXT",ID_PROCESS_CONTEXT); add_button(w,"ABOUT WORKSTATION",ID_ABOUT); add_button(w,"EXPORT CSV PROFILE",ID_EXPORT_CSV);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
-        g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
+        g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nHardware operations are read-only and bounded. Source inspection never executes or modifies the selected file.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
         g_log_font=CreateFontA(-14,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,FIXED_PITCH|FF_MODERN,"Consolas");
         if (g_log_font) SendMessageA(g_log,WM_SETFONT,(WPARAM)g_log_font,TRUE); else apply_font(g_log);
@@ -812,11 +767,6 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_METRIC_LAB: show_metric_lab(); break;
             case ID_EMBEDDED: show_embedded_profiles(); break;
             case ID_MOTION: show_motion_settings(); break;
-            case ID_LOAD_WAV: load_wav(); break;
-            case ID_TONE: generate_tone(); break;
-            case ID_LOWPASS: case ID_COMPRESS: case ID_SATURATE: case ID_GAIN: audio_effect(LOWORD(p)); break;
-            case ID_MEASURE: measure_audio(); break;
-            case ID_EXPORT: export_wav(); break;
             case ID_SAVE_REPORT: save_report(); break;
             case ID_CLEAR: SetWindowTextA(g_log,"Session log cleared.\r\n"); break;
             case ID_THEME:
@@ -829,7 +779,6 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         }
         return 0;
     case WM_DESTROY:
-        pl_audio_free(&g_audio);
         if (g_font) DeleteObject(g_font);
         if (g_log_font) DeleteObject(g_log_font);
         if (g_page_brush) DeleteObject(g_page_brush);
@@ -899,17 +848,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
 }
 int WINAPI WinMain(HINSTANCE h,HINSTANCE prev,LPSTR cmd,int show) {
     (void)prev; (void)cmd;
-    request_dpi_awareness();
-    const int screen_w = GetSystemMetrics(SM_CXSCREEN);
-    const int screen_h = GetSystemMetrics(SM_CYSCREEN);
-    int height_limit = (screen_h * 82) / 100;
-    if (height_limit > 1440) height_limit = 1440;
-    int window_w = (screen_w * 82) / 100;
-    if (window_w > 2560) window_w = 2560;
-    if (window_w > (height_limit * 16) / 9) window_w = (height_limit * 16) / 9;
-    const int window_h = (window_w * 9) / 16;
-    const int window_x = (screen_w - window_w) / 2;
-    const int window_y = (screen_h - window_h) / 2;
+    SetProcessDPIAware();
     WNDCLASSA wc; memset(&wc,0,sizeof(wc)); wc.lpfnWndProc=wndproc; wc.hInstance=h;
     wc.lpszClassName="PytylikiProcessorWorkstation"; wc.hCursor=LoadCursor(NULL,IDC_ARROW); wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);
     if(!RegisterClassA(&wc)) return 1;
@@ -919,7 +858,7 @@ int WINAPI WinMain(HINSTANCE h,HINSTANCE prev,LPSTR cmd,int show) {
     motion_wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);
     if(!RegisterClassA(&motion_wc)) return 1;
     HWND w=CreateWindowA(wc.lpszClassName,"Pytyliki - Processor Systems Workstation",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
-        window_x,window_y,window_w,window_h,NULL,NULL,h,NULL); if(!w)return 1;
+        CW_USEDEFAULT,CW_USEDEFAULT,1180,840,NULL,NULL,h,NULL); if(!w)return 1;
     (void)apply_native_backdrop(w);
     load_motion_settings();
     BOOL animations_enabled=(g_motion_mode == 2 || g_eco_visuals) ? FALSE : TRUE;
