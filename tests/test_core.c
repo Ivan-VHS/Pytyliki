@@ -3,11 +3,18 @@
 #include "policy.h"
 #include "processor.h"
 
-#include <assert.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
-static void test_cpu_and_benchmark(void) {
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return -1; \
+    } \
+} while (0)
+
+static int test_cpu_profile_and_benchmark(void) {
     pl_cpu_info cpu;
     pl_benchmark benchmark;
 
@@ -70,7 +77,64 @@ static void test_source_analysis(void) {
     assert(remove(path) == 0);
 }
 
-static void test_policy(void) {
+    memset(&suite, 0, sizeof(suite));
+    CHECK(pl_processor_benchmark_suite(UINT64_C(50000), 1u, 2u, &suite) == 0);
+    CHECK(suite.integrity_ok != 0);
+    CHECK(suite.checksum != 0u);
+    CHECK(pl_processor_benchmark_suite(UINT64_C(50000), 0u, 2u, &suite) != 0);
+    return 0;
+}
+
+static int test_processor_snapshot(void) {
+    pl_processor_snapshot snapshot;
+    memset(&snapshot, 0, sizeof(snapshot));
+    CHECK(pl_processor_scan(&snapshot) == 0);
+    CHECK(snapshot.architecture[0] != '\0');
+    /* Usable ISA flags require both hardware and OS-managed state. */
+    CHECK(!snapshot.avx || (snapshot.avx_hw && snapshot.osxsave && snapshot.avx_os_state));
+    CHECK(!snapshot.avx2 || snapshot.avx);
+    CHECK(!snapshot.fma || snapshot.avx);
+    CHECK(!snapshot.avx512f || (snapshot.avx && snapshot.avx512_os_state));
+    CHECK(!snapshot.avx512_os_state || snapshot.avx_os_state);
+    return 0;
+}
+
+static int test_read_only_source_analysis(void) {
+    static const char *const source_path = "pytyliki-core-regression.c";
+    static const char source_text[] =
+        "void kernel(void) {\n"
+        "    __cpuid(regs, 1);\n"
+        "    __m256 vector;\n"
+        "    _mm_prefetch(ptr, 0);\n"
+        "    atomic_thread_fence(memory_order_relaxed);\n"
+        "}\n";
+    FILE *source = NULL;
+    pl_analysis analysis;
+    char details[2048];
+    int result = -1;
+
+#if defined(_MSC_VER)
+    if (fopen_s(&source, source_path, "wb") != 0) source = NULL;
+#else
+    source = fopen(source_path, "wb");
+#endif
+    CHECK(source != NULL);
+    CHECK(fwrite(source_text, 1u, sizeof(source_text) - 1u, source) ==
+          sizeof(source_text) - 1u);
+    CHECK(fclose(source) == 0);
+    source = NULL;
+
+    memset(&analysis, 0, sizeof(analysis));
+    memset(details, 0, sizeof(details));
+    result = pl_analyze_file(source_path, &analysis, details, sizeof(details));
+    (void)remove(source_path);
+    CHECK(result == 0);
+    CHECK(analysis.files_scanned == 1u);
+    CHECK(details[0] != '\0');
+    return 0;
+}
+
+static int test_deny_by_default_policy(void) {
     pl_role role;
     pl_action action;
 
@@ -89,7 +153,7 @@ static void test_policy(void) {
     assert(pl_policy_parse_role("root", &role) != 0);
 }
 
-static void test_pipeline(void) {
+static int test_reference_pipeline_contract(void) {
     pl_pipeline_plan plan;
 
     assert(pl_pipeline_build(PL_TARGET_C11, &plan) == 0);

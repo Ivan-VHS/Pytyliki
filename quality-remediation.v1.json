@@ -139,10 +139,10 @@
         "coverage": "Многоаспектность",
         "defect": "Оплошности"
       },
-      "target": "Native Win32 workstation and platform integration",
-      "acceptance": "Update toolchains, platforms and dependencies deliberately, then run the affected build and regression matrix.",
+      "target": "Retire the obsolete Win32 DSP workstation while preserving the supported CLI-backed desktop workbench",
+      "acceptance": "Remove the unbuilt audio-coupled Win32 interface, keep the supported desktop workbench functional, and validate its documented CLI-backed workflows.",
       "evidence": [
-        "src/win_gui.c",
+        "desktop/pytyliki_desktop.py",
         "tests/test_core.c"
       ]
     },
@@ -290,7 +290,7 @@
   ],
   "limitations": [
     "Evidence checks verify repository-relative file presence only; they do not execute or semantically validate the referenced implementation.",
-    "Passing this profile does not certify zero defects, security, hardware compatibility, language parity, audio fidelity or commercial readiness.",
+    "Passing this profile does not certify zero defects, security, hardware compatibility, language parity, processor-measurement fidelity or commercial readiness.",
     "The project's existing permissions, licensing, interoperability and safety boundaries remain authoritative."
   ]
 }
