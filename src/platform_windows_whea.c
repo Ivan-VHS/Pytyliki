@@ -1,5 +1,6 @@
-#if defined(_WIN32)
 #include "platform_adapters.h"
+
+#if defined(_WIN32)
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -135,7 +136,6 @@ int pl_tr_windows_whea_collect(pl_tr_evidence_ledger *ledger,
     *events_added=added;
     return 0;
 }
-#endif
 
 
 typedef struct {
@@ -197,3 +197,4 @@ int pl_tr_windows_whea_wait_next(uint32_t timeout_ms,
     *event=wait.event;
     return 0;
 }
+#endif
