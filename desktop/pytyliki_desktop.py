@@ -6,6 +6,7 @@ All presentation remains separate from the native measurement path.
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -79,10 +80,73 @@ def find_cli() -> str | None:
     return shutil.which("pytyliki-workbench-cli") or shutil.which("pytyliki")
 
 
+def format_report_summary(payload: object | None) -> str:
+    """Render a compact, evidence-conscious summary from a report envelope."""
+    if not isinstance(payload, dict):
+        return (
+            "This file is not a structured pytyliki.report.v1 JSON record.\n"
+            "The original content remains available in the Raw report tab."
+        )
+
+    def value_text(value: object) -> str:
+        if isinstance(value, bool):
+            return "yes" if value else "no"
+        if value is None:
+            return "not reported"
+        if isinstance(value, dict):
+            return f"{len(value)} fields"
+        if isinstance(value, list):
+            return f"{len(value)} items"
+        return str(value)
+
+    lines = [
+        "PYTYLIKI  /  EVIDENCE SUMMARY",
+        "",
+        f"Schema: {value_text(payload.get('schema'))}",
+        f"Report status: {value_text(payload.get('ok', 'not supplied'))}",
+    ]
+    for section_name, title in (("profile", "HOST PROFILE"), ("suite", "MEASUREMENT SUITE")):
+        section = payload.get(section_name)
+        if not isinstance(section, dict):
+            continue
+        lines.extend(("", title))
+        preferred = (
+            ("architecture", "Architecture"),
+            ("measured_runs", "Measured runs"),
+            ("integrity_ok", "Integrity checks"),
+        )
+        used: set[str] = set()
+        for key, label in preferred:
+            if key in section:
+                lines.append(f"{label}: {value_text(section[key])}")
+                used.add(key)
+        for key in sorted(section):
+            if key in used:
+                continue
+            item = section[key]
+            if isinstance(item, (str, int, float, bool)) or item is None:
+                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
+            elif isinstance(item, (dict, list)):
+                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
+    if len(lines) == 4:
+        lines.extend(("", "No profile or suite section was present in this JSON record."))
+    lines.extend(
+        (
+            "",
+            "INTERPRETATION",
+            "Facts and measurements belong to this host, build and run.",
+            "Compare only compatible workloads and preserve the original receipt.",
+            "The report is diagnostic evidence, not a universal hardware ranking.",
+        )
+    )
+    return "\n".join(lines)
+
+
 class PytylikiWorkbench(tk.Tk):
     """Single-window workbench with seven in-window work areas."""
 
     def __init__(self) -> None:
+        _set_windows_dpi_awareness()
         super().__init__()
         self.title("Pytyliki Workbench")
         self.geometry("1240x820")
@@ -90,6 +154,9 @@ class PytylikiWorkbench(tk.Tk):
         self.configure(background=PALETTE["page"])
 
         self._cli = find_cli()
+        self._shell_layout = load_workspace_layout(self._cli, 1280)
+        self._last_operation = "No measurements yet"
+        self._last_report = "No report loaded"
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
         self._busy = False
         self._last_json: object | None = None
@@ -875,6 +942,7 @@ def run_package_smoke_test() -> int:
         ("processor profile", ["--profile", "--json"]),
         ("bounded measurement suite", ["--suite", "--repeat", str(DEFAULT_REPEAT), "--json"]),
     )
+    profile_report: dict[str, object] | None = None
     for label, arguments in commands:
         try:
             completed = subprocess.run(
@@ -901,6 +969,8 @@ def run_package_smoke_test() -> int:
         if report.get("schema") != "pytyliki.report.v1":
             print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned an unknown report schema", file=sys.stderr)
             return 1
+        if label == "processor profile":
+            profile_report = report
         if label == "processor profile" and not report.get("profile", {}).get("architecture"):
             print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: processor architecture is missing", file=sys.stderr)
             return 1
@@ -909,6 +979,32 @@ def run_package_smoke_test() -> int:
             if suite.get("measured_runs") != DEFAULT_REPEAT or suite.get("integrity_ok") is not True:
                 print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
                 return 1
+
+    # The same contract must describe command failures; the desktop must not
+    # have to parse a second, human-only stderr protocol.
+    try:
+        rejected = subprocess.run(
+            [cli, "--suite", "--repeat", "11", "--json"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=15,
+            check=False,
+            shell=False,
+        )
+        error_report = json.loads(rejected.stdout)
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+        print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: error contract: {exc}", file=sys.stderr)
+        return 1
+    if (
+        rejected.returncode == 0
+        or error_report.get("schema") != "pytyliki.report.v1"
+        or error_report.get("ok") is not False
+        or error_report.get("error", {}).get("code") != "PYT-E0107"
+    ):
+        print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: command error contract failed", file=sys.stderr)
+        return 1
 
     print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")
     return 0
