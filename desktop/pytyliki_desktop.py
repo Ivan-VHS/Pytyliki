@@ -224,8 +224,7 @@ class PytylikiWorkbench(tk.Tk):
         self.repeat_count = int(self._ui_preferences["repeat_count"])
         self._build_ui()
         self._build_menu()
-        self._bind_shortcuts()
-        self._render_page()
+        self.bind_all("<Control-k>", self._command_palette_shortcut, add="+")
         self.after(100, self._poll_results)
 
         if not self._cli:
@@ -481,277 +480,84 @@ class PytylikiWorkbench(tk.Tk):
         menu.add_cascade(label="Справка", menu=help_menu)
         self.configure(menu=menu)
 
-    def _bind_shortcuts(self) -> None:
-        self.bind_all("<Control-o>", lambda _event: self.open_report())
-        self.bind_all("<Control-Shift-S>", lambda _event: self.save_report())
-        self.bind_all("<Control-c>", lambda _event: self.copy_selection())
-        self.bind_all("<Control-a>", lambda _event: self.select_all())
-        self.bind_all("<F5>", lambda _event: self.inspect_profile())
-        self.bind_all("<F6>", lambda _event: self.run_suite())
+    def _command_palette_shortcut(self, _event: object = None) -> str:
+        self.show_command_palette()
+        return "break"
 
-    # --------------------------------------------------------------- navigation
-    def _navigate(self, page: str) -> None:
-        if page not in PAGE_META:
-            return
-        self._active_page = page
-        self._render_page()
-
-    def _render_page(self) -> None:
-        for child in self.page_container.winfo_children():
-            child.destroy()
-        self._run_buttons = []
-        title, eyebrow, subtitle = PAGE_META[self._active_page]
-        self.page_title.configure(text=title)
-        self.page_eyebrow.configure(text=eyebrow)
-        self.page_subtitle.configure(text=subtitle)
-        for page, button in self.nav_buttons.items():
-            button.configure(style="NavActive.TButton" if page == self._active_page else "Nav.TButton")
-
-        builders = {
-            "overview": self._build_overview,
-            "processor": self._build_processor,
-            "measurements": self._build_measurements,
-            "reports": self._build_reports,
-            "console": self._build_console,
-            "capabilities": self._build_capabilities,
-            "settings": self._build_settings,
-        }
-        builders[self._active_page]()
-
-    # --------------------------------------------------------------- components
-    def _card(self, parent: ttk.Frame, title: str, eyebrow: str | None = None, subtitle: str | None = None) -> ttk.Frame:
-        card = ttk.Frame(parent, style="Card.TFrame", padding=18)
-        if eyebrow:
-            ttk.Label(card, text=eyebrow.upper(), style="CardAccent.TLabel", font=("Cascadia Mono", 8, "bold")).pack(anchor="w")
-        ttk.Label(card, text=title, style="CardTitle.TLabel").pack(anchor="w", pady=(5, 0))
-        if subtitle:
-            subtitle_label = ttk.Label(card, text=subtitle, style="CardMuted.TLabel", wraplength=420, justify="left")
-            subtitle_label.pack(anchor="w", pady=(5, 0))
-            card.bind("<Configure>", lambda event, label=subtitle_label: label.configure(wraplength=max(170, event.width - 42)), add="+")
-        return card
-
-    def _metric_card(self, parent: ttk.Frame, label: str, value: str, detail: str) -> ttk.Frame:
-        card = ttk.Frame(parent, style="Card.TFrame", padding=16)
-        ttk.Label(card, text=label.upper(), style="CardMuted.TLabel", font=("Segoe UI", 8, "bold")).pack(anchor="w")
-        ttk.Label(card, text=value, style="Metric.TLabel").pack(anchor="w", pady=(8, 2))
-        ttk.Label(card, text=detail, style="CardMuted.TLabel", wraplength=260).pack(anchor="w")
-        return card
-
-    def _key_value(self, parent: ttk.Frame, label: str, value: object, row: int, column: int = 0) -> None:
-        block = ttk.Frame(parent, style="Card.TFrame")
-        block.grid(row=row, column=column, sticky="ew", padx=(0, 14) if column == 0 else (8, 0), pady=8)
-        ttk.Label(block, text=label.upper(), style="CardMuted.TLabel", font=("Segoe UI", 8, "bold")).pack(anchor="w")
-        value_label = ttk.Label(block, text=str(value) if value not in (None, "") else "—", style="Card.TLabel", font=("Cascadia Mono", 10, "bold"), wraplength=230)
-        value_label.pack(anchor="w", pady=(4, 0))
-        block.bind("<Configure>", lambda event, label=value_label: label.configure(wraplength=max(130, event.width - 16)), add="+")
-
-    def _empty_state(self, parent: ttk.Frame, title: str, detail: str, command=None, button_text: str | None = None) -> None:
-        frame = ttk.Frame(parent, style="Card.TFrame", padding=24)
-        frame.pack(fill="x", pady=(14, 0))
-        ttk.Label(frame, text="NO CAPTURED DATA", style="CardAccent.TLabel", font=("Cascadia Mono", 8, "bold")).pack(anchor="w")
-        ttk.Label(frame, text=title, style="CardTitle.TLabel", font=("Segoe UI", 15, "bold")).pack(anchor="w", pady=(8, 2))
-        ttk.Label(frame, text=detail, style="CardMuted.TLabel", wraplength=760, justify="left").pack(anchor="w")
-        if command and button_text:
-            button = ttk.Button(frame, text=button_text, style="Accent.TButton", command=command)
-            button.pack(anchor="w", pady=(16, 0))
-            if command in (self.inspect_profile, self.run_suite):
-                self._register_run_button(button)
-
-    # --------------------------------------------------------------- page views
-    def _build_overview(self) -> None:
-        root = self.page_container
-        root.columnconfigure((0, 1, 2), weight=1, uniform="metrics")
-        root.rowconfigure(1, weight=1)
-
-        processor_name = str((self._profile_data or {}).get("cpu") or "Не снят")
-        profile_detail = str((self._profile_data or {}).get("architecture") or "Профиль ожидает запроса")
-        run_count = str((self._suite_data or {}).get("measured_runs") or "—")
-        suite_detail = "измеренных запусков" if self._suite_data else "серия ещё не выполнялась"
-        report_status = "JSON готов" if self._last_json is not None else "Нет отчёта"
-        report_detail = str((self._last_json or {}).get("schema", "Локальная сессия")) if isinstance(self._last_json, dict) else "Ожидание первого результата"
-
-        self._metric_card(root, "Профиль CPU", processor_name, profile_detail).grid(row=0, column=0, sticky="nsew", padx=(0, 10), pady=(0, 16))
-        self._metric_card(root, "Серия измерений", run_count, suite_detail).grid(row=0, column=1, sticky="nsew", padx=5, pady=(0, 16))
-        self._metric_card(root, "Последний отчёт", report_status, report_detail).grid(row=0, column=2, sticky="nsew", padx=(10, 0), pady=(0, 16))
-
-        left = ttk.Frame(root, style="Workspace.TFrame")
-        left.grid(row=1, column=0, columnspan=2, sticky="nsew", padx=(0, 12))
-        left.columnconfigure((0, 1), weight=1, uniform="actions")
-        profile = self._card(left, "Снять профиль процессора", "01 / READ-ONLY PROBE", "Получить идентификатор CPU, архитектуру, логическую топологию, память и обнаруженные ISA-возможности.")
-        profile.grid(row=0, column=0, sticky="nsew", padx=(0, 8), pady=(0, 12))
-        profile_button = ttk.Button(profile, text="СНЯТЬ ПРОФИЛЬ  →", style="Accent.TButton", command=self.inspect_profile)
-        profile_button.pack(anchor="w", pady=(18, 0))
-        self._register_run_button(profile_button)
-
-        suite = self._card(left, "Запустить серию измерений", "02 / BOUNDED WORKLOAD", "Выполнить ограниченные CPU, memory и matrix workloads с прогревом, повторениями, checksum и integrity check.")
-        suite.grid(row=0, column=1, sticky="nsew", padx=(8, 0), pady=(0, 12))
-        ttk.Label(suite, text=f"ПОВТОРЫ   {self._repeat_var.get()} / {MAX_REPEAT}", style="Mono.TLabel").pack(anchor="w", pady=(14, 0))
-        suite_button = ttk.Button(suite, text="ЗАПУСТИТЬ СЕРИЮ  →", style="Accent.TButton", command=self.run_suite)
-        suite_button.pack(anchor="w", pady=(10, 0))
-        self._register_run_button(suite_button)
-
-        report = self._card(left, "Работа с отчётами", "03 / EVIDENCE", "Открыть JSON / TXT / LOG, проверить структуру, сохранить JSON или скопировать результат.")
-        report.grid(row=1, column=0, sticky="nsew", padx=(0, 8), pady=(0, 12))
-        ttk.Button(report, text="ОТКРЫТЬ ОТЧЁТ  →", command=self.open_report).pack(anchor="w", pady=(18, 0))
-
-        console = self._card(left, "Журнал сессии", "04 / OUTPUT", "Команды, результат выполнения, stderr и причины завершения остаются доступны в локальном журнале.")
-        console.grid(row=1, column=1, sticky="nsew", padx=(8, 0), pady=(0, 12))
-        ttk.Button(console, text="ОТКРЫТЬ ЖУРНАЛ  →", command=lambda: self._navigate("console")).pack(anchor="w", pady=(18, 0))
-
-        right = self._card(root, "Контур безопасности", "BOUNDARIES", "Измерения остаются локальными. Workbench не управляет физическим состоянием оборудования.")
-        right.grid(row=1, column=2, sticky="nsew", padx=(12, 0))
-        for item in ("READ-ONLY PROCESSOR PROFILE", "NO FIRMWARE OR DRIVER WRITES", "NO VOLTAGE / CLOCK CHANGES", "BOUNDED LOCAL WORKLOADS", "NO AUTOMATIC TELEMETRY"):
-            ttk.Label(right, text="•  " + item, style="Card.TLabel", font=("Cascadia Mono", 8), wraplength=245).pack(anchor="w", pady=7)
-        ttk.Separator(right, orient="horizontal").pack(fill="x", pady=10)
-        ttk.Label(right, text="Результат описывает конкретную машину, конфигурацию и запуск — это не универсальный рейтинг.", style="CardMuted.TLabel", wraplength=245, justify="left").pack(anchor="w")
-
-    def _build_processor(self) -> None:
-        root = self.page_container
-        root.columnconfigure(0, weight=1)
-        profile = self._profile_data
-        if not profile:
-            self._empty_state(root, "Профиль ещё не получен", "Workbench выполнит только read-only сбор сведений. Частоты, напряжение, прошивка, привязка потоков и устройства не изменяются.", self.inspect_profile, "СНЯТЬ ПРОФИЛЬ")
-            return
-
-        heading = ttk.Frame(root, style="Workspace.TFrame")
-        heading.pack(fill="x", pady=(0, 16))
-        ttk.Label(heading, text=str(profile.get("cpu") or "Неизвестная модель CPU"), style="Display.TLabel", font=("Segoe UI", 19, "bold")).pack(anchor="w")
-        ttk.Label(heading, text=f"{profile.get('vendor') or 'Vendor не сообщён'}  ·  {profile.get('architecture') or 'Architecture не сообщена'}", style="Muted.TLabel", font=("Cascadia Mono", 9)).pack(anchor="w", pady=(4, 0))
-
-        facts = ttk.Frame(root, style="Workspace.TFrame")
-        facts.pack(fill="x")
-        facts.columnconfigure((0, 1, 2), weight=1, uniform="facts")
-        values = (
-            ("ЛОГИЧЕСКИЕ ПРОЦЕССОРЫ", profile.get("logical_processors", "—")),
-            ("ФИЗИЧЕСКАЯ ПАМЯТЬ", f"{profile.get('physical_memory_mib')} MiB" if profile.get("physical_memory_mib") is not None else "—"),
-            ("ДОСТУПНАЯ ПАМЯТЬ", f"{profile.get('available_memory_mib')} MiB" if profile.get("available_memory_mib") is not None else "—"),
+    def show_command_palette(self) -> None:
+        """Search the bounded diagnostic and report actions exposed by the workbench."""
+        window = tk.Toplevel(self)
+        window.title("Pytyliki · Command palette")
+        window.transient(self)
+        window.geometry("620x420")
+        panel = ttk.Frame(window, padding=14)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text="QUICK ACTIONS", font=("Segoe UI Semibold", 11)).pack(anchor="w", pady=(0, 8))
+        query = tk.StringVar()
+        search = ttk.Entry(panel, textvariable=query)
+        search.pack(fill="x", pady=(0, 8))
+        results = tk.Listbox(
+            panel, height=12, activestyle="none", exportselection=False,
+            background="#141414", foreground="#FFFFFF",
+            selectbackground="#FFE600", selectforeground="#0A0A0A",
+            borderwidth=0, highlightthickness=1,
+            highlightbackground="#4A4A4A",
         )
-        for index, (label, value) in enumerate(values):
-            self._metric_card(facts, label, str(value), "Значение из последнего профиля хоста").grid(row=0, column=index, sticky="nsew", padx=(0 if index == 0 else 7, 0 if index == 2 else 7), pady=(0, 16))
+        results.pack(fill="both", expand=True)
+        ttk.Label(panel, text="Enter — run · ↑/↓ — navigate · Esc — close").pack(anchor="w", pady=(8, 0))
 
-        details = self._card(root, "Идентификаторы процессора", "HOST FACTS")
-        details.pack(fill="x", pady=(0, 14))
-        detail_grid = ttk.Frame(details, style="Card.TFrame")
-        detail_grid.pack(fill="x", pady=(10, 0))
-        detail_grid.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform="cpu-details")
-        detail_values = (("VENDOR", profile.get("vendor")), ("ARCHITECTURE", profile.get("architecture")), ("FAMILY", profile.get("family")), ("MODEL ID", profile.get("model_id")))
-        for index, (label, value) in enumerate(detail_values):
-            self._key_value(detail_grid, label, value, 0, index)
+        commands = [
+            ("Inspect processor profile", self.inspect_profile),
+            ("Run bounded measurement suite", self.run_suite),
+            ("Save JSON report", self.save_report),
+            ("Open previous report", self.open_report),
+            ("Configure measurement repeats", self.configure_measurements),
+            ("Clear result log", self.clear_output),
+            ("Focus latest results", self._show_latest_output),
+        ]
+        visible: list[tuple[str, object]] = []
 
-        isa_card = self._card(root, "Набор инструкций и возможности", "ISA / DETECTION")
-        isa_card.pack(fill="both", expand=True)
-        isa = profile.get("isa") if isinstance(profile.get("isa"), dict) else {}
-        features = (
-            ("SSE2", "sse2"), ("SSE 4.2", "sse4_2"), ("AVX hardware", "avx_hardware"),
-            ("OSXSAVE", "osxsave"), ("AVX usable", "avx_usable"), ("AVX2 usable", "avx2_usable"),
-            ("AVX-512F usable", "avx512f_usable"), ("AES", "aes"), ("FMA usable", "fma_usable"),
-            ("Virtualization", "virtualization"),
-        )
-        isa_grid = ttk.Frame(isa_card, style="Card.TFrame")
-        isa_grid.pack(fill="x", pady=(10, 0))
-        isa_grid.columnconfigure((0, 1), weight=1, uniform="isa")
-        for index, (label, key) in enumerate(features):
-            row, column = divmod(index, 2)
-            value = isa.get(key)
-            state = "AVAILABLE" if value is True else "NOT AVAILABLE" if value is False else "NOT REPORTED"
-            text_color = PALETTE["accent"] if value is True else PALETTE["muted"]
-            line = ttk.Frame(isa_grid, style="Card.TFrame")
-            line.grid(row=row, column=column, sticky="ew", padx=(0, 16), pady=5)
-            ttk.Label(line, text=label, style="Card.TLabel").pack(side="left")
-            ttk.Label(line, text=state, style="Card.TLabel", foreground=text_color, font=("Cascadia Mono", 8, "bold")).pack(side="right")
+        def refresh_results(*_args: object) -> None:
+            term = query.get().strip().casefold()
+            visible.clear()
+            results.delete(0, "end")
+            for command in commands:
+                if term and term not in command[0].casefold():
+                    continue
+                visible.append(command)
+                results.insert("end", command[0])
+            if visible:
+                results.selection_set(0)
+                results.activate(0)
 
-        self._register_run_button(ttk.Button(root, text="ОБНОВИТЬ ПРОФИЛЬ", style="Accent.TButton", command=self.inspect_profile)).pack(anchor="w", pady=(16, 0))
+        def run_selected(_event: object = None) -> str:
+            selection = results.curselection()
+            if not selection or selection[0] >= len(visible):
+                return "break"
+            action = visible[selection[0]][1]
+            window.destroy()
+            self.after_idle(action)  # type: ignore[arg-type]
+            return "break"
 
-    def _build_measurements(self) -> None:
-        root = self.page_container
-        root.columnconfigure((0, 1), weight=1, uniform="measurements")
-        config = self._card(root, "Конфигурация запуска", "REPEATABILITY")
-        config.grid(row=0, column=0, sticky="nsew", padx=(0, 10), pady=(0, 16))
-        ttk.Label(config, text="Количество повторов для каждого измерения", style="Card.TLabel").pack(anchor="w", pady=(14, 6))
-        row = ttk.Frame(config, style="Card.TFrame")
-        row.pack(anchor="w")
-        self.repeat_spin = ttk.Spinbox(row, from_=MIN_REPEAT, to=MAX_REPEAT, width=6, textvariable=self._repeat_var, justify="center")
-        self.repeat_spin.pack(side="left")
-        ttk.Label(row, text=f"  Допустимо: {MIN_REPEAT}–{MAX_REPEAT}", style="CardMuted.TLabel").pack(side="left")
-        ttk.Label(config, text="Первый проход — прогрев. Остальные запуски входят в измеренную серию. CLI не публикует процент выполнения — интерфейс не подменяет его выдуманным прогрессом.", style="CardMuted.TLabel", wraplength=470, justify="left").pack(anchor="w", pady=(14, 0))
-        ttk.Button(config, text="ПРИМЕНИТЬ ПАРАМЕТР", command=self._apply_repeat).pack(anchor="w", pady=(16, 0))
-        run = self._card(root, "Выполнить тестовый пакет", "CPU · MEMORY · MATRIX")
-        run.grid(row=0, column=1, sticky="nsew", padx=(10, 0), pady=(0, 16))
-        for label, desc in (
-            ("INTEGER", "Ограниченная целочисленная нагрузка CPU"),
-            ("MEMORY", "Локальный тест памяти с фиксированным объёмом"),
-            ("MATRIX", "Численная матричная нагрузка"),
-            ("INTEGRITY", "Контроль результата по checksum и integrity flag"),
-        ):
-            line = ttk.Frame(run, style="Card.TFrame")
-            line.pack(fill="x", pady=5)
-            ttk.Label(line, text=label, style="CardAccent.TLabel", font=("Cascadia Mono", 8, "bold")).pack(anchor="w")
-            ttk.Label(line, text=desc, style="CardMuted.TLabel").pack(anchor="w", pady=(2, 0))
-        button = ttk.Button(run, text="ЗАПУСТИТЬ СЕРИЮ  →", style="Accent.TButton", command=self.run_suite)
-        button.pack(anchor="w", pady=(15, 0))
-        self._register_run_button(button)
+        def focus_results(_event: object = None) -> str:
+            if results.size():
+                results.focus_set()
+                results.selection_clear(0, "end")
+                results.selection_set(0)
+                results.activate(0)
+            return "break"
 
-        result = self._card(root, "Последняя серия", "MEASURED RESULTS", "Значения отображаются только после получения реального JSON-отчёта от нативного CLI.")
-        result.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(0, 10))
-        self._render_suite_table(result)
+        query.trace_add("write", refresh_results)
+        search.bind("<Return>", run_selected)
+        search.bind("<Down>", focus_results)
+        results.bind("<Return>", run_selected)
+        results.bind("<Double-Button-1>", run_selected)
+        window.bind("<Escape>", lambda _event: window.destroy())
+        refresh_results()
+        search.focus_set()
+        window.grab_set()
 
-    def _render_suite_table(self, parent: ttk.Frame) -> None:
-        suite = self._suite_data
-        if not suite:
-            ttk.Label(parent, text="Нет результатов серии. Запустите bounded measurement suite.", style="CardMuted.TLabel").pack(anchor="w", pady=(12, 0))
-            return
-        summary = ttk.Frame(parent, style="Card.TFrame")
-        summary.pack(fill="x", pady=(12, 10))
-        ttk.Label(summary, text=f"ИЗМЕРЕННЫХ ЗАПУСКОВ  {suite.get('measured_runs', '—')}     ПРОГРЕВ  {suite.get('warmup_runs', '—')}     REPEAT  {suite.get('repeat', '—')}     INTEGRITY  {'PASS' if suite.get('integrity_ok') is True else 'CHECK'}", style="Mono.TLabel").pack(anchor="w")
-        columns = ("run", "integer", "memory", "matrix", "checksum", "integrity")
-        table = ttk.Treeview(parent, columns=columns, show="headings", height=min(5, max(2, len(suite.get("measurements", [])))))
-        headings = (("run", "RUN"), ("integer", "INTEGER ms"), ("memory", "MEMORY ms"), ("matrix", "MATRIX ms"), ("checksum", "CHECKSUM"), ("integrity", "INTEGRITY"))
-        for column, heading in headings:
-            table.heading(column, text=heading)
-            table.column(column, width=130 if column != "checksum" else 190, anchor="w")
-        for run in suite.get("measurements", []) if isinstance(suite.get("measurements"), list) else []:
-            table.insert("", "end", values=(run.get("run", "—"), run.get("integer_ms", "—"), run.get("memory_ms", "—"), run.get("matrix_ms", "—"), run.get("checksum", "—"), "PASS" if run.get("integrity_ok") is True else "CHECK"))
-        table.pack(fill="x", pady=(0, 2))
-
-    def _build_reports(self) -> None:
-        root = self.page_container
-        root.columnconfigure(0, weight=1)
-        root.rowconfigure(1, weight=1)
-        tools = ttk.Frame(root, style="Workspace.TFrame")
-        tools.grid(row=0, column=0, sticky="ew", pady=(0, 14))
-        ttk.Button(tools, text="ОТКРЫТЬ JSON / TXT / LOG", style="Accent.TButton", command=self.open_report).pack(side="left")
-        self.save_report_button = ttk.Button(tools, text="СОХРАНИТЬ JSON", command=self.save_report, state="normal" if self._last_json is not None else "disabled")
-        self.save_report_button.pack(side="left", padx=(8, 0))
-        ttk.Button(tools, text="КОПИРОВАТЬ ОТЧЁТ", command=self.copy_report).pack(side="left", padx=(8, 0))
-
-        meta = ttk.Frame(root, style="Card.TFrame", padding=(12, 9))
-        meta.grid(row=1, column=0, sticky="nsew")
-        meta.rowconfigure(1, weight=1)
-        meta.columnconfigure(0, weight=1)
-        schema = self._last_json.get("schema", "PLAIN TEXT / NO SCHEMA") if isinstance(self._last_json, dict) else "PLAIN TEXT / NO JSON SCHEMA"
-        ttk.Label(meta, text=f"REPORT VIEW  ·  {schema}", style="CardAccent.TLabel", font=("Cascadia Mono", 8, "bold")).grid(row=0, column=0, sticky="w", pady=(0, 8))
-        view = ScrolledText(meta, wrap="none", font=("Cascadia Mono", 9), undo=False, relief="flat", borderwidth=0, padx=14, pady=12)
-        view.grid(row=1, column=0, sticky="nsew")
-        view.configure(background=PALETTE["page"], foreground=PALETTE["secondary"], insertbackground=PALETTE["accent"], selectbackground=PALETTE["selection"], selectforeground=PALETTE["text"], highlightthickness=1, highlightbackground=PALETTE["border"])
-        view.insert("1.0", self._report_preview_text)
-        view.configure(state="disabled")
-        self.report_view = view
-
-    def _build_console(self) -> None:
-        root = self.page_container
-        root.columnconfigure(0, weight=1)
-        root.rowconfigure(1, weight=1)
-        toolbar = ttk.Frame(root, style="Workspace.TFrame")
-        toolbar.grid(row=0, column=0, sticky="ew", pady=(0, 12))
-        ttk.Label(toolbar, text="ЛОКАЛЬНЫЙ ВЫВОД · STDOUT / STDERR / SESSION", style="Eyebrow.TLabel").pack(side="left")
-        ttk.Button(toolbar, text="КОПИРОВАТЬ", command=self.copy_selection).pack(side="right", padx=(8, 0))
-        ttk.Button(toolbar, text="ВЫДЕЛИТЬ ВСЁ", command=self.select_all).pack(side="right")
-        ttk.Button(toolbar, text="ОЧИСТИТЬ ЖУРНАЛ", command=self.clear_output).pack(side="right", padx=(0, 8))
-        self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 9), undo=False, relief="flat", padx=16, pady=14)
-        self.output.grid(row=1, column=0, sticky="nsew")
-        self.output.configure(background=PALETTE["page"], foreground=PALETTE["secondary"], insertbackground=PALETTE["accent"], selectbackground=PALETTE["selection"], selectforeground=PALETTE["text"], highlightthickness=1, highlightbackground=PALETTE["border"])
-        if self._log_text:
-            self.output.insert("1.0", self._log_text)
+    def _show_latest_output(self) -> None:
         self.output.see("end")
 
     def _build_capabilities(self) -> None:
