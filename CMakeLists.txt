@@ -168,8 +168,6 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
 # Standalone native contracts; these do not depend on workstation implementation symbols.
-add_library(pytyliki_qcs STATIC src/qcs.c)
-target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_library(pytyliki_atomic_quantum STATIC src/atomic_quantum.c)
 target_include_directories(pytyliki_atomic_quantum PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -183,14 +181,10 @@ if(UNIX)
   target_link_libraries(pytyliki_trace PUBLIC m)
 endif()
 
-add_library(pytyliki_budget STATIC src/budget.c)
-target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_library(pytyliki_self_product STATIC src/self_product.c)
 target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
-target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_library(pytyliki_vhs_language_host STATIC src/vhs_language_host.c src/vhs_language_host.h)
 target_include_directories(pytyliki_vhs_language_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -225,7 +219,13 @@ set_target_properties(
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
-add_library(pytyliki_core STATIC
+# The 20-domain Processor Studio is a deterministic reference execution model.
+# Keep it separately linkable so the desktop and conformance tests share one ABI.
+add_library(pytyliki_processor_studio STATIC src/processor_studio.c)
+target_include_directories(pytyliki_processor_studio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_processor_studio PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(pytyliki_core
     $<TARGET_OBJECTS:pytyliki_foundation_objects>
     $<TARGET_OBJECTS:pytyliki_processor_objects>
     $<TARGET_OBJECTS:pytyliki_compute_objects>
@@ -294,12 +294,8 @@ target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_i
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
-  # The historical src/win_gui.c still consumes a removed DSP interface.
-  # The supported desktop UI is desktop/pytyliki_desktop.py over the verified CLI.
-  if(PYTYLIKI_BUILD_LEGACY_WIN32_GUI)
-    add_executable(pytyliki-gui WIN32 src/win_gui.c)
-    target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
-  endif()
+  add_executable(pytyliki-gui WIN32 src/win_gui.c)
+  target_link_libraries(pytyliki-gui PRIVATE pytyliki_core pytyliki_processor_studio comdlg32 advapi32)
   add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
@@ -809,4 +805,11 @@ if(BUILD_TESTING)
   add_executable(pytyliki-example-audio-analysis examples/05_audio_analysis.c)
   target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
   add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
+endif()
+
+
+if(BUILD_TESTING)
+  add_executable(pytyliki-processor-studio-tests tests/test_processor_studio.c)
+  target_link_libraries(pytyliki-processor-studio-tests PRIVATE pytyliki_processor_studio)
+  add_test(NAME processor-studio-20-domain-contract-tests COMMAND pytyliki-processor-studio-tests)
 endif()
