@@ -6,8 +6,8 @@
 
 #define KREMNIY_MAX_TYPES 16u
 #define KREMNIY_MAX_FIELDS 64u
-#define KREMNIY_MAX_REGIONS 32u
-#define KREMNIY_MAX_IRQS 32u
+#define KREMNIY_MAX_REGIONS 256u
+#define KREMNIY_MAX_IRQS 224u
 #define KREMNIY_MAX_BARRIERS 16u
 #define KREMNIY_NAME_CAP 32u
 
@@ -84,6 +84,10 @@ typedef struct {
     uint32_t contract_count;
     kremniy_status status;
 } parser;
+
+#define KREMNIY_MAX_PARSER_WORKSPACE_BYTES (128u * 1024u)
+_Static_assert(sizeof(parser) <= KREMNIY_MAX_PARSER_WORKSPACE_BYTES,
+               "KREMNIY parser workspace exceeds the 128 KiB budget");
 
 static int is_space(char value) {
     return value == ' ' || value == '\t' || value == '\r' ||

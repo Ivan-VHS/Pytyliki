@@ -20,9 +20,17 @@ Use `IVHS_C_STANDARD=17` where the repository's declared C target is C17.
 ## Assembly
 
 The x86-64 fixtures implement the same C ABI function in GNU AS and NASM
-(System V AMD64 calling convention). CMake builds NASM when the assembler is
-installed. The ARM fixture is GNU Thumb assembly for Cortex-M4 and is checked
-with a freestanding cross-assembler command in CI.
+(System V AMD64 calling convention). Both implement explicitly documented
+modulo-2^64 addition; this is not the checked-arithmetic contract exposed by
+the C helper. The conformance tests include negative values and signed-boundary
+wraparound for each assembler when it is enabled. CMake builds NASM when the
+assembler is installed. The ARM fixture is GNU Thumb assembly for Cortex-M4
+and is checked with a freestanding cross-assembler command in CI.
+
+The current x86-64 assembly fixture is System V only. It is enabled on UNIX
+targets and is not a Windows x64 ABI fixture (which uses RCX/RDX argument
+registers); do not link it into a Windows x64 caller without a separate ABI
+implementation.
 
 ## Swift 6
 
