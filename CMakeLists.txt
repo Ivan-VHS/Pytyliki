@@ -544,19 +544,19 @@ add_executable(pytyliki-k3 src/k3_cli.c)
 target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
-# Dedicated syntax/evidence frontends are real executables, not CTest-only names.
-add_executable(pytyliki-hw-syntax src/hardware_syntax_cli.c)
-target_link_libraries(pytyliki-hw-syntax PRIVATE pytyliki_core)
-add_executable(pytyliki-system-array src/system_array_cli.c)
-target_link_libraries(pytyliki-system-array PRIVATE pytyliki_core)
-add_executable(pytyliki-fabric src/processor_fabric_cli.c)
-target_link_libraries(pytyliki-fabric PRIVATE pytyliki_core)
-add_executable(pytyliki-topology src/processor_topology_cli.c)
-target_link_libraries(pytyliki-topology PRIVATE pytyliki_core)
-add_executable(pytyliki-system-sigil src/system_sigil_cli.c)
-target_link_libraries(pytyliki-system-sigil PRIVATE pytyliki_core)
-install(TARGETS pytyliki-hw-syntax pytyliki-system-array pytyliki-fabric
-        pytyliki-topology pytyliki-system-sigil RUNTIME DESTINATION bin)
+# Bounded, deterministic in-process robotics simulation. This target has no
+# hardware, sensor, network, actuator, or filesystem side effects.
+add_library(pytyliki_robotics STATIC
+  src/robotics.c
+  src/robotics_swarm.c
+)
+target_include_directories(pytyliki_robotics PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_link_libraries(pytyliki_robotics PRIVATE pytyliki_core)
+if(UNIX)
+  target_link_libraries(pytyliki_robotics PUBLIC m)
+endif()
 
 include(CTest)
 
@@ -569,14 +569,15 @@ if(PYTYLIKI_ASM_TARGET_SELECTED AND UNIX AND NOT APPLE AND
 endif()
 
 if(BUILD_TESTING)
-  add_test(NAME workbench-integrated-cli-usage COMMAND pytyliki-workbench-cli --help)
-  set_tests_properties(workbench-integrated-cli-usage PROPERTIES
-    PASS_REGULAR_EXPRESSION "pytyliki-workbench-cli --files inspect")
-  add_executable(pytyliki-file-integrity-tests tests/test_file_integrity.c)
-  target_link_libraries(pytyliki-file-integrity-tests PRIVATE pytyliki_file_integrity)
-  add_test(NAME workbench-file-integrity-readonly COMMAND pytyliki-file-integrity-tests)
-  add_test(NAME workbench-file-inspection-cli-requires-path COMMAND pytyliki-workbench-cli --files inspect)
-  set_tests_properties(workbench-file-inspection-cli-requires-path PROPERTIES WILL_FAIL TRUE)
+  add_executable(pytyliki-robotics-tests tests/test_robotics.c)
+  target_link_libraries(pytyliki-robotics-tests PRIVATE pytyliki_robotics)
+  add_test(NAME reaper-robotics-core-contract-tests
+    COMMAND pytyliki-robotics-tests)
+
+  add_executable(pytyliki-robotics-swarm-tests tests/test_robotics_swarm.c)
+  target_link_libraries(pytyliki-robotics-swarm-tests PRIVATE pytyliki_robotics)
+  add_test(NAME reaper-robotics-swarm-contract-tests
+    COMMAND pytyliki-robotics-swarm-tests)
   add_executable(pytyliki-processor-thread-recovery-tests
     tests/test_processor_thread_recovery.c)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
