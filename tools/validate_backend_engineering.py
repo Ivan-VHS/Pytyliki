@@ -208,6 +208,11 @@ def run_self_tests(profile: Any, root: Path) -> None:
     if not validate_profile(broken, root):
         raise AssertionError("duplicate or missing domains were not rejected")
 
+    broken = copy.deepcopy(profile)
+    broken["controls"][4]["evidence"].append(broken["controls"][4]["evidence"][0])
+    if not validate_profile(broken, root):
+        raise AssertionError("duplicate evidence paths were not rejected")
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
