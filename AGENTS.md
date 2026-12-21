@@ -19,16 +19,15 @@ See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
 
 ## VHS three-workstream routing (mandatory)
 
-Use the [VHS Language Work Router v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md) and its [machine-readable registry](https://github.com/Ivan-VHS/Reaper/blob/main/.vhs/language-work-router.v1.json) before every non-trivial cross-language or hardware task.
-Read this repository's local `.vhs/workstream-map.v1.json` and validate it with the mirrored `.vhs/workstream-map.v1.schema.json`; local scope refines the central route but never overrides canonical language ownership.
+Use the [VHS Language Work Router v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md), central registry and this repository's `.vhs/workstream-map.v1.json` before every non-trivial task. Validate the local map with `.vhs/workstream-map.v1.schema.json`.
 
-- Classify the task as exactly one primary workstream: Language Engineering, Hardware & Native Engineering, or Domain & Integration Engineering. Add another stream only for a concrete, versioned cross-repository boundary.
-- For a broad request such as “улучшить железо”, Pytyliki is the default primary repository and native implementation target. Refine the target from source and evidence before changing code.
-- Keep Reaper as owner of general policy, compiler semantics and cross-project orchestration. Route read-only device/driver/package evidence to OPlague; route offline audio DSP to VentuSample; route decision snapshots and durable rationale to Ynifed.
-- A Pytyliki language/toolchain proposal, parser slice, fake backend or schema is not evidence of a complete compiler or physical hardware backend. Check the live feature matrix and tests.
-- Keep hardware discovery read-only by default. MMIO, DMA, firmware and privileged writes require separate capability, authorization and recovery contracts.
-- Treat registry path anchors as navigation hints. Preserve module ownership, public ABI and existing migration/compatibility gates; do not mass-move files to create artificial workstream directories.
-
+- The three workstreams are Language Engineering, Hardware & Native Engineering, and Domain & Integration Engineering. Every task has exactly one primary workstream, one primary repository and one primary language track.
+- Pytyliki is the ecosystem's low-level systems language and the default implementation owner for generic processor, memory, ISA/SIMD, ABI and bounded native-mechanism work.
+- For a broad “улучшить железо” request, select Pytyliki first; Reaper owns general policy/contracts, DAK owns OS/kernel/boot/device integration, and OPlague supplies only read-only device/package evidence when needed.
+- When the task is language development, inspect the actual pipeline gap (grammar, lexer, parser, AST, semantics, typed Hardware IR, backend, tooling, conformance) and implement the earliest verified blocker. Current structural syntax support is not a full semantic compiler or physical hardware backend.
+- Oplag is the cloud-oriented language track; Ventu is syntax-oriented; Reaper owns general-purpose application/compiler semantics; Ynifed owns decision-context history. Do not move those domain artifacts into Pytyliki.
+- Keep hardware discovery read-only by default. MMIO, DMA, firmware and privileged writes require separate capability, authorization, recovery and target-specific evidence.
+- Treat path anchors as discovery hints. Preserve one canonical owner per artifact, ABI, serialized formats and migration gates; do not create artificial directories or mass-move files.
 ## Reaper + Pytyliki-only target
 
 - Pytyliki is the target language for native systems, processor, device, memory and compute behavior. Reaper owns application/domain policy and orchestration.
