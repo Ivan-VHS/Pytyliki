@@ -1,6 +1,4 @@
 #include "core.h"
-#include "budget.h"
-#include "errors.h"
 #include "division.h"
 #include "division_cli.h"
 #include "processor_languages_cli.h"
@@ -27,6 +25,9 @@
 #include "ras_evidence.h"
 #include "processor_thread_recovery_cli.h"
 #include "embedded.h"
+#include "processor_languages_cli.h"
+#include "processor_thread_recovery_cli.h"
+#include "ras_provider_cli.h"
 #include "json_output.h"
 #include <stdio.h>
 #include <inttypes.h>
@@ -144,23 +145,11 @@ static void print_suite_json(FILE *out, const pl_suite_result *runs,
         matrix_sum / measured, median_of(matrix_ms + warmup_count, measured));
 }
 
-static FILE *open_report_file(const char *path) {
-#if defined(_MSC_VER)
-    FILE *file = NULL;
-    if (fopen_s(&file, path, "wb") != 0) return NULL;
-    return file;
-#else
-    return fopen(path, "wb");
-#endif
-}
-
 static void usage(void) {
     puts("Pytyliki Processor Systems Workstation 0.7.0\n"
          "Usage:\n"
          "  pytyliki [--profile] [--capabilities] [--benchmark] [--suite] [--e2k-profile]\n"
          "           [--improvement-plan] [--trimatrix [DEPTH]] [--syntax-pie] [--hw-rules] [--pipeline] [--processor-catalog] [--policy-check ROLE ACTION] [--evolve] [--evolution-rounds N] [--review-processor FILE] (alias: --analyze FILE) [--json FILE]\n"
-         "  pytyliki --budget [--budget-amount UAH] [--budget-scenario weekly|groceries|transport|coffee|household|learning|reserve]\n"
-         "           [--budget-set food|transport|household|digital|leisure|reserve UAH]\n"
          "  pytyliki --divide INTEGER INTEGER | --partition ITEMS WORKERS [MIN_GRAIN]\n"
          "  pytyliki --partition-auto ITEMS [MIN_GRAIN]\n"
          "  pytyliki --thread-recovery FILE.csv | --thread-recovery-demo | --ras-whea\n"
@@ -287,8 +276,9 @@ static void print_improvement_plan(void) {
     size_t count = pl_improvement_catalog(&items);
     puts("Recursive processor improvement capability matrix:");
     for (size_t i = 0u; i < count; ++i)
-        printf("%02u | %-16s | %-16s | %s\n", items[i].id,
-               items[i].engineering, items[i].optimization, items[i].automation);
+        printf("%02u | %-20s | %-16s | %-24s | %s\n",
+               items[i].id, items[i].function_name, items[i].room_name,
+               items[i].level_name, items[i].operation);
     puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine");
     printf("Evidence-gated iteration target: %llu (maximum %llu)\n",
            (unsigned long long)PL_IMPROVEMENT_DEFAULT_ITERATIONS,
@@ -433,8 +423,6 @@ int main(int argc,char **argv) {
     }
     if (argc == 2 && strcmp(argv[1], "--ras-whea") == 0)
         return pl_ras_provider_cli();
-    if (argc == 3 && strcmp(argv[1], "--ras-evidence") == 0)
-        return pl_ras_evidence_cli(argv[2]);
     if (argc == 2 && strcmp(argv[1], "--thread-recovery-demo") == 0)
         return pl_thread_recovery_demo_cli();
     if (argc == 3 && strcmp(argv[1], "--thread-recovery") == 0)
@@ -442,14 +430,9 @@ int main(int argc,char **argv) {
     if (argc > 1 && strcmp(argv[1], "--embedded") == 0)
         return pl_embedded_cli(argc - 1, argv + 1);
     int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0,systems=0,systems_lab=0,architectures=0; const char *architecture_name=NULL; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL;
-    int json_stdout=0;
     unsigned repeat=1u;
     pl_pipeline_target pipeline_target=PL_TARGET_C11; pl_role policy_role=PL_ROLE_VIEWER; pl_action policy_action=PL_ACTION_READ;
     unsigned evolution_rounds=8u;
-    unsigned trimatrix_depth=10u;
-    int budget=0, budget_set[PL_BUDGET_CATEGORY_COUNT]={0};
-    int64_t budget_limit=500, budget_values[PL_BUDGET_CATEGORY_COUNT]={0};
-    const char *budget_scenario="weekly";
     for(int i=1;i<argc;i++) {
         if(!strcmp(argv[i],"--profile")) profile=1;
         else if(!strcmp(argv[i],"--e2k-profile")) e2k_profile=1;
@@ -572,7 +555,7 @@ int main(int argc,char **argv) {
     }
     if((profile||capabilities))print_profile();
     if(bench){if(pl_run_benchmark(UINT64_C(10000000),&b)!=0)return 1;printf("Benchmark: %llu iterations, %.3f ms, %.1f iterations/ms\n",(unsigned long long)b.iterations,b.elapsed_ms,b.score);}
-    if(suite){pl_suite_result sr;int rc=pl_processor_benchmark_suite(UINT64_C(12000000),8,4,&sr);if(rc!=0){fprintf(stderr,"Processor suite failed (%d).\n",rc);return 1;}printf("Suite: integer %.2f ms | memory %.2f ms | matrix %.2f ms | checksum %llu | integrity %s\n",sr.integer_ms,sr.memory_ms,sr.matrix_ms,(unsigned long long)sr.checksum,sr.integrity_ok?"PASS":"CHECK");}
+    if(suite){pl_suite_result sr;int rc=pl_processor_benchmark_suite(UINT64_C(12000000),8,repeat,&sr);if(rc!=0){fprintf(stderr,"Processor suite failed (%d).\n",rc);return 1;}printf("Suite: integer %.2f ms | memory %.2f ms | matrix %.2f ms | checksum %llu | integrity %s\n",sr.integer_ms,sr.memory_ms,sr.matrix_ms,(unsigned long long)sr.checksum,sr.integrity_ok?"PASS":"CHECK");}
     if(analyze){if(pl_analyze_file(analyze,&a,details,sizeof(details))!=0){fprintf(stderr,"Could not inspect processor source: %s\n",analyze);return 1;}printf("Processor implementation review: %u file(s), %u finding(s), %u read error(s)\n%s",a.files_scanned,a.findings,a.read_errors,details);}
     if(json){if(pl_write_json(json,&cpu,&b,&a)!=0){fprintf(stderr,"Could not write JSON report: %s\n",json);return 1;}printf("JSON report: %s\n",json);}
     if(evolve){

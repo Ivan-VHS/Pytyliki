@@ -455,16 +455,11 @@ add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 target_sources(pytyliki PRIVATE
     src/division_cli.c
+    src/processor_languages.c
     src/processor_languages_cli.c
-    src/ras_provider_cli.c
     src/processor_thread_recovery_cli.c
+    src/ras_provider_cli.c
 )
-
-if(WIN32)
-  # Standalone read-only WHEA evidence collector used by the platform workflow.
-  add_executable(pytyliki-ptfr src/ptfr_cli.c)
-  target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
-endif()
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
