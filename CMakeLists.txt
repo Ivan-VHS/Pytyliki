@@ -36,6 +36,31 @@ else()
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+# Opt-in strict C diagnostics. Keep this switch explicit until the existing
+# source tree has been verified under the full set on each supported compiler.
+option(PYTYLIKI_STRICT_WARNINGS
+  "Enable the repository's extended ISO C11 warning policy (GCC/Clang)" OFF)
+
+if(PYTYLIKI_STRICT_WARNINGS)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(
+      -Werror
+      -Wshadow
+      -Wconversion
+      -Wsign-conversion
+      -Wformat=2
+      -Wundef
+      -Wnull-dereference
+      -Wdouble-promotion
+    )
+  elseif(MSVC)
+    add_compile_options(/WX)
+  else()
+    message(FATAL_ERROR
+      "PYTYLIKI_STRICT_WARNINGS is not configured for this C compiler")
+  endif()
+endif()
+
 if(PYTYLIKI_ENABLE_SANITIZERS)
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
@@ -46,6 +71,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
 endif()
 
 add_subdirectory(modules/memory)
+add_subdirectory(modules/physics2d)
 
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -150,6 +176,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_ide.c
     src/native_intelligence.c
     src/platform_windows_whea.c
+    src/platform_linux_edac.c
     src/processor_placement.c
     src/processor_silicon.c
     src/processor_studio.c
@@ -167,6 +194,12 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
 # Standalone native contracts; these do not depend on workstation implementation symbols.
+add_library(pytyliki_observation_frame STATIC
+    src/observation_frame.c
+    src/observation_frame.h
+)
+target_include_directories(pytyliki_observation_frame PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
 add_library(pytyliki_qcs STATIC src/qcs.c)
 target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
@@ -181,9 +214,6 @@ target_include_directories(pytyliki_trace PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
 if(UNIX)
   target_link_libraries(pytyliki_trace PUBLIC m)
 endif()
-
-add_library(pytyliki_budget STATIC src/budget.c)
-target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_library(pytyliki_self_product STATIC src/self_product.c)
 target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -213,7 +243,13 @@ set_target_properties(
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
-add_library(pytyliki_core STATIC
+# The 20-domain Processor Studio is a deterministic reference execution model.
+# Keep it separately linkable so the desktop and conformance tests share one ABI.
+add_library(pytyliki_processor_studio STATIC src/processor_studio.c)
+target_include_directories(pytyliki_processor_studio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_processor_studio PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(pytyliki_core
     $<TARGET_OBJECTS:pytyliki_foundation_objects>
     $<TARGET_OBJECTS:pytyliki_processor_objects>
     $<TARGET_OBJECTS:pytyliki_compute_objects>
@@ -221,6 +257,12 @@ add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_flow_runtime_objects>
     $<TARGET_OBJECTS:pytyliki_evolution_objects>
     $<TARGET_OBJECTS:pytyliki_native_contract_objects>
+)
+
+# First-class native Processor Studio and Neuro Suite services.
+target_sources(pytyliki_core PRIVATE
+    src/processor_studio.c
+    src/neuro_suite.c
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(WIN32)
@@ -236,7 +278,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_self_product
     pytyliki_architecture_atlas
     pytyliki_memory
-    pytyliki_preservation
+    pytyliki_observation_frame
 )
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
@@ -245,7 +287,7 @@ endif()
 
 # Stable C11 ABI for explicitly configured FFI consumers.
 set_target_properties(pytyliki_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
-add_library(pytyliki_ffi SHARED src/interop.c src/diagnostics_abi.c)
+add_library(pytyliki_ffi SHARED src/interop.c src/diagnostics_abi.c src/mobile_backend_v1.c)
 target_link_libraries(pytyliki_ffi PRIVATE pytyliki_core)
 target_include_directories(pytyliki_ffi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_FFI_BUILD)
@@ -260,8 +302,6 @@ install(TARGETS
     pytyliki_division
     pytyliki_locale_tag
     pytyliki_k3
-    pytyliki_preservation
-    pytyliki_sasv
     pytyliki_qcs
     pytyliki_atomic_quantum
     pytyliki_trace
@@ -337,6 +377,20 @@ install(TARGETS pytyliki-hw-syntax pytyliki-system-array pytyliki-fabric
 
 include(CTest)
 if(BUILD_TESTING)
+  if(PYTYLIKI_ENABLE_RUST_EDAC)
+    add_executable(pytyliki-linux-edac-integration-tests
+                   tests/test_platform_linux_edac.c)
+    target_link_libraries(pytyliki-linux-edac-integration-tests PRIVATE pytyliki_core)
+    add_test(NAME rust-linux-edac-c-abi-integration
+             COMMAND pytyliki-linux-edac-integration-tests)
+  endif()
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT PYTYLIKI_ENABLE_RUST_EDAC)
+    add_executable(pytyliki-linux-edac-disabled-tests
+                   tests/test_platform_linux_edac_disabled.c)
+    target_link_libraries(pytyliki-linux-edac-disabled-tests PRIVATE pytyliki_core)
+    add_test(NAME rust-linux-edac-disabled-contract
+             COMMAND pytyliki-linux-edac-disabled-tests)
+  endif()
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
   add_test(NAME vhs-language-host-v1-tests COMMAND pytyliki-vhs-language-host-tests)
@@ -377,6 +431,16 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-processor-evidence-tests PRIVATE pytyliki_core)
   add_test(NAME processor-platform-evidence-tests COMMAND pytyliki-processor-evidence-tests)
 
+  add_executable(pytyliki-processor-control-tests tests/test_processor_control.c)
+  target_include_directories(pytyliki-processor-control-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  target_link_libraries(pytyliki-processor-control-tests PRIVATE pytyliki_core)
+  set_target_properties(pytyliki-processor-control-tests PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+  )
+  add_test(NAME processor-control-plan-v1-tests COMMAND pytyliki-processor-control-tests)
+
   add_executable(pytyliki-sasv-tests tests/test_sasv_evaluator.c)
   target_link_libraries(pytyliki-sasv-tests PRIVATE pytyliki_sasv)
   add_test(NAME sasv-research-sample-tests COMMAND pytyliki-sasv-tests)
@@ -393,7 +457,7 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-ptfr-evidence-link-tests PRIVATE pytyliki_core)
   add_test(NAME ptfr-evidence-link-tests COMMAND pytyliki-ptfr-evidence-link-tests)
 
-  add_executable(pytyliki-interop-tests tests/test_interop.c)
+  add_executable(pytyliki-mobile-backend-v1-tests tests/test_mobile_backend_v1.c)\n  target_link_libraries(pytyliki-mobile-backend-v1-tests PRIVATE pytyliki_ffi)\n  add_test(NAME mobile-native-backend-v1-tests COMMAND pytyliki-mobile-backend-v1-tests)\n\n  add_executable(pytyliki-interop-tests tests/test_interop.c)
   target_link_libraries(pytyliki-interop-tests PRIVATE pytyliki_ffi)
   add_test(NAME interop-abi-tests COMMAND pytyliki-interop-tests)
 
@@ -465,6 +529,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-memory-tests tests/test_memory.c)
   target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_memory)
   add_test(NAME memory-view-arena-pool-tests COMMAND pytyliki-memory-tests)
+
+  add_executable(pytyliki-physics2d-tests tests/test_physics2d.c)
+  target_link_libraries(pytyliki-physics2d-tests PRIVATE pytyliki_physics2d)
+  add_test(NAME physics2d-aabb-broadphase-v1 COMMAND pytyliki-physics2d-tests)
 
   add_executable(pytyliki-k3-tests tests/test_k3.c)
   target_link_libraries(pytyliki-k3-tests PRIVATE pytyliki_k3)
@@ -806,3 +874,6 @@ if(BUILD_TESTING)
   add_test(NAME example-benchmark-stats COMMAND pytyliki-example-benchmark-stats)
 
 endif()
+
+# C11 access catalogue and registry consistency test.
+add_subdirectory(native/function_access)

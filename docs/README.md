@@ -1,10 +1,5 @@
 # Pytyliki documentation
 
-## Executable implementation
-
-- [Executable preservation and SASV kernels v1](EXECUTABLE_PRESERVATION_SASV_V1.md) — C11 fixity manifests and research-sample qualification with explicit non-authorization flags.
-
-
 > Documentation review: 2026-12-01 · CMake project: 0.8.0 · Core language: C11
 
 ## Key pages
@@ -16,13 +11,9 @@ The language-specific project README is the entry point for product scope, safet
 
 ## Environmental measurement research
 
-- [AETHER-PULSE measurement bridge v1](AETHER_PULSE_MEASUREMENT_BRIDGE_V1.md) — proposed caller-owned export boundary for explicit local measurements; no background polling or remote telemetry.
-
-- [Digital Necropolis preservation kernels v2](DIGITAL_NECROPOLIS_PRESERVATION_KERNELS_V2.md) — bounded native integrity, hashing, manifest, replica, migration, restoration and facility-measurement support.
-
-- [Crystalline Pact SASV measurement extension](ENVIRONMENTAL_TELEMETRY_LCO_V1.md#crystalline-pact--alpha-genesis-measurement-extension) — bounded water-assay synchronization and reproducible numeric evidence; central ontology: [Kaskad CP v1](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md).
-
 - [LCO environmental telemetry and measurement kernels](ENVIRONMENTAL_TELEMETRY_LCO_V1.md) — proposed bounded numeric pipeline for synchronized sensor/laboratory records, thermal profiles, water assays, low-light modalities and growth series.
+- [Native Observation Frame v1](../schemas/pytyliki.observation-frame.v1.schema.json) and [contract](NATIVE_OBSERVATION_CONTRACTS_V1.md) — bounded read-only measurement frame with clock uncertainty, units, calibration, buffer ownership and resource limits.
+- [LCO scientific continuity NEXT-10](engineering/next10/lco-scientific-continuity-v1.md) — ten evidence-gated repository-specific stages, dependencies, risks and Known/Inferred/Unknown status.
 
 ## Engineering governance
 
@@ -46,28 +37,17 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 
 ## Start here
 
-- [Project overview](../README.md) — product purpose, safety contract, capabilities and verified build entry points.
-- [First steps and result interpretation](ONBOARDING.md) — configure, build, run and understand a local diagnostic session.
-- [Feature matrix](FEATURES.md) — implemented behavior and explicit boundaries.
-- [Architecture](ARCHITECTURE.md) — component ownership and data flow.
-- [PFL dependency language core v1](PFL_DEPENDENCY_LANGUAGE_V1.md) — native C11 typed measurement graph, atomic generations, provenance explanations and bounded observation.
-- [Pytyliki language and DSL evolution v1](PYTYLIKI_LANGUAGE_DSL_EVOLUTION_V1.md) — maps workflow ideas across PFL, .shw, Iron Syntax, QCS, memory, SIMD and ABI without creating a general-purpose source language.
-- [Engineering gates](ENGINEERING.md) — build, quality and safety checks.
-- [Benchmark statistics](BENCHMARK_STATISTICS.md) — measurement method and provenance.
-- [NTSR / КНФ-20 scientific corpus review](https://github.com/Ivan-VHS/DAK/blob/main/docs/SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) — provenance, terminology, dimensional consistency, reproducibility and semantic compaction for hardware, diagnostics and measurable claims (dependency: DAK #282).
+- [First steps](ONBOARDING.md) — configure a clean build, run the CLI and interpret a local diagnostic session.
+- [Feature matrix](FEATURES.md) — delivered behavior, partial surfaces and explicit non-goals.
+- [Architecture](ARCHITECTURE.md) — module ownership, data flow and dependency boundaries.
+- [Security and trust boundaries](SECURITY_AND_TRUST_BOUNDARIES.md) — read-only operation, untrusted input and resource limits.
 
-## ABI, target and KREMNIY conformance
+## Native interface and contracts
 
 - [Pytyliki Spec v1.0](SPEC-PYTYLIKI-v1.0.md) — target, ABI, layout, address-domain and memory rules.
-- [KREMNIY v1](KREMNIY-v1.md) — hardware-first profile boundary and maturity.
-- [ABI layout schema](../spec/abi-layout.v1.schema.json) — machine-readable layout descriptor.
-- [x86_64 SYSV64 freestanding/no_alloc profile](../spec/targets/x86_64-sysv64-freestanding-noalloc.v1.json) — exact target metadata.
-- [ABI layout conformance manifest](../spec/conformance/abi-layout/manifest.v1.json) — 12 positive/negative cases and C-test traceability.
-- [RFC template](RFC_TEMPLATE.md) — ABI, target, hardware-domain and evidence requirements.
-- [Changelog](../CHANGELOG.md) — candidate and published release history.
-
-## Core technical references
-
+- [KREMNIY v1](KREMNIY-v1.md) — low-level hardware profile and maturity boundary.
+- [Report envelope](REPORT_ENVELOPE.md) — versioned JSON report and evidence metadata.
+- [Diagnostics C ABI v1](DIAGNOSTICS_C_ABI_V1.md) — caller-owned buffers and ABI constraints.
 - [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
 - [Iron Syntax v2](IRON_SYNTAX_V2.md) — phone-keyboard-friendly ASCII record language; v1 punctuation format is deprecated.
@@ -100,7 +80,7 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Integrations and federation](clusters/federation.md)
 - [Planning and governance](clusters/governance-planning.md)
 
-## Shared rules
+## Documentation rule
 
 - [Documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md)
 - [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md)
@@ -122,3 +102,7 @@ Describe behavior from source, build configuration, schemas, tests and CI eviden
 - [system_array syntax v2](SYSTEM_ARRAY_SYNTAX.md) — one canonical mobile-friendly directive spelling.
 
 - [QCS source syntax v2](QCS_SOURCE_SYNTAX_V2.md) — ASCII keyword frames, simple attributes and mobile-friendly examples.
+
+## Human continuity research
+
+- [HC-CRG Facility Telemetry Contract v1](HC_CRG_FACILITY_TELEMETRY_V1.md) — bounded local-only read-only facility measurements; no actuator, clinical or cryogenic control path.
