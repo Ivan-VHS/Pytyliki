@@ -52,7 +52,16 @@ With Visual Studio or another multi-configuration generator, executables are und
 
 The profile reports the detected processor identity, logical topology, memory and ISA flags. AVX-family usability includes the operating system's extended-state support; capability reporting does not itself execute SIMD instructions.
 
-The suite reports per-run checksums and integrity status. With three repetitions, the first run is a warm-up and the other two contribute to the measured statistics.
+The suite reports per-run checksums and integrity status. With three repetitions, one pass is a warm-up and three passes are reported as measured runs.
+
+For an explicit, reversible placement test, first inspect the allowed processor list and then pin the benchmark thread to one listed CPU:
+
+```sh
+./build/pytyliki-workbench-cli --profile --json
+./build/pytyliki-workbench-cli --suite --repeat 3 --affinity-group <current_group> --affinity-cpu <allowed_processor> --json
+```
+
+The report records the selected group/CPU and confirms that the prior thread affinity was restored. The option affects only the calling benchmark thread for the duration of that suite.
 
 ## 4. Read measurements correctly
 
@@ -71,7 +80,8 @@ The command emits the versioned `pytyliki.report.v1` envelope. The profile and s
 ## 5. Respect the hardware boundary
 
 - Processor discovery is read-only.
-- The application does not install drivers, flash firmware or change CPU voltage/frequency, scheduling or affinity.
+- Explicit benchmark-thread affinity is reversible and limited to the current thread's OS-permitted CPU set.
+- The application does not install drivers, flash firmware or change CPU voltage/frequency, power limits, global scheduling or process-wide CPU sets.
 - Core diagnostic workflows do not send automatic telemetry or require a remote service.
 - Imported profiles and inspected source files are untrusted input.
 - Embedded MMIO/register examples use a fake/test backend. They do not access physical registers, DMA or firmware.
