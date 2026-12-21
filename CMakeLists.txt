@@ -330,7 +330,6 @@ target_link_libraries(pytyliki_vhs_language_host PUBLIC pytyliki_vhs_ir)
 add_library(pytyliki_json_output STATIC src/json_output.c src/json_output.h)
 target_include_directories(pytyliki_json_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
@@ -473,17 +472,9 @@ add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 target_sources(pytyliki PRIVATE
     src/division_cli.c
-    src/processor_languages.c
     src/processor_languages_cli.c
-    src/ras_provider_cli.c
-    src/ras_evidence.c
     src/processor_thread_recovery_cli.c
 )
-if(WIN32)
-  target_sources(pytyliki PRIVATE src/ras_provider_windows.c)
-else()
-  target_sources(pytyliki PRIVATE src/ras_provider_stub.c)
-endif()
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
@@ -588,7 +579,6 @@ if(BUILD_TESTING)
   add_executable(pytyliki-locale-tag-tests tests/test_locale_tag.c)
   target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
-
 
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
