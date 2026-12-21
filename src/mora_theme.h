@@ -1,11 +1,14 @@
 #ifndef PYTYLIKI_MORA_THEME_H
 #define PYTYLIKI_MORA_THEME_H
 
-/* Optional Windows 11 system material; runtime fallback remains opaque. */
+/* Technical Atlas palette for the native Win32 processor workstation.
+ * Include after windows.h so RGB is available. Optional backdrop APIs retain
+ * a solid, opaque fallback; no transparency is required for readability.
+ */
 #define MORA_GLASS_BACKDROP_ATTRIBUTE 38
 #define MORA_GLASS_BACKDROP_MAIN_WINDOW 2
 
-/* MORA 2026 native Win32 semantic palette.
+/* Natural triad 01 · volcanic basalt / snow quartz / honey amber. Legacy macro names remain source-compatible.
  * Include after windows.h so RGB is available. Keep these values presentation-only.
  * Brushed metal/chrome are structural details; status hues retain fixed meaning.
  */
@@ -70,38 +73,16 @@
 #define MORA_LIGHT_ERROR RGB(159,63,52)
 #define MORA_LIGHT_INFO RGB(48,93,114)
 
-/* Historical macro spellings are maintained for source compatibility. */
-#define MORA_AMBER_PAGE MORA_IMPERIAL_PAGE
-#define MORA_AMBER_HEADER MORA_IMPERIAL_HEADER
-#define MORA_AMBER_SURFACE MORA_IMPERIAL_SURFACE
-#define MORA_AMBER_LOG MORA_IMPERIAL_LOG
-#define MORA_AMBER_TEXT MORA_IMPERIAL_TEXT
-#define MORA_AMBER_SECONDARY MORA_IMPERIAL_SECONDARY
-#define MORA_AMBER_MUTED MORA_IMPERIAL_MUTED
-#define MORA_AMBER_BRAND MORA_IMPERIAL_BRAND
-#define MORA_AMBER_BRAND_HOVER MORA_IMPERIAL_BRAND_HOVER
-#define MORA_AMBER_ON_BRAND MORA_IMPERIAL_ON_BRAND
-#define MORA_AMBER_SIGNAL MORA_IMPERIAL_SIGNAL
-#define MORA_AMBER_ON_SIGNAL MORA_IMPERIAL_ON_SIGNAL
-#define MORA_AMBER_SELECTION MORA_IMPERIAL_SELECTION
-#define MORA_AMBER_BORDER MORA_IMPERIAL_BORDER
-#define MORA_AMBER_FOCUS MORA_IMPERIAL_FOCUS
-#define MORA_AMBER_SUCCESS MORA_IMPERIAL_SUCCESS
-#define MORA_AMBER_WARNING MORA_IMPERIAL_WARNING
-#define MORA_AMBER_ERROR MORA_IMPERIAL_ERROR
-#define MORA_AMBER_INFO MORA_IMPERIAL_INFO
-#define MORA_AMBER_OLIVE MORA_IMPERIAL_OLIVE
-#define MORA_AMBER_ON_OLIVE MORA_IMPERIAL_ON_OLIVE
-
-#define MORA_DARK_PAGE MORA_IMPERIAL_PAGE
-#define MORA_DARK_HEADER MORA_IMPERIAL_HEADER
-#define MORA_DARK_SURFACE MORA_IMPERIAL_SURFACE
-#define MORA_DARK_LOG MORA_IMPERIAL_LOG
-#define MORA_DARK_TEXT MORA_IMPERIAL_TEXT
-#define MORA_DARK_BRAND MORA_IMPERIAL_BRAND
-#define MORA_DARK_BRAND_HOVER MORA_IMPERIAL_BRAND_HOVER
-#define MORA_DARK_ON_BRAND MORA_IMPERIAL_ON_BRAND
-#define MORA_DARK_SELECTION MORA_IMPERIAL_SELECTION
-#define MORA_DARK_BORDER MORA_IMPERIAL_BORDER
+/* Light adapter values match the shared Technical Atlas paper palette. */
+#define MORA_LIGHT_PAGE             RGB(241,245,247)
+#define MORA_LIGHT_HEADER           RGB(255,255,255)
+#define MORA_LIGHT_SURFACE          RGB(255,255,255)
+#define MORA_LIGHT_LOG              RGB(228,237,241)
+#define MORA_LIGHT_TEXT             RGB(18,45,60)
+#define MORA_LIGHT_BRAND            RGB(40,103,131)
+#define MORA_LIGHT_BRAND_HOVER      RGB(31,83,106)
+#define MORA_LIGHT_ON_BRAND         RGB(255,255,255)
+#define MORA_LIGHT_SELECTION        RGB(216,231,237)
+#define MORA_LIGHT_BORDER           RGB(191,205,211)
 
 #endif

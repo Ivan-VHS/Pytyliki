@@ -8,12 +8,14 @@ on:
       - "src/kremniy_frontend.*"
       - "src/kremniy_cli.c"
       - "src/kremniy_elf64.*"
+      - "src/kremniy_x86_64.*"
       - "src/kremniy_elf64_cli.c"
       - "src/low_level_contract.h"
       - "src/flow_contract.h"
       - "tests/test_layout_contract.c"
       - "tests/test_kremniy_frontend.c"
       - "tests/test_kremniy_elf64.c"
+      - "tests/test_kremniy_x86_64.c"
       - "tests/x86_64_abi_probe.c"
       - "conformance/kremniy/**"
       - "contracts/pytyliki-layout.v1.json"
@@ -59,6 +61,7 @@ jobs:
           cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/layout_contract.c tests/test_layout_contract.c -o kremniy-layout-tests
           cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/kremniy_elf64.c src/kremniy_elf64_cli.c -o pytyliki-elf64
           cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/kremniy_elf64.c tests/test_kremniy_elf64.c -o kremniy-elf64-tests
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/kremniy_x86_64.c tests/test_kremniy_x86_64.c -o kremniy-x86-64-tests
       - name: Run positive and negative KREMNIY source and layout fixtures
         run: |
           ./kremniy-frontend-tests
@@ -83,6 +86,7 @@ jobs:
       - name: Verify deterministic ELF64 ET_REL generation
         run: |
           ./kremniy-elf64-tests
+          ./kremniy-x86-64-tests
           ./pytyliki-elf64 --output kremniy-probe-a.o
           ./pytyliki-elf64 --output kremniy-probe-b.o
           cmp kremniy-probe-a.o kremniy-probe-b.o
