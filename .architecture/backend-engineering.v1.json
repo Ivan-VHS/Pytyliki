@@ -99,7 +99,6 @@
         "modules/memory/include/pytyliki/memory.h",
         "modules/memory/CMakeLists.txt",
         "modules/memory/README.md",
-        "modules/memory/include/pytyliki/memory.h",
         "docs/MEMORY_ARENA.md"
       ],
       "verification": [
