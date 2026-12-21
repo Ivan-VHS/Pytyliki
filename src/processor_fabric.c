@@ -431,36 +431,51 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
     pl_processor_fabric_summary *summary,
     pl_processor_fabric_error *error
 ) {
+    pl_placement_worker derived_workers[PL_PLACEMENT_MAX_WORKERS];
     pl_placement_task normalized[PL_PLACEMENT_MAX_TASKS];
-    pl_placement_input placement_input;
-    size_t placement_count = 0u;
-    pl_processor_fabric_status status;
+    pl_placement_input input;
     pl_placement_status placement_status;
+    size_t worker_count = 0u;
+    size_t result_count = 0u;
 
     clear_error(error);
     if (model == NULL || topology == NULL || pressure == NULL || out == NULL ||
         out_count == NULL || workspace == NULL || summary == NULL ||
         (task_count != 0u && tasks == NULL))
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
-                    0u, 0u, 0u, "graph, topology, tasks and bounded output are required");
-    *out_count = 0u;
-    if (task_count > PL_PLACEMENT_MAX_TASKS)
+                    0u, 0u, 0u, "graph, topology, pressure and output buffers are required");
+    if (task_count > PL_PLACEMENT_MAX_TASKS ||
+        topology->logical_processor_count > PL_PLACEMENT_MAX_WORKERS)
         return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED,
-                    0u, 0u, 0u, "placement task count exceeds the v2 bound");
-    if (out_capacity < task_count)
-        return fail(error, PL_PROCESSOR_FABRIC_OUTPUT_TOO_SMALL,
-                    0u, 0u, 0u, "placement output capacity is too small");
+                    0u, 0u, 0u, "placement input exceeds bounded limits");
     if (model->generation != topology->generation ||
         pressure->generation != topology->generation)
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_GENERATION,
                     0u, 0u, 0u, "PPF graph, topology and placement generations must match");
     placement_input = pressure->input;
 
-    status = pl_processor_fabric_validate(model, workspace, summary, error);
+    pl_processor_fabric_status status =
+        pl_processor_fabric_validate(model, workspace, summary, error);
     if (status != PL_PROCESSOR_FABRIC_OK) return status;
     if (task_count != summary->ready_process_count)
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
                     0u, 0u, 0u, "every READY process must have exactly one placement descriptor");
+
+    if (pressure->workers == NULL) {
+        if (pressure->worker_count != 0u)
+            return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
+                        0u, 0u, 0u, "worker count is non-zero without worker telemetry");
+        placement_status = pl_processor_placement_workers_from_topology(
+            topology, derived_workers, PL_PLACEMENT_MAX_WORKERS, &worker_count);
+        if (placement_status != PL_PLACEMENT_OK)
+            return fail(error, placement_status == PL_PLACEMENT_LIMIT_EXCEEDED
+                ? PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED
+                : PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
+                0u, 0u, 0u, "topology could not be converted into placement workers");
+    } else if (pressure->worker_count != topology->logical_processor_count) {
+        return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
+                    0u, 0u, 0u, "pressure worker count must match topology logical processors");
+    }
 
     for (size_t i = 0u; i < task_count; ++i) {
         size_t process_index = find_node_index(model, tasks[i].task_id);
@@ -485,7 +500,7 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
         normalized[i].requested_load_basis_points = process->requested_load_basis_points;
         normalized[i].priority = process->priority;
         normalized[i].dependencies_ready =
-            has_pending_dependency(model, process->id) ? 0u : 1u;
+            (uint8_t)!has_pending_dependency(model, process->id);
     }
     for (size_t i = 0u; i < task_count; ++i) {
         for (size_t j = i + 1u; j < task_count; ++j) {
@@ -496,20 +511,29 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
         }
     }
 
-    placement_input.tasks = normalized;
-    placement_input.task_count = task_count;
-    placement_status = pl_processor_placement_plan(
-        &placement_input, out, out_capacity, &placement_count);
-    if (placement_status == PL_PLACEMENT_LIMIT_EXCEEDED)
-        return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED,
-                    0u, 0u, 0u, "placement input exceeds bounded limits");
-    if (placement_status == PL_PLACEMENT_OUTPUT_TOO_SMALL)
-        return fail(error, PL_PROCESSOR_FABRIC_OUTPUT_TOO_SMALL,
-                    0u, 0u, 0u, "placement output capacity is too small");
-    if (placement_status != PL_PLACEMENT_OK)
+    input.workers = pressure->workers != NULL ? pressure->workers : derived_workers;
+    input.worker_count = pressure->workers != NULL ? pressure->worker_count : worker_count;
+    input.caches = topology->caches;
+    input.cache_count = topology->cache_count;
+    input.numa_capacity = pressure->numa_capacity;
+    input.numa_capacity_count = pressure->numa_capacity_count;
+    input.tasks = normalized;
+    input.task_count = task_count;
+
+    placement_status = pl_processor_placement_plan(&input, out, task_count, &result_count);
+    if (placement_status != PL_PLACEMENT_OK) {
+        if (placement_status == PL_PLACEMENT_LIMIT_EXCEEDED)
+            return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED,
+                        0u, 0u, 0u, "placement input exceeds bounded limits");
+        if (placement_status == PL_PLACEMENT_OUTPUT_TOO_SMALL)
+            return fail(error, PL_PROCESSOR_FABRIC_OUTPUT_TOO_SMALL,
+                        0u, 0u, 0u, "placement result buffer is too small");
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
-                    0u, 0u, 0u, "placement rejected invalid topology or task fields");
-    *out_count = placement_count;
+                    0u, 0u, 0u, "placement rejected invalid topology, pressure or task fields");
+    }
+    if (result_count != task_count)
+        return fail(error, PL_PROCESSOR_FABRIC_INTERNAL_ERROR,
+                    0u, 0u, 0u, "placement engine returned an inconsistent result count");
     return PL_PROCESSOR_FABRIC_OK;
 }
 
@@ -827,6 +851,9 @@ pl_processor_fabric_status pl_processor_fabric_build_host_model(
                             0u, 0u, "PPF logical processor nodes exceed caller capacity");
             nodes[node_count - 1u].logical_id = cpu->logical_id;
             nodes[node_count - 1u].feature_mask = topology->isa_os_usable;
+            if (cpu->logical_id >= PL_TOPOLOGY_MAX_LOGICAL_PROCESSORS)
+                return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT, cpu->logical_id,
+                            0u, 0u, "logical processor ID exceeds the affinity mask domain");
             nodes[node_count - 1u].affinity_mask[cpu->logical_id / 64u] =
                 UINT64_C(1) << (cpu->logical_id % 64u);
             nodes[node_count - 1u].capacity_basis_points = cpu->online
@@ -1081,7 +1108,7 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
         const pl_topology_logical_processor *cpu = &topology->logical_processors[i];
         uint32_t package_id = 0u, die_id = 0u, core_id = 0u;
         uint32_t group_id = 0u, numa_id = 0u;
-        uint64_t feature_mask = 0u;
+        uint64_t feature_mask = (uint64_t)topology->isa_os_usable;
         uint32_t cpu_node_id;
         pl_processor_fabric_node_state cpu_state =
             cpu->online != 0u ? PL_PROCESSOR_FABRIC_AVAILABLE
@@ -1091,8 +1118,6 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
             return fail(error, PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED,
                         cpu->logical_id, 0u, 0u,
                         "logical processor ID exceeds the PPF v2 affinity width");
-        feature_mask = (uint64_t)topology->isa_os_usable;
-
         if (cpu->package_id != PL_TOPOLOGY_UNKNOWN_ID) {
             package_id = find_topology_node(packages, package_count, cpu->package_id, 0u, 0u);
             if (package_id == 0u) {
@@ -1215,12 +1240,13 @@ pl_processor_fabric_status pl_processor_fabric_from_topology(
         nodes[cache_node - 1u].resource_type = (uint32_t)cache->kind;
         nodes[cache_node - 1u].resource_granularity_bytes = cache->line_bytes;
         {
+            uint32_t word;
             uint32_t sharing_count = 0u;
-            for (size_t word = 0u; word < PL_TOPOLOGY_MASK_WORDS; ++word) {
-                uint64_t mask = cache->sharing_mask[word];
-                while (mask != 0u) {
-                    mask &= mask - 1u;
-                    ++sharing_count;
+            for (word = 0u; word < PL_TOPOLOGY_MASK_WORDS; ++word) {
+                uint64_t bits = cache->sharing_mask[word];
+                while (bits != 0u) {
+                    sharing_count += (uint32_t)(bits & UINT64_C(1));
+                    bits >>= 1u;
                 }
             }
             nodes[cache_node - 1u].resource_association_count = sharing_count;

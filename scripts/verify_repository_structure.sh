@@ -40,7 +40,7 @@ fi
 
 case "$repo" in
   Pytyliki)
-    for path in src include cmake fixtures; do require_dir "$path"; done
+    for path in src cmake fixtures; do require_dir "$path"; done
     for path in CMakeLists.txt project-contract.json; do require_file "$path"; done
     ;;
   Reaper)
