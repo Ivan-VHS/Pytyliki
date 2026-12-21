@@ -55,6 +55,14 @@ The next naming decision should focus on validating pronunciation, spelling reca
 
 Keep the restrained technical, measured and transparent voice already used in the README. Reuse the shared Mora/Anatidae desktop semantics where the actual desktop surface applies; do not create a disconnected marketing palette. Use screenshots from real builds, clearly label host/platform scope, and never fabricate telemetry or benchmark charts.
 
+### Imperial Noir & Glass visual layer
+
+Pytyliki uses the shared Mora graphite/gold shell treatment where it improves the native workstation: near-black workspace (`#050505`), shell/header (`#070707`), opaque cards and logs (`#101010`), warm-white information, graphite borders and Signal Gold (`#FFD700`) for primary action, focus and selection. The light profile remains the warm-paper/walnut companion already defined by the native theme contract.
+
+The visual hierarchy is task-first: processor/device overview, a dominant selected measurement or diagnostic workspace, provenance and bounded workload context, then labelled actions and related reports. Glass is limited to transient chrome and compact context cards. CPU values, benchmark traces, hardware identifiers, logs, tables and report evidence stay opaque and high-contrast.
+
+Blue information, green success and red critical meaning remain semantic and explicitly labelled. Gold is not a universal status colour. Never add fictional live telemetry, decorative benchmark scores, playback controls or media-player metadata. Preserve read-only discovery, bounded measurement and native C11/Win32 ownership.
+
 ## Promotion sequence
 
 - Publish one short, reproducible “inspect → measure → export report” walkthrough.
