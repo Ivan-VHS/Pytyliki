@@ -19,7 +19,15 @@ See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
 
 ## VHS three-workstream routing (mandatory)
 
-Use the [VHS Language Work Router v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md), central registry and this repository's `.vhs/workstream-map.v1.json` before every non-trivial task. Validate the local map with `.vhs/workstream-map.v1.schema.json`.
+Use the [VHS Language Work Router v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md) and its [machine-readable registry](https://github.com/Ivan-VHS/Reaper/blob/main/.vhs/language-work-router.v1.json) before every non-trivial cross-language or hardware task.
+Read this repository's local `.vhs/workstream-map.v1.json` and validate it with the mirrored `.vhs/workstream-map.v1.schema.json`; local scope refines the central route but never overrides canonical language ownership.
+
+- Classify the task as exactly one primary workstream: Language Engineering, Hardware & Native Engineering, or Domain & Integration Engineering. Add another stream only for a concrete, versioned cross-repository boundary.
+- For a broad request such as “улучшить железо”, Pytyliki is the default primary repository and native implementation target. Refine the target from source and evidence before changing code.
+- Keep Reaper as owner of general policy, compiler semantics and cross-project orchestration. Route device/driver/package evidence and managed operations to OPlague; route offline audio DSP to VentuSample; route decision snapshots and durable rationale to Ynifed.
+- A Pytyliki language/toolchain proposal, parser slice, fake backend or schema is not evidence of a complete compiler or physical hardware backend. Check the live feature matrix and tests.
+- Keep inventory collection effect-free. MMIO, DMA, firmware and privileged writes require separate target-qualified capability, authorization and recovery contracts.
+- Treat registry path anchors as navigation hints. Preserve module ownership, public ABI and existing migration/compatibility gates; do not mass-move files to create artificial workstream directories.
 
 - The three workstreams are Language Engineering, Hardware & Native Engineering, and Domain & Integration Engineering. Every task has exactly one primary workstream, one primary repository and one primary language track.
 - Pytyliki is the ecosystem's low-level systems language and the default implementation owner for generic processor, memory, ISA/SIMD, ABI and bounded native-mechanism work.
@@ -37,7 +45,7 @@ Use the [VHS Language Work Router v1.1](https://github.com/Ivan-VHS/Reaper/blob/
 - Reaper requests native work through explicit versioned contracts. Do not move application policy into Pytyliki or expose hardware through undocumented paths.
 - Treat JSON schemas/data, Markdown and declarative build/workflow configuration as data/configuration, not as permission to embed third-language programs.
 - Preserve ABI, numeric precision, ordering, threading, ownership and serialized formats. Inspect callers and tests before changing a public boundary.
-- Keep hardware operations bounded and capability-gated. Read-only is the default; write/erase/protection operations require a separate explicit capability and recovery plan.
+- Keep hardware operations bounded and capability-gated. No hardware effect is implicit; write/erase/protection operations require a separate explicit capability and recovery plan.
 
 ## Architectural naming
 
@@ -84,7 +92,7 @@ This section translates the owner's durable engineering preferences into reposit
 - Specify ownership, widths, alignment, capacity, errors and versioning for every public native ABI boundary.
 - Validate ISA support separately from OS-enabled execution state. Never execute unsupported hardware instructions as part of discovery.
 - Use checked bounds, explicit numerical/overflow semantics, deterministic reference vectors and reproducible benchmark evidence.
-- Keep hardware read-only by default; require separate explicit capabilities and recovery plans for write, erase, firmware and protection operations.
+- Never perform a host effect implicitly; require explicit capabilities and recovery plans for write, erase, firmware and protection operations.
 - Treat the current C11/Python compatibility code as migration scaffolding until a Pytyliki replacement passes ABI and behavior parity.
 
 
