@@ -380,7 +380,11 @@ endif()
 
 # Stable C11 ABI for explicitly configured FFI consumers.
 set_target_properties(pytyliki_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
-add_library(pytyliki_ffi SHARED src/interop.c src/diagnostics_abi.c src/mobile_backend_v1.c)
+if(WIN32)
+  # platform_windows_whea.c uses the Windows Event Log API (winevt.h).
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
+add_library(pytyliki_ffi SHARED src/interop.c src/diagnostics_abi.c)
 target_link_libraries(pytyliki_ffi PRIVATE pytyliki_core)
 target_include_directories(pytyliki_ffi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_FFI_BUILD)
@@ -439,50 +443,15 @@ if(WIN32)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 endif()
-if(WIN32)
-  add_executable(pytyliki-ptfr src/ptfr_cli.c)
-  target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core wevtapi)
-  install(TARGETS pytyliki-ptfr RUNTIME DESTINATION bin)
-elseif(PYTYLIKI_ENABLE_RUST_EDAC)
-  add_executable(pytyliki-ptfr src/ptfr_cli.c)
-  target_link_libraries(pytyliki-ptfr PRIVATE
-    pytyliki_core
-    pytyliki_edac_rust
-    Threads::Threads
-    ${CMAKE_DL_LIBS}
-    m rt util gcc_s)
-  add_dependencies(pytyliki-ptfr pytyliki-edac-rust-build)
-  install(TARGETS pytyliki-ptfr RUNTIME DESTINATION bin)
-endif()
-
-add_executable(pytyliki src/cli.c)
-target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
-target_sources(pytyliki PRIVATE
-    src/division_cli.c
-    src/processor_languages.c
-    src/processor_languages_cli.c
-    src/processor_thread_recovery_cli.c
-)
-# Focused desktop adapter: keeps the native workbench independent from
-# historical CLI commands whose module contracts are being reconciled.
+# The former src/cli.c is a historical surface whose audio and clinical
+# adapters no longer match the versioned C11 contracts. Keep it out of the
+# default build and expose the verified workbench CLI as the canonical binary.
+add_executable(pytyliki src/workbench_cli.c)
+target_link_libraries(pytyliki PRIVATE pytyliki_core)
+# Compatibility target name for existing desktop integrations.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
-target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core pytyliki_workspace_layout)
-install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
-
-# Host hardware qualification is a separate executable so the established
-# Workbench CLI contract and release path remain unchanged.
-add_library(pytyliki_hardware_qualification STATIC src/hardware_qualification.c)
-target_include_directories(pytyliki_hardware_qualification
-    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_hardware_qualification PUBLIC pytyliki_core)
-if(UNIX)
-  find_package(Threads REQUIRED)
-  target_link_libraries(pytyliki_hardware_qualification PUBLIC Threads::Threads)
-endif()
-
-add_executable(pytyliki-hardware-check src/hardware_qualification_cli.c)
-target_link_libraries(pytyliki-hardware-check PRIVATE pytyliki_hardware_qualification)
-install(TARGETS pytyliki-hardware-check RUNTIME DESTINATION bin)
+target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core)
+install(TARGETS pytyliki pytyliki-workbench-cli RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
 add_executable(pytyliki-metrics src/metric_cli.c)
