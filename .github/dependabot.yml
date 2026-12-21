@@ -1,15 +1,68 @@
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "ci(deps-actions)"
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
     commit-message:
-      prefix: chore(python)
+      prefix: "build(deps-python)"
+  - package-ecosystem: cargo
+    directory: /adapters/linux-edac
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-rust)"
+  - package-ecosystem: cargo
+    directory: /adapters/rust
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-rust)"
+  - package-ecosystem: npm
+    directory: /adapters/typescript-evidence
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-npm)"
+  - package-ecosystem: npm
+    directory: /adapters/typescript
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-npm)"

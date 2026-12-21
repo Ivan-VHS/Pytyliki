@@ -191,10 +191,11 @@ int main(int argc, char **argv) {
         return 3;
     }
 
-    printf("Workload: %u\nLanguage: %s\nPolyglot candidate: %s\n"
+    printf("Workload: %u\nLanguage candidate: %s\nLanguage: %s\nPolyglot candidate: %s\n"
            "Sandbox required: %s\nHuman review required: %s\n"
            "Zero-copy candidate: %s\nGranted capabilities: 0x%08x\nReason: %s\n",
            (unsigned)request.workload,
+           pl_apsia_language_name(decision.language),
            pl_apsia_language_name(decision.language),
            decision.use_polyglot ? "yes" : "no",
            decision.sandbox_required ? "yes" : "no",

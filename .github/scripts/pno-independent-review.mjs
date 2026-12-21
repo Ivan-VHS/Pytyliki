@@ -49,11 +49,16 @@ export function evaluateReviews({ reviews, pullRequestAuthor, headSha, commitAut
     if (!parsed.valid) { rejected.push(login + ": " + parsed.reason); continue; }
     eligible.push({ login, attestation: parsed.value });
   }
-  const hasPassed = eligible.some((x) => x.attestation.verification.status === "passed");
-  const approved = eligible.length >= requiredApprovals && (!requirePassedVerification || hasPassed);
+  const passedVerificationCount = eligible.filter((x) => x.attestation.verification.status === "passed").length;
+  const hasPassed = passedVerificationCount >= requiredApprovals;
+  const approved = eligible.length >= requiredApprovals &&
+    (!requirePassedVerification || hasPassed);
   const reasons = [];
   if (eligible.length < requiredApprovals) reasons.push("requires " + requiredApprovals + " independent approval(s); found " + eligible.length);
-  if (requirePassedVerification && !hasPassed) reasons.push("at least one independent verification must be marked passed");
+  if (requirePassedVerification && !hasPassed) {
+    reasons.push("requires " + requiredApprovals +
+      " independent reviews with passed verification; found " + passedVerificationCount);
+  }
   return { approved, eligible, rejected, hasPassed, requiredApprovals, reasons };
 }
 
