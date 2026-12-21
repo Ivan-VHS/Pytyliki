@@ -324,8 +324,31 @@ add_executable(pytyliki-k3 src/k3_cli.c)
 target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
+# Bounded, deterministic in-process robotics simulation. This target has no
+# hardware, sensor, network, actuator, or filesystem side effects.
+add_library(pytyliki_robotics STATIC
+  src/robotics.c
+  src/robotics_swarm.c
+)
+target_include_directories(pytyliki_robotics PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_link_libraries(pytyliki_robotics PRIVATE pytyliki_core)
+if(UNIX)
+  target_link_libraries(pytyliki_robotics PUBLIC m)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-robotics-tests tests/test_robotics.c)
+  target_link_libraries(pytyliki-robotics-tests PRIVATE pytyliki_robotics)
+  add_test(NAME reaper-robotics-core-contract-tests
+    COMMAND pytyliki-robotics-tests)
+
+  add_executable(pytyliki-robotics-swarm-tests tests/test_robotics_swarm.c)
+  target_link_libraries(pytyliki-robotics-swarm-tests PRIVATE pytyliki_robotics)
+  add_test(NAME reaper-robotics-swarm-contract-tests
+    COMMAND pytyliki-robotics-swarm-tests)
   add_executable(pytyliki-processor-thread-recovery-tests
     tests/test_processor_thread_recovery.c)
   target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
