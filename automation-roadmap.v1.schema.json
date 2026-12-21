@@ -179,6 +179,10 @@
               "not_applicable"
             ]
           },
+          "not_applicable_reason": {
+            "type": "string",
+            "minLength": 25
+          },
           "objective": {
             "type": "string",
             "minLength": 1
