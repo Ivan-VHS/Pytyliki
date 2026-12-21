@@ -3,7 +3,7 @@
   "project": {
     "id": "pytyliki",
     "name": "Pytyliki",
-    "scope": "Read-only processor discovery, bounded measurements, source diagnostics, memory and local DSP."
+    "scope": "Read-only processor discovery, bounded measurements, source diagnostics, memory and native compute. Audio production modules are maintained in VentuSample."
   },
   "scoring": {
     "implemented": 1,
@@ -66,7 +66,7 @@
         "quality": {
           "status": "implemented",
           "evidence": [
-            "src/memory.c"
+            "modules/memory/src/memory.c"
           ]
         },
         "execution": {
