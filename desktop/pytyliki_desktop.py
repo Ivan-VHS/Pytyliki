@@ -5,6 +5,7 @@ It never changes firmware, voltage, clocks, affinity, scheduling or devices.
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -14,7 +15,7 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
 
@@ -42,18 +43,76 @@ def find_cli() -> str | None:
     return shutil.which("pytyliki")
 
 
+def _fit_window_16_9(window: tk.Tk) -> None:
+    """Center a 16:9 workspace inside the monitor work area, not behind the taskbar."""
+    window.update_idletasks()
+    left = top = 0
+    screen_width = max(640, int(window.winfo_screenwidth()))
+    screen_height = max(480, int(window.winfo_screenheight()))
+    work_width, work_height = screen_width, screen_height
+
+    if os.name == "nt":
+        class _Rect(ctypes.Structure):
+            _fields_ = [
+                ("left", ctypes.c_long), ("top", ctypes.c_long),
+                ("right", ctypes.c_long), ("bottom", ctypes.c_long),
+            ]
+
+        rect = _Rect()
+        try:
+            get_work_area = ctypes.windll.user32.SystemParametersInfoW
+            if get_work_area(0x0030, 0, ctypes.byref(rect), 0):
+                left, top = int(rect.left), int(rect.top)
+                work_width = max(640, int(rect.right - rect.left))
+                work_height = max(480, int(rect.bottom - rect.top))
+        except (AttributeError, OSError, TypeError):
+            pass
+
+    max_width = min(int(work_width * 0.94), 2560)
+    max_height = min(int(work_height * 0.92), 1440)
+    # Choose whole 16:9 units so the initial geometry has no rounding drift.
+    units = max(40, min(max_width // 16, max_height // 9))
+    width, height = 16 * units, 9 * units
+    x = left + max(0, (work_width - width) // 2)
+    y = top + max(0, (work_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+
+
+def _set_windows_dpi_awareness() -> None:
+    """Use per-monitor-v2 DPI awareness before Tk creates native windows."""
+    if os.name != "nt":
+        return
+    try:
+        setter = getattr(ctypes.windll.user32, "SetProcessDpiAwarenessContext", None)
+        if setter is not None and setter(ctypes.c_void_p(-4)):
+            return
+        shcore = getattr(ctypes, "windll", None)
+        if shcore is not None:
+            try:
+                shcore.shcore.SetProcessDpiAwareness(2)
+                return
+            except (AttributeError, OSError):
+                pass
+        ctypes.windll.user32.SetProcessDPIAware()
+    except (AttributeError, OSError):
+        return
+
+
 class PytylikiWorkbench(tk.Tk):
     def __init__(self) -> None:
+        _set_windows_dpi_awareness()
         super().__init__()
         self.title("Pytyliki Workbench")
-        self.geometry("1120x760")
         self.minsize(820, 560)
+        _fit_window_16_9(self)
         self._apply_ivhs_theme()
         self._cli = find_cli()
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
         self._busy = False
         self._last_json: object | None = None
+        self.repeat_count = 3
         self._build_ui()
+        self._build_menu()
         self.after(100, self._poll_results)
         if not self._cli:
             self._append(
@@ -82,7 +141,7 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
         style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
         style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
-        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 8))
+        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 10), focusthickness=2, focuscolor=palette["accent"])
         style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
         style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
         style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
@@ -107,11 +166,11 @@ class PytylikiWorkbench(tk.Tk):
         )
         actions = ttk.Frame(root)
         actions.pack(fill="x", pady=(16, 12))
-        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Accent.TButton")
+        self.profile_button = ttk.Button(actions, text="Inspect processor · F5", command=self.inspect_profile, style="Accent.TButton", takefocus=True)
         self.profile_button.pack(side="left")
-        self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton")
+        self.suite_button = ttk.Button(actions, text="Run measurement suite · Ctrl+F5", command=self.run_suite, style="Accent.TButton", takefocus=True)
         self.suite_button.pack(side="left", padx=8)
-        self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
+        self.save_button = ttk.Button(actions, text="Save JSON report · Ctrl+S", command=self.save_report, state="disabled", takefocus=True)
         self.save_button.pack(side="left", padx=8)
         self.status = tk.StringVar(value="Ready · local read-only session")
         ttk.Label(actions, textvariable=self.status).pack(side="right")
@@ -122,11 +181,131 @@ class PytylikiWorkbench(tk.Tk):
         ).pack(anchor="w", pady=(0, 10))
         self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
         self.output.pack(fill="both", expand=True)
-        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=1, highlightbackground="#4A4A4A", highlightcolor="#F7FF00")
+        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=2, highlightbackground="#4A4A4A", highlightcolor="#F7FF00", takefocus=True)
         foot = ttk.Frame(root)
         foot.pack(fill="x", pady=(10, 0))
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
-        ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
+        self.clear_button = ttk.Button(foot, text="Clear output · Ctrl+L", command=self.clear_output, takefocus=True)
+        self.clear_button.pack(side="right")
+
+        self.bind_all("<F5>", lambda event: self._run_shortcut(event, self.inspect_profile), add="+")
+        self.bind_all("<Control-F5>", lambda event: self._run_shortcut(event, self.run_suite), add="+")
+        self.bind_all("<Control-s>", lambda event: self._run_shortcut(event, self.save_report), add="+")
+        self.bind_all("<Control-l>", lambda event: self._run_shortcut(event, self.clear_output), add="+")
+        self.profile_button.focus_set()
+
+    def _run_shortcut(self, _event: tk.Event, action: object) -> str:
+        """Dispatch a window-level shortcut without leaking its key to child controls."""
+        if callable(action):
+            action()
+        return "break"
+
+    def _build_menu(self) -> None:
+        menu = tk.Menu(self)
+
+        file_menu = tk.Menu(menu, tearoff=False)
+        file_menu.add_command(label="Открыть отчёт…", command=self.open_report, accelerator="Ctrl+O")
+        file_menu.add_command(label="Сохранить отчёт JSON…", command=self.save_report, accelerator="Ctrl+Shift+S")
+        file_menu.add_separator()
+        file_menu.add_command(label="Выход", command=self.destroy)
+        menu.add_cascade(label="Файл", menu=file_menu)
+
+        edit_menu = tk.Menu(menu, tearoff=False)
+        edit_menu.add_command(
+            label="Копировать выделенное",
+            command=lambda: self.output.event_generate("<<Copy>>"),
+            accelerator="Ctrl+C",
+        )
+        edit_menu.add_command(
+            label="Выделить всё",
+            command=lambda: self.output.tag_add("sel", "1.0", "end-1c"),
+            accelerator="Ctrl+A",
+        )
+        menu.add_cascade(label="Изменить", menu=edit_menu)
+
+        view_menu = tk.Menu(menu, tearoff=False)
+        view_menu.add_command(label="Перейти к последним результатам", command=self._show_latest_output)
+        view_menu.add_command(label="Фокус на журнале", command=self.output.focus_set)
+        menu.add_cascade(label="Вид и навигация", menu=view_menu)
+
+        process_menu = tk.Menu(menu, tearoff=False)
+        process_menu.add_command(
+            label="Запустить серию измерений",
+            command=self.run_suite,
+        )
+        menu.add_cascade(label="Процесс и выполнение", menu=process_menu)
+
+        diagnostics_menu = tk.Menu(menu, tearoff=False)
+        diagnostics_menu.add_command(
+            label="Снять профиль процессора",
+            command=self.inspect_profile,
+        )
+        diagnostics_menu.add_command(label="Очистить журнал", command=self.clear_output)
+        menu.add_cascade(label="Диагностика и анализ", menu=diagnostics_menu)
+
+        object_menu = tk.Menu(menu, tearoff=False)
+        object_menu.add_command(
+            label="Количество повторов измерения…",
+            command=self.configure_measurements,
+        )
+        menu.add_cascade(label="Параметры объекта", menu=object_menu)
+
+        help_menu = tk.Menu(menu, tearoff=False)
+        help_menu.add_command(
+            label="О Pytyliki Workbench",
+            command=lambda: messagebox.showinfo(
+                "Pytyliki Workbench",
+                "Локальная диагностика процессора и ограниченные измерения. "
+                "Приложение работает только на чтение: прошивка, напряжения, "
+                "частоты, привязка потоков и устройства не изменяются.",
+                parent=self,
+            ),
+        )
+        menu.add_cascade(label="Справка и система", menu=help_menu)
+
+        self.configure(menu=menu)
+
+    def _show_latest_output(self) -> None:
+        self.output.see("end")
+        self.output.focus_set()
+
+    def configure_measurements(self) -> None:
+        value = simpledialog.askinteger(
+            "Параметры измерений",
+            "Количество повторов для каждого замера (1–20):",
+            parent=self,
+            initialvalue=self.repeat_count,
+            minvalue=1,
+            maxvalue=20,
+        )
+        if value is None:
+            return
+        self.repeat_count = value
+        self.status.set(f"Measurement repetitions: {self.repeat_count}")
+
+    def open_report(self) -> None:
+        source = filedialog.askopenfilename(
+            title="Open a Pytyliki report",
+            filetypes=(("JSON and text reports", "*.json *.txt *.log"), ("All files", "*.*")),
+        )
+        if not source:
+            return
+        try:
+            raw = Path(source).read_text(encoding="utf-8")
+        except OSError as exc:
+            messagebox.showerror("Cannot open report", str(exc), parent=self)
+            return
+        try:
+            self._last_json = json.loads(raw)
+            rendered = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
+            self.save_button.configure(state="normal")
+        except json.JSONDecodeError:
+            self._last_json = None
+            rendered = raw
+            self.save_button.configure(state="disabled")
+        self.output.delete("1.0", "end")
+        self.output.insert("1.0", rendered)
+        self.status.set(f"Opened {Path(source).name}")
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
@@ -175,7 +354,7 @@ class PytylikiWorkbench(tk.Tk):
         self._run("Processor profile", ["--profile", "--json"], 30)
 
     def run_suite(self) -> None:
-        self._run("Bounded measurement suite", ["--suite", "--repeat", "3", "--json"], 180)
+        self._run("Bounded measurement suite", ["--suite", "--repeat", str(self.repeat_count), "--json"], 180)
 
     def _poll_results(self) -> None:
         try:
