@@ -1,51 +1,79 @@
 # Pytyliki
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — Pytyliki" width="100%"></p>
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
+> **Competitive readiness:** [COMPETITIVE_READINESS.md](COMPETITIVE_READINESS.md)
 
-**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
+**C11 processor control, diagnostics and repeatable measurement toolkit.**
 
+## What Pytyliki does
 
-![Pytyliki unified UI/UX hero](docs/uiux/hero.svg)
+![Pytyliki — Silicon Instrument Lab](docs/uiux/hero.svg)
 
-**Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
+**Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim). The current desktop shell's seven-page implementation and exact window inventory are documented in [Imperial Noir Workbench redesign](docs/PYTYLIKI_WORKBENCH_IMPERIAL_NOIR_2026.md).
 
+## Pytyliki Core language evolution
 
-**C11 processor diagnostics and repeatable measurement toolkit.**
+The repository now includes the first bounded, function-first Pytyliki Core source frontend. It checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and limited compile-time data generation.
 
-Pytyliki inspects host processor capabilities and runs bounded CPU, memory and numerical workloads. It records machine facts, run configuration and result evidence. Users can work through the native CLI or the Pytyliki Workbench desktop UI.
+This is a bootstrap parser/type checker, **not yet a native compiler or runtime**. The existing KREMNIY hardware/layout profile remains separate.
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
-
-
-## Desktop application
-
-[**Download Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
-
-The portable release contains the desktop workbench and its native CLI dependency. Version tags (v*) build the ZIP and attach it to the GitHub Release. The supported desktop path is a focused C11 adapter over the processor profile and bounded measurement APIs; it does not pull in the unreconciled historical all-command CLI.
-
-Build the native workbench backend and run the desktop UI from source:
-
-~~~powershell
-cmake -S . -B build -DBUILD_TESTING=OFF
-cmake --build build --config Release --target pytyliki-workbench-cli
-python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" desktop/pytyliki_desktop.py
+~~~sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --target pytyliki-source-check pytyliki-source-frontend-tests
+ctest --test-dir build --output-on-failure -R 'pytyliki-core-function-'
+./build/pytyliki-source-check examples/function-first/core_primitives.ptl
 ~~~
 
-## Capabilities and limits
+- [Function-first Core v1 specification](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
+- [Function-first source example](examples/function-first/core_primitives.ptl)
+- [Language maturity and feature boundaries](docs/FEATURES.md)
+
+## Desktop build and release
+
+[**Pytyliki Workbench Windows x64 build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/Pytyliki/releases)
+
+The desktop workflow builds the Workbench and its focused native CLI dependency; `v*` tags publish `Pytyliki-windows-x64.zip` to a GitHub Release. The supported desktop path is a focused C11 adapter over processor-profile and bounded-measurement APIs; it does not pull in the unreconciled historical all-command CLI. As of 2026-12-09, the published Releases page contains only a source-only preview and no attached Windows binary.
+
+## What is included — and where the limits are
+
+| Surface | Available scope | Important boundary |
+|---|---|---|
+| C11 core and CLI | Processor inventory, bounded workloads, reports and native utilities | Measurements describe one machine and one run; they are not universal rankings |
+| Windows desktop | Native Win32 workstation | The GUI is Windows-only |
+| Linux and Windows builds | Core/CLI build and test paths | Other CPU and operating-system targets need their own verification |
+| Reliability and placement tools | Read-only evidence plus explicitly requested, reversible current-thread placement controls | No global CPU offlining or persistent system-wide tuning |
+| Embedded and hardware models | Typed contracts, estimates and fake/test backends | No physical MMIO/DMA backend, firmware programmer or driver installer is shipped |
+| Kaskad K3 calculator | Canonical formatting and checked signed arithmetic | The native calculator is bounded to signed int64; it is not arbitrary precision |
+
+Processor discovery remains read-only. The separate AETHER API adds read-only host power telemetry and an explicit reversible affinity lease for the calling thread only; it does not change voltage or frequency, freeze other processes, or write firmware. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
+
+## Build and verify
+
+## AETHER-2X host power control
+
+The initial native slice adds a shared telemetry ABI (0x00040200), read-only battery/power-source and online-CPU collection, bounded Eco/Survival/Quiet policy decisions, and a reversible current-thread affinity lease.
+
+Run a read-only snapshot:
+
+~~~sh
+pytyliki-aetherctl --snapshot --json
+~~~
+
+The policy requires caller-supplied recent interaction, audio/network, thermal and idle-prediction context. Thread placement is opt-in; the caller must choose a permitted CPU from trusted topology evidence and restore the lease on the same thread.
 
 | Subsystem | Current responsibility | Boundary |
 |---|---|---|
-| Processor profile | Identity, logical topology, memory and reported ISA capabilities | Read-only host inspection |
+| Processor profile | Identity, logical topology, memory and reported ISA capabilities | Host discovery |
+| Thread affinity | Preview, apply and restore a pinned CPU for the calling thread | Reversible affinity lease; never changes the system-wide CPU set |
 | Measurement suites | Bounded CPU, memory and numerical workloads | Results apply to the recorded host and run |
+| Scoped CPU placement | Explicit per-thread affinity for a bounded benchmark run | OS-permitted CPUs only; previous thread affinity is restored |
 | Result envelope | Versioned pytyliki.report.v1 JSON | Evidence record, not a universal ranking |
 | Memory primitives | Checked views, slices, arenas and pools | Explicit bounds and caller-owned lifetimes |
 | Source diagnostics | Inspect source and report diagnostics | Does not silently compile, run or rewrite inspected input |
 | Embedded examples | MCU, register and MMIO contracts | Fake/test backend; no physical device access |
 
-Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
+Processor discovery remains read-only. The separate host qualification command can temporarily change affinity for its calling thread only when explicitly requested with `--pin-cpu`; it restores the previous affinity before returning. Neither path changes registers, clock settings, voltage, firmware or device state. Embedded MMIO and DMA examples remain test models and do not access physical hardware.
 
 The obsolete, unbuilt Win32 audio workbench has been removed after audio ownership moved to VentuSample. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
 
@@ -55,7 +83,7 @@ The obsolete, unbuilt Win32 audio workbench has been removed after audio ownersh
 host processor
      |
      v
-read-only profile
+processor profile
      |
      +----> bounded measurement suites
                     |
@@ -66,15 +94,30 @@ read-only profile
              pytyliki.report.v1
 ~~~
 
-A measurement is evidence about one host, build, workload and run. Record repeat settings when comparing results. An ISA capability report does not prove that every reported instruction was executed.
+### Windows — MSVC
 
-## Requirements
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
 
 - CMake 3.16 or newer.
 - A C11 compiler: GCC, Clang or MSVC.
 - Git.
 - Python 3.10+ and Tkinter for the desktop workbench (Tkinter ships with standard Windows Python distributions).
 - Windows is the currently published standalone desktop package target.
+
+## Unified CMake build and test presets
+
+With CMake 3.20 or newer, the complete C11 workstation and CTest suite use one matching configure/build/test profile:
+
+~~~sh
+cmake --preset release
+cmake --build --preset release --parallel 2
+ctest --preset release
+~~~
+
+Run the full test suite with AddressSanitizer and UndefinedBehaviorSanitizer using `sanitized` instead of `release`. The existing direct CMake commands remain available for CMake 3.16–3.19.
 
 ## Build the supported native workbench
 
@@ -87,22 +130,45 @@ cmake --build build --config Release --target pytyliki-workbench-cli
 .\build\Release\pytyliki-workbench-cli.exe --suite --repeat 3 --json
 ~~~
 
-Linux with GCC or Clang:
+With Visual Studio or another multi-configuration generator, executables are placed under build/Release. See [onboarding](docs/ONBOARDING.md) for the complete first-run walkthrough and [engineering gates](docs/ENGINEERING.md) for verification requirements.
 
-~~~sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-cmake --build build --target pytyliki-workbench-cli
-./build/pytyliki-workbench-cli --profile --json
-./build/pytyliki-workbench-cli --suite --repeat 3 --json
+## Read measurements correctly
+
+A benchmark result belongs to one machine, build, configuration and moment. Temperature, power policy, background processes, memory pressure and workload parameters can change the outcome. Compare compatible runs and keep the reported checksums and integrity flags with the result.
+
+The JSON report uses a versioned envelope. It is intended for inspection and explicit integration, not as a claim that one score predicts every real application.
+
+- `--profile --json`: CPU identity, memory and ISA capability report.
+- `--suite --repeat 1..10 --json`: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
+- `--suite --repeat 1..10 --affinity-group N --affinity-cpu N --json`: run the suite on a CPU selected from the current thread's allowed set; the prior affinity is restored before success is reported.
+- `--profile --json` includes `profile.thread_affinity.allowed_processors`; choose only a listed processor.
+- JSON output uses the `pytyliki.report.v1` envelope.
+
+## Run a host hardware qualification
+
+Build the native qualification tool with the regular CMake build:
+
+Windows (MSVC):
+
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --target pytyliki-hardware-check
+.\build\Release\pytyliki-hardware-check.exe --json
 ~~~
 
-The separate historical multi-command executable (`src/cli.c`) is retained for API reconciliation and is not used by the desktop release path. Do not use it as the workbench backend.
+Linux (GCC or Clang):
 
-## Workbench commands
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel --target pytyliki-hardware-check
+./build/pytyliki-hardware-check --json
+~~~
 
-- `--profile --json`: read-only CPU identity, memory and ISA capability report.
-- `--suite --repeat 1..10 --json`: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
-- JSON output uses the `pytyliki.report.v1` envelope.
+The command runs a bounded CPU/integer and matrix workload, then writes deterministic patterns into a private heap allocation and reads every byte back. Defaults are 5 million CPU iterations, 8 MiB and two memory passes. You can tune the run with `--iterations N`, `--memory-mib 1..64` and `--passes 1..32`.
+
+Optional `--pin-cpu N` temporarily changes affinity for **the calling thread only**. The prior affinity is held in a lease and restored before the command returns; the run fails visibly if affinity cannot be applied or restored. Do not use it when the selected CPU is outside the current thread's allowed CPU set.
+
+This is an active host workload, not a physical DIMM certification or a device driver. It writes only process-owned heap memory. It does not write MMIO registers, DMA descriptors, MSRs, firmware, voltage or frequency controls, and it does not change persistent host settings. Timing and results describe only the exact host, build and parameters of that run.
 
 
 ## Build options
@@ -111,7 +177,7 @@ The separate historical multi-command executable (`src/cli.c`) is retained for A
 |---|---:|---|
 | BUILD_TESTING | Project default | Configure test targets |
 | PYTYLIKI_ENABLE_SANITIZERS | OFF | Enable ASan and UBSan with GCC or Clang |
-| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional read-only Linux EDAC adapter |
+| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional Linux EDAC counter provider |
 | PYTYLIKI_BUILD_LEGACY_WIN32_GUI | OFF | Opt in to the superseded Win32 GUI source; it is not part of the supported workbench |
 | REAPER_SOURCE_DIR | Empty | Explicit local Reaper checkout for the optional PytyRe bridge |
 
@@ -121,21 +187,24 @@ Optional peer integrations are not downloaded automatically. Supply a trusted lo
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix and implementation boundaries](docs/FEATURES.md)
+- [Host hardware qualification v1](docs/HARDWARE_QUALIFICATION_V1.md) — active CPU and host-memory verification with explicit side-effect limits.
 - [First build and result interpretation](docs/ONBOARDING.md)
 - [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
 - [Documentation index](docs/README.md)
-- [Unified documentation standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md)
-- [Documentation control](docs/DOCUMENTATION_CONTROL.md)
 - [Contributing](CONTRIBUTING.md)
 
 Pytyliki is distributed under [Apache-2.0](LICENSE).
 
-## Shared visual system
+## Sovereign repository operations
 
 This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
 
 
-## New contributor resources
+## Folder Command Deck
 
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## Ecosystem boundary
+
+See [ECOSYSTEM_BOUNDARIES.md](ECOSYSTEM_BOUNDARIES.md) for this repository's domain ownership, permitted integrations, and cross-project change gates.
