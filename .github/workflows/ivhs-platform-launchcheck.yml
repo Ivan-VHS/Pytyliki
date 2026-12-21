@@ -43,45 +43,45 @@ jobs:
       - name: Run portable launch checks
         env:
           IVHS_LAUNCHCHECK_COMMANDS: |
-          [
-            {
-              "name": "Configure C11 workbench",
-              "command": [
-                "cmake",
-                "-S",
-                ".",
-                "-B",
-                "build",
-                "-DBUILD_TESTING=ON"
-              ],
-              "timeout_seconds": 180
-            },
-            {
-              "name": "Build native workbench CLI",
-              "command": [
-                "cmake",
-                "--build",
-                "build",
-                "--parallel",
-                "2",
-                "--target",
-                "pytyliki-workbench-cli"
-              ],
-              "timeout_seconds": 900
-            },
-            {
-              "name": "Native adapter launch contracts",
-              "command": [
-                "ctest",
-                "--test-dir",
-                "build",
-                "--output-on-failure",
-                "-R",
-                "native-project-path-policy-v1|native-control-center-adapter-v1"
-              ],
-              "timeout_seconds": 180
-            }
-          ]
+            [
+              {
+                "name": "Configure C11 workbench",
+                "command": [
+                  "cmake",
+                  "-S",
+                  ".",
+                  "-B",
+                  "build",
+                  "-DBUILD_TESTING=ON"
+                ],
+                "timeout_seconds": 180
+              },
+              {
+                "name": "Build native workbench CLI",
+                "command": [
+                  "cmake",
+                  "--build",
+                  "build",
+                  "--parallel",
+                  "2",
+                  "--target",
+                  "pytyliki-workbench-cli"
+                ],
+                "timeout_seconds": 900
+              },
+              {
+                "name": "Native adapter launch contracts",
+                "command": [
+                  "ctest",
+                  "--test-dir",
+                  "build",
+                  "--output-on-failure",
+                  "-R",
+                  "native-project-path-policy-v1|native-control-center-adapter-v1"
+                ],
+                "timeout_seconds": 180
+              }
+            ]
           IVHS_ALLOW_EMPTY: "0"
         run: python scripts/ivhs_platform_launchcheck.py
 
