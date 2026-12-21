@@ -5,6 +5,7 @@ native affinity lease before a successful result is returned.
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -14,7 +15,7 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
 
@@ -42,12 +43,68 @@ def find_cli() -> str | None:
     return shutil.which("pytyliki")
 
 
+def _fit_window_16_9(window: tk.Tk) -> None:
+    """Center a 16:9 workspace inside the monitor work area, not behind the taskbar."""
+    window.update_idletasks()
+    left = top = 0
+    screen_width = max(640, int(window.winfo_screenwidth()))
+    screen_height = max(480, int(window.winfo_screenheight()))
+    work_width, work_height = screen_width, screen_height
+
+    if os.name == "nt":
+        class _Rect(ctypes.Structure):
+            _fields_ = [
+                ("left", ctypes.c_long), ("top", ctypes.c_long),
+                ("right", ctypes.c_long), ("bottom", ctypes.c_long),
+            ]
+
+        rect = _Rect()
+        try:
+            get_work_area = ctypes.windll.user32.SystemParametersInfoW
+            if get_work_area(0x0030, 0, ctypes.byref(rect), 0):
+                left, top = int(rect.left), int(rect.top)
+                work_width = max(640, int(rect.right - rect.left))
+                work_height = max(480, int(rect.bottom - rect.top))
+        except (AttributeError, OSError, TypeError):
+            pass
+
+    max_width = min(int(work_width * 0.94), 2560)
+    max_height = min(int(work_height * 0.92), 1440)
+    # Choose whole 16:9 units so the initial geometry has no rounding drift.
+    units = max(40, min(max_width // 16, max_height // 9))
+    width, height = 16 * units, 9 * units
+    x = left + max(0, (work_width - width) // 2)
+    y = top + max(0, (work_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+
+
+def _set_windows_dpi_awareness() -> None:
+    """Use per-monitor-v2 DPI awareness before Tk creates native windows."""
+    if os.name != "nt":
+        return
+    try:
+        setter = getattr(ctypes.windll.user32, "SetProcessDpiAwarenessContext", None)
+        if setter is not None and setter(ctypes.c_void_p(-4)):
+            return
+        shcore = getattr(ctypes, "windll", None)
+        if shcore is not None:
+            try:
+                shcore.shcore.SetProcessDpiAwareness(2)
+                return
+            except (AttributeError, OSError):
+                pass
+        ctypes.windll.user32.SetProcessDPIAware()
+    except (AttributeError, OSError):
+        return
+
+
 class PytylikiWorkbench(tk.Tk):
     def __init__(self) -> None:
+        _set_windows_dpi_awareness()
         super().__init__()
         self.title("Pytyliki Workbench")
-        self.geometry("1120x760")
         self.minsize(820, 560)
+        _fit_window_16_9(self)
         self._apply_ivhs_theme()
         self._cli = find_cli()
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
@@ -57,6 +114,7 @@ class PytylikiWorkbench(tk.Tk):
         self._pin_affinity = tk.BooleanVar(self, value=False)
         self._affinity_choice = tk.StringVar(self, value="")
         self._build_ui()
+        self._build_menu()
         self.after(100, self._poll_results)
         if not self._cli:
             self._append(
@@ -85,7 +143,7 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
         style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
         style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
-        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 8))
+        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 10), focusthickness=2, focuscolor=palette["accent"])
         style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
         style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
         style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
@@ -110,11 +168,11 @@ class PytylikiWorkbench(tk.Tk):
         )
         actions = ttk.Frame(root)
         actions.pack(fill="x", pady=(16, 12))
-        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Accent.TButton")
+        self.profile_button = ttk.Button(actions, text="Inspect processor · F5", command=self.inspect_profile, style="Accent.TButton", takefocus=True)
         self.profile_button.pack(side="left")
-        self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton")
+        self.suite_button = ttk.Button(actions, text="Run measurement suite · Ctrl+F5", command=self.run_suite, style="Accent.TButton", takefocus=True)
         self.suite_button.pack(side="left", padx=8)
-        self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
+        self.save_button = ttk.Button(actions, text="Save JSON report · Ctrl+S", command=self.save_report, state="disabled", takefocus=True)
         self.save_button.pack(side="left", padx=8)
         self.status = tk.StringVar(value="Ready · local scoped-control session")
         ttk.Label(actions, textvariable=self.status).pack(side="right")
@@ -147,7 +205,7 @@ class PytylikiWorkbench(tk.Tk):
         ).pack(anchor="w", pady=(0, 10))
         self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
         self.output.pack(fill="both", expand=True)
-        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=1, highlightbackground="#4A4A4A", highlightcolor="#F7FF00")
+        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=2, highlightbackground="#4A4A4A", highlightcolor="#F7FF00", takefocus=True)
         foot = ttk.Frame(root)
         foot.pack(fill="x", pady=(10, 0))
         ttk.Label(foot, text="No voltage / clock / firmware writes · Thread-scoped CPU placement only").pack(side="left")
