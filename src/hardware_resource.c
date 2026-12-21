@@ -45,11 +45,6 @@ static const pl_resource_register_bank *bank_by_id(
 static int power_of_two(uint32_t value) {
     return value != 0u && (value & (value - 1u)) == 0u;
 }
-static int id_unique(uint32_t id, const uint32_t *ids, size_t count) {
-    size_t i;
-    for (i = 0u; i < count; ++i) if (ids[i] == id) return 0;
-    return 1;
-}
 
 pl_resource_status pl_resource_region_contains(
     const pl_resource_model *model, uint32_t region_id,
@@ -57,7 +52,6 @@ pl_resource_status pl_resource_region_contains(
 ) {
     const pl_resource_memory_region *region;
     if (model == NULL || length == 0u ||
-        model->region_count > PL_RESOURCE_MAX_REGIONS ||
         (model->region_count != 0u && model->regions == NULL))
         return PL_RESOURCE_INVALID_ARGUMENT;
     region = region_by_id(model, region_id);
@@ -73,8 +67,6 @@ pl_resource_status pl_resource_region_contains(
 pl_resource_status pl_resource_model_validate(
     const pl_resource_model *m, pl_resource_error *error
 ) {
-    uint32_t ids[PL_RESOURCE_MAX_REGISTERS > PL_RESOURCE_MAX_DMA_BUFFERS ?
-                 PL_RESOURCE_MAX_REGISTERS : PL_RESOURCE_MAX_DMA_BUFFERS];
     size_t i, j;
     if (error != NULL) memset(error, 0, sizeof(*error));
     if (m == NULL || m->generation == 0u ||
@@ -85,14 +77,6 @@ pl_resource_status pl_resource_model_validate(
         (m->register_count && m->registers == NULL) ||
         (m->dma_count && m->dma_buffers == NULL))
         return fail(error, PL_RESOURCE_INVALID_ARGUMENT, 0u, "model arrays and generation are required");
-    if (m->device_count > PL_RESOURCE_MAX_DEVICES ||
-        m->space_count > PL_RESOURCE_MAX_SPACES ||
-        m->region_count > PL_RESOURCE_MAX_REGIONS ||
-        m->bank_count > PL_RESOURCE_MAX_BANKS ||
-        m->register_count > PL_RESOURCE_MAX_REGISTERS ||
-        m->dma_count > PL_RESOURCE_MAX_DMA_BUFFERS)
-        return fail(error, PL_RESOURCE_LIMIT_EXCEEDED, 0u, "resource model exceeds a bounded collection limit");
-
     for (i = 0u; i < m->device_count; ++i) {
         const pl_resource_device *device = &m->devices[i];
         if (device->id == 0u)
@@ -105,9 +89,11 @@ pl_resource_status pl_resource_model_validate(
     }
     for (i = 0u; i < m->space_count; ++i) {
         const pl_resource_address_space *s = &m->spaces[i];
-        if (s->id == 0u || !id_unique(s->id, ids, i))
-            return fail(error, PL_RESOURCE_DUPLICATE_ID, s->id, "address-space ID is zero or duplicated");
-        ids[i] = s->id;
+        if (s->id == 0u)
+            return fail(error, PL_RESOURCE_DUPLICATE_ID, s->id, "address-space ID must be non-zero");
+        for (j = 0u; j < i; ++j)
+            if (m->spaces[j].id == s->id)
+                return fail(error, PL_RESOURCE_DUPLICATE_ID, s->id, "address-space ID is duplicated");
         if ((unsigned)s->kind > (unsigned)PL_RESOURCE_SPACE_DMA_IOVA ||
             (unsigned)s->owner > (unsigned)PL_RESOURCE_OWNER_UNOWNED ||
             s->address_bits == 0u || s->address_bits > 64u)

@@ -274,10 +274,10 @@ int pl_silicon_mmio_add(pl_silicon_mmio_bank *bank, const char *name,
                         uint32_t address, uint8_t width_bits,
                         uint8_t access, uint32_t writable_mask,
                         pl_silicon_barrier barrier);
-int pl_silicon_mmio_read(pl_silicon_runtime *runtime,
+int pl_silicon_runtime_mmio_read(pl_silicon_runtime *runtime,
                          const pl_silicon_mmio_bank *bank,
                          const char *name, uint32_t *out_value);
-int pl_silicon_mmio_write(pl_silicon_runtime *runtime,
+int pl_silicon_runtime_mmio_write(pl_silicon_runtime *runtime,
                           const pl_silicon_mmio_bank *bank,
                           const char *name, uint32_t value);
 int pl_silicon_hardware_guard_check(pl_silicon_runtime *runtime,
