@@ -903,15 +903,6 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_HOTKEY_ZOOM_IN: set_log_font_size(g_log_font_size+1); return 0;
             case ID_HOTKEY_ZOOM_OUT: set_log_font_size(g_log_font_size-1); return 0;
             case ID_HOTKEY_ZOOM_RESET: set_log_font_size(14); return 0;
-            case ID_QUICK_BENCH: run_quick_benchmark(); break;
-            case ID_COPY_LOG: copy_session_log(); break;
-            case ID_SAVE_LOG: save_session_log(); break;
-            case ID_ZOOM_IN: set_log_font_size(g_log_font_size + 1); break;
-            case ID_ZOOM_OUT: set_log_font_size(g_log_font_size - 1); break;
-            case ID_ZOOM_RESET: set_log_font_size(14); break;
-            case ID_PROCESS_CONTEXT: show_process_context(); break;
-            case ID_ABOUT: show_workstation_about(); break;
-            case ID_EXPORT_CSV: export_csv_profile(); break;
             case ID_PROFILE: show_profile(); break;
             case ID_SUITE: run_suite(); break;
             case ID_REVIEW: review_source(); break;
