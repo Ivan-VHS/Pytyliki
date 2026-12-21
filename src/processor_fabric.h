@@ -21,6 +21,16 @@ extern "C" {
 #define PL_PROCESSOR_FABRIC_CATALOG_COUNT 5u
 #define PL_PROCESSOR_FABRIC_BASIS_POINTS 10000u
 
+/* Generation-bound advisory telemetry. Missing workers are derived from the
+ * immutable topology snapshot; optional values are never fabricated. */
+typedef struct {
+    uint32_t generation;
+    const pl_placement_worker *workers;
+    size_t worker_count;
+    const pl_placement_numa_capacity *numa_capacity;
+    size_t numa_capacity_count;
+} pl_placement_pressure;
+
 #define PL_PROCESSOR_FABRIC_DOMAIN_HOST              (UINT32_C(1) << 0)
 #define PL_PROCESSOR_FABRIC_DOMAIN_FIRMWARE          (UINT32_C(1) << 1)
 #define PL_PROCESSOR_FABRIC_DOMAIN_ARCHITECTURAL     (UINT32_C(1) << 2)

@@ -35,7 +35,7 @@ typedef struct {
 #define PL_TR_LINK_INVALID (-1)
 #define PL_TR_LINK_UNATTRIBUTED (-2)
 #define PL_TR_LINK_TIME_MISMATCH (-3)
-#define PL_TR_LINK_CAPACITY (-4)
+#define PL_TR_LINK_CAPACITY_ERROR (-4)
 #define PL_TR_LINK_INTEGRITY (-5)
 #define PL_TR_LINK_MONITOR_ERROR (-6)
 
