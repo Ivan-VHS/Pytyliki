@@ -21,7 +21,7 @@
           "verification": "Memory regression tests exercise the memory subsystem.",
           "evidence": {
             "implementation": [
-              "src/memory.c"
+              "modules/memory/src/memory.c"
             ],
             "verification": [
               "tests/test_memory.c"
@@ -125,17 +125,16 @@
           }
         },
         {
-          "id": "native-dsp",
+          "id": "native-compute",
           "status": "implemented",
-          "requirement": "DSP operations remain in the native processing path with explicit interfaces.",
-          "verification": "DSP engine tests guard the native processing boundary.",
+          "requirement": "Core compute operations remain in the native C11 path with explicit, independently testable interfaces.",
+          "verification": "Native compute tests guard the numerical and processing boundary.",
           "evidence": {
             "implementation": [
-              "src/dsp.c",
-              "src/dsp_engine.c"
+              "src/compute_ops.c"
             ],
             "verification": [
-              "tests/test_dsp_engine.c"
+              "tests/test_compute_ops.c"
             ]
           }
         },
