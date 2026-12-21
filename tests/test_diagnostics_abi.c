@@ -7,6 +7,8 @@
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <float.h>
+#include <math.h>
 #include <string.h>
 
 _Static_assert(sizeof(pytyliki_diagnostic_v1) == PYTYLIKI_DIAGNOSTIC_V1_SIZE,
@@ -41,6 +43,13 @@ typedef struct {
 
 int main(void) {
     pytyliki_diagnostic_v1 record;
+    pytyliki_diagnostic_v1 diagnostic;
+    const double left[2] = {0.0, 0.0};
+    const double right[2] = {3.0, 4.0};
+    const double non_finite[2] = {0.0, NAN};
+    const double huge_left[1] = {DBL_MAX};
+    const double huge_right[1] = {-DBL_MAX};
+    double output = -17.0;
     struct {
         pytyliki_diagnostic_v1 v1;
         uint8_t future_extension[8];
@@ -68,6 +77,18 @@ int main(void) {
     assert(diagnostic.reserved == 0u);
     assert(diagnostic.message[diagnostic.message_size - 1u] == '\0');
     assert(strcmp(diagnostic.message, "ok") == 0);
+
+    memset(&extended, 0xa5, sizeof(extended));
+    extended.v1.struct_size = (uint32_t)sizeof(extended.v1);
+    extended.v1.abi_version = PYTYLIKI_DIAGNOSTICS_ABI_VERSION;
+    output = -17.0;
+    assert(pytyliki_v1_distance_f64_ex(
+        left, right, 2u, &output, (uint32_t)sizeof(extended), &extended.v1) ==
+        PYTYLIKI_ABI_OK);
+    assert(output == 5.0);
+    for (index = 0u; index < sizeof(extended.future_extension); ++index) {
+        assert(extended.future_extension[index] == 0xa5u);
+    }
 
     output = -17.0;
     assert(pytyliki_v1_distance_f64_ex(

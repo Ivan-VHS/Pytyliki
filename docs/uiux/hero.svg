@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
+<title id="t">PYTYLIKI — SILICON TRACE</title><desc id="d">A calibrated processor instrument: silicon package, pin field, measurement traces and repeatable workload evidence.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#050505"/><stop offset=".58" stop-color="#111315"/><stop offset="1" stop-color="#1F1F1F"/></linearGradient>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#FFFFFF" stroke-opacity=".055"/></pattern>
+  <pattern id="ticks" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 0V5" stroke="#737373" stroke-width="1"/></pattern>
+</defs>
+<rect width="1200" height="320" fill="url(#bg)"/><rect width="1200" height="320" fill="url(#grid)"/>
+<path d="M0 0H1200V6H0ZM0 314H1200V320H0Z" fill="#FFE600"/>
+<path d="M44 36V284M44 36H62M44 284H62" stroke="#FFE600" stroke-width="3"/>
+<text x="82" y="62" fill="#FFE600" font-family="IBM Plex Mono,Consolas,monospace" font-size="13" letter-spacing="3">SILICON TRACE / PROCESSOR LAB</text>
+<text x="78" y="151" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="86" font-weight="900" letter-spacing="-5">PYTYLIKI</text>
+<text x="82" y="192" fill="#FFE600" font-family="IBM Plex Mono,Consolas,monospace" font-size="17" font-weight="700" letter-spacing="1.5">C11 · HARDWARE DIAGNOSTICS</text>
+<text x="82" y="232" fill="#D4D4D4" font-family="Inter,Arial,sans-serif" font-size="16">Measured host facts. Bounded workloads. Repeatable evidence.</text>
+<path d="M82 255H720" stroke="#4A4A4A"/><path d="M82 255H390" stroke="#FFE600" stroke-width="3"/>
+<text x="82" y="282" fill="#737373" font-family="IBM Plex Mono,Consolas,monospace" font-size="11" letter-spacing="2">PROFILE / MEASURE / VERIFY / REPORT</text>
+<g transform="translate(800 35)">
+  <rect x="0" y="0" width="350" height="250" fill="#0A0A0A" stroke="#4A4A4A" stroke-width="2"/>
+  <rect x="12" y="12" width="326" height="226" fill="url(#ticks)" opacity=".45"/>
+  <path d="M18 42H65V70H18M18 124H65V152H18M285 42H332V70H285M285 124H332V152H285" fill="none" stroke="#FFE600" stroke-width="3"/>
+  <g stroke="#FFE600" stroke-width="4"><path d="M90 26V48M120 26V48M150 26V48M180 26V48M210 26V48M240 26V48M90 202V224M120 202V224M150 202V224M180 202V224M210 202V224M240 202V224"/></g>
+  <rect x="70" y="48" width="210" height="154" fill="#1F1F1F" stroke="#FFE600" stroke-width="3"/>
+  <rect x="82" y="60" width="186" height="130" fill="#111315" stroke="#737373"/>
+  <path d="M97 85H253M97 100H253M97 115H253M97 130H253M97 145H253M97 160H253" stroke="#4A4A4A" stroke-width="1"/>
+  <text x="175" y="110" fill="#FFE600" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="14">C11 CORE</text>
+  <path d="M110 143L137 143L149 126L167 160L183 136L197 148L216 122L239 143" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <text x="175" y="179" fill="#D4D4D4" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9">TRACE / CALIBRATED</text>
+  <text x="18" y="234" fill="#737373" font-family="IBM Plex Mono,monospace" font-size="9">PACKAGE 01 · LOCAL MEASUREMENTS</text>
+</g>
+</svg>
