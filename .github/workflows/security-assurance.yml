@@ -18,7 +18,7 @@ permissions:
 jobs:
   osv_pr:
     if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@v2.7.1
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932
     permissions:
       actions: read
       contents: read
@@ -26,7 +26,7 @@ jobs:
 
   osv_full:
     if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932
     with:
       scan-args: |-
         --recursive
@@ -43,38 +43,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out current repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Check out Pytyliki for federation audit
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Ivan-VHS/Pytyliki
           ref: ${{ (github.event_name == 'pull_request' && github.head_ref == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || (github.event_name != 'pull_request' && github.ref_name == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || 'main' }}
           path: .federation/Pytyliki
 
       - name: Check out Reaper for federation audit
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Ivan-VHS/Reaper
           ref: ${{ (github.event_name == 'pull_request' && github.head_ref == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || (github.event_name != 'pull_request' && github.ref_name == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || 'main' }}
           path: .federation/Reaper
 
       - name: Check out OPlague for federation audit
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Ivan-VHS/OPlague
           ref: ${{ (github.event_name == 'pull_request' && github.head_ref == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || (github.event_name != 'pull_request' && github.ref_name == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || 'main' }}
           path: .federation/OPlague
 
       - name: Check out VentuSample for federation audit
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Ivan-VHS/VentuSample
           ref: ${{ (github.event_name == 'pull_request' && github.head_ref == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || (github.event_name != 'pull_request' && github.ref_name == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || 'main' }}
           path: .federation/VentuSample
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
 
@@ -83,48 +83,52 @@ jobs:
         run: python scripts/security_audit.py --output security-audit-report.json
 
       - name: Inventory dependencies and pin hygiene
+        if: always()
         id: dependency_audit
         run: python scripts/dependency_audit.py --output dependency-audit-report.json
 
       - name: Run privacy and secret-redaction regressions
+        if: always()
         id: privacy
         run: python scripts/test_privacy_regressions.py
 
       - name: Configure and build Pytyliki native tests
-        if: github.repository == 'Ivan-VHS/Pytyliki'
+        if: always() && github.repository == 'Ivan-VHS/Pytyliki'
         run: |
           cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
           cmake --build build --config Release --parallel
 
       - name: Run Pytyliki native regression tests
-        if: github.repository == 'Ivan-VHS/Pytyliki'
+        if: always() && github.repository == 'Ivan-VHS/Pytyliki'
         run: ctest --test-dir build -C Release --output-on-failure
 
       - name: Compile and test Reaper Python runtime
-        if: github.repository == 'Ivan-VHS/Reaper'
+        if: always() && github.repository == 'Ivan-VHS/Reaper'
         run: |
           python -m compileall -q reaper tests scripts
           python -m unittest discover -s tests -v
 
       - name: Test OPlague Python inspection runtime
-        if: github.repository == 'Ivan-VHS/OPlague'
+        if: always() && github.repository == 'Ivan-VHS/OPlague'
         run: python -m unittest discover -s tests -v
 
       - name: Configure and build VentuSample native tests
-        if: github.repository == 'Ivan-VHS/VentuSample'
+        if: always() && github.repository == 'Ivan-VHS/VentuSample'
         run: |
           cmake -S . -B build -DVENTU_BUILD_DESKTOP=OFF -DVENTU_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
           cmake --build build --config Release --parallel
 
       - name: Run VentuSample native regression tests
-        if: github.repository == 'Ivan-VHS/VentuSample'
+        if: always() && github.repository == 'Ivan-VHS/VentuSample'
         run: ctest --test-dir build -C Release --output-on-failure
 
       - name: Run project-specific deterministic fuzz-smoke corpus
+        if: always()
         id: fuzz
         run: python scripts/fuzz_smoke.py
 
       - name: Validate cross-repository security policy and tool parity
+        if: always()
         id: federation
         run: |
           python scripts/cross_repository_audit.py \
@@ -135,8 +139,8 @@ jobs:
             --output cross-repository-audit-report.json
 
       - name: Review dependency changes on pull requests
-        if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@v5
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec
         with:
           fail-on-severity: high
 
@@ -155,7 +159,7 @@ jobs:
 
       - name: Upload redacted assurance reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: security-assurance-${{ github.repository_owner }}-${{ github.event.repository.name }}-${{ github.run_id }}
           path: |
