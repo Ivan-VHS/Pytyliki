@@ -190,7 +190,7 @@
       "owner": "pytyliki",
       "status": "partial",
       "evidence": [
-        "src/memory.c",
+        "modules/memory/src/memory.c",
         "docs/MEMORY_ARENA.md"
       ],
       "tracking_prs": []
@@ -1014,7 +1014,7 @@
       "owner": "pytyliki",
       "status": "partial",
       "evidence": [
-        "src/memory.c",
+        "modules/memory/src/memory.c",
         "src/embedded.c"
       ],
       "tracking_prs": []
@@ -1041,7 +1041,7 @@
       "owner": "pytyliki",
       "status": "partial",
       "evidence": [
-        "src/memory.c",
+        "modules/memory/src/memory.c",
         "tests/test_memory.c"
       ],
       "tracking_prs": []

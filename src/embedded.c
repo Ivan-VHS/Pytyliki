@@ -14,25 +14,74 @@ static const pl_embedded_target targets[] = {
     {"xtensa-esp32","Xtensa LX6","ESP-IDF Xtensa ABI","xtensa-esp32-elf-gcc","32-bit ESP32 toolchain profile; board and SDK configuration remain external",32u,PL_EMBEDDED_CAP_FREESTANDING|PL_EMBEDDED_CAP_RTOS_COMMON},
     {"wasm32-wasi","WebAssembly32","WASI","clang","Portable WebAssembly C target with an explicit WASI runtime boundary",32u,PL_EMBEDDED_CAP_SANDBOXED}
 };
-static size_t count_token(const char *source,size_t length,const char *token) {
-    size_t i,count=0u,token_length=strlen(token);
-    if(token_length==0u||token_length>length)return 0u;
-    for(i=0u;i+token_length<=length;++i) {
-        if(memcmp(source+i,token,token_length)==0) { ++count; i+=token_length-1u; }
+static const pl_embedded_profile profiles[] = {
+    {
+        "cortex-m4-reference", "ARM Cortex-M4", "arm-none-eabi-gcc",
+        "-mcpu=cortex-m4 -mthumb", UINT64_C(168000000),
+        {"FLASH", UINT32_C(0x08000000), UINT64_C(512) * 1024u},
+        {"SRAM", UINT32_C(0x20000000), UINT64_C(128) * 1024u},
+        UINT64_C(4096), 1
+    },
+    {
+        "avr-atmega328p-reference", "AVR ATmega328P", "avr-gcc",
+        "-mmcu=atmega328p", UINT64_C(16000000),
+        {"FLASH", UINT32_C(0x00000000), UINT64_C(32) * 1024u},
+        {"SRAM", UINT32_C(0x00000100), UINT64_C(2) * 1024u},
+        UINT64_C(256), 1
+    },
+    {
+        "riscv32imac-reference", "RISC-V32 IMAC", "riscv64-unknown-elf-gcc",
+        "-march=rv32imac -mabi=ilp32", UINT64_C(50000000),
+        {"FLASH", UINT32_C(0x20000000), UINT64_C(1024) * 1024u},
+        {"SRAM", UINT32_C(0x80000000), UINT64_C(256) * 1024u},
+        UINT64_C(8192), 1
     }
-    return count;
+};
+
+size_t pl_embedded_target_count(void) {
+    return sizeof(targets) / sizeof(targets[0]);
 }
-size_t pl_embedded_target_count(void) { return sizeof(targets)/sizeof(targets[0]); }
-int pl_embedded_target_at(size_t index,const pl_embedded_target **out) {
-    if(out==NULL||index>=pl_embedded_target_count())return -1;
-    *out=&targets[index]; return 0;
+
+int pl_embedded_target_at(size_t index, const pl_embedded_target **out) {
+    if (out == NULL || index >= pl_embedded_target_count()) return -1;
+    *out = &targets[index];
+    return 0;
 }
-int pl_embedded_target_find(const char *id,const pl_embedded_target **out) {
+
+int pl_embedded_target_find(const char *id, const pl_embedded_target **out) {
     size_t i;
-    if (!id || !id[0]) return NULL;
-    for (i = 0u; i < pl_embedded_profile_count(); ++i)
-        if (strcmp(g_profiles[i].id, id) == 0) return &g_profiles[i];
+    if (id == NULL || id[0] == '\0' || out == NULL) return -1;
+    for (i = 0u; i < pl_embedded_target_count(); ++i) {
+        if (strcmp(targets[i].id, id) == 0) {
+            *out = &targets[i];
+            return 0;
+        }
+    }
+    *out = NULL;
+    return -1;
+}
+
+size_t pl_embedded_profile_count(void) {
+    return sizeof(profiles) / sizeof(profiles[0]);
+}
+
+const pl_embedded_profile *pl_embedded_profile_at(size_t index) {
+    return index < pl_embedded_profile_count() ? &profiles[index] : NULL;
+}
+
+const pl_embedded_profile *pl_embedded_profile_find(const char *id) {
+    size_t i;
+    if (id == NULL || id[0] == '\0') return NULL;
+    for (i = 0u; i < pl_embedded_profile_count(); ++i) {
+        if (strcmp(profiles[i].id, id) == 0) return &profiles[i];
+    }
     return NULL;
+}
+
+static int add_u64(uint64_t left, uint64_t right, uint64_t *out) {
+    if (out == NULL || left > UINT64_MAX - right) return -1;
+    *out = left + right;
+    return 0;
 }
 
 static int fixed_string_valid(const char *value, size_t capacity, int required) {
@@ -46,7 +95,7 @@ static int region_valid(const pl_embedded_region *region) {
     if (region == NULL ||
         !fixed_string_valid(region->name, sizeof(region->name), 1) ||
         region->size_bytes == 0u ||
-        region->size_bytes > UINT64_C(0x100000000) - (uint64_t)region->base) {
+        region->size_bytes >= UINT64_C(0x100000000) - (uint64_t)region->base) {
         return 0;
     }
     return 1;
@@ -121,8 +170,10 @@ int pl_embedded_register_add(pl_embedded_register_bank *bank,
                              int readable, int writable) {
     pl_embedded_register *item;
     size_t length;
-    if (!bank || !name || !name[0] || bank->count >= PL_EMBEDDED_MAX_REGISTERS ||
-        find_register(bank, name)) return -1;
+    if (!bank || bank->count > PL_EMBEDDED_MAX_REGISTERS || !name || !name[0] ||
+        bank->count >= PL_EMBEDDED_MAX_REGISTERS || find_register(bank, name) ||
+        (readable != 0 && readable != 1) || (writable != 0 && writable != 1) ||
+        (!readable && !writable)) return -1;
     length = strlen(name);
     if (length >= PL_EMBEDDED_REGISTER_NAME_MAX || (!readable && !writable)) return -1;
     item = &bank->registers[bank->count++];
