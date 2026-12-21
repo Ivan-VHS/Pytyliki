@@ -14,6 +14,7 @@ import queue
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
@@ -142,6 +143,64 @@ def format_report_summary(payload: object | None) -> str:
     return "\n".join(lines)
 
 
+_UI_PREFERENCES_VERSION = 1
+
+
+def _ui_preferences_path() -> Path:
+    if os.name == "nt":
+        root = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
+    else:
+        root = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    return root / "Ivan-VHS" / "Pytyliki" / "ui-preferences.json"
+
+
+def _load_ui_preferences() -> dict[str, object]:
+    defaults: dict[str, object] = {"version": _UI_PREFERENCES_VERSION, "theme": "dark", "font_size": 10, "repeat_count": 3}
+    try:
+        data = json.loads(_ui_preferences_path().read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or data.get("version") != _UI_PREFERENCES_VERSION:
+            return defaults
+        theme = data.get("theme")
+        font_size = data.get("font_size")
+        repeat_count = data.get("repeat_count")
+        if theme in {"dark", "paper"}:
+            defaults["theme"] = theme
+        if isinstance(font_size, int) and not isinstance(font_size, bool) and 9 <= font_size <= 16:
+            defaults["font_size"] = font_size
+        if isinstance(repeat_count, int) and not isinstance(repeat_count, bool) and 1 <= repeat_count <= 20:
+            defaults["repeat_count"] = repeat_count
+    except (OSError, json.JSONDecodeError, TypeError, ValueError):
+        pass
+    return defaults
+
+
+def _save_ui_preferences(preferences: dict[str, object]) -> bool:
+    path = _ui_preferences_path()
+    temporary: Path | None = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", prefix=".pytyliki-ui-", suffix=".tmp",
+            dir=path.parent, delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(preferences, stream, ensure_ascii=False, indent=2, sort_keys=True)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        temporary = None
+        return True
+    except OSError:
+        return False
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
 class PytylikiWorkbench(tk.Tk):
     """Single-window workbench with seven in-window work areas."""
 
@@ -149,10 +208,12 @@ class PytylikiWorkbench(tk.Tk):
         _set_windows_dpi_awareness()
         super().__init__()
         self.title("Pytyliki Workbench")
-        self.geometry("1240x820")
-        self.minsize(980, 660)
-        self.configure(background=PALETTE["page"])
-
+        self.geometry("1120x760")
+        self.minsize(820, 560)
+        self._ui_preferences = _load_ui_preferences()
+        self._theme_mode = str(self._ui_preferences["theme"])
+        self._font_size = int(self._ui_preferences["font_size"])
+        self._apply_ivhs_theme()
         self._cli = find_cli()
         self._shell_layout = load_workspace_layout(self._cli, 1280)
         self._last_operation = "No measurements yet"
@@ -160,17 +221,8 @@ class PytylikiWorkbench(tk.Tk):
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
         self._busy = False
         self._last_json: object | None = None
-        self._report_preview_text = "Отчёт ещё не загружен. Снимите профиль процессора или запустите серию измерений."
-        self._profile_data: dict[str, object] | None = None
-        self._suite_data: dict[str, object] | None = None
-        self._log_text = ""
-        self._active_page = "overview"
-        self._repeat_var = tk.IntVar(value=DEFAULT_REPEAT)
-        self._run_buttons: list[ttk.Button] = []
-        self.output: ScrolledText | None = None
-
-        self._apply_theme()
-        self._build_shell()
+        self.repeat_count = int(self._ui_preferences["repeat_count"])
+        self._build_ui()
         self._build_menu()
         self._bind_shortcuts()
         self._render_page()
@@ -185,158 +237,123 @@ class PytylikiWorkbench(tk.Tk):
             self.status.set("CLI НЕ НАЙДЕН · просмотр доступен, запуск отключён")
 
     def _apply_ivhs_theme(self) -> None:
-        palette = {
-            "page": "#050505",
-            "surface": "#141414",
-            "raised": "#1F1F1F",
-            "active": "#2E2E2E",
-            "ink": "#0A0A0A",
-            "text": "#FFFFFF",
-            "secondary": "#F5EED6",
-            "muted": "#D4D4D4",
-            "dim": "#A6A6A6",
-            "border": "#4A4A4A",
-            "accent": "#FFE600",
-            "hover": "#E09F00",
-            "warning": "#FFC400",
-            "selection": "#2E2E2E",
+        palettes = {
+            "dark": {
+                "page": "#080808", "surface": "#151515", "raised": "#222222",
+                "active": "#303030", "ink": "#111111", "text": "#F7F4EA",
+                "secondary": "#E7DFC9", "muted": "#B8B4A8", "border": "#45423B",
+                "accent": "#E7BE45", "hover": "#C99D2F", "warning": "#DCA64B",
+                "selection": "#3A3322",
+            },
+            "paper": {
+                "page": "#F2EEE4", "surface": "#FBF8F0", "raised": "#E8E1D4",
+                "active": "#DCD2C1", "ink": "#171612", "text": "#171612",
+                "secondary": "#4C473D", "muted": "#686257", "border": "#C8BFAF",
+                "accent": "#B88918", "hover": "#9A7113", "warning": "#9C5B16",
+                "selection": "#E9DDBD",
+            },
         }
+        palette = palettes.get(self._theme_mode, palettes["dark"])
         self.configure(background=palette["page"])
-        self.option_add("*Font", ("Segoe UI", 10))
-        self.option_add("*TCombobox*Listbox.font", ("Segoe UI", 10))
-
+        self.option_add("*Font", ("Segoe UI", self._font_size))
         style = ttk.Style(self)
         try:
             style.theme_use("clam")
         except tk.TclError:
             pass
+        style.configure(".", background=palette["surface"], foreground=palette["text"])
+        style.configure("TFrame", background=palette["surface"])
+        style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
+        style.configure("TRadiobutton", background=palette["surface"], foreground=palette["text"])
+        style.map("TRadiobutton", background=[("active", palette["active"])], foreground=[("active", palette["accent"])])
+        style.configure("TSpinbox", fieldbackground=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
+        style.configure("Accent.TLabel", background=palette["surface"], foreground=palette["accent"], font=("Segoe UI Semibold", 11))
+        style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
+        style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
+        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 8))
+        style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
+        style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
+        style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
+        style.configure("TEntry", fieldbackground=palette["raised"], foreground=palette["text"], insertcolor=palette["accent"], bordercolor=palette["border"])
+        style.configure("TCombobox", fieldbackground=palette["raised"], background=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
+        style.map("TCombobox", fieldbackground=[("readonly", palette["raised"])], foreground=[("readonly", palette["text"])])
+        style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["text"], bordercolor=palette["border"], rowheight=28)
+        style.configure("Treeview.Heading", background=palette["raised"], foreground=palette["secondary"], relief="flat")
+        style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["accent"])])
+        style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
+        style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
+        style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
+        self._palette = palette
+        if hasattr(self, "output"):
+            self.output.configure(
+                background=palette["page"], foreground=palette["text"],
+                insertbackground=palette["accent"], selectbackground=palette["selection"],
+                selectforeground=palette["text"], highlightbackground=palette["border"],
+                highlightcolor=palette["accent"],
+                font=("Cascadia Mono", self._font_size),
+            )
 
-        style.configure(
-            ".", background=palette["page"], foreground=palette["text"],
-            font=("Segoe UI", 10),
-        )
-        style.configure("TFrame", background=palette["page"])
-        style.configure("Surface.TFrame", background=palette["surface"])
-        style.configure(
-            "TLabel", background=palette["page"], foreground=palette["text"],
-            padding=(0, 1),
-        )
-        style.configure(
-            "Title.TLabel", background=palette["page"], foreground=palette["text"],
-            font=("Segoe UI", 20, "bold"), padding=(0, 2),
-        )
-        style.configure(
-            "Eyebrow.TLabel", background=palette["page"], foreground=palette["muted"],
-            font=("Segoe UI", 9, "bold"),
-        )
-        style.configure(
-            "Muted.TLabel", background=palette["page"], foreground=palette["muted"],
-            font=("Segoe UI", 9),
-        )
-        style.configure(
-            "TLabelFrame", background=palette["surface"], foreground=palette["text"],
-            bordercolor=palette["border"], relief="solid", padding=12,
-        )
-        style.configure(
-            "TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"],
-            font=("Segoe UI", 10, "bold"),
-        )
-        style.configure(
-            "TButton", background=palette["raised"], foreground=palette["text"],
-            bordercolor=palette["border"], lightcolor=palette["raised"],
-            darkcolor=palette["border"], borderwidth=1, relief="flat",
-            padding=(13, 9), focusthickness=2, focuscolor=palette["accent"],
-        )
-        style.map(
-            "TButton",
-            background=[
-                ("disabled", palette["active"]), ("pressed", palette["active"]),
-                ("active", palette["surface"]),
-            ],
-            foreground=[
-                ("disabled", palette["dim"]), ("pressed", palette["accent"]),
-                ("active", palette["accent"]),
-            ],
-        )
-        style.configure(
-            "Accent.TButton", background=palette["accent"], foreground=palette["ink"],
-            bordercolor=palette["accent"], lightcolor=palette["accent"],
-            darkcolor=palette["accent"], font=("Segoe UI", 10, "bold"),
-            padding=(15, 10),
-        )
-        style.map(
-            "Accent.TButton",
-            background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["hover"])],
-            foreground=[("disabled", palette["dim"]), ("!disabled", palette["ink"])],
-        )
-        style.configure(
-            "TEntry", fieldbackground=palette["raised"], foreground=palette["text"],
-            insertcolor=palette["accent"], bordercolor=palette["border"],
-            padding=(9, 8), relief="flat",
-        )
-        style.map(
-            "TEntry",
-            bordercolor=[("focus", palette["accent"])],
-            fieldbackground=[("disabled", palette["surface"])],
-        )
-        style.configure(
-            "TCombobox", fieldbackground=palette["raised"], background=palette["raised"],
-            foreground=palette["text"], arrowcolor=palette["accent"],
-            bordercolor=palette["border"], padding=(8, 7),
-        )
-        style.map(
-            "TCombobox",
-            fieldbackground=[("readonly", palette["raised"]), ("disabled", palette["surface"])],
-            foreground=[("readonly", palette["text"]), ("disabled", palette["dim"])],
-            selectbackground=[("readonly", palette["selection"])],
-            selectforeground=[("readonly", palette["text"])],
-        )
-        style.configure(
-            "TSpinbox", fieldbackground=palette["raised"], foreground=palette["text"],
-            arrowcolor=palette["accent"], bordercolor=palette["border"], padding=(8, 7),
-        )
-        style.configure(
-            "Treeview", background=palette["surface"], fieldbackground=palette["surface"],
-            foreground=palette["text"], bordercolor=palette["border"], rowheight=34,
-            font=("Segoe UI", 10),
-        )
-        style.configure(
-            "Treeview.Heading", background=palette["raised"], foreground=palette["secondary"],
-            relief="flat", font=("Segoe UI", 9, "bold"), padding=(10, 8),
-        )
-        style.map(
-            "Treeview",
-            background=[("selected", palette["selection"])],
-            foreground=[("selected", palette["accent"])],
-        )
-        style.configure("TNotebook", background=palette["page"], borderwidth=0, tabmargins=(0, 4, 0, 0))
-        style.configure(
-            "TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"],
-            padding=(14, 9), font=("Segoe UI", 9, "bold"),
-        )
-        style.map(
-            "TNotebook.Tab",
-            background=[("selected", palette["active"]), ("active", palette["surface"])],
-            foreground=[("selected", palette["accent"]), ("active", palette["text"])],
-        )
-        style.configure(
-            "TCheckbutton", background=palette["page"], foreground=palette["text"],
-            indicatorcolor=palette["raised"], padding=(4, 5),
-        )
-        style.map(
-            "TCheckbutton",
-            background=[("active", palette["page"])],
-            foreground=[("active", palette["accent"])],
-        )
-        style.configure(
-            "Horizontal.TProgressbar", background=palette["accent"],
-            troughcolor=palette["raised"], bordercolor=palette["border"],
-        )
-        style.configure(
-            "Vertical.TScrollbar", background=palette["raised"],
-            troughcolor=palette["page"], bordercolor=palette["page"],
-            arrowcolor=palette["muted"],
-        )
+    def show_preferences(self) -> None:
+        window = tk.Toplevel(self)
+        window.title("Pytyliki · Настройки рабочего места")
+        window.resizable(False, False)
+        window.transient(self)
+        window.grab_set()
+        panel = ttk.Frame(window, padding=18)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text="Рабочая среда", style="Accent.TLabel").pack(anchor="w")
+        ttk.Label(
+            panel,
+            text="Выберите спокойную поверхность и плотность текста. Настройки сохраняются локально и не меняют параметры оборудования.",
+            wraplength=430,
+        ).pack(anchor="w", pady=(4, 14))
+        theme = tk.StringVar(value=self._theme_mode)
+        ttk.Label(panel, text="Оформление").pack(anchor="w")
+        themes = ttk.Frame(panel)
+        themes.pack(fill="x", pady=(5, 12))
+        ttk.Radiobutton(themes, text="Graphite · матовый тёмный", variable=theme, value="dark").pack(anchor="w", pady=2)
+        ttk.Radiobutton(themes, text="Paper · тёплая светлая бумага", variable=theme, value="paper").pack(anchor="w", pady=2)
+        font_size = tk.IntVar(value=self._font_size)
+        repeats = tk.IntVar(value=self.repeat_count)
+        controls = ttk.Frame(panel)
+        controls.pack(fill="x", pady=6)
+        ttk.Label(controls, text="Размер текста (9–16)").grid(row=0, column=0, sticky="w")
+        ttk.Spinbox(controls, from_=9, to=16, textvariable=font_size, width=6).grid(row=0, column=1, sticky="e", padx=(18, 0))
+        ttk.Label(controls, text="Повторов измерения (1–20)").grid(row=1, column=0, sticky="w", pady=(10, 0))
+        ttk.Spinbox(controls, from_=1, to=20, textvariable=repeats, width=6).grid(row=1, column=1, sticky="e", padx=(18, 0), pady=(10, 0))
+        controls.columnconfigure(0, weight=1)
+        buttons = ttk.Frame(panel)
+        buttons.pack(fill="x", pady=(16, 0))
+
+        def apply() -> None:
+            try:
+                next_font = int(font_size.get())
+                next_repeats = int(repeats.get())
+            except (tk.TclError, ValueError):
+                messagebox.showerror("Некорректные параметры", "Введите целые значения для размера текста и количества повторов.", parent=window)
+                return
+            if not 9 <= next_font <= 16 or not 1 <= next_repeats <= 20:
+                messagebox.showerror("Пределы настроек", "Размер текста: 9–16. Повторы измерения: 1–20.", parent=window)
+                return
+            self._theme_mode = theme.get() if theme.get() in {"dark", "paper"} else "dark"
+            self._font_size = next_font
+            self.repeat_count = next_repeats
+            self._ui_preferences = {
+                "version": _UI_PREFERENCES_VERSION, "theme": self._theme_mode,
+                "font_size": self._font_size, "repeat_count": self.repeat_count,
+            }
+            self._apply_ivhs_theme()
+            if not _save_ui_preferences(self._ui_preferences):
+                messagebox.showwarning(
+                    "Настройки применены временно",
+                    "Система не смогла сохранить настройки на диск. Они действуют только до закрытия приложения.",
+                    parent=window,
+                )
+            self.status.set(f"Preferences · {self._theme_mode} · {self.repeat_count} repeats")
+            window.destroy()
+
+        ttk.Button(buttons, text="Отмена", command=window.destroy).pack(side="right")
+        ttk.Button(buttons, text="Применить", command=apply, style="Accent.TButton").pack(side="right", padx=(0, 8))
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=18)
@@ -371,7 +388,8 @@ class PytylikiWorkbench(tk.Tk):
         ).pack(anchor="w", pady=(0, 10))
         self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
         self.output.pack(fill="both", expand=True)
-        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=1, highlightbackground="#4A4A4A", highlightcolor="#F7FF00")
+        self.output.configure(relief="flat", highlightthickness=1)
+        self._apply_ivhs_theme()
         foot = ttk.Frame(root)
         foot.pack(fill="x", pady=(10, 0))
         ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
@@ -434,10 +452,29 @@ class PytylikiWorkbench(tk.Tk):
         diagnostic_menu.add_command(label="Очистить журнал", command=self.clear_output)
         menu.add_cascade(label="Диагностика", menu=diagnostic_menu)
 
-        settings_menu = tk.Menu(menu, tearoff=False, background=PALETTE["surface"], foreground=PALETTE["text"], activebackground=PALETTE["selection"], activeforeground=PALETTE["accent"])
-        settings_menu.add_command(label="Количество повторов…", command=self.configure_measurements)
-        settings_menu.add_command(label="Открыть параметры Workbench", command=lambda: self._navigate("settings"))
-        menu.add_cascade(label="Параметры", menu=settings_menu)
+        object_menu = tk.Menu(menu, tearoff=False)
+        object_menu.add_command(
+            label="Количество повторов измерения…",
+            command=self.configure_measurements,
+        )
+        menu.add_cascade(label="Параметры объекта", menu=object_menu)
+
+        settings_menu = tk.Menu(menu, tearoff=False)
+        settings_menu.add_command(label="Внешний вид и параметры измерений…", command=self.show_preferences)
+        menu.add_cascade(label="Настройки", menu=settings_menu)
+
+        help_menu = tk.Menu(menu, tearoff=False)
+        help_menu.add_command(
+            label="О Pytyliki Workbench",
+            command=lambda: messagebox.showinfo(
+                "Pytyliki Workbench",
+                "Локальная диагностика процессора и ограниченные измерения. "
+                "Приложение работает только на чтение: прошивка, напряжения, "
+                "частоты, привязка потоков и устройства не изменяются.",
+                parent=self,
+            ),
+        )
+        menu.add_cascade(label="Справка и система", menu=help_menu)
 
         help_menu = tk.Menu(menu, tearoff=False, background=PALETTE["surface"], foreground=PALETTE["text"], activebackground=PALETTE["selection"], activeforeground=PALETTE["accent"])
         help_menu.add_command(label="О Pytyliki Workbench", command=self._show_about)
