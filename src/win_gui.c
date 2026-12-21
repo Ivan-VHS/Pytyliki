@@ -9,10 +9,12 @@
 #include <math.h>
 #include "core.h"
 #include "processor.h"
+#include "processor_studio.h"
 #include "dsp.h"
 #include "metric_geometry.h"
 #include "metric_registry.h"
 #include "embedded.h"
+#include "ironclad_systems.h"
 #include "ui_ux_policy.h"
 #include "mora_theme.h"
 
@@ -37,6 +39,7 @@
 #define ID_EMBEDDED 1015
 #define ID_THEME 1016
 #define ID_MOTION 1017
+#define ID_PROCESSOR_STUDIO 1018
 #define ID_CUTOFF 1101
 #define ID_THRESHOLD 1102
 #define ID_RATIO 1103
@@ -74,8 +77,8 @@ static HWND g_motion_mode_combo = NULL;
 static HWND g_motion_eco_check = NULL;
 static HWND g_motion_expressive_check = NULL;
 
-static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_TONIC : MORA_LIGHT_PAGE; }
-static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : MORA_LIGHT_HEADER; }
+static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_PAGE : RGB(241,245,247); }
+static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : RGB(255,255,255); }
 static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
     if (pl_ui_text_contrast_meets(
         GetRValue(proposed), GetGValue(proposed), GetBValue(proposed),
@@ -91,16 +94,16 @@ static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
 }
 static COLORREF text_color(void) {
     return contrast_safe_text(
-        g_dark_mode ? MORA_IMPERIAL_TEXT : MORA_LIGHT_TEXT, page_color()
+        g_dark_mode ? MORA_IMPERIAL_TEXT : RGB(18,45,60), page_color()
     );
 }
-static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : MORA_LIGHT_SURFACE; }
-static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : MORA_LIGHT_LOG; }
-static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_DOMINANT : MORA_LIGHT_BRAND; }
-static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : MORA_LIGHT_BRAND_HOVER; }
-static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : MORA_LIGHT_ERROR; }
-static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : MORA_LIGHT_SIGNAL; }
-static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : MORA_LIGHT_BORDER; }
+static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : RGB(255,255,255); }
+static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : RGB(8,27,41); }
+static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : RGB(40,103,131); }
+static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : RGB(31,83,106); }
+static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(162,55,55); }
+static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : RGB(143,58,58); }
+static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : RGB(191,205,211); }
 static COLORREF button_ink(int primary, int danger) {
     if (primary) return g_dark_mode ? MORA_IMPERIAL_ON_BRAND : MORA_LIGHT_ON_BRAND;
     if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_SIGNAL : MORA_LIGHT_ON_SIGNAL;
@@ -340,14 +343,6 @@ static void log_format(const char *fmt, ...) {
     va_end(args); log_text(buffer);
 }
 static void apply_font(HWND control) { if (g_font) SendMessageA(control, WM_SETFONT, (WPARAM)g_font, TRUE); }
-static HWND add_label(HWND parent, const char *label, int id) {
-    HWND h=CreateWindowExA(0,"STATIC",label,WS_CHILD|WS_VISIBLE|SS_LEFT,0,0,10,10,parent,(HMENU)(INT_PTR)id,GetModuleHandleA(NULL),NULL);
-    apply_font(h); return h;
-}
-static HWND add_edit(HWND parent, const char *value, int id) {
-    HWND h=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT",value,WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL|ES_LEFT,0,0,10,10,parent,(HMENU)(INT_PTR)id,GetModuleHandleA(NULL),NULL);
-    apply_font(h); return h;
-}
 static double read_parameter(int id, double fallback) {
     char text[64], *end=NULL; GetWindowTextA(GetDlgItem(g_main,id),text,(int)sizeof(text));
     double value=strtod(text,&end);
@@ -398,6 +393,198 @@ static void save_report(void) {
     }
     log_format("[REPORT] Saved CPU snapshot and bounded benchmark JSON: %s\r\n",path);
 }
+static void set_log_font_size(int requested_size) {
+    if (!g_log) return;
+    if (requested_size < 9) requested_size = 9;
+    if (requested_size > 24) requested_size = 24;
+    if (requested_size == g_log_font_size && g_log_font) return;
+
+    HFONT next_font = CreateFontA(
+        -requested_size, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, FIXED_PITCH | FF_MODERN, "Consolas");
+    if (!next_font) {
+        log_text("[VIEW] Could not allocate the requested log font.\r\n");
+        return;
+    }
+
+    HFONT previous_font = g_log_font;
+    g_log_font = next_font;
+    g_log_font_size = requested_size;
+    SendMessageA(g_log, WM_SETFONT, (WPARAM)g_log_font, TRUE);
+    if (previous_font) DeleteObject(previous_font);
+}
+
+static void run_quick_benchmark(void) {
+    pl_suite_result result;
+    const int status = pl_processor_benchmark_suite(UINT64_C(3000000), 4, 2, &result);
+    if (status != 0) {
+        log_format("[QUICK BENCHMARK] Processor suite failed (%d).\r\n", status);
+        return;
+    }
+    log_format(
+        "\r\n[QUICK BENCHMARK] integer %.2f ms | memory %.2f ms (%u MiB x %u passes) | matrix %.2f ms\r\nchecksum=%llu | integrity=%s\r\n",
+        result.integer_ms, result.memory_ms, result.memory_mib, result.passes,
+        result.matrix_ms, (unsigned long long)result.checksum,
+        result.integrity_ok ? "PASS" : "CHECK");
+}
+
+static void copy_session_log(void) {
+    if (!g_log) return;
+    const int length = GetWindowTextLengthA(g_log);
+    if (length < 0 || length > 4 * 1024 * 1024) {
+        log_text("[CLIPBOARD] Session log exceeds the 4 MiB copy limit.\r\n");
+        return;
+    }
+
+    HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, (SIZE_T)length + 1u);
+    if (!memory) {
+        log_text("[CLIPBOARD] Could not allocate clipboard memory.\r\n");
+        return;
+    }
+    char *buffer = (char *)GlobalLock(memory);
+    if (!buffer) {
+        GlobalFree(memory);
+        log_text("[CLIPBOARD] Could not lock clipboard memory.\r\n");
+        return;
+    }
+    GetWindowTextA(g_log, buffer, length + 1);
+    GlobalUnlock(memory);
+
+    if (!OpenClipboard(g_main)) {
+        GlobalFree(memory);
+        log_text("[CLIPBOARD] Windows clipboard is currently unavailable.\r\n");
+        return;
+    }
+    EmptyClipboard();
+    if (!SetClipboardData(CF_TEXT, memory)) {
+        CloseClipboard();
+        GlobalFree(memory);
+        log_text("[CLIPBOARD] Windows rejected the session log.\r\n");
+        return;
+    }
+    CloseClipboard();
+    log_text("[CLIPBOARD] Session log copied as plain text.\r\n");
+}
+
+static void save_session_log(void) {
+    char path[MAX_PATH] = {0};
+    OPENFILENAMEA dialog;
+    memset(&dialog, 0, sizeof(dialog));
+    dialog.lStructSize = sizeof(dialog);
+    dialog.hwndOwner = g_main;
+    dialog.lpstrFile = path;
+    dialog.nMaxFile = (DWORD)sizeof(path);
+    dialog.lpstrFilter = "Text session log (*.txt)\0*.txt\0All files (*.*)\0*.*\0";
+    dialog.nFilterIndex = 1;
+    dialog.lpstrDefExt = "txt";
+    dialog.Flags = OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT | OFN_EXPLORER;
+    if (!GetSaveFileNameA(&dialog)) return;
+
+    const int length = GetWindowTextLengthA(g_log);
+    if (length < 0 || length > 4 * 1024 * 1024) {
+        log_text("[LOG EXPORT] Session log exceeds the 4 MiB export limit.\r\n");
+        return;
+    }
+    char *buffer = (char *)malloc((size_t)length + 1u);
+    if (!buffer) {
+        log_text("[LOG EXPORT] Could not allocate the session buffer.\r\n");
+        return;
+    }
+    const int copied = GetWindowTextA(g_log, buffer, length + 1);
+    FILE *output = fopen(path, "wb");
+    if (!output) {
+        log_format("[LOG EXPORT] Could not open output file: %s\r\n", path);
+        free(buffer);
+        return;
+    }
+    const size_t written = fwrite(buffer, 1u, (size_t)copied, output);
+    const int close_status = fclose(output);
+    free(buffer);
+    if (written != (size_t)copied || close_status != 0) {
+        log_format("[LOG EXPORT] Incomplete write: %s\r\n", path);
+        return;
+    }
+    log_format("[LOG EXPORT] Saved session log: %s\r\n", path);
+}
+
+static void show_process_context(void) {
+    char image_path[MAX_PATH] = {0};
+    char working_directory[MAX_PATH] = {0};
+    const DWORD image_length = GetModuleFileNameA(NULL, image_path, (DWORD)sizeof(image_path));
+    const DWORD directory_length = GetCurrentDirectoryA((DWORD)sizeof(working_directory), working_directory);
+    if (image_length == 0u || image_length >= sizeof(image_path) ||
+        directory_length == 0u || directory_length >= sizeof(working_directory)) {
+        log_text("[PROCESS CONTEXT] Windows did not return a complete process path.\r\n");
+        return;
+    }
+    log_format(
+        "\r\n[PROCESS CONTEXT] PID %lu\r\nExecutable: %s\r\nWorking directory: %s\r\n",
+        (unsigned long)GetCurrentProcessId(), image_path, working_directory);
+}
+
+static void show_workstation_about(void) {
+    MessageBoxA(
+        g_main,
+        "Pytyliki Processor Systems Workstation\n"
+        "Local-first native diagnostics, bounded benchmarks and source review.\n"
+        "No firmware, clock, driver or system configuration is modified.",
+        "About Pytyliki",
+        MB_OK | MB_ICONINFORMATION);
+}
+
+static void export_csv_profile(void) {
+    char path[MAX_PATH] = {0};
+    OPENFILENAMEA dialog;
+    memset(&dialog, 0, sizeof(dialog));
+    dialog.lStructSize = sizeof(dialog);
+    dialog.hwndOwner = g_main;
+    dialog.lpstrFile = path;
+    dialog.nMaxFile = (DWORD)sizeof(path);
+    dialog.lpstrFilter = "CSV processor profile (*.csv)\0*.csv\0All files (*.*)\0*.*\0";
+    dialog.nFilterIndex = 1;
+    dialog.lpstrDefExt = "csv";
+    dialog.Flags = OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT | OFN_EXPLORER;
+    if (!GetSaveFileNameA(&dialog)) return;
+
+    pl_processor_snapshot profile;
+    if (pl_processor_scan(&profile) != 0) {
+        log_text("[CSV EXPORT] Processor scan failed; no file was written.\r\n");
+        return;
+    }
+    FILE *output = fopen(path, "wb");
+    if (!output) {
+        log_format("[CSV EXPORT] Could not open output file: %s\r\n", path);
+        return;
+    }
+
+    const int written = fprintf(
+        output,
+        "field,value\r\n"
+        "architecture,\"%s\"\r\n"
+        "model,\"%s\"\r\n"
+        "vendor,\"%s\"\r\n"
+        "logical_threads,%u\r\n"
+        "physical_memory_mib,%llu\r\n"
+        "available_memory_mib,%llu\r\n"
+        "sse2,%u\r\n"
+        "sse4_2,%u\r\n"
+        "avx_usable,%u\r\n"
+        "avx2_usable,%u\r\n"
+        "avx512f_usable,%u\r\n",
+        profile.architecture, profile.base.model, profile.base.vendor,
+        profile.base.logical_cpus,
+        (unsigned long long)profile.physical_memory_mib,
+        (unsigned long long)profile.available_memory_mib,
+        profile.sse2, profile.sse42, profile.avx, profile.avx2, profile.avx512f);
+    const int close_status = fclose(output);
+    if (written < 0 || close_status != 0) {
+        log_format("[CSV EXPORT] Could not complete the report: %s\r\n", path);
+        return;
+    }
+    log_format("[CSV EXPORT] Saved processor profile: %s\r\n", path);
+}
+
 static void review_source(void) {
     char path[1024]; if(!choose_file(path,sizeof(path),0)) return;
     pl_analysis a={0}; char details[8192]={0};
@@ -439,6 +626,36 @@ static void export_wav(void) {
     else log_format("[DSP VECTOR EXPORT] Write failed: %s\r\n",path);
 }
 
+static void show_processor_studio(void) {
+    size_t count = 0u;
+    size_t index;
+    const pl_processor_studio_domain_descriptor *catalog = pl_processor_studio_catalog(&count);
+    if (catalog == NULL || count != PL_PROCESSOR_STUDIO_DOMAIN_COUNT) {
+        log_text("\\r\\n[PROCESSOR STUDIO] The 20-domain catalogue is unavailable or invalid.\\r\\n");
+        return;
+    }
+
+    log_format("\\r\\n[PROCESSOR STUDIO] %u-domain architecture catalogue\\r\\n",
+               (unsigned)count);
+    for (index = 0u; index < count; ++index) {
+        const pl_processor_studio_domain_descriptor *domain = &catalog[index];
+        log_format("%02u | %-24s | focus: %-22s | layer: %u / %s\\r\\n"
+                   "     environment: %s | transform: %s | rotation: %u | seed: 0x%016llX\\r\\n"
+                   "     organization: %s\\r\\n",
+            (unsigned)domain->id,
+            domain->layer_name != NULL ? domain->layer_name : "unnamed",
+            domain->engineering_focus != NULL ? domain->engineering_focus : "unspecified",
+            (unsigned)domain->layer,
+            domain->organization != NULL ? domain->organization : "unspecified",
+            domain->environment != NULL ? domain->environment : "unspecified",
+            pl_processor_studio_transform_name((pl_processor_studio_transform)domain->transform),
+            (unsigned)domain->rotation,
+            (unsigned long long)domain->seed,
+            domain->organization != NULL ? domain->organization : "unspecified");
+    }
+    log_text("Reference execution model only: this catalogue does not map physical memory, issue MMIO/DMA, spawn workers or access firmware.\\r\\n");
+}
+
 static void show_embedded_profiles(void) {
     size_t i;
     log_text("\r\n[EMBEDDED C] Native MCU profile catalogue\r\n");
@@ -455,38 +672,153 @@ static void show_embedded_profiles(void) {
     }
     log_text("Profile catalogue is advisory. Verify exact MCU memory, startup and pin mapping before flashing.\r\n");
 }
+static void show_domain_workspaces(void) {
+    const pl_system_enhancement *items = NULL;
+    size_t count = pl_system_enhancements(&items);
+    size_t limit = count < (size_t)PL_SYSTEM_ENHANCEMENT_COUNT
+        ? count : (size_t)PL_SYSTEM_ENHANCEMENT_COUNT;
+    char content[16384];
+    size_t used = 0u;
+    int written = snprintf(content, sizeof(content),
+        "PYTYLIKI / PROCESSOR IDE DOMAIN CATALOGUE\\r\\n"
+        "20 registered engineering domains; read-only registry view.\\r\\n"
+        "Each entry describes an owner, an objective and an acceptance condition.\\r\\n"
+        "Registry metadata is not evidence that a planned IDE tool is already implemented.\\r\\n\\r\\n");
+    if (written < 0 || (size_t)written >= sizeof(content)) {
+        log_text("[WORKSPACES] Could not format the domain catalogue.\\r\\n");
+        return;
+    }
+    used = (size_t)written;
+    if (items == NULL || limit == 0u) {
+        log_text("[WORKSPACES] The native domain registry is unavailable.\\r\\n");
+        return;
+    }
+
+    for (size_t i = 0u; i < limit && used < sizeof(content) - 1u; ++i) {
+        const pl_system_enhancement *item = &items[i];
+        const char *domain = pl_system_domain_name(item->domain);
+        if (!pl_system_enhancement_validate(item)) {
+            written = snprintf(content + used, sizeof(content) - used,
+                "%02u | INVALID REGISTRY ENTRY\\r\\n\\r\\n", item->id);
+        } else {
+            written = snprintf(content + used, sizeof(content) - used,
+                "%02u | %s | %s\\r\\n"
+                "Purpose: %s\\r\\n"
+                "Acceptance: %s\\r\\n"
+                "IDE tool surface: maturity-gated; no simulator or device control is implied.\\r\\n\\r\\n",
+                item->id,
+                item->name != NULL ? item->name : "unnamed",
+                domain != NULL ? domain : "unknown-domain",
+                item->objective != NULL ? item->objective : "No objective registered.",
+                item->acceptance != NULL ? item->acceptance : "No acceptance condition registered.");
+        }
+        if (written < 0) break;
+        if ((size_t)written >= sizeof(content) - used) {
+            used = sizeof(content) - 1u;
+            break;
+        }
+        used += (size_t)written;
+    }
+
+    if (used < sizeof(content) - 1u) {
+        (void)snprintf(content + used, sizeof(content) - used,
+            "BOUNDARY: this view does not simulate a processor, write registers, alter clocks, load firmware or qualify a physical device.\\r\\n"
+            "Use dedicated bounded native services and evidence reports for operations that are implemented.");
+    }
+
+    HWND window = CreateWindowExA(WS_EX_DLGMODALFRAME, "STATIC",
+        "Pytyliki / 20 Processor Domain Workspaces",
+        WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+        CW_USEDEFAULT, CW_USEDEFAULT, 980, 760,
+        g_main, NULL, GetModuleHandleA(NULL), NULL);
+    if (window == NULL) {
+        log_text("[WORKSPACES] Could not open the domain catalogue window.\\r\\n");
+        return;
+    }
+    RECT client;
+    GetClientRect(window, &client);
+    HWND view = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", content,
+        WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL
+            | ES_READONLY | ES_NOHIDESEL,
+        12, 12, client.right - 24, client.bottom - 24,
+        window, NULL, GetModuleHandleA(NULL), NULL);
+    if (view == NULL) {
+        DestroyWindow(window);
+        log_text("[WORKSPACES] Could not create the read-only catalogue view.\\r\\n");
+        return;
+    }
+    SendMessageA(view, WM_SETFONT, (WPARAM)(g_log_font != NULL ? g_log_font : g_font), TRUE);
+    SetForegroundWindow(window);
+    log_format("[WORKSPACES] Opened %lu registered domain workspaces.\\r\\n", (unsigned long)limit);
+}
+
 static void layout(HWND w) {
     RECT r; GetClientRect(w,&r);
     int width=r.right-r.left, height=r.bottom-r.top;
     int margin=width<900?16:22, gap=8, button_height=44, y=98;
-    int top_ids[]={ID_PROFILE,ID_SUITE,ID_REVIEW,ID_METRIC_LAB,ID_EMBEDDED,ID_THEME,ID_MOTION};
-    int top_columns=width>=1480?7:4;
-    int top_rows=(7+top_columns-1)/top_columns;
+    int top_ids[]={ID_PROFILE,ID_SUITE,ID_REVIEW,ID_METRIC_LAB,ID_EMBEDDED,ID_PROCESSOR_STUDIO,ID_THEME,ID_MOTION};
+    int top_columns=width>=1680?8:4;
+    int top_rows=(8+top_columns-1)/top_columns;
     int top_width=(width-2*margin-(top_columns-1)*gap)/top_columns;
-    for(int i=0;i<7;i++) {
+    for(int i=0;i<8;i++) {
         int row=i/top_columns, column=i%top_columns;
         MoveWindow(GetDlgItem(w,top_ids[i]),margin+column*(top_width+gap),y+row*(button_height+gap),top_width,button_height,TRUE);
     }
     y+=top_rows*(button_height+gap)+8;
 
-    int audio_ids[]={ID_LOAD_WAV,ID_TONE,ID_LOWPASS,ID_COMPRESS,ID_SATURATE,ID_GAIN,ID_MEASURE,ID_EXPORT};
-    for(int i=0;i<8;i++) { int row=i/4, c=i%4; MoveWindow(GetDlgItem(w,audio_ids[i]),margin+c*(audio_col+gap),y+row*(bh+gap),audio_col,bh,TRUE); }
-    y+=2*(bh+gap)+5;
-    int labels[]={1201,1202,1203,1204,1205}; int edits[]={ID_CUTOFF,ID_THRESHOLD,ID_RATIO,ID_DRIVE,ID_GAIN_VALUE};
-    int group=(width-2*margin-260)/5;
-    for(int i=0;i<5;i++) { int x=margin+i*group; MoveWindow(GetDlgItem(w,labels[i]),x,y,group-8,18,TRUE); MoveWindow(GetDlgItem(w,edits[i]),x,y+19,group-8,26,TRUE); }
-    MoveWindow(GetDlgItem(w,ID_SAVE_REPORT),width-margin-250,y+8,118,30,TRUE);
-    MoveWindow(GetDlgItem(w,ID_CLEAR),width-margin-122,y+8,100,30,TRUE);
-    y+=54;
-    MoveWindow(g_log,margin,y,width-2*margin,r.bottom-y-margin,TRUE);
+    const int top_ids[] = {
+        ID_PROFILE, ID_SUITE, ID_REVIEW, ID_METRIC_LAB,
+        ID_EMBEDDED, ID_THEME, ID_MOTION
+    };
+    const int top_columns = width >= 1480 ? 7 : 4;
+    const int top_rows = (7 + top_columns - 1) / top_columns;
+    const int top_width = (width - 2 * margin - (top_columns - 1) * gap) / top_columns;
+    const int top_height = 42;
+    for (int i = 0; i < 7; ++i) {
+        const int row = i / top_columns;
+        const int column = i % top_columns;
+        MoveWindow(GetDlgItem(w, top_ids[i]),
+                   margin + column * (top_width + gap),
+                   y + row * (top_height + gap),
+                   top_width, top_height, TRUE);
+    }
+    y += top_rows * (top_height + gap) + 8;
+
+    const int action_ids[] = {
+        ID_QUICK_BENCH, ID_COPY_LOG, ID_SAVE_LOG,
+        ID_ZOOM_IN, ID_ZOOM_OUT, ID_ZOOM_RESET,
+        ID_PROCESS_CONTEXT, ID_ABOUT, ID_EXPORT_CSV
+    };
+    const int action_columns = 3;
+    const int action_width = (width - 2 * margin - (action_columns - 1) * gap) / action_columns;
+    const int action_height = 36;
+    for (int i = 0; i < 9; ++i) {
+        const int row = i / action_columns;
+        const int column = i % action_columns;
+        MoveWindow(GetDlgItem(w, action_ids[i]),
+                   margin + column * (action_width + gap),
+                   y + row * (action_height + gap),
+                   action_width, action_height, TRUE);
+    }
+    y += 3 * (action_height + gap) + 4;
+
+    const int footer_width = (width - 2 * margin - gap) / 2;
+    MoveWindow(GetDlgItem(w, ID_SAVE_REPORT), margin, y, footer_width, 34, TRUE);
+    MoveWindow(GetDlgItem(w, ID_CLEAR), margin + footer_width + gap, y, footer_width, 34, TRUE);
+    y += 42;
+
+    int log_height = height - y - margin;
+    if (log_height < 64) log_height = 64;
+    MoveWindow(g_log, margin, y, width - 2 * margin, log_height, TRUE);
 }
+
 static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     switch(m) {
     case WM_CREATE: {
         g_main=w;
         g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
-        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
+        add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"PROCESSOR STUDIO / 20 DOMAINS",ID_PROCESSOR_STUDIO); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
         g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
@@ -507,7 +839,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     case WM_CTLCOLOREDIT: {
         HDC dc=(HDC)p; HWND control=(HWND)l;
         if (control==g_log) {
-            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_MEDIANT : MORA_LIGHT_SECONDARY);
+            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(54,86,102));
             SetBkColor(dc,log_color()); return (LRESULT)g_log_brush;
         }
         SetTextColor(dc,text_color()); SetBkColor(dc,input_color());
@@ -528,7 +860,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             int danger=(id==ID_CLEAR), primary=primary_button(id);
             COLORREF fill=danger?((selected||hot)?red_hover_color():red_color()):
                 primary?((selected||hot)?blue_hover_color():blue_color()):
-                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:MORA_LIGHT_SELECTION):input_color());
+                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:RGB(216,231,237)):input_color());
             COLORREF ink=button_ink(primary,danger);
             HBRUSH brush=CreateSolidBrush(fill);
             HPEN pen=CreatePen(PS_SOLID,1,danger?red_color():primary?blue_color():border_color());
@@ -551,7 +883,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         RECT header={0,0,r.right,82}; HBRUSH hb=CreateSolidBrush(header_color()); FillRect(dc,&header,hb); DeleteObject(hb);
         SetBkMode(dc,TRANSPARENT); SetTextColor(dc,MORA_IMPERIAL_TEXT);
         HFONT old=(HFONT)SelectObject(dc,g_font); RECT title={22,10,r.right-20,42}; DrawTextA(dc,"PYTYLIKI  /  PROCESSOR SYSTEMS WORKSTATION  /  IVAN-VHS",-1,&title,DT_LEFT|DT_VCENTER|DT_SINGLELINE);
-        SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(218,231,245)); RECT sub={23,43,r.right-20,70}; DrawTextA(dc,"LOCAL-FIRST / READ-ONLY / EVIDENCE-LED    CPU diagnostics | metrics | source review",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
+        SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(54,86,102)); RECT sub={23,43,r.right-20,70}; DrawTextA(dc,"LOCAL-FIRST / READ-ONLY / EVIDENCE-LED    CPU diagnostics | metrics | source review",-1,&sub,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
         SelectObject(dc,old);
         {
             RECT accent_band = {0,82,r.right,86};
@@ -576,6 +908,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_REVIEW: review_source(); break;
             case ID_METRIC_LAB: show_metric_lab(); break;
             case ID_EMBEDDED: show_embedded_profiles(); break;
+            case ID_PROCESSOR_STUDIO: show_processor_studio(); break;
             case ID_MOTION: show_motion_settings(); break;
             case ID_LOAD_WAV: load_wav(); break;
             case ID_TONE: generate_tone(); break;
@@ -612,12 +945,12 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         RECT header;
         RECT accent;
         RECT card;
-        HBRUSH background = CreateSolidBrush(RGB(248, 250, 253));
-        HBRUSH navy = CreateSolidBrush(RGB(20, 55, 105));
-        HBRUSH blue = CreateSolidBrush(RGB(36, 105, 190));
-        HBRUSH red = CreateSolidBrush(RGB(210, 40, 55));
+        HBRUSH background = CreateSolidBrush(RGB(241, 245, 247));
+        HBRUSH navy = CreateSolidBrush(RGB(16, 43, 61));
+        HBRUSH blue = CreateSolidBrush(RGB(40, 103, 131));
+        HBRUSH red = CreateSolidBrush(RGB(162, 55, 55));
         HBRUSH white = CreateSolidBrush(RGB(255, 255, 255));
-        HBRUSH border = CreateSolidBrush(RGB(215, 225, 238));
+        HBRUSH border = CreateSolidBrush(RGB(191, 205, 211));
         char *details = (char *)GetWindowLongPtrA(window, GWLP_USERDATA);
 
         GetClientRect(window, &client);
@@ -633,7 +966,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         card.left = 24; card.top = 120; card.right = client.right - 24; card.bottom = client.bottom - 24;
         FillRect(dc, &card, white);
         FrameRect(dc, &card, border);
-        draw_text(dc, "SYSTEM PROFILE", 44, 138, 280, 26, -18, FW_BOLD, RGB(36, 105, 190));
+        draw_text(dc, "SYSTEM PROFILE", 44, 138, 280, 26, -18, FW_BOLD, RGB(40, 103, 131));
         draw_text(dc, details != NULL ? details : "CPU profile unavailable.",
                   44, 174, client.right - 88, client.bottom - 205,
                   -16, FW_NORMAL, RGB(38, 48, 62));
@@ -664,7 +997,17 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
 }
 int WINAPI WinMain(HINSTANCE h,HINSTANCE prev,LPSTR cmd,int show) {
     (void)prev; (void)cmd;
-    SetProcessDPIAware();
+    request_dpi_awareness();
+    const int screen_w = GetSystemMetrics(SM_CXSCREEN);
+    const int screen_h = GetSystemMetrics(SM_CYSCREEN);
+    int height_limit = (screen_h * 82) / 100;
+    if (height_limit > 1440) height_limit = 1440;
+    int window_w = (screen_w * 82) / 100;
+    if (window_w > 2560) window_w = 2560;
+    if (window_w > (height_limit * 16) / 9) window_w = (height_limit * 16) / 9;
+    const int window_h = (window_w * 9) / 16;
+    const int window_x = (screen_w - window_w) / 2;
+    const int window_y = (screen_h - window_h) / 2;
     WNDCLASSA wc; memset(&wc,0,sizeof(wc)); wc.lpfnWndProc=wndproc; wc.hInstance=h;
     wc.lpszClassName="PytylikiProcessorWorkstation"; wc.hCursor=LoadCursor(NULL,IDC_ARROW); wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);
     if(!RegisterClassA(&wc)) return 1;
@@ -674,7 +1017,7 @@ int WINAPI WinMain(HINSTANCE h,HINSTANCE prev,LPSTR cmd,int show) {
     motion_wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);
     if(!RegisterClassA(&motion_wc)) return 1;
     HWND w=CreateWindowA(wc.lpszClassName,"Pytyliki - Processor Systems Workstation",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
-        CW_USEDEFAULT,CW_USEDEFAULT,1180,840,NULL,NULL,h,NULL); if(!w)return 1;
+        window_x,window_y,window_w,window_h,NULL,NULL,h,NULL); if(!w)return 1;
     (void)apply_native_backdrop(w);
     load_motion_settings();
     BOOL animations_enabled=(g_motion_mode == 2 || g_eco_visuals) ? FALSE : TRUE;
