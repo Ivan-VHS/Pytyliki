@@ -1,37 +1,53 @@
 # Pytyliki
 
-**基于 C11 的处理器诊断与可重复测量工具集。**
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — Pytyliki" width="100%"></p>
 
-Pytyliki 读取主机处理器能力，并运行有界 CPU、内存和数值工作负载。每次结果都附带机器配置、运行参数和校验信息。当前已验证的主要用户入口是命令行工具。
+**看清你的机器。精准测量。让每一项结果都可解释。**
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
+Pytyliki 是一款基于原生 C11 核心的本地处理器系统工作站。它将机器信息发现、有界测量和源码检查转化为可重复、可比较、可审查的结构化结果。
 
-## 能力与边界
+设计原则：**观察 → 测量 → 解释**。每项能力都有明确范围；参考契约不会被描述成已经交付的硬件功能。
 
-| 子系统 | 当前职责 | 边界 |
+[快速入门](docs/ONBOARDING.md) · [功能与成熟度](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [TRACE 测量账本](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [安全边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [文档索引](docs/README.md)
+
+## 功能
+
+- **处理器发现。** 查看 CPU 型号、逻辑拓扑、内存总量和报告的指令集能力。
+- **验证向量状态可用性。** AVX 系列能力会考虑由操作系统管理的 XCR0 状态；能力报告本身不会执行 SIMD 指令。
+- **有界工作负载测量。** 运行 CPU、内存和矩阵测试，明确重复次数、预热阶段、校验和与完整性标记。
+- **保留测量证据。** TRACE 账本记录经过验证的运行，并比较兼容的观测结果，不会暗中轮询硬件或写入文件。
+- **不执行源码的静态检查。** 静态诊断和 QCS 检查源码结构，不执行或改写被检查的程序。
+- **原生基础组件。** 提供类型化内存视图、经过检查的切片、有界 arena、固定块池和数值原语。
+- **Kaskad K3 原生算术。** 独立的 C11 程序 `pytyliki-k3` 支持严格 radix-1000 解析、规范化格式和有符号 `int64` 范围内的安全算术。
+- **结构化结果交换。** 版本化 JSON 报告和使用调用方缓冲区的版本化 C ABI。
+
+## 已交付范围与限制
+
+| 领域 | 当前状态 | 状态含义 |
 |---|---|---|
-| 处理器配置 | 处理器身份、逻辑拓扑、内存和 ISA 能力标记 | 只读主机信息 |
-| 测量套件 | 有界 CPU、内存和数值负载 | 结果仅适用于记录的主机与运行 |
-| 报告格式 | 版本化 pytyliki.report.v1 JSON | 测量证据，不是通用性能排名 |
-| 内存原语 | 已检查的视图、切片、arena 和 pool | 显式边界 |
-| 源码诊断 | 检查源码并报告诊断 | 不会暗中编译、执行或改写输入 |
-| 嵌入式示例 | MCU、寄存器和 MMIO 契约 | fake/test 后端，不访问真实设备 |
+| C11 处理器发现、有界 CPU/内存工作负载、内存和数值原语、静态诊断、版本化 C ABI | **DONE** | 已交付的本地检查与原生互操作 |
+| 嵌入式工作台和底层硬件契约 | **PARTIAL** | 参考契约与模拟/测试后端；不是物理 MMIO 或 DMA |
+| Kaskad K3 原生整数引擎和 CLI | **IMPLEMENTED** | 精确语法与有符号 `int64` 范围内的检查算术 |
+| 离线音频分析 | **PARTIAL** | 只读内存中的 mono/stereo 缓冲区 |
+| 物理设备访问、固件编程和 Pytyliki 源码编译器 | **NOT SHIPPED** | 目录、契约或路线图不代表功能已交付 |
 
-处理器探测不会修改寄存器、频率、电压、亲和性、调度、固件或外设。MMIO 与 DMA 示例是测试模型。
+**DONE** 必须有已交付实现和相应验证。**PARTIAL** 只表示明确列出的已实现部分。**STUB**、**MISSING** 和 **DEPRECATED** 保持其字面含义。参见[功能矩阵](docs/FEATURES.md)与[工程门槛](docs/ENGINEERING.md)。
 
-仓库中保留 Win32 GUI 源码，但该 GUI 不属于已验证构建路径：src/win_gui.c 引用了当前不可用的 src/dsp.h 接口。已实现的离线 DSP 接口是 src/audio_dsp.h。不要将 GUI 源码描述为已发布的桌面应用。
+## 构建与验证
 
-## 构建与测试
+**要求：** CMake 3.16+、C11 编译器（MSVC、GCC 或 Clang）和 Git。原生核心及 CLI 可移植；桌面 GUI 是 Windows/Win32 应用。
 
-需要 CMake 3.16+、C11 编译器和 Git。
+### Linux
 
-~~~sh
+```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-~~~
+./build/pytyliki --profile
+./build/pytyliki --suite --repeat 3
+./build/pytyliki --profile --suite --repeat 3 --json
+./build/pytyliki-k3 parse 50k0k
+```
 
 Windows/MSVC：
 
@@ -39,46 +55,41 @@ Windows/MSVC：
 cmake -S . -B build -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
-~~~
-
-## 运行诊断
-
-Linux：
-
-~~~sh
-./build/pytyliki --profile
-./build/pytyliki --suite --repeat 3
-./build/pytyliki --profile --suite --repeat 3 --json
-~~~
-
-Windows：
-
-~~~powershell
 .\build\Release\pytyliki.exe --profile
 .\build\Release\pytyliki.exe --suite --repeat 3
-.\build\Release\pytyliki.exe --profile --suite --repeat 3 --json
-~~~
+```
 
-文档化的 benchmark 流程将第一次重复作为预热。发布报告时应保留运行元数据与校验信息。
+GCC/Clang 的 sanitizer 构建使用 `-DPYTYLIKI_ENABLE_SANITIZERS=ON`。标准开发流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## 配置与文档
+## 信任与安全边界
 
-- PYTYLIKI_ENABLE_SANITIZERS：使用 GCC/Clang 启用 ASan 与 UBSan。
-- PYTYLIKI_ENABLE_RUST_EDAC：可选的只读 Linux EDAC adapter。
-- REAPER_SOURCE_DIR：为可选 PytyRe bridge 指定本地 Reaper checkout。
+- 处理器发现仅执行只读操作。Pytyliki 不修改 CPU 寄存器、调度、亲和性、电压或频率。
+- 它不会安装、更新或重新配置驱动，不会刷新固件，也不会修改设备配置。
+- 核心诊断在本地运行，不发送自动遥测。可选集成需要明确选择和配置。
+- 工作负载与解析器有明确限制。基准结果只描述特定机器上的特定运行，不构成通用性能排名。
+- MMIO/寄存器示例使用模拟或测试后端，不代表已具备物理硬件访问能力。
+- 导入的配置和被检查的源码均视为不可信输入；工具不会被静默安装或启动。
 
-外部仓库不会自动下载；启用集成时必须明确提供可信的本地路径。
+## 项目导航
 
-- [架构](docs/ARCHITECTURE.md)
-- [功能矩阵](docs/FEATURES.md)
-- [首次构建与结果解释](docs/ONBOARDING.md)
-- [安全边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
-- [文档索引](docs/README.md)
-- [贡献指南](CONTRIBUTING.md)
+| 主题 | 入口文档 |
+|---|---|
+| 首次运行与 CLI | [入门指南](docs/ONBOARDING.md) |
+| 功能与实现状态 | [功能矩阵](docs/FEATURES.md) |
+| 架构与模块职责 | [架构](docs/ARCHITECTURE.md) |
+| 测量来源与历史 | [TRACE 账本](docs/PYTYLIKI_TRACE_LEDGER_V1.md) |
+| C ABI 与报告格式 | [报告封装](docs/REPORT_ENVELOPE.md) |
+| 数学与数值契约 | [数学索引](math/README.md) |
+| 架构决策 | [ADR](docs/adr/README.md) |
 
-许可证：[Apache-2.0](LICENSE)。
+## 工作站界面
 
-## 新手文档
+下图是 Pytyliki 工作站 UI 的实际截图，展示的是宿主操作系统中的应用界面；它不代表内核权限或物理设备控制能力。
 
-- [入门指南](GETTING_STARTED.zh-CN.md)
-- [FAQ](FAQ.zh-CN.md)
+![Pytyliki 工作站 UI 截图](assets/screenshots/pytyliki-workstation.png)
+
+更多界面信息：[工作站预览](assets/pytyliki-workstation-preview.svg)与[仪表盘视觉图](assets/readme/dashboard.svg)。
+
+Kaskad K3 组件保留独立的 Apache-2.0 来源与许可；Pytyliki 其余部分采用 [MIT License](LICENSE)。参见[第三方声明](THIRD_PARTY_NOTICES.md)。修改代码前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，漏洞报告请遵循 [SECURITY.md](SECURITY.md)。
+
+**看清机器。在有界范围内测量。只相信证据。**
