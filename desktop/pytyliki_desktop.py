@@ -1,6 +1,7 @@
 """Pytyliki Processor Engineering Workbench desktop application."""
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import queue
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
@@ -40,17 +42,153 @@ def find_cli() -> str | None:
     for candidate in _candidate_cli_paths():
         if candidate.is_file():
             return str(candidate)
-    return shutil.which("pytyliki")
+    return shutil.which("pytyliki-workbench-cli")
+
+
+def _capability_catalog_path() -> Path | None:
+    candidates: list[Path] = []
+    bundle_root = getattr(sys, "_MEIPASS", None)
+    if bundle_root:
+        candidates.append(Path(bundle_root) / "catalogs" / "workbench-capabilities.v1.json")
+    source_root = Path(__file__).resolve().parents[1]
+    candidates.append(source_root / "catalogs" / "workbench-capabilities.v1.json")
+    return next((path for path in candidates if path.is_file()), None)
+
+
+def format_report_summary(payload: object | None) -> str:
+    """Render a compact, evidence-conscious summary from a report envelope."""
+    if not isinstance(payload, dict):
+        return (
+            "This file is not a structured pytyliki.report.v1 JSON record.\n"
+            "The original content remains available in the Raw report tab."
+        )
+
+    def value_text(value: object) -> str:
+        if isinstance(value, bool):
+            return "yes" if value else "no"
+        if value is None:
+            return "not reported"
+        if isinstance(value, dict):
+            return f"{len(value)} fields"
+        if isinstance(value, list):
+            return f"{len(value)} items"
+        return str(value)
+
+    lines = [
+        "PYTYLIKI  /  EVIDENCE SUMMARY",
+        "",
+        f"Schema: {value_text(payload.get('schema'))}",
+        f"Report status: {value_text(payload.get('ok', 'not supplied'))}",
+    ]
+    for section_name, title in (("profile", "HOST PROFILE"), ("suite", "MEASUREMENT SUITE")):
+        section = payload.get(section_name)
+        if not isinstance(section, dict):
+            continue
+        lines.extend(("", title))
+        preferred = (
+            ("architecture", "Architecture"),
+            ("measured_runs", "Measured runs"),
+            ("integrity_ok", "Integrity checks"),
+        )
+        used: set[str] = set()
+        for key, label in preferred:
+            if key in section:
+                lines.append(f"{label}: {value_text(section[key])}")
+                used.add(key)
+        for key in sorted(section):
+            if key in used:
+                continue
+            item = section[key]
+            if isinstance(item, (str, int, float, bool)) or item is None:
+                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
+            elif isinstance(item, (dict, list)):
+                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
+    if len(lines) == 4:
+        lines.extend(("", "No profile or suite section was present in this JSON record."))
+    lines.extend(
+        (
+            "",
+            "INTERPRETATION",
+            "Facts and measurements belong to this host, build and run.",
+            "Compare only compatible workloads and preserve the original receipt.",
+            "The report is diagnostic evidence, not a universal hardware ranking.",
+        )
+    )
+    return "\n".join(lines)
+
+
+_UI_PREFERENCES_VERSION = 1
+
+
+def _ui_preferences_path() -> Path:
+    if os.name == "nt":
+        root = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
+    else:
+        root = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    return root / "Ivan-VHS" / "Pytyliki" / "ui-preferences.json"
+
+
+def _load_ui_preferences() -> dict[str, object]:
+    defaults: dict[str, object] = {"version": _UI_PREFERENCES_VERSION, "theme": "dark", "font_size": 10, "repeat_count": 3}
+    try:
+        data = json.loads(_ui_preferences_path().read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or data.get("version") != _UI_PREFERENCES_VERSION:
+            return defaults
+        theme = data.get("theme")
+        font_size = data.get("font_size")
+        repeat_count = data.get("repeat_count")
+        if theme in {"dark", "paper"}:
+            defaults["theme"] = theme
+        if isinstance(font_size, int) and not isinstance(font_size, bool) and 9 <= font_size <= 16:
+            defaults["font_size"] = font_size
+        if isinstance(repeat_count, int) and not isinstance(repeat_count, bool) and 1 <= repeat_count <= 20:
+            defaults["repeat_count"] = repeat_count
+    except (OSError, json.JSONDecodeError, TypeError, ValueError):
+        pass
+    return defaults
+
+
+def _save_ui_preferences(preferences: dict[str, object]) -> bool:
+    path = _ui_preferences_path()
+    temporary: Path | None = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", prefix=".pytyliki-ui-", suffix=".tmp",
+            dir=path.parent, delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(preferences, stream, ensure_ascii=False, indent=2, sort_keys=True)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        temporary = None
+        return True
+    except OSError:
+        return False
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 class PytylikiWorkbench(tk.Tk):
+    """Single-window workbench with seven in-window work areas."""
+
     def __init__(self) -> None:
+        _set_windows_dpi_awareness()
         super().__init__()
         self.title("Pytyliki Processor Engineering Workbench")
         self.geometry("1480x900")
         self.minsize(1040, 680)
         self._apply_ivhs_theme()
         self._cli = find_cli()
+        self._shell_layout = load_workspace_layout(self._cli, 1280)
+        self._last_operation = "No measurements yet"
+        self._last_report = "No report loaded"
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
         self._embedded_results: queue.Queue[tuple[str, object]] = queue.Queue()
         self._busy = False
@@ -62,30 +200,44 @@ class PytylikiWorkbench(tk.Tk):
         self._source_path: Path | None = None
         self._build_report: dict | None = None
         self._build_ui()
+        self._build_menu()
+        self.bind_all("<Control-k>", self._command_palette_shortcut, add="+")
         self.after(100, self._poll_results)
+
         if not self._cli:
             self._append_host(
                 "Native diagnostics CLI not found. Embedded C project management and external "
                 "toolchain builds remain available. Build the native CMake workbench target "
                 "to enable host processor inspection and benchmarks.\n"
             )
+            self.status.set("CLI НЕ НАЙДЕН · просмотр доступен, запуск отключён")
 
     def _apply_ivhs_theme(self) -> None:
+        """Apply the shared technical shell without flattening product semantics."""
         palette = {
-            "page": "#050505", "surface": "#141414", "raised": "#1F1F1F",
-            "active": "#2E2E2E", "ink": "#0A0A0A", "text": "#FFFFFF",
-            "secondary": "#F5EED6", "muted": "#D4D4D4", "border": "#4A4A4A",
-            "accent": "#FFE600", "hover": "#E09F00", "warning": "#FFC400",
-            "selection": "#2E2E2E",
+            "page": "#090B0E",
+            "surface": "#11151B",
+            "raised": "#171D25",
+            "active": "#222B36",
+            "ink": "#090B0E",
+            "text": "#F4F6F8",
+            "secondary": "#D6DCE2",
+            "muted": "#9BA6B2",
+            "border": "#2A3440",
+            "accent": "#FFE45C",
+            "hover": "#F1CE35",
+            "warning": "#F0BE64",
+            "selection": "#2A3440",
         }
         self._palette = palette
         self.configure(background=palette["page"])
-        self.option_add("*Font", ("Segoe UI", 10))
+        self.option_add("*Font", ("Segoe UI", self._font_size))
         style = ttk.Style(self)
         try:
             style.theme_use("clam")
         except tk.TclError:
             pass
+
         style.configure(".", background=palette["surface"], foreground=palette["text"])
         style.configure("TFrame", background=palette["surface"])
         style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
@@ -104,6 +256,7 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
         style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
         style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
+        apply_concept_tk(self, style, "chronos")
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=14)
@@ -630,6 +783,7 @@ class PytylikiWorkbench(tk.Tk):
         if not self._cli:
             messagebox.showerror("Pytyliki CLI unavailable", "Build the native CMake workbench target to enable host inspection.")
             return
+
         self._busy = True
         self.status.set(f"Running {label.lower()}…")
         self._append_host(f"\n$ pytyliki {' '.join(args)}\n")
@@ -685,25 +839,117 @@ class PytylikiWorkbench(tk.Tk):
             pass
         self.after(100, self._poll_results)
 
+    def _append(self, value: str) -> None:
+        self._log_text += value
+        if self.output is not None:
+            try:
+                self.output.configure(state="normal")
+                self.output.insert("end", value)
+                self.output.see("end")
+            except tk.TclError:
+                self.output = None
+
+    def clear_output(self) -> None:
+        self._log_text = ""
+        if self.output is not None:
+            try:
+                self.output.delete("1.0", "end")
+            except tk.TclError:
+                self.output = None
+        self._set_status("ЖУРНАЛ ОЧИЩЕН · ДАННЫЕ ОТЧЁТА СОХРАНЕНЫ")
+
+    def open_report(self) -> None:
+        source = filedialog.askopenfilename(
+            title="Открыть отчёт Pytyliki",
+            filetypes=(("JSON и текстовые отчёты", "*.json *.txt *.log"), ("Все файлы", "*.*")),
+            parent=self,
+        )
+        if not source:
+            return
+        try:
+            raw = Path(source).read_text(encoding="utf-8")
+        except OSError as exc:
+            messagebox.showerror("Не удалось открыть отчёт", str(exc), parent=self)
+            return
+        try:
+            report = json.loads(raw)
+            self._record_report(report)
+        except json.JSONDecodeError:
+            self._last_json = None
+            self._report_preview_text = raw
+        self._set_status(f"ОТЧЁТ ОТКРЫТ · {Path(source).name}")
+        self._navigate("reports")
+
     def save_report(self) -> None:
         if self._last_json is None:
+            messagebox.showinfo("Нет JSON отчёта", "Сначала получите или откройте корректный JSON-отчёт.", parent=self)
             return
         target = filedialog.asksaveasfilename(
-            title="Save Pytyliki JSON report",
+            title="Сохранить JSON отчёт Pytyliki",
             defaultextension=".json",
             filetypes=(("JSON report", "*.json"), ("All files", "*.*")),
+            parent=self,
         )
         if not target:
             return
         try:
-            Path(target).write_text(
-                json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                encoding="utf-8",
-            )
+            Path(target).write_text(json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         except OSError as exc:
-            messagebox.showerror("Cannot save report", str(exc))
+            messagebox.showerror("Не удалось сохранить отчёт", str(exc), parent=self)
             return
-        self.status.set(f"Saved {Path(target).name}")
+        self._set_status(f"ОТЧЁТ СОХРАНЁН · {Path(target).name}")
+
+    def copy_report(self) -> None:
+        if self._last_json is None:
+            messagebox.showinfo("Нет JSON отчёта", "Корректный JSON-отчёт ещё не загружен.", parent=self)
+            return
+        value = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
+        self.clipboard_clear()
+        self.clipboard_append(value)
+        self._set_status("JSON ОТЧЁТ СКОПИРОВАН")
+
+    def copy_selection(self) -> None:
+        widget = self.focus_get()
+        if widget is not None:
+            try:
+                widget.event_generate("<<Copy>>")
+            except tk.TclError:
+                pass
+
+    def select_all(self) -> None:
+        widget = self.focus_get()
+        if isinstance(widget, (tk.Text, ScrolledText)):
+            widget.tag_add("sel", "1.0", "end-1c")
+            widget.mark_set("insert", "1.0")
+            widget.see("insert")
+        elif isinstance(widget, (tk.Entry, ttk.Entry, ttk.Spinbox)):
+            widget.select_range(0, "end")
+            widget.icursor("end")
+
+    def _show_latest_output(self) -> None:
+        self._navigate("console")
+        if self.output is not None:
+            self.output.see("end")
+            self.output.focus_set()
+
+    def _rediscover_cli(self) -> None:
+        self._cli = find_cli()
+        if self._cli:
+            self._set_status(f"NATIVE CLI CONNECTED · {Path(self._cli).name}")
+        else:
+            self._set_status("NATIVE CLI NOT FOUND")
+        self._render_page()
+        self._sync_run_buttons()
+
+    def _show_about(self) -> None:
+        messagebox.showinfo(
+            "О Pytyliki Workbench",
+            "Pytyliki Workbench — локальная диагностика процессора и ограниченные измерения.\n\n"
+            "Поддерживаемые действия: read-only processor profile и bounded measurement suite.\n\n"
+            "Приложение не изменяет прошивку, напряжение, частоты, affinity, драйверы или устройства.\n"
+            "Измерения описывают только конкретную машину и конкретный запуск.",
+            parent=self,
+        )
 
     def _smoke_commands(self) -> int:
         commands = (
