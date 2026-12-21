@@ -25,4 +25,12 @@ assert(shell["dsp_execution_decision"]("offline_worker", true, true) == "dispatc
 assert(shell["dsp_execution_decision"]("audio_callback", true, true) == "deny-nonlocal-dsp-context", "UI shell cannot execute DSP in callback")
 assert(shell["report_disposition"](true, true, true) == "admit-evidence-report", "source-traceable report admitted")
 assert(shell["report_disposition"](false, true, true) == "deny-missing-provenance", "report requires provenance")
+assert(shell["screen_valid"]("domains"), "20-domain workspace catalogue is available")
+assert(shell["screen_capability"]("domains") == "workspace.catalog.read", "domain catalogue is read-only")
+assert(shell["domain_id_valid"]("low-level"), "low-level domain is registered")
+assert(shell["domain_id_valid"]("observability"), "observability domain is registered")
+assert(not shell["domain_id_valid"]("firmware-control"), "unknown system domain is rejected")
+assert(shell["domain_action_decision"]("low-level", "inspect", true, "user_session") == "dispatch-domain-catalog-read", "domain inspection stays local and read-only")
+assert(shell["domain_action_decision"]("reliability", "firmware.write", true, "user_session") == "deny-read-only-boundary", "domain catalogue cannot acquire hardware write authority")
+
 emit "PYTYLIKI_REAPER_WORKSTATION_SHELL:PASS"

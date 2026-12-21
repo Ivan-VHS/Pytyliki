@@ -29,6 +29,7 @@ endif()
 
 option(PYTYLIKI_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(PYTYLIKI_ENABLE_RUST_EDAC "Build the optional read-only Linux EDAC adapter with Rust" OFF)
+option(PYTYLIKI_BUILD_LEGACY_WIN32_GUI "Build the superseded Win32 GUI source (not part of the verified workstation)" OFF)
 
 if(MSVC)
   add_compile_options(/W4 /sdl)
@@ -50,8 +51,20 @@ add_subdirectory(modules/memory)
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+add_library(pytyliki_division STATIC src/division.c src/division.h)
+target_include_directories(pytyliki_division PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
 add_library(pytyliki_k3 STATIC src/k3.c)
 target_include_directories(pytyliki_k3 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_preservation STATIC src/preservation_manifest.c src/sha256.c)
+target_include_directories(pytyliki_preservation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_sasv STATIC src/sasv_evaluator.c)
+target_include_directories(pytyliki_sasv PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(UNIX)
+  target_link_libraries(pytyliki_sasv PUBLIC m)
+endif()
 
 function(pytyliki_add_core_module target)
   add_library(${target} OBJECT ${ARGN})
@@ -59,11 +72,23 @@ function(pytyliki_add_core_module target)
   set_target_properties(${target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 endfunction()
 
-add_library(pytyliki_budget STATIC src/budget.c)
-target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+# Object groups own implementation sources exactly once. Public leaf modules
+# remain independently buildable and are linked into the compatibility aggregate.
+pytyliki_add_core_module(pytyliki_foundation_objects
+    src/embedded_kernel.c
+    src/low_level_contract.c
+    src/native_frameworks.c
+    src/core.c
+    src/concat.c
+    src/embedded.c
+)
 
-add_library(pytyliki_qcs STATIC src/qcs.c)
-target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+pytyliki_add_core_module(pytyliki_processor_objects
+    src/processor.c
+    src/processor_catalog.c
+    src/cpu_suite.c
+    src/hw_rules.c
+)
 
 pytyliki_add_core_module(pytyliki_compute_objects
     src/compute_ops.c
@@ -76,13 +101,20 @@ pytyliki_add_core_module(pytyliki_compute_objects
 pytyliki_add_core_module(pytyliki_measurement_objects
     src/benchmark_stats.c
     src/benchmark_regression.c
-    src/trace.c
     src/trace_ledger.c
-    src/budget.c
 )
 
-add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
-target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+pytyliki_add_core_module(pytyliki_flow_runtime_objects
+    src/backend_runtime.c
+    src/flow_contract.c
+    src/pfl_dependency.c
+    src/pipeline.c
+    src/policy.c
+    src/runtime_transaction.c
+    src/snapshot_store.c
+    src/system_array.c
+    src/workframe.c
+)
 
 pytyliki_add_core_module(pytyliki_evolution_objects
     src/improvement.c
@@ -95,6 +127,42 @@ pytyliki_add_core_module(pytyliki_evolution_objects
     src/forge66.c
     src/trimatrix_autoforge.c
     src/linguistic_system.c
+)
+
+
+pytyliki_add_core_module(pytyliki_native_contract_objects
+    src/abi_layout.c
+    src/errors.c
+    src/evidence_record.c
+    src/godra.c
+    src/hardware_resource.c
+    src/hardware_resources.c
+    src/hardware_syntax.c
+    src/hmga_v3.c
+    src/kremniy_elf64.c
+    src/kremniy_frontend.c
+    src/layout_contract.c
+    src/neuro_suite.c
+    src/processor_affinity.c
+    src/processor_arch.c
+    src/processor_control.c
+    src/processor_evidence.c
+    src/processor_fabric.c
+    src/processor_ide.c
+    src/native_intelligence.c
+    src/platform_windows_whea.c
+    src/processor_placement.c
+    src/processor_silicon.c
+    src/processor_studio.c
+    src/processor_thread_recovery.c
+    src/processor_topology.c
+    src/project_quality.c
+    src/ptfr_evidence_link.c
+    src/pulse_contract.c
+    src/research_math.c
+    src/semantic_hardware.c
+    src/system_sigil.c
+    src/virtual_programmer.c
 )
 
 # Compatibility aggregate: executables and FFI consumers keep the same target
@@ -116,10 +184,19 @@ add_library(pytyliki_self_product STATIC src/self_product.c)
 target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 set_target_properties(
+  pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
+  pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
+  pytyliki_audio_dsp
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
+
+# The 20-domain Processor Studio is a deterministic reference execution model.
+# Keep it separately linkable so the desktop and conformance tests share one ABI.
+add_library(pytyliki_processor_studio STATIC src/processor_studio.c)
+target_include_directories(pytyliki_processor_studio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_processor_studio PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(pytyliki_core
     $<TARGET_OBJECTS:pytyliki_foundation_objects>
@@ -128,8 +205,21 @@ add_library(pytyliki_core
     $<TARGET_OBJECTS:pytyliki_measurement_objects>
     $<TARGET_OBJECTS:pytyliki_flow_runtime_objects>
     $<TARGET_OBJECTS:pytyliki_evolution_objects>
+    $<TARGET_OBJECTS:pytyliki_native_contract_objects>
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_core PUBLIC
+    pytyliki_division
+    pytyliki_locale_tag
+    pytyliki_qcs
+    pytyliki_atomic_quantum
+    pytyliki_trace
+    pytyliki_budget
+    pytyliki_self_product
+    pytyliki_architecture_atlas
+    pytyliki_memory
+    pytyliki_preservation
+)
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
@@ -146,18 +236,39 @@ if(REAPER_SOURCE_DIR)
   target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_WITH_REAPER=1)
 endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
-install(TARGETS pytyliki_ffi pytyliki_k3 RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h DESTINATION include/pytyliki)
+install(TARGETS
+    pytyliki_ffi
+    pytyliki_core
+    pytyliki_division
+    pytyliki_locale_tag
+    pytyliki_k3
+    pytyliki_preservation
+    pytyliki_sasv
+    pytyliki_qcs
+    pytyliki_atomic_quantum
+    pytyliki_trace
+    pytyliki_budget
+    pytyliki_self_product
+    pytyliki_architecture_atlas
+    pytyliki_vhs_language_host
+    pytyliki_vhs_ir
+    pytyliki_json_output
+    pytyliki_audio_dsp
+    RUNTIME DESTINATION bin
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
 
 target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
-install(FILES src/silicon_runtime.h DESTINATION include/pytyliki)
+install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
   add_executable(pytyliki-gui WIN32 src/win_gui.c)
-  target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
+  target_link_libraries(pytyliki-gui PRIVATE pytyliki_core pytyliki_processor_studio comdlg32 advapi32)
   add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
@@ -165,6 +276,11 @@ endif()
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 target_sources(pytyliki PRIVATE src/division_cli.c)
+# Focused desktop adapter: keeps the native workbench independent from
+# historical CLI commands whose module contracts are being reconciled.
+add_executable(pytyliki-workbench-cli src/workbench_cli.c)
+target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core)
+install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
 add_executable(pytyliki-metrics src/metric_cli.c)
@@ -179,6 +295,12 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-processor-thread-recovery-tests
+    tests/test_processor_thread_recovery.c)
+  target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-thread-recovery-tests
+    COMMAND pytyliki-processor-thread-recovery-tests)
+
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
   add_test(NAME vhs-language-host-v1-tests COMMAND pytyliki-vhs-language-host-tests)
@@ -227,6 +349,14 @@ if(BUILD_TESTING)
   add_executable(pytyliki-processor-evidence-tests tests/test_processor_evidence.c)
   target_link_libraries(pytyliki-processor-evidence-tests PRIVATE pytyliki_core)
   add_test(NAME processor-platform-evidence-tests COMMAND pytyliki-processor-evidence-tests)
+
+  add_executable(pytyliki-sasv-tests tests/test_sasv_evaluator.c)
+  target_link_libraries(pytyliki-sasv-tests PRIVATE pytyliki_sasv)
+  add_test(NAME sasv-research-sample-tests COMMAND pytyliki-sasv-tests)
+
+  add_executable(pytyliki-preservation-tests tests/test_preservation_manifest.c)
+  target_link_libraries(pytyliki-preservation-tests PRIVATE pytyliki_preservation)
+  add_test(NAME preservation-manifest-v1-tests COMMAND pytyliki-preservation-tests)
 
   add_executable(pytyliki-sha256-tests tests/test_sha256.c)
   target_link_libraries(pytyliki-sha256-tests PRIVATE pytyliki_core)
@@ -300,6 +430,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-snapshot-store-tests tests/test_snapshot_store.c)
   target_link_libraries(pytyliki-snapshot-store-tests PRIVATE pytyliki_core)
   add_test(NAME durable-snapshot-recovery COMMAND pytyliki-snapshot-store-tests)
+
+  add_executable(pytyliki-backend-runtime-tests tests/test_backend_runtime.c)
+  target_link_libraries(pytyliki-backend-runtime-tests PRIVATE pytyliki_core)
+  add_test(NAME backend-runtime-cooperative-v1-tests COMMAND pytyliki-backend-runtime-tests)
 
   add_executable(pytyliki-memory-tests tests/test_memory.c)
   target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_memory)
@@ -402,9 +536,7 @@ if(BUILD_TESTING)
   add_test(NAME system-enhancement-cli-smoke COMMAND pytyliki --systems)
   set_tests_properties(system-enhancement-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "Twenty-system engineering contract catalogue")
 
-  add_executable(pytyliki-dsp-engine-tests tests/test_dsp_engine.c)
-  target_link_libraries(pytyliki-dsp-engine-tests PRIVATE pytyliki_core)
-  add_test(NAME dsp-engine-tests COMMAND pytyliki-dsp-engine-tests)
+  # Superseded by the focused audio DSP/genre/boundary tests above.
 
   add_executable(pytyliki-forge66-tests tests/test_forge66.c)
   target_link_libraries(pytyliki-forge66-tests PRIVATE pytyliki_core)
@@ -563,8 +695,6 @@ if(BUILD_TESTING)
   add_test(NAME system-sigil-cli-ast COMMAND pytyliki-system-sigil --ast-json "systemArray ^>==!")
   set_tests_properties(system-sigil-cli-ast PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.system-sigil-ast.v1.*hardware_access_performed.*false")
 
-  add_executable(pytyliki-hardware-syntax-tests tests/test_hardware_syntax.c)
-  target_link_libraries(pytyliki-hardware-syntax-tests PRIVATE pytyliki_core)
   add_test(NAME hardware-construct-syntax-tests COMMAND pytyliki-hardware-syntax-tests)
   add_test(NAME hardware-construct-catalog COMMAND pytyliki-hw-syntax --catalog)
   set_tests_properties(hardware-construct-catalog PROPERTIES PASS_REGULAR_EXPRESSION "trace_script")
@@ -648,4 +778,11 @@ if(BUILD_TESTING)
   add_executable(pytyliki-example-audio-analysis examples/05_audio_analysis.c)
   target_link_libraries(pytyliki-example-audio-analysis PRIVATE pytyliki_audio_dsp)
   add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
+endif()
+
+
+if(BUILD_TESTING)
+  add_executable(pytyliki-processor-studio-tests tests/test_processor_studio.c)
+  target_link_libraries(pytyliki-processor-studio-tests PRIVATE pytyliki_processor_studio)
+  add_test(NAME processor-studio-20-domain-contract-tests COMMAND pytyliki-processor-studio-tests)
 endif()
