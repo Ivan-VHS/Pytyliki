@@ -62,7 +62,7 @@ static HWND g_log;
 static HWND g_main;
 static HFONT g_font;
 static HFONT g_log_font;
-static int g_log_font_size = 35;
+static int g_log_font_size = 14;
 static HFONT g_brand_font;
 static HBRUSH g_page_brush, g_input_brush, g_log_brush;
 static int g_dark_mode = 1;
@@ -98,12 +98,12 @@ static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE :
 static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : MORA_LIGHT_LOG; }
 static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : MORA_LIGHT_BRAND; }
 static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : MORA_LIGHT_BRAND_HOVER; }
-static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : MORA_LIGHT_ERROR; }
-static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : MORA_LIGHT_SIGNAL; }
+static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(170,69,65); }
+static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(142,53,50); }
 static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : MORA_LIGHT_BORDER; }
 static COLORREF button_ink(int primary, int danger) {
     if (primary) return g_dark_mode ? MORA_IMPERIAL_ON_BRAND : MORA_LIGHT_ON_BRAND;
-    if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_SIGNAL : MORA_LIGHT_ON_SIGNAL;
+    if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_ERROR : RGB(255,255,255);
     return g_dark_mode ? MORA_IMPERIAL_SECONDARY : blue_color();
 }
 static int primary_button(UINT id) {
@@ -484,13 +484,13 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     switch(m) {
     case WM_CREATE: {
         g_main=w;
-        g_font=CreateFontA(-80,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
+        g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
         add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
         g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
-        g_log_font=CreateFontA(-70,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,FIXED_PITCH|FF_MODERN,"Consolas");
+        g_log_font=CreateFontA(-14,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,FIXED_PITCH|FF_MODERN,"Consolas");
         if (g_log_font) SendMessageA(g_log,WM_SETFONT,(WPARAM)g_log_font,TRUE); else apply_font(g_log);
         return 0;
     }
@@ -507,7 +507,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     case WM_CTLCOLOREDIT: {
         HDC dc=(HDC)p; HWND control=(HWND)l;
         if (control==g_log) {
-            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : MORA_LIGHT_SECONDARY);
+            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(229,237,247));
             SetBkColor(dc,log_color()); return (LRESULT)g_log_brush;
         }
         SetTextColor(dc,text_color()); SetBkColor(dc,input_color());
@@ -528,13 +528,24 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             int danger=(id==ID_CLEAR), primary=primary_button(id);
             COLORREF fill=danger?((selected||hot)?red_hover_color():red_color()):
                 primary?((selected||hot)?blue_hover_color():blue_color()):
-                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:MORA_LIGHT_SELECTION):input_color());
+                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:RGB(217,232,255)):input_color());
             COLORREF ink=button_ink(primary,danger);
             HBRUSH brush=CreateSolidBrush(fill);
             HPEN pen=CreatePen(PS_SOLID,1,danger?red_color():primary?blue_color():border_color());
             HGDIOBJ old_brush=SelectObject(item->hDC,brush), old_pen=SelectObject(item->hDC,pen);
             RECT rc=item->rcItem;
             RoundRect(item->hDC,rc.left+1,rc.top+1,rc.right-1,rc.bottom-1,16,16);
+            /* Raised XP-like bevel; pressed state reverses the edge luminance. */
+            HPEN edge_top=CreatePen(PS_SOLID,1,selected?MORA_IMPERIAL_BORDER:MORA_IMPERIAL_SECONDARY);
+            HPEN edge_bottom=CreatePen(PS_SOLID,1,selected?MORA_IMPERIAL_SECONDARY:MORA_IMPERIAL_BORDER);
+            HGDIOBJ previous_pen=SelectObject(item->hDC,edge_top);
+            MoveToEx(item->hDC,rc.left+6,rc.top+2,NULL);
+            LineTo(item->hDC,rc.right-7,rc.top+2);
+            SelectObject(item->hDC,edge_bottom);
+            MoveToEx(item->hDC,rc.left+6,rc.bottom-3,NULL);
+            LineTo(item->hDC,rc.right-7,rc.bottom-3);
+            SelectObject(item->hDC,previous_pen);
+            DeleteObject(edge_top); DeleteObject(edge_bottom);
             SetBkMode(item->hDC,TRANSPARENT); SetTextColor(item->hDC,ink);
             char label[256]={0}; GetWindowTextA(item->hwndItem,label,(int)sizeof(label));
             InflateRect(&rc,-7,-3);
@@ -570,7 +581,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_HOTKEY_MOTION: show_motion_settings(); return 0;
             case ID_HOTKEY_ZOOM_IN: set_log_font_size(g_log_font_size+1); return 0;
             case ID_HOTKEY_ZOOM_OUT: set_log_font_size(g_log_font_size-1); return 0;
-            case ID_HOTKEY_ZOOM_RESET: set_log_font_size(35); return 0;
+            case ID_HOTKEY_ZOOM_RESET: set_log_font_size(14); return 0;
             case ID_PROFILE: show_profile(); break;
             case ID_SUITE: run_suite(); break;
             case ID_REVIEW: review_source(); break;

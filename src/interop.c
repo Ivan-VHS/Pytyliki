@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <ctype.h>
 #include <string.h>
+#include <stdlib.h>
 
 typedef struct { const char *id, *name, *domain, *service, *capabilities; } plugin_entry;
 static const plugin_entry PLUGIN_CATALOG[] = {
@@ -290,6 +291,47 @@ int32_t pytyliki_v1_embedded_budget_evaluate(
     return PYTYLIKI_ABI_OK;
 }
 
+int32_t pytyliki_v1_metric_registry_search(
+    const pytyliki_metric_query_v1 *query,
+    pytyliki_metric_operation_v1 *out,
+    uint64_t result_capacity,
+    pytyliki_metric_search_result_v1 *out_result
+) {
+    const pl_metric_operation_t **matches = NULL;
+    pl_metric_search_result_t native_result;
+    size_t capacity;
+    int status;
+
+    if (query == NULL || out_result == NULL ||
+        (result_capacity != 0u && out == NULL) ||
+        result_capacity > (uint64_t)SIZE_MAX ||
+        query->limit == 0u || query->limit > PL_METRIC_QUERY_MAX_PAGE ||
+        query->offset > SIZE_MAX - query->limit)
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    if ((query->query != NULL && strlen(query->query) > PL_METRIC_QUERY_MAX_TEXT) ||
+        (query->category != NULL && strlen(query->category) > PL_METRIC_QUERY_MAX_TEXT))
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+
+    capacity = (size_t)result_capacity;
+    if (capacity != 0u) {
+        if (capacity > SIZE_MAX / sizeof(*matches))
+            return PYTYLIKI_ABI_LIMIT_EXCEEDED;
+        matches = (const pl_metric_operation_t **)calloc(capacity, sizeof(*matches));
+        if (matches == NULL) return PYTYLIKI_ABI_NATIVE_ERROR;
+    }
+    status = pl_metric_registry_search_ex(query, matches, capacity, &native_result);
+    if (status != PL_METRIC_QUERY_OK) {
+        free(matches);
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    }
+    for (size_t i = 0u; i < native_result.written; ++i)
+        out[i] = *matches[i];
+    out_result->total_matches = native_result.total_matches;
+    out_result->written = native_result.written;
+    free(matches);
+    return PYTYLIKI_ABI_OK;
+}
+
 static void copy_plugin_descriptor(pytyliki_plugin_descriptor_v1 *out,
                                    const plugin_entry *plugin) {
     memset(out, 0, sizeof(*out));
@@ -324,5 +366,24 @@ int32_t pytyliki_v1_plugin_find(const char *id_or_name, pytyliki_plugin_descript
     plugin = plugin_catalog_find(id_or_name);
     if (plugin == NULL) return PYTYLIKI_ABI_INVALID_ARGUMENT;
     copy_plugin_descriptor(out, plugin);
+    return PYTYLIKI_ABI_OK;
+}
+
+int32_t pytyliki_v1_metric_registry_search(
+    const pytyliki_metric_query_v1 *query,
+    pytyliki_metric_operation_v1 *results,
+    uint64_t result_capacity,
+    pytyliki_metric_search_result_v1 *out_result
+) {
+    size_t capacity = 0u;
+    if (query == NULL || out_result == NULL ||
+        (results == NULL && result_capacity != 0u) ||
+        count_to_size(result_capacity, &capacity) != PYTYLIKI_ABI_OK) {
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    }
+    if (pl_metric_registry_search_ex(query, results, capacity, out_result) !=
+        PL_METRIC_QUERY_OK) {
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    }
     return PYTYLIKI_ABI_OK;
 }

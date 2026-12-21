@@ -7,7 +7,10 @@ on:
       - "robotics/**"
       - "src/robotics.c"
       - "src/robotics.h"
+      - "src/chrono_synapse.c"
+      - "src/chrono_synapse.h"
       - "tests/test_robotics.c"
+      - "tests/test_chrono_synapse.c"
       - "CMakeLists.txt"
       - "docs/REAPER_ROBOTICS.md"
       - ".github/workflows/reaper-robotics.yml"
@@ -35,7 +38,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
-          ref: c3d89dd91da880e523867bd8d0724a6edc6b3cf6
+          ref: f8c052fb4c5b786e24ae1f8081f382f952627831
           path: _deps/Reaper
       - name: Set up Reaper host runtime
         uses: actions/setup-python@v7
@@ -45,6 +48,7 @@ jobs:
         run: |
           jq -e '.operations | length == 13' robotics/contracts.v1.json
           jq -e '.lowering | length == 13' robotics/compiler_contract.v1.json
+          jq -e '.collective_swarm.max_agents == 128' robotics/contracts.v1.json
       - name: Check Reaper robotics source
         env:
           PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
@@ -58,14 +62,30 @@ jobs:
           python -m reaper robotics/robotics_core.rpr | tee robotics-result.txt
           grep -qx "PYTYLIKI_REAPER_ROBOTICS:PASS" robotics-result.txt
 
+      - name: Validate CHRONO-SYNAPSE fixed-point source and fixtures
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          jq -e '.schema == "pytyliki.chrono-synapse-native.v1" and .limits.period_min_us == 1000 and .limits.period_max_us == 2000000 and .limits.phase_lock_tolerance_us == 1800' robotics/chrono_synapse_contract.v1.json
+          python -m reaper --check robotics/chrono_synapse_core.rpr
+          python -m reaper --check robotics/chrono_synapse_core_tests.rpr
+      - name: Execute CHRONO-SYNAPSE fixed-point conformance fixtures
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper robotics/chrono_synapse_core_tests.rpr | tee chrono-synapse-result.txt
+          grep -qx "CHRONO_SYNAPSE_FIXED_POINT:PASS" chrono-synapse-result.txt
+
   native-c11:
     runs-on: ubuntu-latest
     steps:
       - name: Check out Pytyliki
         uses: actions/checkout@v7
-      - name: Configure native test
+      - name: Configure native C17 test
         run: cmake -S . -B build -DBUILD_TESTING=ON
-      - name: Build Reaper Robotics C11 tests
-        run: cmake --build build --target pytyliki-robotics-tests --parallel 2
-      - name: Run Reaper Robotics C11 tests
-        run: ctest --test-dir build --output-on-failure -R reaper-robotics-core-contract-tests
+      - name: Build CHRONO-SYNAPSE C17 native core and tests
+        run: cmake --build build --target pytyliki-chrono-synapse-tests --parallel 2
+      - name: Run CHRONO-SYNAPSE C17 conformance test
+        run: ctest --test-dir build --output-on-failure -R chrono-synapse-c17-fixed-point-contract
