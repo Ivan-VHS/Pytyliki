@@ -1,6 +1,6 @@
 #include "low_level_contract.h"
 
-#include <stdatomic.h>
+#include "portable_atomic.h"
 #include <string.h>
 
 #define PL_LL_REGION_KNOWN_FLAGS (PL_LL_REGION_READ | PL_LL_REGION_WRITE | \
@@ -133,19 +133,60 @@ const pl_ll_memory_region *pl_ll_memory_map_find(
     const pl_ll_memory_map *memory_map, uint64_t address, uint64_t size,
     uint32_t required_flags) {
     size_t index;
+    uint64_t request_end;
+
     if (memory_map == NULL || size == 0u || required_flags == 0u ||
-        memory_map->count > PL_LL_MAX_REGIONS) return NULL;
+        (required_flags & ~PL_LL_REGION_KNOWN_FLAGS) != 0u ||
+        memory_map->address_bits == 0u || memory_map->address_bits > 64u ||
+        memory_map->count > PL_LL_MAX_REGIONS ||
+        !range_end(address, size, &request_end))
+        return NULL;
+
+    if (memory_map->address_bits < 64u) {
+        const uint64_t address_limit =
+            UINT64_C(1) << memory_map->address_bits;
+        if (request_end > address_limit) return NULL;
+    }
+
     for (index = 0u; index < memory_map->count; ++index) {
         const pl_ll_memory_region *region = &memory_map->regions[index];
-        uint64_t offset;
-        if (address < region->base) continue;
-        offset = address - region->base;
-        if (region->access_alignment != 0u &&
-            is_power_of_two_u32(region->access_alignment) &&
-            offset <= region->size && size <= region->size - offset &&
-            (region->flags & required_flags) == required_flags &&
-            (address % region->access_alignment) == 0u)
-            return region;
+        uint64_t region_end;
+        const char *terminator;
+        const uint32_t access_flags =
+            region->flags & (PL_LL_REGION_READ | PL_LL_REGION_WRITE |
+                             PL_LL_REGION_EXECUTE);
+
+        terminator = (const char *)memchr(region->name, '\0',
+                                           sizeof(region->name));
+        if (terminator == NULL || terminator == region->name ||
+            region->flags == 0u ||
+            (region->flags & ~PL_LL_REGION_KNOWN_FLAGS) != 0u ||
+            access_flags == 0u ||
+            !is_power_of_two_u32(region->access_alignment) ||
+            (region->base % region->access_alignment) != 0u ||
+            ((region->flags & PL_LL_REGION_DEVICE) != 0u &&
+             (region->flags & (PL_LL_REGION_EXECUTE |
+                               PL_LL_REGION_CACHEABLE)) != 0u) ||
+            ((region->flags & (PL_LL_REGION_WRITE | PL_LL_REGION_EXECUTE)) ==
+             (PL_LL_REGION_WRITE | PL_LL_REGION_EXECUTE)) ||
+            ((region->flags & PL_LL_REGION_DMA) != 0u &&
+             (region->flags & (PL_LL_REGION_READ | PL_LL_REGION_WRITE)) == 0u) ||
+            !range_end(region->base, region->size, &region_end))
+            continue;
+
+        if (memory_map->address_bits < 64u) {
+            const uint64_t address_limit =
+                UINT64_C(1) << memory_map->address_bits;
+            if (region_end > address_limit) continue;
+        }
+
+        if (address < region->base || request_end > region_end)
+            continue;
+        if ((region->flags & required_flags) != required_flags ||
+            (address % region->access_alignment) != 0u)
+            continue;
+
+        return region;
     }
     return NULL;
 }
@@ -206,6 +247,40 @@ pl_ll_status pl_ll_bus_init(pl_ll_bus *bus, const pl_ll_target *target,
     return PL_LL_OK;
 }
 
+
+pl_ll_status pl_ll_dma_span_validate(
+    const pl_ll_bus *bus, uint64_t address, uint64_t size,
+    pl_ll_dma_direction direction, uint32_t alignment,
+    size_t *out_region_index
+) {
+    const pl_ll_memory_region *region;
+    uint32_t required_flags = PL_LL_REGION_DMA;
+    size_t index;
+    if (bus == NULL || bus->target == NULL || bus->memory_map == NULL ||
+        out_region_index == NULL || size == 0u ||
+        (direction != PL_LL_DMA_TO_DEVICE &&
+         direction != PL_LL_DMA_FROM_DEVICE &&
+         direction != PL_LL_DMA_BIDIRECTIONAL) ||
+        !is_power_of_two_u32(alignment) || (address % alignment) != 0u) {
+        return PL_LL_INVALID_ARGUMENT;
+    }
+    *out_region_index = SIZE_MAX;
+    if ((bus->capabilities & PL_LL_CAP_DMA_SUBMIT) == 0u)
+        return PL_LL_CAPABILITY_DENIED;
+    if (direction == PL_LL_DMA_TO_DEVICE ||
+        direction == PL_LL_DMA_BIDIRECTIONAL)
+        required_flags |= PL_LL_REGION_READ;
+    if (direction == PL_LL_DMA_FROM_DEVICE ||
+        direction == PL_LL_DMA_BIDIRECTIONAL)
+        required_flags |= PL_LL_REGION_WRITE;
+    region = pl_ll_memory_map_find(bus->memory_map, address, size, required_flags);
+    if (region == NULL) return PL_LL_PERMISSION_DENIED;
+    index = (size_t)(region - bus->memory_map->regions);
+    if (index >= bus->memory_map->count) return PL_LL_INVALID_STATE;
+    *out_region_index = index;
+    return PL_LL_OK;
+}
+
 pl_ll_status pl_ll_bus_read(pl_ll_bus *bus, uint64_t address,
                             uint8_t width_bytes, uint64_t *out_value) {
     const pl_ll_memory_region *region = NULL;
@@ -224,7 +299,7 @@ pl_ll_status pl_ll_bus_read(pl_ll_bus *bus, uint64_t address,
                               width_bytes, &value) != 0)
             status = PL_LL_BACKEND_ERROR;
         else if ((region->flags & PL_LL_REGION_DEVICE) == 0u)
-            atomic_thread_fence(memory_order_acquire);
+            pl_atomic_thread_fence(PL_ATOMIC_ORDER_ACQUIRE);
     }
     if (status == PL_LL_OK && (region->flags & PL_LL_REGION_DEVICE) != 0u &&
         bus->backend.fence(bus->backend.context) != 0)
@@ -248,7 +323,7 @@ pl_ll_status pl_ll_bus_write(pl_ll_bus *bus, uint64_t address,
     }
     if (status == PL_LL_OK) {
         if ((region->flags & PL_LL_REGION_DEVICE) == 0u)
-            atomic_thread_fence(memory_order_release);
+            pl_atomic_thread_fence(PL_ATOMIC_ORDER_RELEASE);
         if (bus->backend.write(bus->backend.context, address, width_bytes,
                                value & width_mask(width_bytes)) != 0)
             status = PL_LL_BACKEND_ERROR;

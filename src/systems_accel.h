@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <stdatomic.h>
+#include "portable_atomic.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -268,8 +268,8 @@ typedef struct {
     uint8_t *storage;
     size_t capacity;
     size_t item_size;
-    atomic_size_t head;
-    atomic_size_t tail;
+    pl_atomic_size head;
+    pl_atomic_size tail;
 } pl_lockless_ring_buffer;
 int pl_lockless_ring_buffer_pipeline_init(pl_lockless_ring_buffer *queue,
                                          void *storage, size_t capacity,

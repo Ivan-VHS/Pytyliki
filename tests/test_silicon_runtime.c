@@ -89,12 +89,12 @@ static void test_runtime_and_mmio(fake_hardware *hw, pl_silicon_runtime *runtime
     hw->mmio_address = UINT32_C(0x4000);
     hw->mmio_width = 32u;
     hw->mmio_value = UINT32_C(0x1234);
-    assert(pl_silicon_mmio_read(runtime, bank, "GPIO.OUT", &value) == PL_SILICON_OK);
+    assert(pl_silicon_runtime_mmio_read(runtime, bank, "GPIO.OUT", &value) == PL_SILICON_OK);
     assert(value == UINT32_C(0x1234) && hw->reads == 1u && hw->barriers == 2u);
-    assert(pl_silicon_mmio_write(runtime, bank, "GPIO.OUT", UINT32_C(0x4321)) == PL_SILICON_OK);
+    assert(pl_silicon_runtime_mmio_write(runtime, bank, "GPIO.OUT", UINT32_C(0x4321)) == PL_SILICON_OK);
     assert(hw->writes == 1u && hw->mmio_value == UINT32_C(0x4321));
-    assert(pl_silicon_mmio_write(runtime, bank, "GPIO.OUT", UINT32_C(0x10000)) == PL_SILICON_EPERMISSION);
-    assert(pl_silicon_mmio_read(runtime, bank, "UNKNOWN", &value) == PL_SILICON_EINVAL);
+    assert(pl_silicon_runtime_mmio_write(runtime, bank, "GPIO.OUT", UINT32_C(0x10000)) == PL_SILICON_EPERMISSION);
+    assert(pl_silicon_runtime_mmio_read(runtime, bank, "UNKNOWN", &value) == PL_SILICON_EINVAL);
 
     hw->mmio_address = UINT32_C(0x4008);
     hw->mmio_width = 32u;
@@ -157,7 +157,7 @@ static void test_faults_and_thread_budget(pl_silicon_runtime *runtime) {
         assert(pl_silicon_fault_ring_push(&ring, &event) == PL_SILICON_OK);
     }
     assert(pl_silicon_fault_ring_push(&ring, &event) == PL_SILICON_EFULL);
-    assert(atomic_load(&ring.dropped) == 1u);
+    assert(pl_silicon_atomic_load(&ring.dropped) == 1u);
     for (i = 0u; i < PL_SILICON_FAULT_RING_CAP; ++i) {
         assert(pl_silicon_fault_ring_pop(&ring, &received) == PL_SILICON_OK);
         assert(received.vector == i);

@@ -321,7 +321,7 @@
     "policy": "physical operations require a separately reviewed OS/HAL adapter, explicit capability grant, and target-specific qualification"
   },
   "verification": {
-    "native_tests": "tests/test_robotics.c",
+    "native_tests": "tests/test_robotics.c and tests/test_robotics_swarm.c",
     "reaper_program": "robotics/robotics_core.rpr",
     "ci": ".github/workflows/reaper-robotics.yml",
     "required": [
@@ -330,8 +330,75 @@
       "transaction conflict/rollback",
       "protocol checksum rejection",
       "safety rejection",
-      "deterministic simulator vector"
+      "deterministic simulator vector",
+      "bounded 2D swarm separation/alignment/cohesion vectors",
+      "coincident-agent deterministic separation",
+      "toroidal wrap, speed limit, invalid-input atomicity and deterministic replay"
     ]
   },
-  "format": "reaper-robotics-contract"
+  "format": "reaper-robotics-contract",
+  "collective_swarm": {
+    "contract": "pytyliki.collective-swarm-2d.v1",
+    "version": 1,
+    "status": "implemented-in-proposal-branch; full repository CI pending",
+    "primary_model": "bounded deterministic 2D boids-style agent simulation",
+    "topology": "toroidal",
+    "native_api": {
+      "header": "src/robotics_swarm.h",
+      "implementation": "src/robotics_swarm.c",
+      "functions": [
+        "pl_robotics_swarm_init",
+        "pl_robotics_swarm_step",
+        "pl_robotics_swarm_measure"
+      ],
+      "status_type": "pl_robotics_status"
+    },
+    "state": {
+      "agent_fields": [
+        "id:u32",
+        "x:f64",
+        "y:f64",
+        "velocity_x:f64",
+        "velocity_y:f64"
+      ],
+      "unique_id_required": true,
+      "position_units": "model-space units",
+      "velocity_units": "model-space units per second",
+      "step_commit": "compute and validate all next-agent states before publishing the new generation"
+    },
+    "local_rules": {
+      "separation": "inverse-distance-squared repulsion inside the separation radius",
+      "alignment": "steer toward the mean neighbor velocity inside the alignment radius",
+      "cohesion": "steer toward the mean shortest wrapped displacement inside the cohesion radius"
+    },
+    "external_fields": {
+      "attractor": "optional point attractor in the wrapped simulation domain",
+      "wind": "optional uniform bounded velocity-bias vector"
+    },
+    "limits": {
+      "max_agents": 128,
+      "max_step_seconds_exclusive_minimum": 0,
+      "max_step_seconds_inclusive": 0.25,
+      "max_dimension": 1000000,
+      "max_speed": 10000,
+      "max_force": 10000,
+      "max_weight": 16
+    },
+    "metrics": [
+      "agent_count",
+      "isolated_agents",
+      "average_speed",
+      "average_neighbor_count"
+    ],
+    "effects": {
+      "allocation": "fixed-size state; no heap allocation in step",
+      "filesystem": false,
+      "network": false,
+      "sensors": false,
+      "actuators": false,
+      "physical_mmio": false,
+      "hardware_access": false
+    },
+    "evidence_boundary": "A generic 2D kinematic swarm model only. It does not model wing aerodynamics, halteres, optical flow, temperature biology, fluid interactions, real insects, UAV control, navigation, or any physical deployment."
+  }
 }

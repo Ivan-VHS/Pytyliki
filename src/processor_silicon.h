@@ -1,7 +1,7 @@
 #ifndef PYTYLIKI_PROCESSOR_SILICON_H
 #define PYTYLIKI_PROCESSOR_SILICON_H
 
-#include <stdatomic.h>
+#include "portable_atomic.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -132,9 +132,9 @@ typedef struct {
 
 typedef struct {
     pl_silicon_trace_event events[PL_SILICON_TRACE_CAPACITY];
-    atomic_uint_least32_t head;
-    atomic_uint_least32_t tail;
-    atomic_uint_least32_t dropped;
+    pl_atomic_u32 head;
+    pl_atomic_u32 tail;
+    pl_atomic_u32 dropped;
 } pl_silicon_trace_ring;
 
 /* Compile-target identity only; use pl_processor_scan for host CPU inventory. */
@@ -169,11 +169,11 @@ int pl_silicon_mmio_region_init(pl_silicon_mmio_region *region,
                                 uint32_t permissions,
                                 pl_silicon_barrier barrier_before,
                                 pl_silicon_barrier barrier_after);
-int pl_silicon_mmio_read(const pl_silicon_mmio_region *region,
+int pl_silicon_region_mmio_read(const pl_silicon_mmio_region *region,
                          uintptr_t address,
                          unsigned width_bits,
                          uint32_t *out_value);
-int pl_silicon_mmio_write(const pl_silicon_mmio_region *region,
+int pl_silicon_region_mmio_write(const pl_silicon_mmio_region *region,
                           uintptr_t address,
                           unsigned width_bits,
                           uint32_t value);
