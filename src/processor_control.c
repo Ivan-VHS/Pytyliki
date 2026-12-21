@@ -187,6 +187,124 @@ pl_processor_control_status pl_processor_control_operation_admit(
     return PL_PROCESSOR_CONTROL_UNSUPPORTED;
 }
 
+
+static const pl_processor_control_cpu *find_topology_cpu(
+    const pl_processor_control_cpu *cpus, size_t cpu_count, uint32_t logical_id
+) {
+    for (size_t index = 0U; index < cpu_count; ++index) {
+        if (cpus[index].logical_id == logical_id) return &cpus[index];
+    }
+    return NULL;
+}
+
+pl_processor_control_status pl_processor_control_evaluate_plan(
+    const pl_processor_control_plan_request *request,
+    pl_processor_control_plan_result *result
+) {
+    size_t staged_allocations[PL_PROCESSOR_CONTROL_MAX_CPUS] = {0U};
+    size_t staged_partitions[PL_PROCESSOR_CONTROL_MAX_CPUS] = {0U};
+    uint32_t eligible_indices[PL_PROCESSOR_CONTROL_MAX_CPUS] = {0U};
+    uint64_t seen_workers = 0U;
+    uint32_t selected_cpu = UINT32_MAX;
+    size_t eligible_count = 0U;
+    int metrics_checked = 0;
+    int revision_checked = 0;
+    pl_processor_control_status status;
+
+    if (request == NULL || result == NULL)
+        return PL_PROCESSOR_CONTROL_INVALID_ARGUMENT;
+    memset(result, 0, sizeof(*result));
+    result->selected_cpu = UINT32_MAX;
+
+    if (request->cpus == NULL || request->topology == NULL ||
+        request->workers == NULL || request->worker_count == 0U ||
+        request->worker_count > PL_PROCESSOR_CONTROL_MAX_CPUS ||
+        request->allocations == NULL ||
+        request->allocation_capacity < request->worker_count)
+        return PL_PROCESSOR_CONTROL_INVALID_ARGUMENT;
+    if ((request->reference_metric == NULL) !=
+        (request->candidate_metric == NULL))
+        return PL_PROCESSOR_CONTROL_INVALID_ARGUMENT;
+    if ((request->active_revision == NULL) !=
+        (request->candidate_revision == NULL))
+        return PL_PROCESSOR_CONTROL_INVALID_ARGUMENT;
+
+    status = pl_processor_control_topology_validate(
+        request->cpus, request->cpu_count, request->topology
+    );
+    if (status != PL_PROCESSOR_CONTROL_OK) return status;
+
+    status = pl_processor_control_select_worker(
+        request->workers, request->worker_count,
+        request->affinity_mask, &selected_cpu
+    );
+    if (status != PL_PROCESSOR_CONTROL_OK) return status;
+
+    for (size_t index = 0U; index < request->worker_count; ++index) {
+        const pl_processor_control_worker *worker = &request->workers[index];
+        const pl_processor_control_cpu *cpu;
+        uint64_t bit;
+
+        if (worker->cpu_id >= request->topology->logical_cpu_count)
+            return PL_PROCESSOR_CONTROL_INVALID_TOPOLOGY;
+        cpu = find_topology_cpu(
+            request->cpus, request->cpu_count, worker->cpu_id
+        );
+        if (cpu == NULL || cpu->online != worker->online)
+            return PL_PROCESSOR_CONTROL_INVALID_TOPOLOGY;
+        bit = UINT64_C(1) << worker->cpu_id;
+        if ((seen_workers & bit) != 0U)
+            return PL_PROCESSOR_CONTROL_INVALID_TOPOLOGY;
+        seen_workers |= bit;
+        if (worker->online != 0U &&
+            (request->affinity_mask & bit) != 0U) {
+            eligible_indices[eligible_count] = (uint32_t)index;
+            ++eligible_count;
+        }
+    }
+    if (eligible_count == 0U)
+        return PL_PROCESSOR_CONTROL_NO_ELIGIBLE_CPU;
+
+    status = pl_processor_control_partition(
+        request->total_items, eligible_count,
+        staged_partitions, PL_PROCESSOR_CONTROL_MAX_CPUS
+    );
+    if (status != PL_PROCESSOR_CONTROL_OK) return status;
+
+    for (size_t index = 0U; index < eligible_count; ++index)
+        staged_allocations[eligible_indices[index]] = staged_partitions[index];
+
+    if (request->reference_metric != NULL) {
+        if (!pl_processor_control_metrics_comparable(
+                request->reference_metric, request->candidate_metric))
+            return PL_PROCESSOR_CONTROL_INVALID_EVIDENCE;
+        metrics_checked = 1;
+    }
+
+    if (request->active_revision != NULL) {
+        status = pl_processor_control_revision_admit(
+            request->active_revision, request->candidate_revision,
+            request->required_abi_major
+        );
+        if (status != PL_PROCESSOR_CONTROL_OK) return status;
+        revision_checked = 1;
+    }
+
+    status = pl_processor_control_operation_admit(
+        request->operation, request->operation_bounded,
+        request->explicitly_requested
+    );
+    if (status != PL_PROCESSOR_CONTROL_OK) return status;
+
+    memcpy(request->allocations, staged_allocations,
+           request->worker_count * sizeof(staged_allocations[0]));
+    result->selected_cpu = selected_cpu;
+    result->eligible_worker_count = eligible_count;
+    result->metrics_checked = (uint8_t)metrics_checked;
+    result->revision_checked = (uint8_t)revision_checked;
+    return PL_PROCESSOR_CONTROL_OK;
+}
+
 const char *pl_processor_control_status_name(pl_processor_control_status status) {
     switch (status) {
     case PL_PROCESSOR_CONTROL_OK: return "ok";
