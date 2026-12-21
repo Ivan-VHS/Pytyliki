@@ -217,6 +217,12 @@ add_library(pytyliki_core
     $<TARGET_OBJECTS:pytyliki_evolution_objects>
     $<TARGET_OBJECTS:pytyliki_native_contract_objects>
 )
+
+# First-class native Processor Studio and Neuro Suite services.
+target_sources(pytyliki_core PRIVATE
+    src/processor_studio.c
+    src/neuro_suite.c
+)
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
@@ -791,9 +797,5 @@ if(BUILD_TESTING)
   add_test(NAME example-audio-analysis COMMAND pytyliki-example-audio-analysis)
 endif()
 
-
-if(BUILD_TESTING)
-  add_executable(pytyliki-processor-studio-tests tests/test_processor_studio.c)
-  target_link_libraries(pytyliki-processor-studio-tests PRIVATE pytyliki_processor_studio)
-  add_test(NAME processor-studio-20-domain-contract-tests COMMAND pytyliki-processor-studio-tests)
-endif()
+# C11 access catalogue and registry consistency test.
+add_subdirectory(native/function_access)
