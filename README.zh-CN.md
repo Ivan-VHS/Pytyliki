@@ -1,12 +1,10 @@
 # Pytyliki
 
-**基于 C11 的处理器诊断与可重复测量工具集。**
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — Pytyliki" width="100%"></p>
 
 Pytyliki 检查主机处理器能力，并运行有界 CPU、内存和数值工作负载。每项结果都会记录机器信息、运行配置和校验数据。用户可通过原生 CLI 或 Pytyliki Workbench 桌面界面使用这些功能。
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
+Pytyliki 是一款基于原生 C11 核心的本地处理器系统工作站。它将机器信息发现、有界测量和源码检查转化为可重复、可比较、可审查的结构化结果。
 
 ## 桌面应用
 
@@ -25,7 +23,22 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 
 ## 功能与边界
 
-| 子系统 | 当前职责 | 边界 |
+[快速入门](docs/ONBOARDING.md) · [功能与成熟度](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [TRACE 测量账本](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [安全边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [文档索引](docs/README.md)
+
+## 功能
+
+- **处理器发现。** 查看 CPU 型号、逻辑拓扑、内存总量和报告的指令集能力。
+- **验证向量状态可用性。** AVX 系列能力会考虑由操作系统管理的 XCR0 状态；能力报告本身不会执行 SIMD 指令。
+- **有界工作负载测量。** 运行 CPU、内存和矩阵测试，明确重复次数、预热阶段、校验和与完整性标记。
+- **保留测量证据。** TRACE 账本记录经过验证的运行，并比较兼容的观测结果，不会暗中轮询硬件或写入文件。
+- **不执行源码的静态检查。** 静态诊断和 QCS 检查源码结构，不执行或改写被检查的程序。
+- **原生基础组件。** 提供类型化内存视图、经过检查的切片、有界 arena、固定块池和数值原语。
+- **Kaskad K3 原生算术。** 独立的 C11 程序 `pytyliki-k3` 支持严格 radix-1000 解析、规范化格式和有符号 `int64` 范围内的安全算术。
+- **结构化结果交换。** 版本化 JSON 报告和使用调用方缓冲区的版本化 C ABI。
+
+## 已交付范围与限制
+
+| 领域 | 当前状态 | 状态含义 |
 |---|---|---|
 | 处理器配置 | 身份、逻辑拓扑、内存和报告的 ISA 能力 | 只读主机信息 |
 | 测量套件 | 有界 CPU、内存和数值工作负载 | 结果仅适用于记录的主机和运行 |

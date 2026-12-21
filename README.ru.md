@@ -1,12 +1,10 @@
 # Pytyliki
 
-**Набор средств диагностики процессора и повторяемых измерений на C11.**
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — Pytyliki" width="100%"></p>
 
 Pytyliki проверяет возможности процессора хоста и выполняет ограниченные нагрузки CPU, памяти и численных вычислений. Для каждого результата сохраняются характеристики машины, параметры запуска и контрольные данные. Работать с инструментом можно через нативную CLI или настольный интерфейс Pytyliki Workbench.
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
+Pytyliki — локальная рабочая станция для исследования процессорных систем на основе нативного ядра C11. Она превращает обнаружение характеристик машины, ограниченные измерения и анализ исходного кода в структурированные результаты, которые можно повторить, сравнить и проверить.
 
 ## Настольное приложение
 
