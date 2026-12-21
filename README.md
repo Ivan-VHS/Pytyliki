@@ -174,4 +174,11 @@ This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLO
 
 ## Folder Command Deck
 
-See [desktop/COMMAND_DECK.md](desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. This specification preserves the current implementation and adapter boundaries.
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+
+## Application consolidation
+
+- [Application consolidation contract](docs/APP_CONSOLIDATION_V1.md)
+- [Machine-readable application manifest](docs/application-consolidation.v1.json)

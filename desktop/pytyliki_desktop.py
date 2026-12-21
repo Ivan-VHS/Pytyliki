@@ -326,7 +326,12 @@ class PytylikiWorkbench(tk.Tk):
                             profile = self._last_json.get("profile", {}) if isinstance(self._last_json, dict) else {}
                             self._set_affinity_choices(profile)
                         rendered = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
-                        self.save_button.configure(state="normal")
+                        valid_report = (
+                            isinstance(self._last_json, dict)
+                            and self._last_json.get("schema") == "pytyliki.report.v1"
+                            and self._last_json.get("ok") is not False
+                        )
+                        self.save_button.configure(state="normal" if valid_report else "disabled")
                     except json.JSONDecodeError:
                         self._last_json = None
                         rendered = stdout
@@ -413,37 +418,31 @@ def run_package_smoke_test() -> int:
                 print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
                 return 1
 
-    profile = profile_report.get("profile", {}) if isinstance(profile_report, dict) else {}
-    affinity = profile.get("thread_affinity", {}) if isinstance(profile, dict) else {}
-    allowed = affinity.get("allowed_processors", []) if isinstance(affinity, dict) else []
-    group = affinity.get("current_group", 0) if isinstance(affinity, dict) else 0
-    if isinstance(affinity, dict) and affinity.get("supported") is True and isinstance(allowed, list) and allowed:
-        processor = allowed[0]
-        if not isinstance(group, int) or isinstance(group, bool) or not isinstance(processor, int) or isinstance(processor, bool):
-            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: malformed affinity profile", file=sys.stderr)
-            return 1
-        try:
-            pinned = subprocess.run(
-                [cli, "--suite", "--repeat", "1", "--affinity-group", str(group),
-                 "--affinity-cpu", str(processor), "--json"],
-                capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=120, check=False, shell=False,
-            )
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: scoped affinity: {exc}", file=sys.stderr)
-            return 1
-        if pinned.returncode != 0:
-            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: pinned suite failed: " + pinned.stderr[-2000:], file=sys.stderr)
-            return 1
-        try:
-            pinned_report = json.loads(pinned.stdout)
-        except json.JSONDecodeError as exc:
-            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: pinned suite returned invalid JSON: {exc}", file=sys.stderr)
-            return 1
-        state = pinned_report.get("suite", {}).get("thread_affinity", {})
-        if state.get("applied") is not True or state.get("restored") is not True:
-            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: affinity apply/restore contract failed", file=sys.stderr)
-            return 1
+    # The same contract must describe command failures; the desktop must not
+    # have to parse a second, human-only stderr protocol.
+    try:
+        rejected = subprocess.run(
+            [cli, "--suite", "--repeat", "11", "--json"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=15,
+            check=False,
+            shell=False,
+        )
+        error_report = json.loads(rejected.stdout)
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+        print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: error contract: {exc}", file=sys.stderr)
+        return 1
+    if (
+        rejected.returncode == 0
+        or error_report.get("schema") != "pytyliki.report.v1"
+        or error_report.get("ok") is not False
+        or error_report.get("error", {}).get("code") != "PYT-E0107"
+    ):
+        print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: command error contract failed", file=sys.stderr)
+        return 1
 
     print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")
     return 0

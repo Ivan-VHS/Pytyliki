@@ -43,41 +43,23 @@ static void print_bool(unsigned value)
     fputs(value != 0u ? "true" : "false", stdout);
 }
 
-static int parse_u32(const char *text, uint32_t *out)
+static int print_error_json(const char *code, const char *phase, const char *message)
 {
-    char *end = NULL;
-    unsigned long long parsed;
-    if (text == NULL || text[0] == '\0' || text[0] == '-' || out == NULL) return -1;
-    errno = 0;
-    parsed = strtoull(text, &end, 10);
-    if (errno != 0 || end == text || *end != '\0' || parsed > UINT32_MAX) return -1;
-    *out = (uint32_t)parsed;
-    return 0;
-}
-
-static void print_thread_affinity_json(void)
-{
-    pl_tr_affinity_info info;
-    if (pl_tr_affinity_query_current(&info) != 0) {
-        fputs("{\"supported\":false,\"allowed_processors\":[]}", stdout);
-        return;
-    }
-    fputs("{\"supported\":true,\"processor_group_count\":", stdout);
-    printf("%u,\"current_group\":%u,\"allowed_processors\":[",
-           info.processor_group_count, info.current_group);
-    for (uint32_t i = 0u; i < info.processor_count; ++i) {
-        if (i != 0u) putchar(',');
-        printf("%u", info.logical_processors[i]);
-    }
-    fputs("]}", stdout);
+    fputs("{\"schema\":\"pytyliki.report.v1\",\"ok\":false,\"error\":{\"code\":", stdout);
+    print_json_string(code);
+    fputs(",\"phase\":", stdout);
+    print_json_string(phase);
+    fputs(",\"message\":", stdout);
+    print_json_string(message);
+    fputs("}}\n", stdout);
+    return ferror(stdout) ? 1 : 2;
 }
 
 static int print_profile_json(void)
 {
     pl_processor_snapshot snapshot;
     if (pl_processor_scan(&snapshot) != 0) {
-        fputs("processor profile scan failed\n", stderr);
-        return 1;
+        return print_error_json("PYT-E0108", "profile", "processor profile scan failed");
     }
 
     fputs("{\"schema\":\"pytyliki.report.v1\",\"profile\":{\"architecture\":", stdout);
@@ -150,8 +132,7 @@ static int run_suite(unsigned repeat, int affinity_requested,
                                      WORKBENCH_MEMORY_MIB,
                                      WORKBENCH_MEMORY_PASSES,
                                      &warmup) != 0) {
-        fputs("processor benchmark warm-up failed\n", stderr);
-        goto cleanup;
+        return print_error_json("PYT-E0109", "benchmark", "processor benchmark warm-up failed");
     }
 
     for (index = 0u; index < repeat; ++index) {
@@ -159,12 +140,10 @@ static int run_suite(unsigned repeat, int affinity_requested,
                                          WORKBENCH_MEMORY_MIB,
                                          WORKBENCH_MEMORY_PASSES,
                                          &results[index]) != 0) {
-            fprintf(stderr, "processor benchmark run %u failed\n", index + 1u);
-            goto cleanup;
+            return print_error_json("PYT-E0109", "benchmark", "processor benchmark run failed");
         }
         if (!results[index].integrity_ok) {
-            fprintf(stderr, "processor benchmark run %u failed its integrity check\n", index + 1u);
-            goto cleanup;
+            return print_error_json("PYT-E0109", "integrity", "processor benchmark run failed its integrity check");
         }
     }
     run_status = 0;
@@ -249,8 +228,7 @@ int main(int argc, char **argv)
             parsed = strtoul(argv[++index], &end, 10);
             if (errno != 0 || end == argv[index] || *end != '\0' ||
                 parsed < 1u || parsed > WORKBENCH_MAX_REPEAT) {
-                fputs("--repeat must be an integer from 1 through 10\n", stderr);
-                return 2;
+                return print_error_json("PYT-E0107", "arguments", "--repeat must be an integer from 1 through 10");
             }
             repeat = (unsigned)parsed;
         } else if (strcmp(argv[index], "--affinity-group") == 0 && index + 1 < argc) {
@@ -269,20 +247,15 @@ int main(int argc, char **argv)
             print_usage();
             return 0;
         } else {
-            fprintf(stderr, "unknown or incomplete option: %s\n", argv[index]);
-            print_usage();
-            return 2;
+            return print_error_json("PYT-E0107", "arguments", "unknown or incomplete command-line option");
         }
     }
 
     if (profile_requested == suite_requested) {
-        fputs("select exactly one of --profile or --suite\n", stderr);
-        print_usage();
-        return 2;
+        return print_error_json("PYT-E0107", "arguments", "select exactly one of --profile or --suite");
     }
     if (!json_requested) {
-        fputs("the workbench CLI currently requires --json\n", stderr);
-        return 2;
+        return print_error_json("PYT-E0107", "arguments", "the workbench CLI currently requires --json");
     }
     if (affinity_group_set != affinity_cpu_set) {
         fputs("--affinity-group and --affinity-cpu must be supplied together\n", stderr);
