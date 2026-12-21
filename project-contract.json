@@ -188,31 +188,6 @@
         "examples/processor-domain/05_physical_decay.syntax",
         "examples/processor-domain/06_detector_stream.syntax"
       ]
-    },
-    {
-      "id": "audio.loudness-r128-48k.v1",
-      "status": "implemented",
-      "summary": "C11 offline EBU R128/ITU-R BS.1770-5 measurement for 48 kHz mono/stereo float buffers: ungated 400 ms momentary and 3 s short-term loudness, gated integrated loudness, and bounded deterministic JSON serialization.",
-      "evidence": [
-        "src/audio_dsp.h",
-        "src/audio_loudness.c",
-        "tests/test_audio_loudness.c",
-        "docs/AUDIO_LOUDNESS_V1.md",
-        "schemas/pytyliki.audio-loudness.v1.schema.json"
-      ]
-    },
-    {
-      "id": "audio.genre-envelope-analysis.v1",
-      "status": "partial",
-      "summary": "Adds a bounded read-only C11 comparator for low/mid/high power shares, crest-factor and optional stereo-correlation envelopes using the existing offline analysis report. It does not infer genres, estimate BPM/swing or process audio.",
-      "evidence": [
-        "src/audio_genre.h",
-        "src/audio_genre.c",
-        "tests/test_audio_genre.c",
-        "docs/AUDIO_GENRE_FINGERPRINT_V1.md",
-        "src/audio_dsp.h",
-        "src/audio_dsp.c"
-      ]
     }
   ],
   "interfaces": [
@@ -246,16 +221,6 @@
         "src/low_level_contract.h",
         "src/low_level_contract.c",
         "tests/test_low_level_contract.c"
-      ]
-    },
-    {
-      "id": "pytyliki.audio-genre-envelope.v1",
-      "format": "Versioned C11 profile and analysis-report comparator",
-      "direction": "provides",
-      "status": "partial",
-      "evidence": [
-        "src/audio_genre.h",
-        "docs/AUDIO_GENRE_FINGERPRINT_V1.md"
       ]
     }
   ],
@@ -299,14 +264,6 @@
       "status": "planned",
       "opt_in": true,
       "summary": "A direct VentuSample-to-Pytyliki native metric/DSP adapter remains a future opt-in path; current pack descriptor comparison is orchestrated by Reaper and does not claim native audio rendering."
-    },
-    {
-      "project": "reaper",
-      "interface": "pytyliki.audio-loudness.v1",
-      "mode": "json-file",
-      "status": "optional",
-      "opt_in": true,
-      "summary": "Reaper validates the versioned measurement envelope and creates an analysis-only gain estimate; no audio is modified and true-peak safety remains unassessed."
     }
   ],
   "safety_boundaries": [
