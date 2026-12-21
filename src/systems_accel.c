@@ -528,32 +528,32 @@ int pl_lockless_ring_buffer_pipeline_init(pl_lockless_ring_buffer *queue,
     queue->storage = (uint8_t *)storage;
     queue->capacity = capacity;
     queue->item_size = item_size;
-    atomic_init(&queue->head, 0u);
-    atomic_init(&queue->tail, 0u);
+    pl_atomic_size_init(&queue->head, 0u);
+    pl_atomic_size_init(&queue->tail, 0u);
     return 0;
 }
 
 int pl_lockless_ring_buffer_push(pl_lockless_ring_buffer *queue, const void *item) {
     if (queue == NULL || item == NULL || queue->storage == NULL ||
         queue->capacity < 2u || queue->item_size == 0u) return -1;
-    size_t head = atomic_load_explicit(&queue->head, memory_order_relaxed);
-    size_t tail = atomic_load_explicit(&queue->tail, memory_order_acquire);
+    size_t head = pl_atomic_size_load(&queue->head, PL_ATOMIC_ORDER_RELAXED);
+    size_t tail = pl_atomic_size_load(&queue->tail, PL_ATOMIC_ORDER_ACQUIRE);
     if (head - tail >= queue->capacity) return 1;
     memcpy(queue->storage + (head % queue->capacity) * queue->item_size,
            item, queue->item_size);
-    atomic_store_explicit(&queue->head, head + 1u, memory_order_release);
+    pl_atomic_size_store(&queue->head, head + 1u, PL_ATOMIC_ORDER_RELEASE);
     return 0;
 }
 
 int pl_lockless_ring_buffer_pop(pl_lockless_ring_buffer *queue, void *item) {
     if (queue == NULL || item == NULL || queue->storage == NULL ||
         queue->capacity < 2u || queue->item_size == 0u) return -1;
-    size_t tail = atomic_load_explicit(&queue->tail, memory_order_relaxed);
-    size_t head = atomic_load_explicit(&queue->head, memory_order_acquire);
+    size_t tail = pl_atomic_size_load(&queue->tail, PL_ATOMIC_ORDER_RELAXED);
+    size_t head = pl_atomic_size_load(&queue->head, PL_ATOMIC_ORDER_ACQUIRE);
     if (tail == head) return 1;
     memcpy(item, queue->storage + (tail % queue->capacity) * queue->item_size,
            queue->item_size);
-    atomic_store_explicit(&queue->tail, tail + 1u, memory_order_release);
+    pl_atomic_size_store(&queue->tail, tail + 1u, PL_ATOMIC_ORDER_RELEASE);
     return 0;
 }
 

@@ -846,15 +846,15 @@ pl_nf_status pl_nf_lease_release(pl_nf_lease_table *table,
 
 /* DIR SERUM Individualized */
 
-static int map_memory_order(pl_nf_memory_order order, memory_order *out_order) {
+static int map_memory_order(pl_nf_memory_order order, pl_atomic_memory_order *out_order) {
     if (out_order == NULL) return 0;
     switch (order) {
-        case PL_NF_ORDER_RELAXED: *out_order = memory_order_relaxed; return 1;
-        case PL_NF_ORDER_CONSUME: *out_order = memory_order_consume; return 1;
-        case PL_NF_ORDER_ACQUIRE: *out_order = memory_order_acquire; return 1;
-        case PL_NF_ORDER_RELEASE: *out_order = memory_order_release; return 1;
-        case PL_NF_ORDER_ACQ_REL: *out_order = memory_order_acq_rel; return 1;
-        case PL_NF_ORDER_SEQ_CST: *out_order = memory_order_seq_cst; return 1;
+        case PL_NF_ORDER_RELAXED: *out_order = PL_ATOMIC_ORDER_RELAXED; return 1;
+        case PL_NF_ORDER_CONSUME: *out_order = PL_ATOMIC_ORDER_CONSUME; return 1;
+        case PL_NF_ORDER_ACQUIRE: *out_order = PL_ATOMIC_ORDER_ACQUIRE; return 1;
+        case PL_NF_ORDER_RELEASE: *out_order = PL_ATOMIC_ORDER_RELEASE; return 1;
+        case PL_NF_ORDER_ACQ_REL: *out_order = PL_ATOMIC_ORDER_ACQ_REL; return 1;
+        case PL_NF_ORDER_SEQ_CST: *out_order = PL_ATOMIC_ORDER_SEQ_CST; return 1;
         default: return 0;
     }
 }
@@ -895,40 +895,40 @@ static int failure_order_valid(pl_nf_memory_order success,
 
 void pl_nf_atomic_init(pl_nf_atomic_u64 *value, uint64_t initial) {
     if (value == NULL) return;
-    atomic_init(&value->value, initial);
+    pl_atomic_u64_init(&value->value, initial);
 }
 
 pl_nf_status pl_nf_atomic_load(const pl_nf_atomic_u64 *value,
                                pl_nf_memory_order order, uint64_t *out_value) {
-    memory_order native_order;
+    pl_atomic_memory_order native_order;
     if (value == NULL || out_value == NULL || !load_order_valid(order) ||
         !map_memory_order(order, &native_order)) {
         return PL_NF_INVALID_ARGUMENT;
     }
-    *out_value = atomic_load_explicit(&value->value, native_order);
+    *out_value = pl_atomic_u64_load(&value->value, native_order);
     return PL_NF_OK;
 }
 
 pl_nf_status pl_nf_atomic_store(pl_nf_atomic_u64 *value, uint64_t desired,
                                 pl_nf_memory_order order) {
-    memory_order native_order;
+    pl_atomic_memory_order native_order;
     if (value == NULL || !store_order_valid(order) ||
         !map_memory_order(order, &native_order)) {
         return PL_NF_INVALID_ARGUMENT;
     }
-    atomic_store_explicit(&value->value, desired, native_order);
+    pl_atomic_u64_store(&value->value, desired, native_order);
     return PL_NF_OK;
 }
 
 pl_nf_status pl_nf_atomic_fetch_add(pl_nf_atomic_u64 *value, uint64_t amount,
                                     pl_nf_memory_order order,
                                     uint64_t *out_previous) {
-    memory_order native_order;
+    pl_atomic_memory_order native_order;
     if (value == NULL || out_previous == NULL ||
         !map_memory_order(order, &native_order)) {
         return PL_NF_INVALID_ARGUMENT;
     }
-    *out_previous = atomic_fetch_add_explicit(&value->value, amount, native_order);
+    *out_previous = pl_atomic_u64_fetch_add(&value->value, amount, native_order);
     return PL_NF_OK;
 }
 
@@ -938,8 +938,8 @@ pl_nf_status pl_nf_atomic_compare_exchange(pl_nf_atomic_u64 *value,
                                            pl_nf_memory_order success_order,
                                            pl_nf_memory_order failure_order,
                                            int *out_exchanged) {
-    memory_order native_success;
-    memory_order native_failure;
+    pl_atomic_memory_order native_success;
+    pl_atomic_memory_order native_failure;
     int exchanged;
     if (value == NULL || expected == NULL || out_exchanged == NULL ||
         !map_memory_order(success_order, &native_success) ||
@@ -947,7 +947,7 @@ pl_nf_status pl_nf_atomic_compare_exchange(pl_nf_atomic_u64 *value,
         !failure_order_valid(success_order, failure_order)) {
         return PL_NF_INVALID_ARGUMENT;
     }
-    exchanged = atomic_compare_exchange_strong_explicit(
+    exchanged = pl_atomic_u64_compare_exchange(
         &value->value, expected, desired, native_success, native_failure);
     *out_exchanged = exchanged;
     return PL_NF_OK;
