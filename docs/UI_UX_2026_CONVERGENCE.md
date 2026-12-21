@@ -1,33 +1,43 @@
 # UI/UX 2026 — shared product interface contract
 
 **Maintainer:** Ivan-VHS · **Product:** Pytyliki  
-**Design language:** AETHER-ANAS / Anatidae — consistent white/blue/red identity adapted to native platform behavior.
+**Design language:** Imperial Noir — black / white / yellow with audio-derived tonal roles, adapted to native Win32 controls.
 
 This is an implementation contract for an operational desktop tool, not a marketing dashboard. The next useful task should be obvious; information should remain legible; visual polish must never interfere with processing, diagnostics or file operations.
 
 ## Semantic palette
 
-| Token | Light | Dark | Role |
-|---|---|---|---|
-| bg | #F4F8FD | #071A2D | Workspace |
-| surface | #FFFFFF | #0F2A45 | Work panels |
-| elevated | #EAF1FA | #173A5E | Secondary surfaces |
-| fg | #122C45 | #E8EDF2 | Primary text |
-| secondary | #314B66 | #D0DCE8 | Supporting text |
-| muted | #4D6177 | #B3C4D6 | Hints and metadata |
-| blue | #004E98 | #70A5FF | Primary actions/navigation |
-| blue_hover | #1A5FDB | #8AB6FF | Hover and focus |
-| on_blue | #FFFFFF | #071A2D | Text on blue |
-| red | #B5122D | #FF7B86 | Critical/destructive states |
-| red_hover | #9C1026 | #FF9AA2 | Critical-action hover |
-| on_red | #FFFFFF | #071A2D | Text on red |
-| border | #CAD8E8 | #31516F | Boundaries |
-| focus | #1A5FDB | #8AB6FF | Keyboard focus |
-| selection | #D9E8FF | #244F82 | Selected content |
-| selection_fg | #122C45 | #FFFFFF | Text on selection |
-| disabled | #6B7C90 | #9BAFC4 | Disabled text |
+| Token | Value | Role |
+|---|---|---|
+| page | #070707 | Stable tonic foundation |
+| surface | #111315 | Main work surface and logs |
+| elevated | #1A1C20 | Secondary panels |
+| fg | #FFFFFF | Primary text |
+| secondary | #E5E5E5 | Supporting content |
+| muted | #A6A6A6 | Hints and metadata |
+| brand | #FFD400 | Perfect-fifth action signal |
+| brand_hover | #FFE45C | Hover emphasis |
+| on_brand | #070707 | Text on gold actions |
+| selection | #332A00 | Selected content |
+| danger | #FF6B72 | Critical/destructive status |
+| success | #2EAD68 | Successful operation |
+| info | #6CA8FF | Informational status |
 
-Blue is the action, navigation and focus language. Red is reserved for critical or destructive states, never a generic focus ring. Prefer opaque work surfaces; blur and translucency do not replace contrast.
+The native Win32 implementation uses the same semantic palette. Status meaning
+remains explicit in text and icons; tonal colour never replaces severity or
+hardware evidence.
+
+## Audio-derived tonal roles
+
+The supplied recordings point to C natural minor in the first version and a
+G-minor centre with mixed passages in the second. The role mapping is
+transposable: C/G are tonic anchors, Eb/Bb are the minor-third support layer,
+and G/D are perfect-fifth action anchors. The shell stays neutral; yellow is
+reserved for the dominant action/focus role and white carries primary content.
+
+The shared reference is [Reaper's native tonal UI contract](https://github.com/Ivan-VHS/Reaper/blob/main/docs/UI_UX_2026_CONVERGENCE.md).
+Do not put beat-driven animation into the C11 processing, benchmark, FFI or
+worker paths. Existing Reduced Motion and Eco limits remain authoritative.
 
 ## Hierarchy and density
 

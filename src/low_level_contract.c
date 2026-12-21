@@ -206,6 +206,40 @@ pl_ll_status pl_ll_bus_init(pl_ll_bus *bus, const pl_ll_target *target,
     return PL_LL_OK;
 }
 
+
+pl_ll_status pl_ll_dma_span_validate(
+    const pl_ll_bus *bus, uint64_t address, uint64_t size,
+    pl_ll_dma_direction direction, uint32_t alignment,
+    size_t *out_region_index
+) {
+    const pl_ll_memory_region *region;
+    uint32_t required_flags = PL_LL_REGION_DMA;
+    size_t index;
+    if (bus == NULL || bus->target == NULL || bus->memory_map == NULL ||
+        out_region_index == NULL || size == 0u ||
+        (direction != PL_LL_DMA_TO_DEVICE &&
+         direction != PL_LL_DMA_FROM_DEVICE &&
+         direction != PL_LL_DMA_BIDIRECTIONAL) ||
+        !is_power_of_two_u32(alignment) || (address % alignment) != 0u) {
+        return PL_LL_INVALID_ARGUMENT;
+    }
+    *out_region_index = SIZE_MAX;
+    if ((bus->capabilities & PL_LL_CAP_DMA_SUBMIT) == 0u)
+        return PL_LL_CAPABILITY_DENIED;
+    if (direction == PL_LL_DMA_TO_DEVICE ||
+        direction == PL_LL_DMA_BIDIRECTIONAL)
+        required_flags |= PL_LL_REGION_READ;
+    if (direction == PL_LL_DMA_FROM_DEVICE ||
+        direction == PL_LL_DMA_BIDIRECTIONAL)
+        required_flags |= PL_LL_REGION_WRITE;
+    region = pl_ll_memory_map_find(bus->memory_map, address, size, required_flags);
+    if (region == NULL) return PL_LL_PERMISSION_DENIED;
+    index = (size_t)(region - bus->memory_map->regions);
+    if (index >= bus->memory_map->count) return PL_LL_INVALID_STATE;
+    *out_region_index = index;
+    return PL_LL_OK;
+}
+
 pl_ll_status pl_ll_bus_read(pl_ll_bus *bus, uint64_t address,
                             uint8_t width_bytes, uint64_t *out_value) {
     const pl_ll_memory_region *region = NULL;
