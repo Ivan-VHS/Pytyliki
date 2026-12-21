@@ -1,10 +1,7 @@
-# Native DSP
+# Native numerical compute
 
-| Operation | Contract |
-|---|---|
-| I/O | PCM16 WAV |
-| Source | generated tone or local WAV |
-| Processing | gain, low-pass, compression, saturation |
-| Analysis | peak and level metering |
+Pytyliki owns bounded, general-purpose numerical and processor workloads such as vector operations, distance/geometry metrics, matrix kernels and deterministic compute measurements.
 
-Local buffers only. No real-time guarantee, audio-device routing or destructive source-file edits.
+Audio ingestion, waveform generation, metering, rendering and DSP effects are not implemented or maintained here. Those capabilities are owned by [VentuSample](https://github.com/Ivan-VHS/VentuSample).
+
+The repository boundary and migration evidence are documented in [Pytyliki DSP ownership and migration](PYTYLIKI_DSP_MIGRATION.md). Do not copy audio-processing modules back into this repository.
