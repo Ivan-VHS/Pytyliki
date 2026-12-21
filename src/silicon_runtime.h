@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <stdatomic.h>
+#include "silicon_atomic.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -191,9 +191,9 @@ typedef struct {
 
 typedef struct {
     pl_silicon_fault_event events[PL_SILICON_FAULT_RING_CAP];
-    atomic_uint head;
-    atomic_uint tail;
-    atomic_uint dropped;
+    pl_silicon_atomic_uint head;
+    pl_silicon_atomic_uint tail;
+    pl_silicon_atomic_uint dropped;
 } pl_silicon_fault_ring;
 
 typedef struct {
@@ -274,10 +274,10 @@ int pl_silicon_mmio_add(pl_silicon_mmio_bank *bank, const char *name,
                         uint32_t address, uint8_t width_bits,
                         uint8_t access, uint32_t writable_mask,
                         pl_silicon_barrier barrier);
-int pl_silicon_mmio_read(pl_silicon_runtime *runtime,
+int pl_silicon_runtime_mmio_read(pl_silicon_runtime *runtime,
                          const pl_silicon_mmio_bank *bank,
                          const char *name, uint32_t *out_value);
-int pl_silicon_mmio_write(pl_silicon_runtime *runtime,
+int pl_silicon_runtime_mmio_write(pl_silicon_runtime *runtime,
                           const pl_silicon_mmio_bank *bank,
                           const char *name, uint32_t value);
 int pl_silicon_hardware_guard_check(pl_silicon_runtime *runtime,

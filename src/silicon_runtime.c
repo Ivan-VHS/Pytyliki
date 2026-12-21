@@ -323,7 +323,7 @@ int pl_silicon_mmio_add(pl_silicon_mmio_bank *bank, const char *name,
     return PL_SILICON_OK;
 }
 
-int pl_silicon_mmio_read(pl_silicon_runtime *runtime,
+int pl_silicon_runtime_mmio_read(pl_silicon_runtime *runtime,
                          const pl_silicon_mmio_bank *bank,
                          const char *name, uint32_t *out_value) {
     const pl_silicon_mmio_desc *entry = find_mmio_name(bank, name);
@@ -339,7 +339,7 @@ int pl_silicon_mmio_read(pl_silicon_runtime *runtime,
     return PL_SILICON_OK;
 }
 
-int pl_silicon_mmio_write(pl_silicon_runtime *runtime,
+int pl_silicon_runtime_mmio_write(pl_silicon_runtime *runtime,
                           const pl_silicon_mmio_bank *bank,
                           const char *name, uint32_t value) {
     const pl_silicon_mmio_desc *entry = find_mmio_name(bank, name);
@@ -362,7 +362,7 @@ int pl_silicon_hardware_guard_check(pl_silicon_runtime *runtime,
                                     uint32_t forbidden_error_mask,
                                     uint32_t *out_register_value) {
     uint32_t value = 0u;
-    int status = pl_silicon_mmio_read(runtime, bank, name, &value);
+    int status = pl_silicon_runtime_mmio_read(runtime, bank, name, &value);
     if (status != PL_SILICON_OK) return status;
     if (out_register_value) *out_register_value = value;
     return ((value & required_ready_mask) == required_ready_mask &&
@@ -491,23 +491,23 @@ void pl_silicon_add_pain(pl_silicon_runtime *runtime,
 void pl_silicon_fault_ring_init(pl_silicon_fault_ring *ring) {
     if (!ring) return;
     memset(ring->events, 0, sizeof(ring->events));
-    atomic_init(&ring->head, 0u);
-    atomic_init(&ring->tail, 0u);
-    atomic_init(&ring->dropped, 0u);
+    pl_silicon_atomic_init(&ring->head, 0u);
+    pl_silicon_atomic_init(&ring->tail, 0u);
+    pl_silicon_atomic_init(&ring->dropped, 0u);
 }
 
 int pl_silicon_fault_ring_push(pl_silicon_fault_ring *ring,
                                const pl_silicon_fault_event *event) {
     unsigned head, tail;
     if (!ring || !event) return PL_SILICON_EINVAL;
-    head = atomic_load_explicit(&ring->head, memory_order_relaxed);
-    tail = atomic_load_explicit(&ring->tail, memory_order_acquire);
+    head = pl_silicon_atomic_load_relaxed(&ring->head);
+    tail = pl_silicon_atomic_load_acquire(&ring->tail);
     if ((unsigned)(head - tail) >= PL_SILICON_FAULT_RING_CAP) {
-        atomic_fetch_add_explicit(&ring->dropped, 1u, memory_order_relaxed);
+        pl_silicon_atomic_fetch_add_relaxed(&ring->dropped, 1u);
         return PL_SILICON_EFULL;
     }
     ring->events[head & (PL_SILICON_FAULT_RING_CAP - 1u)] = *event;
-    atomic_store_explicit(&ring->head, head + 1u, memory_order_release);
+    pl_silicon_atomic_store_release(&ring->head, head + 1u);
     return PL_SILICON_OK;
 }
 
@@ -515,11 +515,11 @@ int pl_silicon_fault_ring_pop(pl_silicon_fault_ring *ring,
                               pl_silicon_fault_event *out_event) {
     unsigned head, tail;
     if (!ring || !out_event) return PL_SILICON_EINVAL;
-    tail = atomic_load_explicit(&ring->tail, memory_order_relaxed);
-    head = atomic_load_explicit(&ring->head, memory_order_acquire);
+    tail = pl_silicon_atomic_load_relaxed(&ring->tail);
+    head = pl_silicon_atomic_load_acquire(&ring->head);
     if (tail == head) return PL_SILICON_EMPTY;
     *out_event = ring->events[tail & (PL_SILICON_FAULT_RING_CAP - 1u)];
-    atomic_store_explicit(&ring->tail, tail + 1u, memory_order_release);
+    pl_silicon_atomic_store_release(&ring->tail, tail + 1u);
     return PL_SILICON_OK;
 }
 
