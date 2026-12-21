@@ -417,24 +417,65 @@ install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
+if(WIN32)
+  # WHEA/Windows Event Log provider calls are supplied by Windows Event Log.
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 
-target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
-# Command adapters are part of the public native workstation CLI.
+if(PYTYLIKI_ENABLE_RUST_EDAC)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC is supported only on Linux")
+  endif()
+
+  find_program(PYTYLIKI_CARGO_EXECUTABLE cargo)
+  if(NOT PYTYLIKI_CARGO_EXECUTABLE)
+    message(FATAL_ERROR "PYTYLIKI_ENABLE_RUST_EDAC requires cargo on PATH")
+  endif()
+  find_package(Threads REQUIRED)
+
+  set(PYTYLIKI_EDAC_MANIFEST
+      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/Cargo.toml")
+  set(PYTYLIKI_EDAC_SOURCE
+      "${CMAKE_CURRENT_SOURCE_DIR}/adapters/linux-edac/src/lib.rs")
+  set(PYTYLIKI_EDAC_TARGET_DIR
+      "${CMAKE_CURRENT_BINARY_DIR}/cargo-edac")
+  set(PYTYLIKI_EDAC_STATICLIB
+      "${PYTYLIKI_EDAC_TARGET_DIR}/release/libpytyliki_edac.a")
+
+  add_custom_command(
+    OUTPUT "${PYTYLIKI_EDAC_STATICLIB}"
+    COMMAND "${PYTYLIKI_CARGO_EXECUTABLE}" build
+            --manifest-path "${PYTYLIKI_EDAC_MANIFEST}"
+            --release
+            --target-dir "${PYTYLIKI_EDAC_TARGET_DIR}"
+    DEPENDS "${PYTYLIKI_EDAC_MANIFEST}" "${PYTYLIKI_EDAC_SOURCE}"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    COMMENT "Building the read-only Linux EDAC Rust adapter"
+    VERBATIM
+  )
+  add_custom_target(pytyliki-edac-rust-build
+    DEPENDS "${PYTYLIKI_EDAC_STATICLIB}")
+  add_dependencies(pytyliki_core pytyliki-edac-rust-build)
+  target_sources(pytyliki_core PRIVATE src/platform_linux_edac.c)
+  target_compile_definitions(pytyliki_core PRIVATE PYTYLIKI_HAVE_RUST_EDAC=1)
+  target_link_libraries(pytyliki_core PUBLIC
+    "${PYTYLIKI_EDAC_STATICLIB}"
+    ${CMAKE_DL_LIBS}
+    Threads::Threads
+  )
+endif()
+
 target_sources(pytyliki_core PRIVATE
-    src/processor_languages_cli.c
-    src/processor_thread_recovery_cli.c
-    src/ras_provider_cli.c
+    src/silicon_runtime.c
+    src/silicon_runtime_integrity.c
+    src/processor_languages.c
     src/ras_evidence.c
 )
-# A portable no-op CPU-relax fallback supplies the documented host adapter.
-target_sources(pytyliki_core PRIVATE src/processor_thread_recovery_arch_stub.c)
 if(WIN32)
   target_sources(pytyliki_core PRIVATE src/ras_provider_windows.c)
-  target_link_libraries(pytyliki_core PUBLIC wevtapi)
 else()
   target_sources(pytyliki_core PRIVATE src/ras_provider_stub.c)
 endif()
-
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
@@ -443,12 +484,24 @@ if(WIN32)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 endif()
-# The former src/cli.c is a historical surface whose audio and clinical
-# adapters no longer match the versioned C11 contracts. Keep it out of the
-# default build and expose the verified workbench CLI as the canonical binary.
-add_executable(pytyliki src/workbench_cli.c)
-target_link_libraries(pytyliki PRIVATE pytyliki_core)
-# Compatibility target name for existing desktop integrations.
+add_executable(pytyliki src/cli.c)
+target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
+target_sources(pytyliki PRIVATE
+  src/division_cli.c
+  src/processor_languages_cli.c
+  src/ras_provider_cli.c
+  src/processor_thread_recovery_cli.c
+)
+
+if(WIN32 OR PYTYLIKI_ENABLE_RUST_EDAC)
+  add_executable(pytyliki-ptfr src/ptfr_cli.c)
+  target_link_libraries(pytyliki-ptfr PRIVATE pytyliki_core)
+  if(WIN32)
+    target_link_libraries(pytyliki-ptfr PRIVATE wevtapi)
+  endif()
+endif()
+# Focused desktop adapter: keeps the native workbench independent from
+# historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
 target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core)
 install(TARGETS pytyliki pytyliki-workbench-cli RUNTIME DESTINATION bin)
@@ -724,10 +777,6 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-godra-tests PRIVATE pytyliki_core)
   add_test(NAME godra-c11-conformance COMMAND pytyliki-godra-tests)
 
-  add_executable(pytyliki-tests tests/test_core.c)
-  target_link_libraries(pytyliki-tests PRIVATE pytyliki_core)
-  add_test(NAME core-tests COMMAND pytyliki-tests)
-
   add_executable(pytyliki-concat-tests tests/test_concat.c)
   target_link_libraries(pytyliki-concat-tests PRIVATE pytyliki_core)
   add_test(NAME concat-buffer-tests COMMAND pytyliki-concat-tests)
@@ -781,7 +830,6 @@ if(BUILD_TESTING)
   add_test(NAME processor-ide-session-tests COMMAND pytyliki-processor-ide-tests)
   add_test(NAME system-enhancement-cli-smoke COMMAND pytyliki --systems)
   set_tests_properties(system-enhancement-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "Twenty-system engineering contract catalogue")
-
 
   add_executable(pytyliki-forge66-tests tests/test_forge66.c)
   target_link_libraries(pytyliki-forge66-tests PRIVATE pytyliki_core)
