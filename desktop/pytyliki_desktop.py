@@ -1,10 +1,11 @@
 """Pytyliki desktop workbench backed by the verified native CLI.
 
-The UI only exposes read-only processor inspection and bounded measurements.
-It never changes firmware, voltage, clocks, affinity, scheduling or devices.
+Optional CPU placement is limited to the benchmark thread and restored by the
+native affinity lease before a successful result is returned.
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -125,10 +126,12 @@ def load_workspace_layout(cli: str | None, viewport_width: int = 1280) -> dict[s
 
 class PytylikiWorkbench(tk.Tk):
     def __init__(self) -> None:
+        _set_windows_dpi_awareness()
         super().__init__()
         self.title("Pytyliki Workbench")
         self.geometry("1280x820")
         self.minsize(820, 560)
+        _fit_window_16_9(self)
         self._apply_ivhs_theme()
         self._cli = find_cli()
         self._shell_layout = load_workspace_layout(self._cli, 1280)
@@ -137,7 +140,9 @@ class PytylikiWorkbench(tk.Tk):
         self._results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
         self._busy = False
         self._last_json: object | None = None
-        self.repeat_count = 3
+        self._affinity_options: dict[str, tuple[int, int]] = {}
+        self._pin_affinity = tk.BooleanVar(self, value=False)
+        self._affinity_choice = tk.StringVar(self, value="")
         self._build_ui()
         self._build_menu()
         self.after(100, self._poll_results)
@@ -150,11 +155,11 @@ class PytylikiWorkbench(tk.Tk):
 
     def _apply_ivhs_theme(self) -> None:
         palette = {
-            "page": "#050505", "surface": "#141414", "raised": "#1F1F1F",
-            "active": "#2E2E2E", "ink": "#0A0A0A", "text": "#FFFFFF",
-            "secondary": "#F5EED6", "muted": "#D4D4D4", "border": "#4A4A4A",
+            "page": "#FCFBF7", "surface": "#FFFFFF", "raised": "#F2F2F0",
+            "active": "#FFF9B0", "ink": "#0A0A0A", "text": "#0A0A0A",
+            "secondary": "#2E2E2E", "muted": "#4A4A4A", "border": "#D4D4D4",
             "accent": "#FFE600", "hover": "#E09F00", "warning": "#FFC400",
-            "selection": "#2E2E2E",
+            "selection": "#FFF9B0",
         }
         self.configure(background=palette["page"])
         self.option_add("*Font", ("Segoe UI", 10))
@@ -166,21 +171,21 @@ class PytylikiWorkbench(tk.Tk):
         style.configure(".", background=palette["surface"], foreground=palette["text"])
         style.configure("TFrame", background=palette["surface"])
         style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
-        style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
-        style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
-        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 8))
-        style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
+        style.configure("TLabelFrame", background=palette["surface"], foreground=palette["ink"], bordercolor=palette["border"])
+        style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["ink"])
+        style.configure("TButton", background=palette["raised"], foreground=palette["ink"], bordercolor=palette["border"], padding=(14, 15), focusthickness=3, focuscolor=palette["ink"])
+        style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["ink"])])
         style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
         style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
-        style.configure("TEntry", fieldbackground=palette["raised"], foreground=palette["text"], insertcolor=palette["accent"], bordercolor=palette["border"])
-        style.configure("TCombobox", fieldbackground=palette["raised"], background=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
-        style.map("TCombobox", fieldbackground=[("readonly", palette["raised"])], foreground=[("readonly", palette["text"])])
-        style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["text"], bordercolor=palette["border"], rowheight=28)
+        style.configure("TEntry", fieldbackground=palette["surface"], foreground=palette["text"], insertcolor=palette["accent"], bordercolor=palette["border"])
+        style.configure("TCombobox", fieldbackground=palette["surface"], background=palette["surface"], foreground=palette["text"], arrowcolor=palette["ink"], padding=(10, 12))
+        style.map("TCombobox", fieldbackground=[("readonly", palette["surface"])], foreground=[("readonly", palette["text"])])
+        style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["text"], bordercolor=palette["border"], rowheight=40)
         style.configure("Treeview.Heading", background=palette["raised"], foreground=palette["secondary"], relief="flat")
-        style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["accent"])])
+        style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["ink"])])
         style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
-        style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
-        style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
+        style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 13))
+        style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["ink"])])
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=16)
@@ -349,8 +354,17 @@ class PytylikiWorkbench(tk.Tk):
         self.inspector_operation.set(self._last_operation)
         self.inspector_report.set(self._last_report)
 
-    def _build_menu(self) -> None:
-        menu = tk.Menu(self)
+    def _update_affinity_controls(self) -> None:
+        has_targets = bool(self._affinity_options)
+        self.affinity_check.configure(state="normal" if has_targets and not self._busy else "disabled")
+        enabled = self._pin_affinity.get() and has_targets and not self._busy
+        self.affinity_combo.configure(state="readonly" if enabled else "disabled")
+        if not has_targets:
+            self.affinity_hint.set("Inspect processor to discover the CPUs allowed by the operating system.")
+        elif self._pin_affinity.get():
+            self.affinity_hint.set("Pinned for this bounded run only; previous thread affinity is restored.")
+        else:
+            self.affinity_hint.set("Choose only from the current thread's OS-permitted CPU set.")
 
         file_menu = tk.Menu(menu, tearoff=False)
         file_menu.add_command(label="Открыть отчёт…", command=self.open_report, accelerator="Ctrl+O")
@@ -480,6 +494,7 @@ class PytylikiWorkbench(tk.Tk):
         self.profile_button.configure(state="disabled")
         self.suite_button.configure(state="disabled")
         self.save_button.configure(state="disabled")
+        self._update_affinity_controls()
         self.status.set(f"Running {label.lower()}…")
         self._last_operation = f"Running {label}"
         self._refresh_inspector()
@@ -509,7 +524,24 @@ class PytylikiWorkbench(tk.Tk):
         self._run("Processor profile", ["--profile", "--json"], 30)
 
     def run_suite(self) -> None:
-        self._run("Bounded measurement suite", ["--suite", "--repeat", str(self.repeat_count), "--json"], 180)
+        arguments = ["--suite", "--repeat", "3"]
+        if self._pin_affinity.get():
+            selected = self._affinity_options.get(self._affinity_choice.get())
+            if selected is None:
+                messagebox.showwarning("CPU target unavailable", "Inspect the processor and choose an allowed logical CPU.")
+                return
+            group, processor = selected
+            approved = messagebox.askyesno(
+                "Apply scoped CPU affinity?",
+                f"Limit only the benchmark thread to logical CPU {processor} in group {group}?\n\n"
+                "Its previous affinity will be restored when the measurement finishes. "
+                "No clock, voltage, firmware or device setting will be changed.",
+            )
+            if not approved:
+                return
+            arguments.extend(["--affinity-group", str(group), "--affinity-cpu", str(processor)])
+        arguments.append("--json")
+        self._run("Bounded measurement suite", arguments, 180)
 
     def _poll_results(self) -> None:
         try:
@@ -518,13 +550,22 @@ class PytylikiWorkbench(tk.Tk):
                 self._busy = False
                 self.profile_button.configure(state="normal")
                 self.suite_button.configure(state="normal")
+                self._update_affinity_controls()
                 self.status.set(f"{label}: {'complete' if code == 0 else f'exit {code}'}")
                 self._last_operation = f"{label}: {'complete' if code == 0 else f'exit {code}'}"
                 if stdout:
                     try:
                         self._last_json = json.loads(stdout)
+                        if label == "Processor profile" and code == 0:
+                            profile = self._last_json.get("profile", {}) if isinstance(self._last_json, dict) else {}
+                            self._set_affinity_choices(profile)
                         rendered = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
-                        self.save_button.configure(state="normal")
+                        valid_report = (
+                            isinstance(self._last_json, dict)
+                            and self._last_json.get("schema") == "pytyliki.report.v1"
+                            and self._last_json.get("ok") is not False
+                        )
+                        self.save_button.configure(state="normal" if valid_report else "disabled")
                     except json.JSONDecodeError:
                         self._last_json = None
                         rendered = stdout
@@ -575,6 +616,7 @@ def run_package_smoke_test() -> int:
         ("processor profile", ["--profile", "--json"]),
         ("bounded measurement suite", ["--suite", "--repeat", "3", "--json"]),
     )
+    profile_report: dict[str, object] | None = None
     for label, arguments in commands:
         try:
             completed = subprocess.run(
@@ -605,6 +647,8 @@ def run_package_smoke_test() -> int:
         if report.get("schema") != "pytyliki.report.v1":
             print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned an unknown report schema", file=sys.stderr)
             return 1
+        if label == "processor profile":
+            profile_report = report
         if label == "processor profile" and not report.get("profile", {}).get("architecture"):
             print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: processor architecture is missing", file=sys.stderr)
             return 1
@@ -613,6 +657,32 @@ def run_package_smoke_test() -> int:
             if suite.get("measured_runs") != 3 or suite.get("integrity_ok") is not True:
                 print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
                 return 1
+
+    # The same contract must describe command failures; the desktop must not
+    # have to parse a second, human-only stderr protocol.
+    try:
+        rejected = subprocess.run(
+            [cli, "--suite", "--repeat", "11", "--json"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=15,
+            check=False,
+            shell=False,
+        )
+        error_report = json.loads(rejected.stdout)
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+        print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: error contract: {exc}", file=sys.stderr)
+        return 1
+    if (
+        rejected.returncode == 0
+        or error_report.get("schema") != "pytyliki.report.v1"
+        or error_report.get("ok") is not False
+        or error_report.get("error", {}).get("code") != "PYT-E0107"
+    ):
+        print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: command error contract failed", file=sys.stderr)
+        return 1
 
     print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")
     return 0
