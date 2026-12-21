@@ -1,6 +1,10 @@
 # Pytyliki
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — Pytyliki" width="100%"></p>
+![Pytyliki — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** Проект входит в инженерный портфель с общей визуальной оболочкой; назначение Pytyliki, технические границы и фактическая зрелость остаются определяющими. [Стандарт портфельного бренда](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
+
+**Набор средств диагностики процессора и повторяемых измерений на C11.**
 
 Pytyliki проверяет возможности процессора хоста и выполняет ограниченные нагрузки CPU, памяти и численных вычислений. Для каждого результата сохраняются характеристики машины, параметры запуска и контрольные данные. Работать с инструментом можно через нативную CLI или настольный интерфейс Pytyliki Workbench.
 
