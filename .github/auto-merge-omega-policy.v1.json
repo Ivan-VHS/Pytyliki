@@ -13,10 +13,10 @@
   "required_workflows": [
     "C11 CI",
     "Repository Security Assurance",
-    "Repository completeness gate",
+    "Repository completeness contract",
     "CodeQL Security Analysis",
     "Beelzebul security gate",
-    "Repository quality",
+    "Fast Feedback Quality Gate",
     "Secret history scan",
     "Orchestration Contract"
   ],
