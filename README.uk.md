@@ -1,5 +1,7 @@
 # Pytyliki
 
+> Мапа проєктів: [єдиний каталог проєктів Ivan-VHS](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
+
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
 
 **Головний центр застосунку:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
