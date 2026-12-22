@@ -99,9 +99,7 @@ pytyliki_add_core_module(pytyliki_compute_objects
 )
 
 pytyliki_add_core_module(pytyliki_measurement_objects
-    src/benchmark_stats.c
-    src/benchmark_regression.c
-    src/trace_ledger.c
+    src/measurement_engine.c
 )
 
 pytyliki_add_core_module(pytyliki_flow_runtime_objects

@@ -1,5 +1,7 @@
 # Pytyliki
 
+> 项目总览：[Ivan-VHS 项目组合索引](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
+
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
 
 **应用控制中心：** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
@@ -19,9 +21,9 @@ Pytyliki 是一款基于原生 C11 核心的本地处理器系统工作站。它
 
 ## 桌面应用
 
-[**下载 Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
+[**GitHub Releases — 当前尚无已发布的 Windows 二进制包**](https://github.com/Ivan-VHS/Pytyliki/releases)
 
-便携发行包包含桌面工作台及其原生 CLI 依赖。版本标签 (v*) 会构建 ZIP 并将其附加到 GitHub Release。受支持的桌面路径使用专用 C11 适配器调用处理器配置和有界测量 API，不会引入尚未协调完成的历史全命令 CLI。
+`desktop-build.yml` 工作流已配置为在 `v*` 版本标签上构建桌面工作台及其原生 CLI。2026-12-22 检查时，GitHub Releases 仅包含 `preview-2026-12-04`，且没有附加二进制文件，因此目前没有可下载的 Windows ZIP。请按下方说明从源码构建。受支持的桌面路径使用专用 C11 适配器调用处理器配置和有界测量 API，不会引入尚未协调完成的历史全命令 CLI。
 
 从源代码构建原生工作台后端并运行桌面界面：
 
@@ -30,21 +32,6 @@ cmake -S . -B build -DBUILD_TESTING=OFF
 cmake --build build --config Release --target pytyliki-workbench-cli
 python -m pip install pyinstaller
 python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "catalogs/workbench-capabilities.v1.json;catalogs" --add-data "tools/memory_insights.py;tools" desktop/pytyliki_desktop.py
-~~~
-
-## 能力与边界
-
-[**下载 Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
-
-便携版包含桌面工作台及其原生 CLI 依赖。版本标签 v* 会构建 ZIP 并将其附加到 GitHub Release。受支持的桌面路径通过专用 C11 适配器调用处理器配置和有界测量 API；历史上命令繁多且尚未协调的 CLI 不属于该路径。
-
-构建原生 Workbench 后端，并从源码启动桌面界面：
-
-~~~powershell
-cmake -S . -B build -DBUILD_TESTING=OFF
-cmake --build build --config Release --target pytyliki-workbench-cli
-python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" desktop/pytyliki_desktop.py
 ~~~
 
 ## 功能与边界
