@@ -52,7 +52,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 
 [**Pytyliki Workbench Windows x64 build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/Pytyliki/releases)
 
-The desktop workflow builds the Workbench and its focused native CLI dependency; `v*` tags publish `Pytyliki-windows-x64.zip` to a GitHub Release. The supported desktop path is a focused C11 adapter over processor-profile and bounded-measurement APIs; it does not pull in the unreconciled historical all-command CLI. As of 2026-12-22, the published Releases page contains only `preview-2026-12-04` and no attached Windows binary.
+The desktop workflow builds the Workbench and its focused native CLI dependency; `v*` tags are configured to publish `Pytyliki-windows-x64.zip` to a GitHub Release. The supported desktop path is a focused C11 adapter over processor-profile and bounded-measurement APIs; it does not pull in the unreconciled historical all-command CLI. As of 2026-12-22, the published Releases page contains only `preview-2026-12-04` and no attached Windows binary.
 
 ## What is included — and where the limits are
 
