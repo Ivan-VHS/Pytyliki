@@ -29,9 +29,9 @@ This is a bootstrap parser/type checker, **not yet a native compiler or runtime*
 
 ## Desktop application
 
-[**Download Pytyliki Workbench — Windows x64**](https://github.com/Ivan-VHS/Pytyliki/releases)
+[**GitHub Releases — no Windows binary currently published**](https://github.com/Ivan-VHS/Pytyliki/releases)
 
-The portable release contains the desktop workbench and its native CLI dependency. Version tags (v*) build the ZIP and attach it to the GitHub Release. The supported desktop path is a focused C11 adapter over the processor profile and bounded measurement APIs; it does not pull in the unreconciled historical all-command CLI.
+The `desktop-build.yml` workflow is configured to build a portable desktop workbench and its native CLI dependency for version tags (`v*`). The current Releases page contains only `preview-2026-12-04` with no attached assets (checked 2026-12-22), so a Windows ZIP is not currently available to download. Build the Workbench from source using the commands below. The supported desktop path is a focused C11 adapter over the processor profile and bounded measurement APIs; it does not pull in the unreconciled historical all-command CLI.
 
 The **native Control Center** is part of the Workbench: open **Вид и навигация → Открыть нативный Control Center** to search and browse repository components, inspect their status, and open checked local paths or GitHub entries. It uses Tk/ttk controls and the C11 path-policy helper; no local HTTP server or WebView is needed. The HTML/CSS/JavaScript pages remain an optional browser preview, not the required desktop application.
 
@@ -52,7 +52,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 
 [**Pytyliki Workbench Windows x64 build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/Pytyliki/releases)
 
-The desktop workflow builds the Workbench and its focused native CLI dependency; `v*` tags publish `Pytyliki-windows-x64.zip` to a GitHub Release. The supported desktop path is a focused C11 adapter over processor-profile and bounded-measurement APIs; it does not pull in the unreconciled historical all-command CLI. As of 2026-12-09, the published Releases page contains only a source-only preview and no attached Windows binary.
+The desktop workflow builds the Workbench and its focused native CLI dependency; `v*` tags publish `Pytyliki-windows-x64.zip` to a GitHub Release. The supported desktop path is a focused C11 adapter over processor-profile and bounded-measurement APIs; it does not pull in the unreconciled historical all-command CLI. As of 2026-12-22, the published Releases page contains only `preview-2026-12-04` and no attached Windows binary.
 
 ## What is included — and where the limits are
 
@@ -127,7 +127,7 @@ ctest --test-dir build -C Release --output-on-failure
 - A C11 compiler: GCC, Clang or MSVC.
 - Git.
 - Python 3.10+ and Tkinter for the desktop workbench (Tkinter ships with standard Windows Python distributions).
-- Windows is the currently published standalone desktop package target.
+- Windows is the configured standalone desktop package target; a published Windows binary is not currently available.
 
 ## Unified CMake build and test presets
 
