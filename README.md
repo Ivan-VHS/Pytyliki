@@ -121,6 +121,7 @@ processor profile
 cmake -S . -B build -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
+```
 
 - CMake 3.16 or newer.
 - A C11 compiler: GCC, Clang or MSVC.
