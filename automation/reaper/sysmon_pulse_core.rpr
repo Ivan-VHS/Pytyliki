@@ -1,0 +1,51 @@
+# Pytyliki Sysmon Pulse — pure algorithm slice, Reaper 0.2.
+# This module ports deterministic CPU-delta and memory-accounting logic only.
+# Reading /proc and CLI rendering remain explicit host-adapter work.
+
+export craft sysmon_cpu_usage_percent(before, after) {
+    when kind(before) != "list" or kind(after) != "list" or size(before) != 2 or size(after) != 2 {
+        yield nothing
+    }
+    each value in before {
+        when kind(value) != "number" or value % 1 != 0 or value < 0 {
+            yield nothing
+        }
+    }
+    each value in after {
+        when kind(value) != "number" or value % 1 != 0 or value < 0 {
+            yield nothing
+        }
+    }
+    make total_delta := after[0] - before[0]
+    make idle_delta := after[1] - before[1]
+    when total_delta <= 0 or idle_delta < 0 or idle_delta > total_delta {
+        yield nothing
+    }
+    yield (total_delta - idle_delta) * 100 / total_delta
+}
+
+export craft sysmon_memory_usage(values) {
+    when kind(values) != "list" or size(values) != 4 {
+        yield ["ERR", "memory counters require [MemTotal, MemAvailable, SwapTotal, SwapFree]"]
+    }
+    each value in values {
+        when kind(value) != "number" or value % 1 != 0 or value < 0 {
+            yield ["ERR", "memory counters must be non-negative whole bytes"]
+        }
+    }
+    when values[1] > values[0] or values[3] > values[2] {
+        yield ["ERR", "available memory or free swap exceeds its total"]
+    }
+    yield ["OK", values[0] - values[1], values[2] - values[3]]
+}
+
+assert(sysmon_cpu_usage_percent([208, 68], [320, 100]) > 71.4,
+    "CPU busy percentage must use total and idle deltas")
+assert(sysmon_cpu_usage_percent([10, 4], [10, 4]) == nothing,
+    "zero elapsed CPU ticks must be unknown")
+assert(sysmon_memory_usage([4194304, 1048576, 2097152, 1048576]) ==
+    ["OK", 3145728, 1048576], "memory accounting must preserve byte units")
+assert(sysmon_memory_usage([1024, 2048, 0, 0])[0] == "ERR",
+    "inconsistent memory totals must be rejected")
+
+emit "PYTYLIKI_SYSMON_PULSE_CORE:PASS"
