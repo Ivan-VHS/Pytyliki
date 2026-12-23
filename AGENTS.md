@@ -36,6 +36,10 @@ Read this repository's local `.vhs/workstream-map.v1.json` and validate it with 
 - Oplag is the cloud-oriented language track; Ventu is syntax-oriented; Reaper owns general-purpose application/compiler semantics; Ynifed owns decision-context history. Do not move those domain artifacts into Pytyliki.
 - Keep hardware discovery read-only by default. MMIO, DMA, firmware and privileged writes require separate capability, authorization, recovery and target-specific evidence.
 - Treat path anchors as discovery hints. Preserve one canonical owner per artifact, ABI, serialized formats and migration gates; do not create artificial directories or mass-move files.
+## Mandatory continuity doctrine
+
+The repository must follow [`docs/CONTINUITY_DOCTRINE_V1.md`](docs/CONTINUITY_DOCTRINE_V1.md). Controls `C001–C100` are mandatory engineering requirements; their implementation status must be backed by the evidence ledger and executable verification, not by documentation claims alone.
+
 ## Existing polyglot source boundaries
 
 - Existing `.cpp` and `.hpp` files are limited to the established C++ ABI/FFI bridges, polyglot interfaces and native-language examples or conformance tests. They do not create a second canonical systems or policy runtime.
