@@ -215,7 +215,7 @@ set_target_properties(
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
-    pytyliki_project_path_policy
+  pytyliki_project_path_policy
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
