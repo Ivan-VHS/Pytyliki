@@ -41,9 +41,44 @@ def apply_concept_tk(root: tk.Misc, style: ttk.Style, family: str) -> None:
         style.configure("TButton", borderwidth=1, relief=raised, padding=padding)
         style.map("TButton", relief=[("pressed", "sunken"), ("!pressed", raised)])
         style.configure("TLabelFrame", borderwidth=1, relief=relief, padding=padding)
-        style.configure("TNotebook.Tab", padding=padding)
-        style.configure("Treeview", rowheight=rowheight, relief="sunken", borderwidth=1)
-        style.configure("Treeview.Heading", relief=raised, padding=(9, 7))
+        style.configure("TNotebook.Tab", padding=(15, 10))
+        style.configure(
+            "TNotebook",
+            borderwidth=0,
+            tabmargins=(0, 4, 0, 0),
+        )
+        style.configure(
+            "TEntry",
+            padding=(11, 9),
+            borderwidth=1,
+            relief="flat",
+        )
+        style.configure(
+            "TCombobox",
+            padding=(11, 8),
+            borderwidth=1,
+            relief="flat",
+        )
+        style.configure(
+            "TSpinbox",
+            padding=(11, 8),
+            borderwidth=1,
+            relief="flat",
+        )
+        style.configure(
+            "Treeview",
+            rowheight=rowheight + 4,
+            relief="flat",
+            borderwidth=1,
+            padding=(8, 5),
+        )
+        style.configure(
+            "Treeview.Heading",
+            relief="flat",
+            padding=(11, 9),
+        )
+        style.configure("Horizontal.TProgressbar", thickness=7)
+        style.configure("Vertical.TProgressbar", thickness=7)
     except tk.TclError:
         pass
 
