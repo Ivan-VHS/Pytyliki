@@ -14,7 +14,7 @@ typedef enum pl_atomic_memory_order {
     PL_ATOMIC_ORDER_SEQ_CST
 } pl_atomic_memory_order;
 
-#if defined(_MSC_VER) && !defined(__clang__)
+#if defined(_MSC_VER)
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
