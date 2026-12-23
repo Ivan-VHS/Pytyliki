@@ -7,6 +7,7 @@ on:
   issue_comment:
     types: [created]
   workflow_run:
+    workflows: ["C11 CI", "CodeQL Security Analysis"]
     types: [completed]
   workflow_dispatch:
   schedule:
