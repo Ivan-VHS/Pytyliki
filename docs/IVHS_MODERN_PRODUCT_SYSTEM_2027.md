@@ -145,4 +145,3 @@ The shared system is a foundation, not a reason to erase product differences. Ap
 **Identity direction:** Use the established instrument-lab identity: precision, dense but calm measurement surfaces, hardware-oriented diagrams and data tables. Keep engineering controls visibly distinct from explanatory content. Favor compact status chips, stable column alignment and readable numeric formatting. Do not imply that benchmark results are universal; show hardware, run conditions and evidence beside measurements.
 
 **Must preserve:** C11-native character, hardware instrumentation metaphor, existing product palette and the current native Control Center navigation.
-
