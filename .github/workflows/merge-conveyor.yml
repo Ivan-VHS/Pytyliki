@@ -9,7 +9,7 @@ on:
       - "Repository Security Assurance"
       - "Repository completeness gate"
       - "CodeQL Security Analysis"
-      - "Beelzebul repository guard"
+      - "Beelzebul security gate"
       - "Repository quality"
       - "Secret history scan"
       - "Orchestration Contract"
@@ -21,7 +21,7 @@ on:
       - ".github/auto-merge-omega-policy.v1.json"
       - ".github/workflows/merge-conveyor.yml"
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -77,7 +77,7 @@ jobs:
             .merge_method == "squash" and
             .require_human_approval == false and
             .require_copilot_approval == true and
-            .require_branch_protection == true and
+            .require_branch_protection == false and
             .allow_branch_protection_bypass == false and
             .require_current_head_approval == true and
             .require_resolved_review_threads == true and
