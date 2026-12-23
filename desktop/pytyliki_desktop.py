@@ -237,19 +237,19 @@ class PytylikiWorkbench(tk.Tk):
     def _apply_ivhs_theme(self) -> None:
         """Apply the shared technical shell without flattening product semantics."""
         palette = {
-            "page": "#090B0E",
-            "surface": "#11151B",
-            "raised": "#171D25",
-            "active": "#222B36",
-            "ink": "#090B0E",
-            "text": "#F4F6F8",
-            "secondary": "#D6DCE2",
-            "muted": "#9BA6B2",
-            "border": "#2A3440",
-            "accent": "#FFE45C",
-            "hover": "#F1CE35",
-            "warning": "#F0BE64",
-            "selection": "#2A3440",
+            "page": "#050505",
+            "surface": "#111111",
+            "raised": "#1B1B1B",
+            "active": "#252525",
+            "ink": "#050505",
+            "text": "#F7F7F3",
+            "secondary": "#D0D0CB",
+            "muted": "#A5A5A0",
+            "border": "#303030",
+            "accent": "#FFE600",
+            "hover": "#FFF27A",
+            "warning": "#FFE600",
+            "selection": "#3A3100",
         }
         self._palette = palette
         self.configure(background=palette["page"])
