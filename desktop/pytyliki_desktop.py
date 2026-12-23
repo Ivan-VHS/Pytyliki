@@ -237,19 +237,19 @@ class PytylikiWorkbench(tk.Tk):
     def _apply_ivhs_theme(self) -> None:
         """Apply the shared technical shell without flattening product semantics."""
         palette = {
-            "page": "#090B0E",
-            "surface": "#11151B",
-            "raised": "#171D25",
-            "active": "#222B36",
-            "ink": "#090B0E",
-            "text": "#F4F6F8",
-            "secondary": "#D6DCE2",
-            "muted": "#9BA6B2",
-            "border": "#2A3440",
-            "accent": "#FFE45C",
-            "hover": "#F1CE35",
+            "page": "#050505",
+            "surface": "#101010",
+            "raised": "#181818",
+            "active": "#242424",
+            "ink": "#050505",
+            "text": "#F7F7F5",
+            "secondary": "#D7D7D2",
+            "muted": "#A2A29C",
+            "border": "#343434",
+            "accent": "#FFE600",
+            "hover": "#FFF29A",
             "warning": "#F0BE64",
-            "selection": "#2A3440",
+            "selection": "#29250D",
         }
         self._palette = palette
         self.configure(background=palette["page"])
@@ -259,6 +259,10 @@ class PytylikiWorkbench(tk.Tk):
             style.theme_use("clam")
         except tk.TclError:
             pass
+
+        # Apply the shared component baseline first; product tokens below win
+        # when a native widget needs the Pytyliki engineering hierarchy.
+        apply_concept_tk(self, style, "chronos")
 
         style.configure(".", background=palette["surface"], foreground=palette["text"])
         style.configure("TFrame", background=palette["surface"])
@@ -278,7 +282,14 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
         style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(14, 9))
         style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
-        apply_concept_tk(self, style, "chronos")
+        style.configure("TSeparator", background=palette["border"])
+        style.configure("Horizontal.TProgressbar", background=palette["accent"], troughcolor=palette["raised"])
+        style.configure("TSpinbox", fieldbackground=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
+        style.map("TSpinbox", fieldbackground=[("readonly", palette["raised"])], foreground=[("disabled", palette["muted"])])
+        self.option_add("*TCombobox*Listbox.background", palette["raised"])
+        self.option_add("*TCombobox*Listbox.foreground", palette["text"])
+        self.option_add("*TCombobox*Listbox.selectBackground", palette["selection"])
+        self.option_add("*TCombobox*Listbox.selectForeground", palette["accent"])
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=14)
