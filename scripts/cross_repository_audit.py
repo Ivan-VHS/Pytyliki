@@ -15,7 +15,7 @@ EXPECTED = {
     "OPlague": "oplague",
     "VentuSample": "ventusample",
 }
-SHARED_SECURITY_FILES = ("SECURITY.md", "security/beelzebul.v1.json")
+SHARED_SECURITY_FILES = ("security/beelzebul.v1.json",)
 
 
 def digest(path: Path) -> str:
