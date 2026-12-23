@@ -278,7 +278,7 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
         style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
         style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
-        apply_concept_tk(self, style, "chronos")
+        apply_concept_tk(self, style, "aether")
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=14)
