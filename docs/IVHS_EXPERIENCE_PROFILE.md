@@ -1,7 +1,7 @@
 # Pytyliki — IVHS Experience Profile
 
 **Product role:** C11 processor diagnostics, repeatable measurements and evidence workbench.  
-**Shared authority:** [IVHS Design System 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_DESIGN_SYSTEM_2027.md).  
+**Shared authority:** [IVHS Design System 2027](https://github.com/Ivan-VHS/Reaper/blob/chore/ivhs-experience-system-2026-12/docs/IVHS_DESIGN_SYSTEM_2027.md).  
 **Local detailed contract:** [UTKA Unified UI/UX 2026](UTKA_UNIFIED_UI_UX_2026.md).
 
 ## Experience direction
