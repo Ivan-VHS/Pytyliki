@@ -280,6 +280,22 @@ class PytylikiWorkbench(tk.Tk):
         style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
         apply_concept_tk(self, style, "chronos")
 
+        style.configure("TSpinbox", fieldbackground=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"], bordercolor=palette["border"], padding=(8, 7))
+        style.map("TSpinbox", fieldbackground=[("readonly", palette["raised"]), ("focus", palette["raised"])], bordercolor=[("focus", palette["accent"])])
+        style.configure("TCheckbutton", background=palette["surface"], foreground=palette["text"], padding=(4, 6))
+        style.map("TCheckbutton", foreground=[("disabled", palette["muted"]), ("active", palette["accent"])], background=[("active", palette["surface"])])
+        style.configure("TRadiobutton", background=palette["surface"], foreground=palette["text"], padding=(4, 6))
+        style.map("TRadiobutton", foreground=[("disabled", palette["muted"]), ("active", palette["accent"])], background=[("active", palette["surface"])])
+        style.configure("TScale", background=palette["surface"], troughcolor=palette["raised"])
+        style.configure("Horizontal.TProgressbar", background=palette["accent"], troughcolor=palette["raised"], bordercolor=palette["border"], lightcolor=palette["accent"], darkcolor=palette["accent"])
+        style.configure("TScrollbar", background=palette["raised"], troughcolor=palette["surface"], bordercolor=palette["surface"], arrowcolor=palette["muted"])
+        style.map("TScrollbar", background=[("active", palette["accent"])])
+        style.configure("TSeparator", background=palette["border"])
+        style.configure("Treeview", rowheight=36)
+        style.configure("Treeview.Heading", padding=(10, 9), font=("Segoe UI Semibold", 9))
+        style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["text"])])
+
+
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=14)
         root.pack(fill="both", expand=True)
