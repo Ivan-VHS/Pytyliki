@@ -280,7 +280,8 @@ static int compute_buffers_overlap(const double *left, size_t left_count,
     const size_t right_bytes = right_count * sizeof(double);
     const uintptr_t left_begin = (uintptr_t)(const void *)left;
     const uintptr_t right_begin = (uintptr_t)(const void *)right;
-    if (left_bytes > UINTPTR_MAX || right_bytes > UINTPTR_MAX ||
+    if ((uintmax_t)left_bytes > (uintmax_t)UINTPTR_MAX ||
+        (uintmax_t)right_bytes > (uintmax_t)UINTPTR_MAX ||
         left_begin > UINTPTR_MAX - (uintptr_t)left_bytes ||
         right_begin > UINTPTR_MAX - (uintptr_t)right_bytes) return 1;
 
