@@ -792,4 +792,3 @@ if(BUILD_TESTING)
   add_test(NAME example-benchmark-stats COMMAND pytyliki-example-benchmark-stats)
 
 endif()
-
