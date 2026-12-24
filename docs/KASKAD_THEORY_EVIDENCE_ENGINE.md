@@ -73,4 +73,8 @@ The integration is ready when identical inputs produce identical evidence bytes;
 
 ## Status
 
-Design contract only. Kaskad-specific implementation, ABI endpoints, benchmarks, and end-to-end activation remain pending.
+**PARTIAL — first native snapshot-manifest slice implemented.**
+
+The C11 module `src/theory_evidence.h` / `src/theory_evidence.c` now provides a bounded, read-only snapshot envelope for caller-supplied bytes: repository/revision identity, allow-listed relative paths, stable SHA-256 per source, canonical path ordering, a deterministic chained manifest digest, mutation detection, and deterministic JSON export. The ABI vectors are in `tests/test_theory_evidence.c`.
+
+Important boundary: this module does not open files, resolve symlinks, enumerate a repository, access Git, or modify source. A trusted host adapter must obtain the bytes from an immutable revision using a root- and symlink-safe read-only capability. The broader source scanner/index, exact and finite check executors, measurement/worker model, Reaper client, and end-to-end Kaskad activation remain pending. A sealed snapshot is evidence of input identity, not a mathematical proof.
