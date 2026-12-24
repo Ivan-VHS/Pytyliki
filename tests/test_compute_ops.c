@@ -8,6 +8,54 @@
 static int incremental_step(double current, size_t iteration, void *context, double *next) {
     const double increment = context != 0 ? *(const double *)context : 1.0;
     *next = current + increment * (double)(iteration + 1u);
+
+    /* Row-major linear-algebra kernels: rectangular shapes and explicit bounds. */
+    const double matrix_left[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+    const double matrix_right[] = {7.0, 8.0, 9.0, 10.0, 11.0, 12.0};
+    double matrix_out[8] = {-1.0, -1.0, -1.0, -1.0,
+                            -1.0, -1.0, -1.0, -1.0};
+    assert(pl_compute_matrix_multiply(matrix_left, 2u, 3u,
+                                      matrix_right, 3u, 2u,
+                                      matrix_out, 4u) == 0);
+    assert(matrix_out[0] == 58.0 && matrix_out[1] == 64.0);
+    assert(matrix_out[2] == 139.0 && matrix_out[3] == 154.0);
+
+    double transposed[6] = {0.0};
+    assert(pl_compute_matrix_transpose(matrix_left, 2u, 3u,
+                                       transposed, 6u) == 0);
+    assert(transposed[0] == 1.0 && transposed[1] == 4.0 &&
+           transposed[2] == 2.0 && transposed[3] == 5.0 &&
+           transposed[4] == 3.0 && transposed[5] == 6.0);
+
+    const double dot_left[] = {1.0, 2.0, 3.0};
+    const double dot_right[] = {4.0, 5.0, 6.0};
+    assert(pl_compute_dot(dot_left, dot_right, 3u, &scalar) == 0);
+    assert(scalar == 32.0);
+
+    /* Invalid shape, capacity, overlap and overflow leave outputs untouched. */
+    double guarded[4] = {91.0, 92.0, 93.0, 94.0};
+    assert(pl_compute_matrix_multiply(matrix_left, 2u, 3u,
+                                      matrix_right, 3u, 2u,
+                                      guarded, 3u) == -1);
+    assert(guarded[0] == 91.0 && guarded[3] == 94.0);
+    assert(pl_compute_matrix_multiply(matrix_left, 2u, 2u,
+                                      matrix_right, 3u, 2u,
+                                      guarded, 4u) == -1);
+    assert(guarded[0] == 91.0 && guarded[3] == 94.0);
+    assert(pl_compute_matrix_transpose(matrix_left, 2u, 3u,
+                                       guarded, 5u) == -1);
+    assert(guarded[0] == 91.0 && guarded[3] == 94.0);
+    assert(pl_compute_matrix_transpose(matrix_left, 2u, 3u,
+                                       (double *)matrix_left, 6u) == -1);
+
+    const double huge_left[] = {DBL_MAX};
+    const double huge_right[] = {2.0};
+    guarded[0] = 77.0;
+    assert(pl_compute_matrix_multiply(huge_left, 1u, 1u,
+                                      huge_right, 1u, 1u,
+                                      guarded, 1u) == -1);
+    assert(guarded[0] == 77.0);
+
     return 0;
 }
 
