@@ -8,7 +8,6 @@
 static int incremental_step(double current, size_t iteration, void *context, double *next) {
     const double increment = context != 0 ? *(const double *)context : 1.0;
     *next = current + increment * (double)(iteration + 1u);
-
     return 0;
 }
 
