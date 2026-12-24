@@ -19,8 +19,11 @@ export craft processor_profile_valid(profile) {
          profile[4] < 1 or profile[4] > 1099511627776 { yield false }
     when kind(profile[5]) != "list" or size(profile[5]) > PYTYLIKI_MAX_FEATURES { yield false }
     when profile[6] != true { yield false }
+    vary seen_features := []
     each feature in profile[5] {
         when kind(feature) != "text" or size(feature) == 0 { yield false }
+        when contains(seen_features, feature) { yield false }
+        change seen_features := push(seen_features, feature)
     }
     yield true
 }
