@@ -758,6 +758,32 @@ static const char *value_effect_name(pl_sh_opcode opcode) {
     return "pure";
 }
 
+static int write_effect_names(FILE *f, uint32_t mask) {
+    static const struct {
+        uint32_t flag;
+        const char *name;
+    } effects[] = {
+        {PL_SH_EFFECT_MEMORY_READ, "memory.read"},
+        {PL_SH_EFFECT_MEMORY_WRITE, "memory.write"},
+        {PL_SH_EFFECT_MMIO_READ, "mmio.read"},
+        {PL_SH_EFFECT_MMIO_WRITE, "mmio.write"},
+        {PL_SH_EFFECT_DMA_SUBMIT, "dma.submit"},
+        {PL_SH_EFFECT_IRQ, "irq"},
+        {PL_SH_EFFECT_CLOCK_WRITE, "clock.write"},
+        {PL_SH_EFFECT_FIRMWARE_WRITE, "firmware.write"}
+    };
+    size_t index;
+    int first = 1;
+    if (fputc('[', f) == EOF) return 0;
+    for (index = 0u; index < sizeof(effects) / sizeof(effects[0]); ++index) {
+        if ((mask & effects[index].flag) == 0u) continue;
+        if (!first && fputs(", ", f) == EOF) return 0;
+        if (!json_string(f, effects[index].name)) return 0;
+        first = 0;
+    }
+    return fputc(']', f) != EOF;
+}
+
 static int write_ir(const pl_sh_module *m,FILE *f,const char *schema) {
     size_t i,j;
     if(!m||!f) return 0;
@@ -765,7 +791,9 @@ static int write_ir(const pl_sh_module *m,FILE *f,const char *schema) {
     if(fprintf(f,",\n  \"source_bytes\": %u,\n  \"type_system\": \"pytyliki.dimension-vector.v1\",\n  \"result_value\": ",m->source_bytes)<0) return 0;
     if(m->last_value==PL_SH_NO_VALUE) { if(fputs("null",f)==EOF) return 0; }
     else if(fprintf(f,"%u",m->last_value)<0) return 0;
-    if(fprintf(f,",\n  \"effects\": {\"allowed\": %u, \"inferred\": %u},\n  \"types\": [\n",m->allowed_effects,m->inferred_effects)<0) return 0;
+if(fprintf(f,",\\n  \\"effects\\": {\\"allowed\\": %u, \\"inferred\\": %u, \\"allowed_names\\": ",m->allowed_effects,m->inferred_effects)<0) return 0;
+    if(!write_effect_names(f,m->allowed_effects)||fputs(", \\"inferred_names\\": ",f)==EOF||
+       !write_effect_names(f,m->inferred_effects)||fputs("},\\n  \\"types\\": [\\n",f)==EOF) return 0;
     for(i=0u;i<m->type_count;++i) {
         const pl_sh_type *t=&m->types[i];
         if(fprintf(f,"    {\"id\": %zu, \"kind\": \"%s\", \"width\": %u, \"dimensions\": [",i,pl_sh_type_name(t->kind),(unsigned)t->bit_width)<0) return 0;
