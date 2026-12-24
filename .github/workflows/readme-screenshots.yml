@@ -19,11 +19,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Configure C11 workstation
         run: cmake -S . -B build -DBUILD_TESTING=OFF
-      - name: Build native Win32 GUI
-        run: cmake --build build --config Release --target pytyliki-gui --parallel 2
+      - name: Build supported native Win32 Foundry shell
+        run: cmake --build build --config Release --target vhs-foundry --parallel 2
       - name: Capture running Pytyliki workstation
         shell: pwsh
-        run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "build/Release/pytyliki-gui.exe" -OutputPath "assets/screenshots/pytyliki-workstation.png" -StartupSeconds 12
+        run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "build/Release/vhs-foundry.exe" -OutputPath "assets/screenshots/pytyliki-workstation.png" -StartupSeconds 12
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: readme-screenshot-pytyliki
