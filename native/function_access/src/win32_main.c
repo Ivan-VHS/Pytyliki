@@ -231,7 +231,7 @@ static LRESULT CALLBACK window_proc(HWND window, UINT message,
         if ((HWND)lparam == g_details) {
             SetTextColor(dc, RGB(255, 255, 255));
             SetBkColor(dc, RGB(20, 20, 20));
-            return (LRESULT)g_panel_brush;
+            return (LRESULT)g_input_brush;
         }
         SetTextColor(dc, RGB(181, 181, 181));
         SetBkColor(dc, RGB(10, 10, 10));
