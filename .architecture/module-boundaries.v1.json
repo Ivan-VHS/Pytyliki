@@ -176,10 +176,10 @@
       "target": "pytyliki_measurement_objects",
       "kind": "OBJECT",
       "sources": [
-        "src/benchmark_stats.c",
-        "src/benchmark_regression.c"
+        "src/measurement_engine.c"
       ],
-      "depends_on": []
+      "depends_on": [],
+      "role": "Measurement engine and bounded measurement orchestration; implementation ownership follows the current CMake object target."
     },
     {
       "id": "flow-runtime-group",
@@ -214,23 +214,6 @@
         "src/forge66.c"
       ],
       "depends_on": []
-    },
-    {
-      "id": "offline-audio-dsp",
-      "target": "pytyliki_audio_dsp",
-      "kind": "STATIC",
-      "sources": [
-        "src/audio_dsp.c",
-        "src/audio_dsp.h",
-        "src/audio_genre.c",
-        "src/audio_genre.h"
-      ],
-      "depends_on": [],
-      "tests": [
-        "tests/test_audio_dsp.c",
-        "tests/test_audio_genre.c",
-        "tests/test_genreflow_audio_boundary.c"
-      ]
     },
     {
       "id": "ffi",
@@ -355,9 +338,7 @@
     "pytyliki_core remains the compatibility aggregate and composes the object groups plus leaf libraries.",
     "Processor and GUI/CLI clients consume public contracts; native modules do not import presentation code.",
     "TRACE and atomic quantum declare their own UNIX math dependency.",
-    "Audio DSP remains independent of processor core and FFI.",
     "Every CMake target referenced by a consumer or focused test must have one explicit owner declaration; no target may be declared twice.",
-    "VHS language host, VHS IR verifier, JSON output and offline audio DSP are independent static leaves; they do not import presentation or the pytyliki_core aggregate.",
     "Object-group source ownership excludes implementations already owned by independently linkable leaf libraries."
   ],
   "remaining_hotspots": [
