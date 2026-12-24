@@ -68,9 +68,18 @@ def evaluate(snapshot: Any, requirements: Any) -> dict[str, Any]:
     compare("memory_bytes", snapshot["memory_bytes"], requirements["minimum_memory_bytes"])
     compare("free_storage_bytes", snapshot["free_storage_bytes"], requirements["minimum_free_storage_bytes"])
     compare("firmware_mode", snapshot["firmware_mode"], requirements["firmware_modes"], mode="one_of")
-    for key in ("secure_boot", "tpm_present"):
-        if requirements["require_" + key]:
-            compare(key, snapshot[key], True, mode="minimum" if False else "one_of")
+    for key, requirement in (("secure_boot", "require_secure_boot"),
+                             ("tpm_present", "require_tpm")):
+        if requirements[requirement]:
+            actual = snapshot[key]
+            if actual is None:
+                checks.append({"name": key, "status": "unknown", "detail": "measurement was not available"})
+                unknown += 1
+            elif actual is True:
+                checks.append({"name": key, "status": "pass", "detail": "required capability is present"})
+            else:
+                checks.append({"name": key, "status": "fail", "detail": "required capability is absent"})
+                failed += 1
     status = "blocked" if failed else ("incomplete" if unknown else "ready")
     evidence = {
         "schema": "pytyliki.install-compatibility-receipt.v1",
