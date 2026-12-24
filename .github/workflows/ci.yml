@@ -1,6 +1,7 @@
 name: C11 CI
 
 on:
+  workflow_call:
   push:
     branches: [main, "feat/**", "integration/**", "chore/**"]
   pull_request:

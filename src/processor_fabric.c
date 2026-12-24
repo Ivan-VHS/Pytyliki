@@ -452,7 +452,7 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
         pressure->generation != topology->generation)
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_GENERATION,
                     0u, 0u, 0u, "PPF graph, topology and placement generations must match");
-    placement_input = pressure->input;
+    input = pressure->input;
 
     pl_processor_fabric_status status =
         pl_processor_fabric_validate(model, workspace, summary, error);
@@ -461,8 +461,8 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
                     0u, 0u, 0u, "every READY process must have exactly one placement descriptor");
 
-    if (pressure->workers == NULL) {
-        if (pressure->worker_count != 0u)
+    if (pressure->input.workers == NULL) {
+        if (pressure->input.worker_count != 0u)
             return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
                         0u, 0u, 0u, "worker count is non-zero without worker telemetry");
         placement_status = pl_processor_placement_workers_from_topology(
@@ -472,7 +472,7 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
                 ? PL_PROCESSOR_FABRIC_LIMIT_EXCEEDED
                 : PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
                 0u, 0u, 0u, "topology could not be converted into placement workers");
-    } else if (pressure->worker_count != topology->logical_processor_count) {
+    } else if (pressure->input.worker_count != topology->logical_processor_count) {
         return fail(error, PL_PROCESSOR_FABRIC_INVALID_ARGUMENT,
                     0u, 0u, 0u, "pressure worker count must match topology logical processors");
     }
@@ -511,12 +511,12 @@ pl_processor_fabric_status pl_processor_fabric_place_v2(
         }
     }
 
-    input.workers = pressure->workers != NULL ? pressure->workers : derived_workers;
-    input.worker_count = pressure->workers != NULL ? pressure->worker_count : worker_count;
+    input.workers = pressure->input.workers != NULL ? pressure->input.workers : derived_workers;
+    input.worker_count = pressure->input.workers != NULL ? pressure->input.worker_count : worker_count;
     input.caches = topology->caches;
     input.cache_count = topology->cache_count;
-    input.numa_capacity = pressure->numa_capacity;
-    input.numa_capacity_count = pressure->numa_capacity_count;
+    input.numa_capacity = pressure->input.numa_capacity;
+    input.numa_capacity_count = pressure->input.numa_capacity_count;
     input.tasks = normalized;
     input.task_count = task_count;
 

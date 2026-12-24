@@ -31,6 +31,7 @@ int main(void) {
     pl_processor_fabric_assignment assignments[1];
     pl_placement_task placement_tasks[3];
     pl_placement_pressure pressure;
+    pl_placement_numa_capacity pressure_numa_capacity;
     pl_placement_result placement;
     size_t node_count = 0u, edge_count = 0u, assignment_count = 0u;
 
@@ -197,7 +198,10 @@ int main(void) {
         placement_tasks[2].preferred_numa_node_id = PL_TOPOLOGY_UNKNOWN;
         memset(&pressure, 0, sizeof(pressure));
         pressure.generation = topology.generation;
-        pressure.numa_bandwidth_capacity_bytes_per_second[0] = 100000000u;
+        pressure_numa_capacity.node_id = 0u;
+        pressure_numa_capacity.bandwidth_capacity_bytes_per_sec = 100000000u;
+        pressure.input.numa_capacity = &pressure_numa_capacity;
+        pressure.input.numa_capacity_count = 1u;
         assert(pl_processor_fabric_place_v2(
             &model, &topology, placement_tasks, 3u, &pressure, &placement,
             &workspace, &summary, &error) == PL_PROCESSOR_FABRIC_OK);

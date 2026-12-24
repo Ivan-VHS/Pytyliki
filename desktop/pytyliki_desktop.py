@@ -38,6 +38,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
 from control_center import ControlCenterWindow
+from native_theme import palette_for
 
 
 def _candidate_cli_paths() -> list[Path]:
@@ -206,6 +207,8 @@ class PytylikiWorkbench(tk.Tk):
         self.title("Pytyliki Processor Engineering Workbench")
         self.geometry("1480x900")
         self.minsize(1040, 680)
+        self._ui_preferences = _load_ui_preferences()
+        self._font_size = int(self._ui_preferences.get("font_size", 10))
         self._apply_ivhs_theme()
         self._cli = find_cli()
         self._shell_layout = load_workspace_layout(self._cli, 1280)
@@ -235,49 +238,210 @@ class PytylikiWorkbench(tk.Tk):
             self.status.set("CLI НЕ НАЙДЕН · просмотр доступен, запуск отключён")
 
     def _apply_ivhs_theme(self) -> None:
-        """Apply the shared technical shell without flattening product semantics."""
-        palette = {
-            "page": "#090B0E",
-            "surface": "#11151B",
-            "raised": "#171D25",
-            "active": "#222B36",
-            "ink": "#090B0E",
-            "text": "#F4F6F8",
-            "secondary": "#D6DCE2",
-            "muted": "#9BA6B2",
-            "border": "#2A3440",
-            "accent": "#FFE45C",
-            "hover": "#F1CE35",
-            "warning": "#F0BE64",
-            "selection": "#2A3440",
-        }
+        """Apply the native IVHS shell tokens without recolouring diagnostic data."""
+        palette = palette_for(str(self._ui_preferences.get("theme", "dark")))
         self._palette = palette
         self.configure(background=palette["page"])
         self.option_add("*Font", ("Segoe UI", self._font_size))
+
+        # Tk text surfaces (including ScrolledText) are configured before the
+        # widgets are created, so the same opaque surface and selection rules
+        # also reach child windows such as the Control Center.
+        option_values = {
+            "*Text.background": palette["surface"],
+            "*Text.foreground": palette["text"],
+            "*Text.insertBackground": palette["focus"],
+            "*Text.selectBackground": palette["selection"],
+            "*Text.selectForeground": palette["selection_text"],
+            "*Text.highlightBackground": palette["border"],
+            "*Text.highlightColor": palette["focus"],
+            "*Listbox.background": palette["surface"],
+            "*Listbox.foreground": palette["text"],
+            "*Listbox.selectBackground": palette["selection"],
+            "*Listbox.selectForeground": palette["selection_text"],
+            "*Menu.background": palette["surface"],
+            "*Menu.foreground": palette["text"],
+            "*Menu.activeBackground": palette["selection"],
+            "*Menu.activeForeground": palette["selection_text"],
+            "*tearOff": False,
+        }
+        for option, value in option_values.items():
+            self.option_add(option, value)
+
         style = ttk.Style(self)
         try:
             style.theme_use("clam")
         except tk.TclError:
             pass
 
-        style.configure(".", background=palette["surface"], foreground=palette["text"])
+        style.configure(
+            ".",
+            background=palette["surface"],
+            foreground=palette["text"],
+            font=("Segoe UI", self._font_size),
+        )
         style.configure("TFrame", background=palette["surface"])
+        style.configure("Page.TFrame", background=palette["page"])
+        style.configure("Pane.TFrame", background=palette["surface"])
         style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
-        style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
-        style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
-        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(10, 7))
-        style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
-        style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
-        style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
-        style.configure("TEntry", fieldbackground=palette["raised"], foreground=palette["text"], insertcolor=palette["accent"], bordercolor=palette["border"])
-        style.configure("TCombobox", fieldbackground=palette["raised"], background=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
-        style.map("TCombobox", fieldbackground=[("readonly", palette["raised"])], foreground=[("readonly", palette["text"])])
-        style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["text"], bordercolor=palette["border"], rowheight=25)
-        style.configure("Treeview.Heading", background=palette["raised"], foreground=palette["secondary"], relief="flat")
-        style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["accent"])])
+        style.configure(
+            "Muted.TLabel",
+            background=palette["surface"],
+            foreground=palette["muted"],
+        )
+        style.configure(
+            "TLabelFrame",
+            background=palette["surface"],
+            foreground=palette["label_accent"],
+            bordercolor=palette["border"],
+            padding=(12, 8),
+        )
+        style.configure(
+            "TLabelFrame.Label",
+            background=palette["surface"],
+            foreground=palette["label_accent"],
+        )
+        style.configure(
+            "TButton",
+            background=palette["raised"],
+            foreground=palette["text"],
+            bordercolor=palette["border"],
+            focuscolor=palette["focus"],
+            focusthickness=2,
+            padding=(14, 10),
+        )
+        style.map(
+            "TButton",
+            background=[
+                ("disabled", palette["raised"]),
+                ("pressed", palette["hover"]),
+                ("active", palette["active"]),
+            ],
+            foreground=[
+                ("disabled", palette["disabled"]),
+                ("pressed", palette["accent_ink"]),
+                ("active", palette["accent"]),
+            ],
+        )
+        style.configure(
+            "Accent.TButton",
+            background=palette["accent"],
+            foreground=palette["accent_ink"],
+            bordercolor=palette["accent"],
+            focuscolor=palette["focus"],
+            focusthickness=2,
+            font=("Segoe UI Semibold", self._font_size),
+            padding=(15, 10),
+        )
+        style.map(
+            "Accent.TButton",
+            background=[
+                ("disabled", palette["raised"]),
+                ("pressed", palette["hover"]),
+                ("active", palette["hover"]),
+            ],
+            foreground=[
+                ("disabled", palette["disabled"]),
+                ("!disabled", palette["accent_ink"]),
+            ],
+        )
+        style.configure(
+            "TEntry",
+            fieldbackground=palette["surface"],
+            foreground=palette["text"],
+            insertcolor=palette["focus"],
+            bordercolor=palette["border"],
+            focuscolor=palette["focus"],
+            padding=(9, 8),
+        )
+        style.map(
+            "TEntry",
+            bordercolor=[("focus", palette["focus"])],
+            fieldbackground=[("disabled", palette["raised"])],
+        )
+        style.configure(
+            "TCombobox",
+            fieldbackground=palette["surface"],
+            background=palette["raised"],
+            foreground=palette["text"],
+            arrowcolor=palette["text"],
+            bordercolor=palette["border"],
+            focuscolor=palette["focus"],
+            padding=(9, 7),
+        )
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", palette["surface"]), ("disabled", palette["raised"])],
+            foreground=[("readonly", palette["text"]), ("disabled", palette["disabled"])],
+            bordercolor=[("focus", palette["focus"])],
+        )
+        for control_style in ("TCheckbutton", "TRadiobutton"):
+            style.configure(
+                control_style,
+                background=palette["surface"],
+                foreground=palette["text"],
+                focuscolor=palette["focus"],
+                padding=(4, 4),
+            )
+            style.map(
+                control_style,
+                foreground=[
+                    ("disabled", palette["disabled"]),
+                    ("active", palette["accent"]),
+                ],
+            )
+        style.configure(
+            "Treeview",
+            background=palette["surface"],
+            fieldbackground=palette["surface"],
+            foreground=palette["text"],
+            bordercolor=palette["border"],
+            rowheight=40,
+        )
+        style.configure(
+            "Treeview.Heading",
+            background=palette["raised"],
+            foreground=palette["secondary"],
+            relief="flat",
+            padding=(10, 9),
+        )
+        style.map(
+            "Treeview",
+            background=[("selected", palette["selection"])],
+            foreground=[("selected", palette["selection_text"])],
+        )
         style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
-        style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
-        style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
+        style.configure(
+            "TNotebook.Tab",
+            background=palette["raised"],
+            foreground=palette["secondary"],
+            padding=(14, 10),
+        )
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", palette["active"]), ("active", palette["raised"])],
+            foreground=[("selected", palette["label_accent"]), ("active", palette["text"])],
+        )
+        style.configure(
+            "TScrollbar",
+            background=palette["raised"],
+            troughcolor=palette["page"],
+            bordercolor=palette["border"],
+            arrowcolor=palette["text"],
+        )
+        style.configure(
+            "Horizontal.TProgressbar",
+            background=palette["accent"],
+            troughcolor=palette["raised"],
+            thickness=8,
+        )
+        style.configure(
+            "Vertical.TProgressbar",
+            background=palette["accent"],
+            troughcolor=palette["raised"],
+            thickness=8,
+        )
+        style.configure("TSeparator", background=palette["border"])
         apply_concept_tk(self, style, "chronos")
 
     def _build_ui(self) -> None:

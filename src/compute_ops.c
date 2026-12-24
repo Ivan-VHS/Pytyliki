@@ -258,3 +258,113 @@ int pl_compute_factorize(uint64_t value, uint64_t *factors,
     for (size_t i = 0u; i < count; ++i) factors[i] = local[i];
     return 0;
 }
+
+
+/* Matrix kernels intentionally use caller-owned buffers: no heap allocation,
+ * hidden workspace, or implicit shape inference is performed. */
+
+static int checked_matrix_count(size_t rows, size_t columns, size_t *count) {
+    if (count == NULL || rows == 0u || columns == 0u ||
+        rows > SIZE_MAX / columns) return 0;
+    *count = rows * columns;
+    return *count <= PL_COMPUTE_MAX_ITEMS;
+}
+
+static int compute_buffers_overlap(const double *left, size_t left_count,
+                                   const double *right, size_t right_count) {
+    if (left == NULL || right == NULL || left_count == 0u || right_count == 0u ||
+        left_count > SIZE_MAX / sizeof(double) ||
+        right_count > SIZE_MAX / sizeof(double)) return 1;
+
+    const size_t left_bytes = left_count * sizeof(double);
+    const size_t right_bytes = right_count * sizeof(double);
+    const uintptr_t left_begin = (uintptr_t)(const void *)left;
+    const uintptr_t right_begin = (uintptr_t)(const void *)right;
+    if ((uintmax_t)left_bytes > (uintmax_t)UINTPTR_MAX ||
+        (uintmax_t)right_bytes > (uintmax_t)UINTPTR_MAX ||
+        left_begin > UINTPTR_MAX - (uintptr_t)left_bytes ||
+        right_begin > UINTPTR_MAX - (uintptr_t)right_bytes) return 1;
+
+    const uintptr_t left_end = left_begin + (uintptr_t)left_bytes;
+    const uintptr_t right_end = right_begin + (uintptr_t)right_bytes;
+    return left_begin < right_end && right_begin < left_end;
+}
+
+static int matrix_cell_value(const double *left, size_t left_columns,
+                             const double *right, size_t right_columns,
+                             size_t row, size_t column, size_t inner_count,
+                             double *out) {
+    long double total = 0.0L;
+    for (size_t inner = 0u; inner < inner_count; ++inner) {
+        const double a = left[row * left_columns + inner];
+        const double b = right[inner * right_columns + column];
+        total += (long double)a * (long double)b;
+        if (!isfinite(total)) return -1;
+    }
+    return store_finite(total, out);
+}
+
+int pl_compute_dot(const double *left, const double *right,
+                   size_t count, double *out) {
+    if (!valid_values(left, count) || !valid_values(right, count) || out == NULL)
+        return -1;
+
+    long double total = 0.0L;
+    for (size_t index = 0u; index < count; ++index) {
+        total += (long double)left[index] * (long double)right[index];
+        if (!isfinite(total)) return -1;
+    }
+    return store_finite(total, out);
+}
+
+int pl_compute_matrix_transpose(const double *values,
+                                size_t rows, size_t columns,
+                                double *out, size_t capacity) {
+    size_t count = 0u;
+    if (out == NULL || !checked_matrix_count(rows, columns, &count) ||
+        capacity < count || !valid_values(values, count) ||
+        compute_buffers_overlap(values, count, out, count)) return -1;
+
+    for (size_t row = 0u; row < rows; ++row) {
+        for (size_t column = 0u; column < columns; ++column) {
+            out[column * rows + row] = values[row * columns + column];
+        }
+    }
+    return 0;
+}
+
+int pl_compute_matrix_multiply(const double *left,
+                               size_t left_rows, size_t left_columns,
+                               const double *right,
+                               size_t right_rows, size_t right_columns,
+                               double *out, size_t capacity) {
+    size_t left_count = 0u;
+    size_t right_count = 0u;
+    size_t output_count = 0u;
+    if (out == NULL || left_columns != right_rows ||
+        !checked_matrix_count(left_rows, left_columns, &left_count) ||
+        !checked_matrix_count(right_rows, right_columns, &right_count) ||
+        !checked_matrix_count(left_rows, right_columns, &output_count) ||
+        capacity < output_count ||
+        !valid_values(left, left_count) || !valid_values(right, right_count) ||
+        compute_buffers_overlap(left, left_count, out, output_count) ||
+        compute_buffers_overlap(right, right_count, out, output_count)) return -1;
+
+    /* Validate every result before touching the caller's output buffer. */
+    double candidate = 0.0;
+    for (size_t row = 0u; row < left_rows; ++row) {
+        for (size_t column = 0u; column < right_columns; ++column) {
+            if (matrix_cell_value(left, left_columns, right, right_columns,
+                                  row, column, left_columns, &candidate) != 0) return -1;
+        }
+    }
+
+    for (size_t row = 0u; row < left_rows; ++row) {
+        for (size_t column = 0u; column < right_columns; ++column) {
+            if (matrix_cell_value(left, left_columns, right, right_columns,
+                                  row, column, left_columns,
+                                  &out[row * right_columns + column]) != 0) return -1;
+        }
+    }
+    return 0;
+}
