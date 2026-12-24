@@ -61,7 +61,7 @@ python .ivhs-package-manager/installer.py verify --target ~/Applications/Pytylik
 
 The install root is `~/Applications/Pytyliki`; each package is placed in `<install-root>/<package-id>`. Choose an ID reported by `list`. The installer does not launch installed programs. See the [installer guide](.ivhs-package-manager/README.md) and [package catalogue](.ivhs-package-manager/catalog.json).
 
-## Developer Desktop build and release
+## Developer build and release
 
 [**Pytyliki Workbench Windows x64 build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/Pytyliki/releases)
 
