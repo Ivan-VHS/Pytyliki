@@ -95,6 +95,30 @@ pl_physics2d_status_t pl_physics2d_broadphase_aabb(
         return PL_PHYSICS2D_BUFFER_TOO_SMALL;
     }
 
+    /*
+     * The output phase must not overwrite the input bodies while the second
+     * pass is still reading them. Reject overlapping caller-owned ranges
+     * before writing the first pair.
+     */
+    if (required != 0u && pairs != NULL) {
+        const uintptr_t body_begin = (uintptr_t)bodies;
+        const uintptr_t pair_begin = (uintptr_t)pairs;
+        const size_t body_bytes = body_count * sizeof(*bodies);
+        const size_t pair_bytes = required * sizeof(*pairs);
+        uintptr_t body_end;
+        uintptr_t pair_end;
+
+        if ((uintmax_t)body_bytes > (uintmax_t)(UINTPTR_MAX - body_begin) ||
+            (uintmax_t)pair_bytes > (uintmax_t)(UINTPTR_MAX - pair_begin)) {
+            return PL_PHYSICS2D_INVALID_ARGUMENT;
+        }
+        body_end = body_begin + (uintptr_t)body_bytes;
+        pair_end = pair_begin + (uintptr_t)pair_bytes;
+        if (body_begin < pair_end && pair_begin < body_end) {
+            return PL_PHYSICS2D_INVALID_ARGUMENT;
+        }
+    }
+
     required = 0u;
     for (first_index = 0u; first_index < body_count; ++first_index) {
         const pl_physics2d_body_t *first = &bodies[first_index];

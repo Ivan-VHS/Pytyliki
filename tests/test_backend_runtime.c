@@ -256,6 +256,34 @@ static void test_shutdown_pause_and_reentrancy(void) {
     assert(pl_brt_destroy(&runtime) == PL_BRT_OK);
 }
 
+static void test_sequence_exhaustion_fails_closed(void) {
+    pl_backend_runtime runtime;
+    pl_brt_task_slot slots[2];
+    task_script scripts[2] = {{0u, 0u, 0}, {0u, 0u, 0}};
+    pl_brt_task_spec last = make_spec(91u, PL_BRT_PRIORITY_NORMAL, &scripts[0]);
+    pl_brt_task_spec rejected = make_spec(92u, PL_BRT_PRIORITY_NORMAL, &scripts[1]);
+    pl_brt_task_info info;
+    pl_brt_stats stats;
+
+    assert(pl_brt_init(&runtime, slots, 2u) == PL_BRT_OK);
+
+    /* Test-only boundary injection avoids billions of submissions. */
+    runtime.next_sequence = UINT64_MAX;
+    assert(pl_brt_submit(&runtime, &last, 0u) == PL_BRT_OK);
+    assert(slots[0].sequence == UINT64_MAX);
+    assert(runtime.next_sequence == 0u);
+
+    assert(pl_brt_submit(&runtime, &rejected, 0u) == PL_BRT_LIMIT);
+    assert(pl_brt_get_stats(&runtime, &stats) == PL_BRT_OK);
+    assert(stats.accepted == 1u && stats.retained == 1u);
+
+    assert(pl_brt_run_one(&runtime, 1u, NULL) == PL_BRT_OK);
+    assert(pl_brt_get(&runtime, 91u, &info) == PL_BRT_OK);
+    assert(info.state == PL_BRT_TASK_COMPLETED);
+    assert(pl_brt_forget(&runtime, 91u) == PL_BRT_OK);
+    assert(pl_brt_destroy(&runtime) == PL_BRT_OK);
+}
+
 static void test_cancel_shutdown_and_drain_limit(void) {
     pl_backend_runtime runtime;
     pl_brt_task_slot slots[4];
@@ -291,6 +319,7 @@ int main(void) {
     test_deadlines_cancellation_and_failures();
     test_shutdown_pause_and_reentrancy();
     test_cancel_shutdown_and_drain_limit();
+    test_sequence_exhaustion_fails_closed();
     puts("Pytyliki backend runtime tests passed.");
     return 0;
 }

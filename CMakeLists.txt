@@ -156,6 +156,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_topology.c
     src/project_quality.c
     src/ptfr_evidence_link.c
+    src/theory_evidence.c
     src/pulse_contract.c
     src/research_math.c
     src/semantic_hardware.c
@@ -214,7 +215,6 @@ add_library(pytyliki_project_path_policy STATIC
 )
 target_include_directories(pytyliki_project_path_policy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
@@ -245,6 +245,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_architecture_atlas
     pytyliki_memory
     pytyliki_preservation
+    pytyliki_project_path_policy
 )
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
@@ -284,7 +285,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -388,6 +389,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-ptfr-evidence-link-tests tests/test_ptfr_evidence_link.c)
   target_link_libraries(pytyliki-ptfr-evidence-link-tests PRIVATE pytyliki_core)
   add_test(NAME ptfr-evidence-link-tests COMMAND pytyliki-ptfr-evidence-link-tests)
+
+  add_executable(pytyliki-theory-evidence-tests tests/test_theory_evidence.c)
+  target_link_libraries(pytyliki-theory-evidence-tests PRIVATE pytyliki_core)
+  add_test(NAME kaskad-read-only-theory-snapshot-v1 COMMAND pytyliki-theory-evidence-tests)
 
   add_executable(pytyliki-interop-tests tests/test_interop.c)
   target_link_libraries(pytyliki-interop-tests PRIVATE pytyliki_ffi)

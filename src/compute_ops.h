@@ -69,4 +69,18 @@ int pl_compute_statistics(const double *values, size_t count, pl_compute_statist
 int pl_compute_factorize(uint64_t value, uint64_t *factors,
                          size_t capacity, size_t *factor_count);
 
+/* Row-major, bounded matrix kernels. Output buffers must not overlap inputs.
+ * Shape products must be non-zero and no larger than PL_COMPUTE_MAX_ITEMS.
+ * Results are written only after all inputs and numeric outputs are validated. */
+int pl_compute_dot(const double *left, const double *right,
+                   size_t count, double *out);
+int pl_compute_matrix_transpose(const double *values,
+                                size_t rows, size_t columns,
+                                double *out, size_t capacity);
+int pl_compute_matrix_multiply(const double *left,
+                               size_t left_rows, size_t left_columns,
+                               const double *right,
+                               size_t right_rows, size_t right_columns,
+                               double *out, size_t capacity);
+
 #endif
