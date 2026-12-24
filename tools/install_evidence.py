@@ -43,6 +43,26 @@ def evaluate(snapshot: Any, requirements: Any) -> dict[str, Any]:
               "require_secure_boot", "require_tpm"}
     if set(requirements) != {"schema", *minima}:
         raise EvidenceError("requirements fields do not match the versioned contract")
+    for field in ("minimum_logical_cpu_count", "minimum_memory_bytes",
+                  "minimum_free_storage_bytes"):
+        value = requirements[field]
+        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            raise EvidenceError(f"{field} must be a positive integer")
+    for field in ("architectures", "firmware_modes"):
+        value = requirements[field]
+        if not isinstance(value, list) or not value or any(not isinstance(item, str) for item in value):
+            raise EvidenceError(f"{field} must be a non-empty string list")
+    for field in ("require_secure_boot", "require_tpm"):
+        if not isinstance(requirements[field], bool):
+            raise EvidenceError(f"{field} must be boolean")
+    if not isinstance(snapshot["collected_by"], str) or not snapshot["collected_by"]:
+        raise EvidenceError("collected_by must identify the evidence collector")
+    for field in ("architecture", "firmware_mode"):
+        if snapshot[field] is not None and not isinstance(snapshot[field], str):
+            raise EvidenceError(f"{field} must be text or null")
+    for field in ("secure_boot", "tpm_present"):
+        if snapshot[field] is not None and not isinstance(snapshot[field], bool):
+            raise EvidenceError(f"{field} must be boolean or null")
 
     checks: list[dict[str, str]] = []
     unknown = 0
