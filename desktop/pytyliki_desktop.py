@@ -237,19 +237,19 @@ class PytylikiWorkbench(tk.Tk):
     def _apply_ivhs_theme(self) -> None:
         """Apply the shared technical shell without flattening product semantics."""
         palette = {
-            "page": "#090B0E",
-            "surface": "#11151B",
-            "raised": "#171D25",
-            "active": "#222B36",
-            "ink": "#090B0E",
-            "text": "#F4F6F8",
-            "secondary": "#D6DCE2",
-            "muted": "#9BA6B2",
-            "border": "#2A3440",
-            "accent": "#FFE45C",
-            "hover": "#F1CE35",
+            "page": "#040404",
+            "surface": "#13505B",
+            "raised": "#0D353D",
+            "active": "#081C20",
+            "ink": "#040404",
+            "text": "#D7D9CE",
+            "secondary": "#D7D9CE",
+            "muted": "#AEB7AD",
+            "border": "#0C7489",
+            "accent": "#119DA4",
+            "hover": "#0C7489",
             "warning": "#F0BE64",
-            "selection": "#2A3440",
+            "selection": "#13505B",
         }
         self._palette = palette
         self.configure(background=palette["page"])
@@ -265,14 +265,14 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
         style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
         style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
-        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 9))
+        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(14, 10), focusthickness=2, focuscolor=palette["accent"], relief="flat")
         style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
-        style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10))
+        style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10), padding=(16, 10), focusthickness=2, focuscolor=palette["text"])
         style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
         style.configure("TEntry", fieldbackground=palette["raised"], foreground=palette["text"], insertcolor=palette["accent"], bordercolor=palette["border"])
         style.configure("TCombobox", fieldbackground=palette["raised"], background=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
         style.map("TCombobox", fieldbackground=[("readonly", palette["raised"])], foreground=[("readonly", palette["text"])])
-        style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["text"], bordercolor=palette["border"], rowheight=34)
+        style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["text"], bordercolor=palette["border"], rowheight=38)
         style.configure("Treeview.Heading", background=palette["raised"], foreground=palette["secondary"], relief="flat")
         style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["accent"])])
         style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
