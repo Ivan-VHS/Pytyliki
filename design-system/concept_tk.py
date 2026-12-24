@@ -13,7 +13,7 @@ _FAMILIES: Final = {
     "aether": {"relief": "flat", "raised": "groove", "padding": (13, 9), "rowheight": 34, "radius_hint": 16},
     "neonpulse": {"relief": "ridge", "raised": "raised", "padding": (12, 9), "rowheight": 32, "radius_hint": 9},
     "bioroot": {"relief": "groove", "raised": "raised", "padding": (14, 10), "rowheight": 36, "radius_hint": 18},
-    "chronos": {"relief": "ridge", "raised": "raised", "padding": (12, 8), "rowheight": 32, "radius_hint": 7},
+    "chronos": {"relief": "flat", "raised": "flat", "padding": (14, 10), "rowheight": 36, "radius_hint": 10},
     "voxel": {"relief": "solid", "raised": "raised", "padding": (12, 9), "rowheight": 36, "radius_hint": 2},
     "origami": {"relief": "raised", "raised": "raised", "padding": (13, 9), "rowheight": 36, "radius_hint": 4},
 }
@@ -41,7 +41,7 @@ def apply_concept_tk(root: tk.Misc, style: ttk.Style, family: str) -> None:
         style.configure("TButton", borderwidth=1, relief=raised, padding=padding)
         style.map("TButton", relief=[("pressed", "sunken"), ("!pressed", raised)])
         style.configure("TLabelFrame", borderwidth=1, relief=relief, padding=padding)
-        style.configure("TNotebook.Tab", padding=(15, 10))
+        style.configure("TNotebook.Tab", padding=(17, 11))
         style.configure(
             "TNotebook",
             borderwidth=0,
@@ -49,7 +49,7 @@ def apply_concept_tk(root: tk.Misc, style: ttk.Style, family: str) -> None:
         )
         style.configure(
             "TEntry",
-            padding=(11, 9),
+            padding=(12, 10),
             borderwidth=1,
             relief="flat",
         )
@@ -67,7 +67,7 @@ def apply_concept_tk(root: tk.Misc, style: ttk.Style, family: str) -> None:
         )
         style.configure(
             "Treeview",
-            rowheight=rowheight + 4,
+            rowheight=rowheight + 8,
             relief="flat",
             borderwidth=1,
             padding=(8, 5),
