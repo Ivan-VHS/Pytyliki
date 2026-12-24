@@ -792,3 +792,11 @@ if(BUILD_TESTING)
   add_test(NAME example-benchmark-stats COMMAND pytyliki-example-benchmark-stats)
 
 endif()
+
+
+# Matrix and vector compute kernels have an explicit native CTest contract.
+if(BUILD_TESTING)
+  add_executable(pytyliki-compute-ops-tests tests/test_compute_ops.c)
+  target_link_libraries(pytyliki-compute-ops-tests PRIVATE pytyliki_core)
+  add_test(NAME compute-ops-and-linear-algebra-v1 COMMAND pytyliki-compute-ops-tests)
+endif()
