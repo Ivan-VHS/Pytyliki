@@ -48,7 +48,20 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 - [Function-first source example](examples/function-first/core_primitives.ptl)
 - [Language maturity and feature boundaries](docs/FEATURES.md)
 
-## Desktop build and release
+## Install Pytyliki packages
+
+Use the repository package installer for the desktop workbench and independently installable tools. From the repository root:
+
+```sh
+python .ivhs-package-manager/installer.py
+python .ivhs-package-manager/installer.py list
+python .ivhs-package-manager/installer.py install <package-id> --target ~/Applications/Pytyliki
+python .ivhs-package-manager/installer.py verify --target ~/Applications/Pytyliki
+```
+
+The install root is `~/Applications/Pytyliki`; each package is placed in `<install-root>/<package-id>`. Choose an ID reported by `list`. The installer does not launch installed programs. See the [installer guide](.ivhs-package-manager/README.md) and [package catalogue](.ivhs-package-manager/catalog.json).
+
+## Developer Desktop build and release
 
 [**Pytyliki Workbench Windows x64 build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/Pytyliki/releases)
 
