@@ -164,6 +164,11 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/virtual_programmer.c
 )
 
+if(MSVC)
+  # MSVC exposes <stdatomic.h> only under its explicit C11 language mode.
+  target_compile_options(pytyliki_native_contract_objects PRIVATE /std:c11)
+endif()
+
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
 # Standalone native contracts; these do not depend on workstation implementation symbols.
