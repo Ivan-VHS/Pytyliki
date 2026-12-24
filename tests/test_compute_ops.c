@@ -9,7 +9,6 @@ static int incremental_step(double current, size_t iteration, void *context, dou
     const double increment = context != 0 ? *(const double *)context : 1.0;
     *next = current + increment * (double)(iteration + 1u);
 
-
     return 0;
 }
 
@@ -139,7 +138,6 @@ int main(void) {
                                       huge_right, 1u, 1u,
                                       guarded, 1u) == -1);
     assert(guarded[0] == 77.0);
-
 
     return 0;
 }
