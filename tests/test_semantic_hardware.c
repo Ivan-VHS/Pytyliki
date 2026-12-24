@@ -105,6 +105,20 @@ static void test_ir_and_reaper_envelopes(void) {
     fclose(stream);
 }
 
+static void test_effect_names_are_exported_for_agent_auditing(void) {
+    const char *source =
+        "module probe; target sim; register status: u32 access read_only;"
+        "allow mmio.read; operation status_value: u32 = mmio.read(status);";
+    pl_sh_module module; pl_sh_error error; FILE *stream; char buffer[16384]; size_t count;
+    assert(pl_sh_compile(source, "effect-names.shw", &module, &error));
+    stream = open_temporary_stream(); assert(stream != NULL);
+    assert(pl_sh_write_ir_json(&module, stream));
+    rewind(stream); count=fread(buffer,1u,sizeof(buffer)-1u,stream); buffer[count]='\\0';
+    assert(strstr(buffer, "\\"allowed_names\\": [\\"mmio.read\\"]") != NULL);
+    assert(strstr(buffer, "\\"inferred_names\\": [\\"mmio.read\\"]") != NULL);
+    fclose(stream);
+}
+
 static void test_c17_emission_is_pure_and_compilable(void) {
     pl_sh_module module; pl_sh_error error; FILE *stream; char buffer[8192]; size_t count;
     assert(pl_sh_compile(kinematics_source, "kinematics.shw", &module, &error));
@@ -160,6 +174,7 @@ int main(void) {
     test_undeclared_symbol_and_duplicate_name_are_rejected();
     test_effect_allowlist_and_register_access();
     test_ir_and_reaper_envelopes();
+    test_effect_names_are_exported_for_agent_auditing();
     test_c17_emission_is_pure_and_compilable();
     test_constant_zero_division_and_tampered_hir_are_rejected();
     test_fixed_width_integer_and_negative_unit_initializers();
