@@ -2,27 +2,14 @@
 
 ## Repository map
 
-> One-screen navigation by functional area. Paths are unchanged; this map groups the existing tree.
+Compact navigation by function; all source paths remain unchanged.
 
-- **Core:** [src/](src/) · [include/](include/) · [adapters/](adapters/) · [native/](native/) · [native-swift/](native-swift/)
-- **Workbench:** [desktop/](desktop/) · [control-center/](control-center/) · [ui/](ui/) · [mobile/](mobile/) · [mini-apps/](mini-apps/) · [mora/](mora/)
-- **Contracts and language:** [contracts/](contracts/) · [schemas/](schemas/) · [data/](data/) · [spec/](spec/) · [language/](language/) · [reaper/](reaper/) · [polyglot/](polyglot/)
-- **Verification:** [tests/](tests/) · [conformance/](conformance/) · [fixtures/](fixtures/) · [examples/](examples/)
-- **Docs and design:** [docs/](docs/) · [assets/](assets/) · [design-system/](design-system/) · [site/](site/)
-- **Integrations:** [integrations/](integrations/) · [federation/](federation/) · [frameworks/](frameworks/) · [modules/](modules/) · [robotics/](robotics/) · [vendor/](vendor/)
-- **Tooling and CI:** [.github/](.github/) · [cmake/](cmake/) · [scripts/](scripts/) · [tools/](tools/) · [automation/](automation/)
-- **Governance:** [.architecture/](.architecture/) · [.vhs/](.vhs/) · [governance/](governance/) · [audit/](audit/) · [security/](security/) · [migration/](migration/)
-- **Root:** [CMakeLists.txt](CMakeLists.txt) · [CMakePresets.json](CMakePresets.json) · [pyproject.toml](pyproject.toml) · [LICENSE](LICENSE)
-> Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — Pytyliki" width="100%"></p>
-
-> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
-> **Competitive readiness:** [COMPETITIVE_READINESS.md](COMPETITIVE_READINESS.md)
-
-> **Portfolio naming:** [Ivan-VHS Product Naming Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PRODUCT_NAMING_STANDARD.md)
-
-**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
-
+- **Core:** [src/](src/) · [include/](include/) · [adapters/](adapters/) · [native/](native/)
+- **Apps:** [desktop/](desktop/) · [control-center/](control-center/) · [ui/](ui/) · [mobile/](mobile/) · [mini-apps/](mini-apps/)
+- **Contracts:** [contracts/](contracts/) · [schemas/](schemas/) · [data/](data/) · [spec/](spec/) · [language/](language/) · [reaper/](reaper/)
+- **QA + docs:** [tests/](tests/) · [conformance/](conformance/) · [fixtures/](fixtures/) · [examples/](examples/) · [docs/](docs/)
+- **Design + integration:** [assets/](assets/) · [design-system/](design-system/) · [integrations/](integrations/) · [federation/](federation/) · [frameworks/](frameworks/)
+- **Engineering:** [.github/](.github/) · [cmake/](cmake/) · [scripts/](scripts/) · [tools/](tools/) · [.architecture/](.architecture/) · [.vhs/](.vhs/)
 ## What Pytyliki does
 
 ![Pytyliki — Silicon Instrument Lab](docs/uiux/hero.svg)
