@@ -341,6 +341,20 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
 
+  add_executable(pytyliki-hope-you-rise-tests
+    src/hope_you_rise_native.c
+    tests/test_hope_you_rise_native.c
+  )
+  target_include_directories(pytyliki-hope-you-rise-tests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+  )
+  if(UNIX)
+    target_link_libraries(pytyliki-hope-you-rise-tests PRIVATE m)
+  endif()
+  add_test(NAME hope-you-rise-native-contract-v1-tests
+    COMMAND pytyliki-hope-you-rise-tests
+  )
+
 
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
