@@ -32,16 +32,6 @@ static void json_string(const char *value) {
     putchar('"');
 }
 
-static const char *status_reason(pl_sg_status status) {
-    switch (status) {
-        case PL_SG_OK: return "ok";
-        case PL_SG_ERR_UNSUPPORTED: return "no_compatible_provider_or_device";
-        case PL_SG_ERR_DEVICE: return "device_or_driver_error";
-        case PL_SG_ERR_BUDGET: return "memory_budget_or_allocation_error";
-        default: return "provider_initialization_failed";
-    }
-}
-
 static const char *vulkan_device_kind(uint32_t type) {
     switch (type) {
         case 1u: return "integrated_gpu";
