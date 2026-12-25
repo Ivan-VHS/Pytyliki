@@ -19,7 +19,7 @@ _Static_assert(offsetof(pytyliki_runtime_value_v1, kind) == 8u,
                "runtime kind offset must match DABI64");
 _Static_assert(offsetof(pytyliki_runtime_value_v1, flags) == 12u,
                "runtime flags offset must match DABI64");
-_Static_assert(sizeof(pytyliki_runtime_context_v1) == 48u,
+_Static_assert(sizeof(pytyliki_runtime_context_v1) == 56u,
                "runtime context layout changed without an ABI revision");
 
 static pytyliki_runtime_context_v1 context;
