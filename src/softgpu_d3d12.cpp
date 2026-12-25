@@ -154,8 +154,7 @@ pl_sg_status pl_sg_d3d12_device_open(int prefer_warp,
                 break;
             }
         }
-        if (created->adapter == nullptr &&
-            (allow_warp_fallback != 0 || hr == DXGI_ERROR_NOT_FOUND)) {
+        if (created->adapter == nullptr && allow_warp_fallback != 0) {
             hr = try_warp();
         }
     }
@@ -187,8 +186,6 @@ pl_sg_status pl_sg_d3d12_device_open(int prefer_warp,
 
     DXGI_ADAPTER_DESC1 desc = {};
     if (SUCCEEDED(created->adapter->GetDesc1(&desc))) {
-        std::wcsncpy(reinterpret_cast<wchar_t *>(info->adapter_name),
-                     desc.Description, 0);
         WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1,
                             info->adapter_name,
                             static_cast<int>(sizeof(info->adapter_name)),
