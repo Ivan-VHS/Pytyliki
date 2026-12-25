@@ -4,6 +4,7 @@
 
 #include <assert.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <sched.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -14,7 +15,7 @@
 typedef struct {
     pl_spsc_queue_t *queue;
     int *items;
-    int failed;
+    _Atomic int failed;
 } stress_context_t;
 
 static void *producer_main(void *opaque)
@@ -23,6 +24,9 @@ static void *producer_main(void *opaque)
 
     for (size_t index = 0u; index < ITEM_COUNT; ++index) {
         pl_spsc_queue_status_t status;
+        if (atomic_load_explicit(&context->failed, memory_order_acquire)) {
+            return NULL;
+        }
         do {
             status = pl_spsc_queue_try_push(
                 context->queue,
@@ -33,7 +37,7 @@ static void *producer_main(void *opaque)
         } while (status == PL_SPSC_QUEUE_FULL);
 
         if (status != PL_SPSC_QUEUE_OK) {
-            context->failed = 1;
+            atomic_store_explicit(&context->failed, 1, memory_order_release);
             return NULL;
         }
     }
@@ -46,6 +50,9 @@ static void *consumer_main(void *opaque)
 
     for (size_t expected = 0u; expected < ITEM_COUNT; ++expected) {
         void *value = NULL;
+        if (atomic_load_explicit(&context->failed, memory_order_acquire)) {
+            return NULL;
+        }
         pl_spsc_queue_status_t status;
 
         do {
@@ -82,13 +89,13 @@ int main(void)
            PL_SPSC_QUEUE_OK);
     context.queue = &queue;
     context.items = items;
-    context.failed = 0;
+    atomic_init(&context.failed, 0);
 
     assert(pthread_create(&producer, NULL, producer_main, &context) == 0);
     assert(pthread_create(&consumer, NULL, consumer_main, &context) == 0);
     assert(pthread_join(producer, NULL) == 0);
     assert(pthread_join(consumer, NULL) == 0);
-    assert(context.failed == 0);
+    assert(atomic_load_explicit(&context.failed, memory_order_acquire) == 0);
 
     return 0;
 }
