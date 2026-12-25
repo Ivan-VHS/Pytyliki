@@ -1,6 +1,5 @@
 #include "checked_add.h"
 
-#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -24,7 +23,7 @@ int main(void)
     CHECK(out == UINT64_C(123));
 
     CHECK(asm_add_checked(UINT64_C(0), UINT64_C(0), &out) ==
-          PYTYLIKI_ASL_ADD_OK);
+          PYTYLIKI_ASM_ADD_OK);
     CHECK(out == UINT64_C(0));
 
     CHECK(asm_add_checked(UINT64_MAX, UINT64_C(0), &out) ==
@@ -40,7 +39,6 @@ int main(void)
           PYTYLIKI_ASM_ADD_OK);
     CHECK(out == UINT64_MAX);
 
-    /* Deterministic differential sweep; unsigned wrap is defined by C11. */
     for (uint64_t index = 0; index < UINT64_C(100000); ++index) {
         const uint64_t lhs = index * UINT64_C(2654435761);
         const uint64_t rhs = index ^ UINT64_C(0xA5A5A5A5A5A5A5A5);

@@ -1,30 +1,25 @@
-; Pytyliki Native ASM Gate v1 — checked unsigned addition.
-;
-; Contract: int asm_add_checked(uint64_t lhs, uint64_t rhs, uint64_t *out)
-; Return:   0 = success, 1 = unsigned overflow, 2 = null output pointer.
-; On every failure, *out is left unchanged.
-;
-; System V AMD64: RDI=lhs, RSI=rhs, RDX=out, EAX=status.
-; Windows x64:    RCX=lhs, RDX=rhs, R8=out, EAX=status.
-;
-; Clobbers: RAX and arithmetic flags only. No stack, globals, libc, TLS,
-; allocation, indirect calls, or hardware/device side effects.
+; Pytyliki Native ASM Gate v1: checked unsigned addition.
+; Contract: int asm_add_checked(uint64_t lhs, uint64_t rhs, uint64_t *out).
+; Return: 0 success, 1 unsigned overflow, 2 null output pointer.
+; On failure, *out remains unchanged.
+; SysV AMD64: RDI, RSI, RDX -> EAX.
+; Win64: RCX, RDX, R8 -> EAX.
+; Clobbers: RAX and arithmetic flags only. No stack, globals, libc or TLS.
 
 default rel
 bits 64
 
 section .text
-
 global asm_add_checked
 
 asm_add_checked:
 %ifdef ABI_WIN64
-    test rh, r8
+    test r8, r8
     jz .null_output
     mov rax, rcx
     add rax, rdx
     jc .overflow
-    mov [r]8], rax
+    mov [r8], rax
 %else
     test rdx, rdx
     jz .null_output
