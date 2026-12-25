@@ -1,0 +1,116 @@
+name: Pytyliki ASM gate
+
+on:
+  push:
+    branches: [main, "feat/**", "integration/**", "chore/**"]
+    paths:
+      - "asm-gate/**"
+      - "examples/native-languages/assembly/x86_64/add_nasm.asm"
+      - ".github/workflows/asm-gate.yml"
+  pull_request:
+    paths:
+      - "asm-gate/**"
+      - "examples/native-languages/assembly/x86_64/add_nasm.asm"
+      - ".github/workflows/asm-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pytyliki-asm-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cet-and-reproducibility:
+    name: x86-64 CET + reproducible ELF
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SOURCE_DATE_EPOCH: "1735689600"
+      LC_ALL: C
+      TZ: UTC
+      ZERO_AR_DATE: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install NASM
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends nasm
+
+      - name: Build, verify and compare two clean output trees
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          command -v nasm
+          command -v ld
+          command -v readelf
+          command -v objdump
+          command -v cc
+          nasm -v
+
+          chmod +x asm-gate/scripts/verify_elf.sh asm-gate/scripts/verify_hashes.sh
+          loader="$(readlink -f "$(cc -print-file-name=ld-linux-x86-64.so.2)")"
+          test -f "$loader"
+
+          for pass in first second; do
+            output_dir="build/asm-gate/$pass"
+            mkdir -p "$output_dir"
+
+            nasm -I "$GITHUB_WORKSPACE/" -f elf64 \
+              asm-gate/src/kernel_add.asm -o "$output_dir/kernel_add.o"
+            nasm -I "$GITHUB_WORKSPACE/" -f elf64 \
+              asm-gate/src/entry_linux.asm -o "$output_dir/entry_linux.o"
+
+            ld -pie --dynamic-linker "$loader" --build-id=sha1 \
+              -z noexecstack -z relro -z now -z ibt -z shstk -z cet-report=error \
+              -e _start \
+              "$output_dir/entry_linux.o" "$output_dir/kernel_add.o" \
+              -o "$output_dir/smoke_elf"
+
+            cc -std=c11 -O2 -fPIE -fcf-protection=full \
+              -Wall -Wextra -Wconversion -Wstrict-prototypes -Werror -fno-plt \
+              -c asm-gate/tests/test_kernel_add.c \
+              -o "$output_dir/test_kernel_add.o"
+            cc -pie \
+              -Wl,--build-id=sha1,-z,noexecstack,-z,relro,-z,now,-z,ibt,-z,shstk \
+              "$output_dir/test_kernel_add.o" "$output_dir/kernel_add.o" \
+              -o "$output_dir/test_runner"
+
+            ./asm-gate/scripts/verify_elf.sh "$output_dir/smoke_elf"
+            ./asm-gate/scripts/verify_elf.sh "$output_dir/test_runner"
+
+            for symbol in _start ivhs_asm_add_nasm; do
+              objdump -d "$output_dir/smoke_elf" |
+                awk -v symbol="$symbol" '
+                  index($0, "<" symbol ">:") { symbol_found = 1; next }
+                  symbol_found && /^[[:space:]]*[[:xdigit:]]+:/ {
+                    checked = 1
+                    if ($0 ~ /endbr64/) valid = 1
+                    exit
+                  }
+                  END { exit !(checked && valid) }
+                ' || { echo "FAIL: $symbol does not begin with endbr64" >&2; exit 1; }
+            done
+
+            "$output_dir/smoke_elf"
+            "$output_dir/test_runner"
+
+            mkdir -p build/asm-gate/compare
+            cp "$output_dir/smoke_elf" build/asm-gate/compare/smoke_elf
+            cp "$output_dir/test_runner" build/asm-gate/compare/test_runner
+
+            if [[ "$pass" == first ]]; then
+              ./asm-gate/scripts/verify_hashes.sh generate \
+                build/asm-gate/SHA256SUMS \
+                build/asm-gate/compare/smoke_elf \
+                build/asm-gate/compare/test_runner
+            else
+              ./asm-gate/scripts/verify_hashes.sh check \
+                build/asm-gate/SHA256SUMS \
+                build/asm-gate/compare/smoke_elf \
+                build/asm-gate/compare/test_runner
+            fi
+          done
