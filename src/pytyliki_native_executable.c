@@ -96,7 +96,7 @@ static pytyliki_native_status_v1 write_static_elf64(
     /* Explicitly request a non-executable read/write process stack. */
     write_le32(image + 120u, UINT32_C(0x6474E551)); /* PT_GNU_STACK */
     write_le32(image + 124u, 6u); /* PF_R | PF_W, without PF_X */
-    write_le64(image + 160u, 16u);
+    write_le64(image + 168u, 16u);
 
     memcpy(image + PYTYLIKI_ELF64_HEADER_BYTES +
            PYTYLIKI_ELF64_PROGRAM_HEADER_BYTES,
