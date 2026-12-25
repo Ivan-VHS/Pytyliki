@@ -1,0 +1,31 @@
+{
+  "schema": "dind.host-gpu-evidence.v1",
+  "owner": "Ivan-VHS/Pytyliki",
+  "consumer": "Ivan-VHS/DIND",
+  "contract_version": 1,
+  "mode": "read-only-host-characterization",
+  "fields": [
+    "adapter_vendor",
+    "adapter_name",
+    "driver_version",
+    "vram_total_bytes",
+    "vram_free_bytes",
+    "compute_api",
+    "compute_capability",
+    "evidence_timestamp",
+    "probe_version"
+  ],
+  "claims": {
+    "capability_report_is_not_a_render_benchmark": true,
+    "missing_fields_remain_unknown": true,
+    "render_time_is_scene_and_driver_dependent": true
+  },
+  "prohibited": [
+    "overclock",
+    "power-limit-change",
+    "driver-install",
+    "assumed-compatibility",
+    "automatic-gpu-selection"
+  ],
+  "status": "specified-not-active-no-live-export-adapter"
+}
