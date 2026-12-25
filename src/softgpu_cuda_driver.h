@@ -21,7 +21,7 @@ typedef struct {
     uint32_t warp_size;
     uint64_t total_device_memory_bytes;
     uint32_t driver_version;
-    uint32_t runtime_version;
+    uint32_t context_api_version;
 } pl_sg_cuda_device_info;
 
 /* This adapter uses the installed NVIDIA CUDA Driver API. It requires a
