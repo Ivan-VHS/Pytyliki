@@ -133,6 +133,10 @@ pytyliki_native_status_v1 pytyliki_native_compile_executable_v1(
         return fail_executable(report, PYTYLIKI_NATIVE_INVALID_ARGUMENT,
                                "executable compiler requires source, arena and output");
     }
+    if (source_length > PYTYLIKI_SOURCE_MAX_BYTES) {
+        return fail_executable(report, PYTYLIKI_NATIVE_LIMIT_EXCEEDED,
+                               "source exceeds the Pytyliki Core v1 byte limit");
+    }
 
     pytyliki_native_arena_reset_v1(arena);
     module_ref = pytyliki_native_arena_alloc_v1(
