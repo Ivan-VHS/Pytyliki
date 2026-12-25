@@ -36,10 +36,6 @@ typedef struct {
     uint32_t memory_flags;
 } pl_sg_vk_raw_buffer;
 
-static pl_sg_status pl_sg_vk_result(VkResult result) {
-    return result == VK_SUCCESS ? PL_SG_OK : PL_SG_ERR_DEVICE;
-}
-
 static uint64_t pl_sg_vk_make_handle(uint32_t slot, uint32_t generation) {
     return ((uint64_t)generation << 32u) | (uint64_t)(slot + 1u);
 }
@@ -397,7 +393,8 @@ pl_sg_status pl_sg_vk_device_open(uint32_t physical_device_index,
     info->device_id = properties.deviceID;
     info->device_type = (uint32_t)properties.deviceType;
     info->hardware_accelerated =
-        properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU ? 0u : 1u;
+        (properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ||
+         properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU) ? 1u : 0u;
     info->graphics_queue =
         (queue_families[selected_queue].queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0u;
     info->compute_queue =
@@ -464,10 +461,6 @@ pl_sg_status pl_sg_vk_buffer_create(pl_sg_vk_device *device,
     if (vk_usage == 0u) {
         return PL_SG_ERR_ARGUMENT;
     }
-    if (device->device_local_bytes != 0u &&
-        device->allocated_bytes > device->device_local_bytes - size_bytes) {
-        return PL_SG_ERR_BUDGET;
-    }
     for (i = 0u; i < PL_SG_VK_BUFFER_SLOTS; ++i) {
         if (device->buffers[i].active == 0u) {
             slot_index = i;
@@ -487,6 +480,13 @@ pl_sg_status pl_sg_vk_buffer_create(pl_sg_vk_device *device,
         return PL_SG_ERR_DEVICE;
     }
     vkGetBufferMemoryRequirements(device->logical, vk_buffer, &requirements);
+    if (device->device_local_bytes != 0u &&
+        ((uint64_t)requirements.size > device->device_local_bytes ||
+         device->allocated_bytes > device->device_local_bytes -
+                                   (uint64_t)requirements.size)) {
+        vkDestroyBuffer(device->logical, vk_buffer, NULL);
+        return PL_SG_ERR_BUDGET;
+    }
     if (!pl_sg_vk_find_memory_type(device, requirements.memoryTypeBits, 0u,
                                    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
                                    &type_index, &memory_flags)) {
