@@ -60,8 +60,8 @@ jobs:
           umask 022
           root="$GITHUB_WORKSPACE"
           work="$RUNNER_TEMP/pytyliki-asm-gate"
-          rm -rf "$work" "$root/dist"
-          mkdir -p "$work" "$root/dist"
+          rm -rf "$work"
+          mkdir -p "$work/dist"
 
           build_pass() {
             local out_dir="$1"
@@ -94,10 +94,10 @@ jobs:
           "$root/asm-gate/scripts/verify_repro.sh" \
             "$work/build-pass1/smoke_elf" "$work/build-pass2/smoke_elf"
 
-          install -m 0755 "$work/build-pass1/smoke_elf" "$root/dist/smoke_elf"
-          "$root/asm-gate/scripts/sha256sums.sh" generate \
-            "$root/dist/SHA256SUMS" "$root/dist/smoke_elf"
-          "$root/asm-gate/scripts/verify_hashes.sh" check "$root/dist/SHA256SUMS"
+          install -m 0755 "$work/build-pass1/smoke_elf" "$work/dist/smoke_elf"
+          "$root/asm-gate/scripts/verify_hashes.sh" generate \
+            "$work/dist/SHA256SUMS" "$work/dist/smoke_elf"
+          "$root/asm-gate/scripts/verify_hashes.sh" check "$work/dist/SHA256SUMS"
 
       - name: Import release signing key
         if: github.ref_type == 'tag'
@@ -116,17 +116,18 @@ jobs:
         run: |
           set -euo pipefail
           : "${GPG_KEY_ID:?RELEASE_GPG_KEY_ID is required for release tags}"
-          asm-gate/scripts/sign_manifest.sh sign dist/SHA256SUMS dist/SHA256SUMS.asc
+          asm-gate/scripts/sign_manifest.sh sign "$RUNNER_TEMP/pytyliki-asm-gate/dist/SHA256SUMS" "$RUNNER_TEMP/pytyliki-asm-gate/dist/SHA256SUMS.asc"
 
       - name: Gate - verify hashes and release signature
         env:
           EXPECTED_FPR: ${{ secrets.RELEASE_GPG_FPR }}
         run: |
           set -euo pipefail
-          asm-gate/scripts/sha256sums.sh check dist/SHA256SUMS
+          dist="$RUNNER_TEMP/pytyliki-asm-gate/dist"
+          asm-gate/scripts/verify_hashes.sh check "$dist/SHA256SUMS"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             : "${EXPECTED_FPR:?RELEASE_GPG_FPR is required for release tags}"
-            asm-gate/scripts/sign_manifest.sh verify dist/SHA256SUMS dist/SHA256SUMS.asc
+            asm-gate/scripts/sign_manifest.sh verify "$dist/SHA256SUMS" "$dist/SHA256SUMS.asc"
           else
             echo "PASS: PR/branch hash gate complete; release signature is tag-only"
           fi

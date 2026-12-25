@@ -48,9 +48,9 @@ build_pass "$work/pass2"
   "$work/pass1/smoke_elf" "$work/pass2/smoke_elf"
 mkdir -p "$work/dist"
 cp "$work/pass1/smoke_elf" "$work/dist/smoke_elf"
-"$root/asm-gate/scripts/sha256sums.sh" generate \
+"$root/asm-gate/scripts/verify_hashes.sh" generate \
   "$work/dist/SHA256SUMS" "$work/dist/smoke_elf"
-"$root/asm-gate/scripts/sha256sums.sh" check "$work/dist/SHA256SUMS"
+"$root/asm-gate/scripts/verify_hashes.sh" check "$work/dist/SHA256SUMS"
 ```
 
 For a signed release, import the trusted key, then run:
@@ -64,7 +64,7 @@ EXPECTED_FPR=<trusted-primary-fingerprint> \
 
 ## CI secret contract
 
-Release-tag runs require all of these repository/environment secrets:
+Release-tag runs require these repository/environment secrets:
 
 - `RELEASE_GPG_PRIVATE_KEY_B64` — base64-encoded armored or binary private key.
 - `RELEASE_GPG_KEY_ID` — signing key fingerprint or key ID.
