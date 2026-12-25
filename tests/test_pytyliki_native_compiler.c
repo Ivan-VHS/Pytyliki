@@ -7,6 +7,12 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#if defined(__linux__)
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 static uint8_t arena_memory[1024u * 1024u];
 static uint8_t object_memory[32u * 1024u];
@@ -332,6 +338,66 @@ static void test_explicit_unsupported_boundary(void) {
     assert(report.message[0] != '\0');
 }
 
+
+#if defined(__linux__)
+static void test_linux_static_elf_executable_runs(void) {
+    static const char source[] =
+        "module native.executable_test;\\n"
+        "target x86_64;\\n"
+        "fn main() -> u64 effects(pure) {\\n"
+        "    return add.wrap(36, 1);\\n"
+        "}\\n";
+    char path[] = "/tmp/pytyliki-native-executable-XXXXXX";
+    int descriptor;
+    size_t offset = 0u;
+    pid_t child;
+    int child_status = 0;
+    pytyliki_native_status_v1 status;
+
+    arena.memory = arena_memory;
+    arena.capacity = (uint32_t)sizeof(arena_memory);
+    arena.used = 0u;
+    output.data = object_memory;
+    output.capacity = (uint32_t)sizeof(object_memory);
+    output.size = 0u;
+    status = pytyliki_native_compile_executable_v1(
+        source, sizeof(source) - 1u, &arena, &output, &report);
+    assert(status == PYTYLIKI_NATIVE_OK);
+    assert(output.size > 176u);
+    assert(output.data[0] == 0x7Fu && output.data[1] == 'E' &&
+           output.data[2] == 'L' && output.data[3] == 'F');
+    assert(output.data[4] == 2u && output.data[5] == 1u);
+    assert(output.data[16] == 2u && output.data[17] == 0u);
+    assert(output.data[18] == 62u && output.data[19] == 0u);
+    assert(output.data[56] == 2u && output.data[57] == 0u);
+    assert(output.data[68] == 5u); /* PT_LOAD is read/execute, never writable. */
+    assert(output.data[124] == 6u); /* PT_GNU_STACK is read/write, not executable. */
+    assert(report.status == PYTYLIKI_NATIVE_OK);
+
+    descriptor = mkstemp(path);
+    assert(descriptor >= 0);
+    while (offset < output.size) {
+        ssize_t written = write(descriptor, output.data + offset,
+                                (size_t)output.size - offset);
+        assert(written > 0);
+        offset += (size_t)written;
+    }
+    assert(fchmod(descriptor, 0700) == 0);
+    assert(close(descriptor) == 0);
+
+    child = fork();
+    assert(child >= 0);
+    if (child == 0) {
+        execl(path, path, (char *)NULL);
+        _exit(127);
+    }
+    assert(waitpid(child, &child_status, 0) == child);
+    assert(WIFEXITED(child_status));
+    assert(WEXITSTATUS(child_status) == 37);
+    assert(unlink(path) == 0);
+}
+#endif
+
 int main(void) {
     test_arena_bounds();
     test_sysv_identity_raw();
@@ -347,6 +413,9 @@ int main(void) {
     test_source_pipeline();
     test_module_input_may_live_in_compiler_arena();
     test_explicit_unsupported_boundary();
+#if defined(__linux__)
+    test_linux_static_elf_executable_runs();
+#endif
     puts("Pytyliki native compiler v1 tests passed");
     return 0;
 }
