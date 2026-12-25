@@ -1,7 +1,8 @@
 # Pytyliki Core — function-first source language v1
 
 **Contract:** pytyliki.core.functions/v1  
-**Frontend revision:** 0.1.0 (bounded bootstrap implementation)  
+**Frontend revision:** 0.2.0 (bounded bootstrap implementation)  
+**Source contract revision:** 1.1 (append-only signed integer semantics)  
 **Primary workstream:** Language Engineering  
 **Primary language:** Pytyliki  
 **Native bootstrap:** C11, no parser heap allocation  
@@ -46,7 +47,8 @@ statement = "let", identifier, ":", type, "=", call, ";"
           | "return", identifier, ";"
           | "return", ";" ;
 call = qualified_name, "(", [ value, { ",", value } ], ")" ;
-value = integer | string | boolean | memory_order | identifier ;
+value = integer | signed_integer | string | boolean | memory_order | identifier ;
+signed_integer = "-", integer ;
 ~~~
 
 All declarations and calls use ASCII identifiers and ordinary keyboard punctuation. Comments begin with #. String literals decode the supported escapes for quote, backslash, newline, carriage return and tab. A function has exactly one final return; the current subset has no branches, loops, closures, function values, overloads, imports, mutable local assignments, or inferred return types. Function bodies are straight-line and are checked before any downstream consumer may lower them.
@@ -61,23 +63,25 @@ The current source type registry is fixed and versioned:
 | Text and memory views | str, bytes, mut_bytes, const_bytes |
 | Shared state | atomic_u32, memory_order |
 | Explicit host capabilities | io_reader, io_writer, telemetry_sink |
-| Result carriers | result_void, result_u64, result_usize, result_bytes |
+| Result carriers | result_void, result_u64, result_i64, result_usize, result_bytes |
 
 bytes, mut_bytes, and str are non-owning views. Their owner and lifetime are supplied by the caller/host boundary; a declaration does not allocate storage. io_reader, io_writer, and telemetry_sink are opaque handles supplied by a host adapter. They do not create ambient file, device, network, or telemetry authority.
 
 Effects are declared by each function. Available effects are memory_read, memory_write, concurrency, io_read, io_write, telemetry, and comptime. effects(pure) is the empty runtime-effect set. The verifier checks intrinsic effects and propagates the callee's declared effects into each caller. An omitted effect is a compile-time error. comptime functions may declare only effects(comptime), may call only the bounded comptime intrinsics, and cannot call runtime functions or pure runtime intrinsics.
 
-A result carrier represents a fallible operation. The frontend verifies its type; it does not yet define a general propagation operator or exception model. A later revision must specify error values and propagation before result carriers can be treated as an executable ABI.
+A result carrier represents a fallible operation. The frontend verifies its type; it does not yet define a general propagation operator or exception model. In revision 1.1, result_i64 is the checked result type for signed 64-bit arithmetic. A native implementation must report signed overflow and division by zero (including INT64_MIN / -1) as errors; it must never rely on wrapping or undefined signed arithmetic.
+
+Signed integer literals use an optional unary minus before an integer token (ordinary whitespace is insignificant between tokens). The parser stores the magnitude and sign as separate AST value-kind information, avoiding implementation-defined unsigned-to-signed conversion. Range checks are exact: i8 is -128..127, i16 is -32768..32767, i32 is -2147483648..2147483647, and i64 is -9223372036854775808..9223372036854775807. Negative literals cannot bind to unsigned types. Existing v1 enum values and public structure layouts remain unchanged; new type/intrinsic/value-kind IDs are appended.
 
 ## 4. Intrinsic families
 
-The v1 intrinsic registry assigns stable numeric IDs in pytyliki_source_intrinsic_v1. It is a typed operation vocabulary, not proof that a native backend already emits machine code for every entry.
+The v1 intrinsic registry assigns stable numeric IDs in pytyliki_source_intrinsic_v1. Revision 1.1 appends signed i64 arithmetic IDs without renumbering the existing registry. It is a typed operation vocabulary, not proof that a native backend already emits machine code for every entry.
 
 | Family | Intrinsics | Required effects / rule |
 |---|---|---|
 | Memory | memory.copy, memory.fill, memory.compare, memory.slice | Explicit byte views; read/write effects follow the operation; runtime bounds and aliasing rules remain backend obligations |
 | Bits | bits.extract_u64, bits.insert_u64, bits.rotate_left_u64 | Fixed-width unsigned operands; constant extract/insert ranges must satisfy 1 <= width <= 64 and offset + width <= 64 |
-| Safe arithmetic | checked.add_u64, checked.sub_u64, checked.mul_u64, checked.div_u64 | Return result_u64; overflow and divide-by-zero are represented by the result contract, never implicit wrapping |
+| Safe arithmetic | checked.add_u64, checked.sub_u64, checked.mul_u64, checked.div_u64; checked.add_i64, checked.sub_i64, checked.mul_i64, checked.div_i64 | Return result_u64 or result_i64; overflow and divide-by-zero are represented by the result contract, never implicit wrapping |
 | Strings | string.validate_utf8, string.byte_length | UTF-8 validation reads the byte view; byte length is not a character count |
 | Concurrency | atomic.load_u32, atomic.store_u32, atomic.fetch_add_u32, atomic.compare_exchange_u32, concurrency.fence | memory_order is explicit and must be a compile-time constant in v1; load/store order subsets, read-modify-write order validity, acquire/release fence requirements and compare-exchange failure-order constraints are checked |
 | I/O | io.read, io.write, io.flush | Explicit host handle and read/write effects; no implicit filesystem, socket, device, or console access |

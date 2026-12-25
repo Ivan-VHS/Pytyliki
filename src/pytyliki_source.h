@@ -46,7 +46,8 @@ typedef enum pytyliki_source_type_v1 {
     PYTYLIKI_TYPE_RESULT_U64,
     PYTYLIKI_TYPE_RESULT_USIZE,
     PYTYLIKI_TYPE_RESULT_BYTES,
-    PYTYLIKI_TYPE_CONST_BYTES
+    PYTYLIKI_TYPE_CONST_BYTES,
+    PYTYLIKI_TYPE_RESULT_I64
 } pytyliki_source_type_v1;
 
 typedef enum pytyliki_source_effect_v1 {
@@ -104,7 +105,11 @@ typedef enum pytyliki_source_intrinsic_v1 {
     PYTYLIKI_INTRINSIC_TELEMETRY_EVENT,
     PYTYLIKI_INTRINSIC_COMPTIME_SIZEOF,
     PYTYLIKI_INTRINSIC_COMPTIME_ALIGNOF,
-    PYTYLIKI_INTRINSIC_COMPTIME_REPEAT_U8
+    PYTYLIKI_INTRINSIC_COMPTIME_REPEAT_U8,
+    PYTYLIKI_INTRINSIC_CHECKED_ADD_I64,
+    PYTYLIKI_INTRINSIC_CHECKED_SUB_I64,
+    PYTYLIKI_INTRINSIC_CHECKED_MUL_I64,
+    PYTYLIKI_INTRINSIC_CHECKED_DIV_I64
 } pytyliki_source_intrinsic_v1;
 
 typedef enum pytyliki_source_value_kind_v1 {
@@ -113,7 +118,8 @@ typedef enum pytyliki_source_value_kind_v1 {
     PYTYLIKI_VALUE_INTEGER,
     PYTYLIKI_VALUE_STRING,
     PYTYLIKI_VALUE_BOOLEAN,
-    PYTYLIKI_VALUE_MEMORY_ORDER
+    PYTYLIKI_VALUE_MEMORY_ORDER,
+    PYTYLIKI_VALUE_NEGATIVE_INTEGER
 } pytyliki_source_value_kind_v1;
 
 typedef enum pytyliki_source_statement_kind_v1 {

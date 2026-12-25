@@ -161,7 +161,19 @@ static const intrinsic_spec intrinsics[] = {
      PYTYLIKI_EFFECT_COMPTIME},
     {"comptime.repeat_u8", INTRINSIC_COMPTIME_REPEAT_U8,
      {PYTYLIKI_TYPE_U8, PYTYLIKI_TYPE_USIZE},
-     2u, PYTYLIKI_TYPE_CONST_BYTES, PYTYLIKI_EFFECT_COMPTIME}
+     2u, PYTYLIKI_TYPE_CONST_BYTES, PYTYLIKI_EFFECT_COMPTIME},
+    {"checked.add_i64", PYTYLIKI_INTRINSIC_CHECKED_ADD_I64,
+     {PYTYLIKI_TYPE_I64, PYTYLIKI_TYPE_I64},
+     2u, PYTYLIKI_TYPE_RESULT_I64, 0u},
+    {"checked.sub_i64", PYTYLIKI_INTRINSIC_CHECKED_SUB_I64,
+     {PYTYLIKI_TYPE_I64, PYTYLIKI_TYPE_I64},
+     2u, PYTYLIKI_TYPE_RESULT_I64, 0u},
+    {"checked.mul_i64", PYTYLIKI_INTRINSIC_CHECKED_MUL_I64,
+     {PYTYLIKI_TYPE_I64, PYTYLIKI_TYPE_I64},
+     2u, PYTYLIKI_TYPE_RESULT_I64, 0u},
+    {"checked.div_i64", PYTYLIKI_INTRINSIC_CHECKED_DIV_I64,
+     {PYTYLIKI_TYPE_I64, PYTYLIKI_TYPE_I64},
+     2u, PYTYLIKI_TYPE_RESULT_I64, 0u}
 };
 
 static int is_alpha(char value) {
@@ -362,7 +374,7 @@ static int lexer_next(parser *state) {
     next.kind = TOKEN_PUNCTUATION;
     next.punctuation = state->source[state->position];
     next.length = 1u;
-    if (strchr("{}(),:;.=", next.punctuation) == NULL) {
+    if (strchr("{}(),:;.=-", next.punctuation) == NULL) {
         state->current = next;
         return parser_fail(state, PYTYLIKI_SOURCE_SYNTAX_ERROR,
                            "unsupported source character");
@@ -478,7 +490,8 @@ static pytyliki_source_type_v1 parse_type_name(const char *name) {
         {"result_u64", PYTYLIKI_TYPE_RESULT_U64},
         {"result_usize", PYTYLIKI_TYPE_RESULT_USIZE},
         {"result_bytes", PYTYLIKI_TYPE_RESULT_BYTES},
-        {"const_bytes", PYTYLIKI_TYPE_CONST_BYTES}
+        {"const_bytes", PYTYLIKI_TYPE_CONST_BYTES},
+        {"result_i64", PYTYLIKI_TYPE_RESULT_I64}
     };
     size_t index;
     for (index = 0u; index < sizeof(types) / sizeof(types[0]); ++index) {
@@ -622,6 +635,26 @@ static int parse_value(parser *state,
     uint32_t variable_type;
     memset(value, 0, sizeof(*value));
     value->span = token_span(&state->current);
+    if (token_is_punctuation(&state->current, '-')) {
+        token sign = state->current;
+        if (!advance(state)) return 0;
+        if (state->current.kind != TOKEN_INTEGER) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_SYNTAX_ERROR,
+                              "negative integer sign must precede an integer literal");
+            return 0;
+        }
+        if (state->current.integer > UINT64_C(0x8000000000000000)) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_TYPE_MISMATCH,
+                              "negative integer literal is outside the i64 range");
+            return 0;
+        }
+        value->kind = PYTYLIKI_VALUE_NEGATIVE_INTEGER;
+        value->integer = state->current.integer;
+        value->span.byte_offset = (uint32_t)sign.offset;
+        value->span.byte_length =
+            (uint32_t)(state->position - sign.offset);
+        return advance(state);
+    }
     if (state->current.kind == TOKEN_INTEGER) {
         value->kind = PYTYLIKI_VALUE_INTEGER;
         value->integer = state->current.integer;
@@ -911,21 +944,35 @@ static int find_function(const pytyliki_source_module_v1 *module,
 }
 
 static int integer_fits_type(uint64_t value,
-                             pytyliki_source_type_v1 type) {
+                             pytyliki_source_type_v1 type,
+                             int negative) {
     switch (type) {
-        case PYTYLIKI_TYPE_U8: return value <= UINT8_MAX;
-        case PYTYLIKI_TYPE_U16: return value <= UINT16_MAX;
-        case PYTYLIKI_TYPE_U32: return value <= UINT32_MAX;
+        case PYTYLIKI_TYPE_U8: return !negative && value <= UINT8_MAX;
+        case PYTYLIKI_TYPE_U16: return !negative && value <= UINT16_MAX;
+        case PYTYLIKI_TYPE_U32: return !negative && value <= UINT32_MAX;
         case PYTYLIKI_TYPE_U64:
-        case PYTYLIKI_TYPE_USIZE: return 1;
+        case PYTYLIKI_TYPE_USIZE: return !negative;
+        case PYTYLIKI_TYPE_I8:
+            return negative ? value <= UINT64_C(128) : value <= INT8_MAX;
+        case PYTYLIKI_TYPE_I16:
+            return negative ? value <= UINT64_C(32768) : value <= INT16_MAX;
+        case PYTYLIKI_TYPE_I32:
+            return negative ? value <= UINT64_C(2147483648) : value <= INT32_MAX;
+        case PYTYLIKI_TYPE_I64:
+            return negative ? value <= UINT64_C(0x8000000000000000)
+                            : value <= INT64_MAX;
         default: return 0;
     }
 }
 
 static int value_matches_type(const pytyliki_source_value_v1 *value,
                               pytyliki_source_type_v1 expected) {
-    if (value->kind == PYTYLIKI_VALUE_INTEGER)
-        return integer_fits_type(value->integer, expected);
+    if (value->kind == PYTYLIKI_VALUE_INTEGER ||
+        value->kind == PYTYLIKI_VALUE_NEGATIVE_INTEGER) {
+        return integer_fits_type(
+            value->integer, expected,
+            value->kind == PYTYLIKI_VALUE_NEGATIVE_INTEGER);
+    }
     return value->type == (uint32_t)expected;
 }
 
@@ -1406,7 +1453,7 @@ const char *pytyliki_source_type_name_v1(pytyliki_source_type_v1 type) {
         "i8", "i16", "i32", "i64", "usize", "str", "bytes",
         "mut_bytes", "atomic_u32", "io_reader", "io_writer",
         "telemetry_sink", "memory_order", "result_void", "result_u64",
-        "result_usize", "result_bytes", "const_bytes"
+        "result_usize", "result_bytes", "const_bytes", "result_i64"
     };
     return (unsigned)type < sizeof(names) / sizeof(names[0])
         ? names[(unsigned)type] : "unknown";
