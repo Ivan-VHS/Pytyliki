@@ -19,16 +19,16 @@ fn sparse_hole_map(cap: system_capability, request: bytes, output: mut_bytes) ->
     return system.filesystem_inspect(cap, "sparse-hole-map", request, output);
 }
 
-fn xattr_sync(cap: system_capability, request: bytes, output: mut_bytes) -> result_usize effects(security_inspect, memory_read, memory_write) {
-    return system.security_inspect(cap, "xattr-sync", request, output);
+fn xattr_sync(cap: system_capability, request: bytes, output: mut_bytes) -> result_usize effects(system_plan, memory_read, memory_write) {
+    return system.plan(cap, "xattr-sync", request, output);
 }
 
 fn acl_lint(cap: system_capability, request: bytes, output: mut_bytes) -> result_usize effects(security_inspect, memory_read, memory_write) {
     return system.security_inspect(cap, "acl-lint", request, output);
 }
 
-fn zombie_reaper_init(cap: system_capability, request: bytes, output: mut_bytes) -> result_usize effects(process_inspect, memory_read, memory_write) {
-    return system.process_inspect(cap, "zombie-reaper-init", request, output);
+fn zombie_reaper_init(cap: system_capability, request: bytes, output: mut_bytes) -> result_usize effects(system_plan, memory_read, memory_write) {
+    return system.plan(cap, "zombie-reaper-init", request, output);
 }
 
 fn oom_score_map(cap: system_capability, request: bytes, output: mut_bytes) -> result_usize effects(memory_inspect, memory_read, memory_write) {
