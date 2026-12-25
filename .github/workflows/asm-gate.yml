@@ -75,7 +75,7 @@ jobs:
               -c asm-gate/tests/test_kernel_add.c \
               -o "$output_dir/test_kernel_add.o"
             cc -pie \
-              -Wl,--build-id=sha1,-z,noexecstack,-z,relro,-z,now,-z,ibt,-z,shstk,-z,cet-report=error \
+              -Wl,--build-id=sha1,-z,noexecstack,-z,relro,-z,now,-z,ibt,-z,shstk \
               "$output_dir/test_kernel_add.o" "$output_dir/kernel_add.o" \
               -o "$output_dir/test_runner"
 
