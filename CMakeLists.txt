@@ -304,6 +304,12 @@ if(WIN32)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 endif()
+add_library(pytyliki_source_frontend STATIC src/pytyliki_source.c)
+target_include_directories(pytyliki_source_frontend PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+add_executable(pytyliki-source-check tools/pytyliki_source_check.c)
+target_link_libraries(pytyliki-source-check PRIVATE pytyliki_source_frontend)
+install(TARGETS pytyliki-source-check RUNTIME DESTINATION bin)
+
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 target_sources(pytyliki PRIVATE src/division_cli.c)
@@ -326,6 +332,15 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
+  target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
+  add_test(NAME pytyliki-core-function-frontend-v1-tests
+    COMMAND pytyliki-source-frontend-tests)
+  add_test(NAME pytyliki-ventu-audio-buffer-bounds-source-check
+    COMMAND pytyliki-source-check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/ventu_audio_buffer_bounds.ptl)
+  set_tests_properties(pytyliki-ventu-audio-buffer-bounds-source-check PROPERTIES
+    PASS_REGULAR_EXPRESSION "verified functions=2 operations=2")
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)
