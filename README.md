@@ -15,7 +15,7 @@ Pytyliki combines a native C11 core, host-inspection tools, bounded benchmark wo
 
 - Read CPU topology, memory, and reported ISA capabilities.
 - Run bounded CPU, memory, and numerical measurements with checksums.
-- Provide a CPU-only Software GPU fallback for bounded vector/matrix compute and RGBA8 rasterization.
+- Provide a SIMD/parallel CPU Software GPU with depth/blend rasterization, plus optional native CUDA Driver API, Vulkan and Direct3D 12/WARP providers.
 - Inspect results as versioned pytyliki.report.v1 JSON.
 - Work with Embedded C projects, targets, builds, and linker memory reports.
 
@@ -31,6 +31,6 @@ ctest --test-dir build -C Release --output-on-failure
 
 ## Status
 
-The Pytyliki Core frontend is a bounded bootstrap parser/type checker, not yet a native compiler or runtime. Embedded MMIO/DMA examples are test models; no physical hardware programmer or driver is included. Measurements describe the tested host and run.
+The Pytyliki Core frontend is a bounded bootstrap parser/type checker, not yet a native compiler or runtime. Embedded MMIO/DMA examples are test models; no physical hardware programmer is included. Optional GPU providers require the matching SDK/loader/driver, and each reports its actual device class; the current Vulkan/D3D12 adapters provide device/resource/transfer operations, not yet complete general graphics pipelines. Measurements describe the tested host and run.
 
 **Explore:** [Architecture](docs/ARCHITECTURE.md) · [Feature boundaries](docs/FEATURES.md) · [Workbench guide](docs/EMBEDDED_WORKBENCH_V1.md) · [Releases](https://github.com/Ivan-VHS/Pytyliki/releases) · [License](LICENSE)

@@ -3,7 +3,13 @@
 | Area | Scope | Boundary |
 |---|---|---|
 | CPU | identity, topology, memory, ISA/XCR0 | host discovery plus reversible calling-thread affinity |
-| Software GPU | scalar F32 vector add/matrix multiply, RGBA8 clear and triangle rasterization | CPU-only fallback; caller-owned buffers; bounded working set; no physical GPU or driver access |
+| Software GPU | SIMD F32 vector add, parallel matrix multiply, RGBA8 triangle rasterization with depth test/write and alpha blending | CPU process-memory fallback; bounded caller-owned buffers; host callbacks are not CUDA kernels |
+| CPU parallel runtime | bounded per-command worker dispatch across Windows threads / POSIX threads; runtime SSE2/AVX2/NEON feature reporting | No persistent background worker pool yet; callbacks must obey thread-safety requirements |
+| CUDA CPU compatibility | bounded host allocations, checked host/device-style copies, 1D host callback launches | Compatibility subset only; allocations are system RAM and PTX/device kernels are not executed |
+| CUDA Driver API | optional NVIDIA device/context, VRAM allocation/copy, PTX module load and named kernel launch | Requires matching NVIDIA driver and CUDA Toolkit Driver API; optional build and device qualification |
+| Vulkan provider | optional physical-device/memory-heap inspection, logical device, device-local buffers and staging transfers | Requires Vulkan SDK/loader and a compatible device; CPU Vulkan implementations are identified as software |
+| Direct3D 12 provider | optional hardware adapter or WARP device, committed buffers, staging transfers and DXGI local memory budget query | Windows-only; WARP is software; full graphics/compute PSO and swapchain path remains incomplete |
+| GPU backend probe | read-only JSON inventory of CPU features and compiled/available native providers | Discovery evidence only; no device tuning, driver installation or memory reservation |
 | PTFR | periodic fault correlation, CSV import, bounded recovery plans | task recovery stays within application-owned workers |
 | RAS providers | WHEA-Logger events and Linux EDAC CE/UE counter deltas | event evidence; no inferred worker attribution or automatic remediation |
 | RAS evidence journal | 128-entry bounded ring, deduplication, atomic snapshot checkpoint | caller-selected local file; CRC integrity, no hardware writes |

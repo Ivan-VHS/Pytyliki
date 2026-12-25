@@ -24,7 +24,10 @@ typedef enum {
     PL_SG_ERR_CAPACITY = -2,
     PL_SG_ERR_OVERFLOW = -3,
     PL_SG_ERR_BUDGET = -4,
-    PL_SG_ERR_IO = -5
+    PL_SG_ERR_IO = -5,
+    PL_SG_ERR_THREAD = -6,
+    PL_SG_ERR_UNSUPPORTED = -7,
+    PL_SG_ERR_DEVICE = -8
 } pl_sg_status;
 
 enum {
@@ -71,12 +74,26 @@ pl_sg_status pl_sg_write_report(FILE *output, const pl_sg_context *context);
 pl_sg_status pl_sg_vector_add_f32(pl_sg_context *context, float *destination,
                                   const float *left, const float *right,
                                   size_t element_count);
+pl_sg_status pl_sg_vector_add_f32_ex(pl_sg_context *context,
+                                     float *destination,
+                                     const float *left, const float *right,
+                                     size_t element_count,
+                                     uint32_t worker_limit);
+
 pl_sg_status pl_sg_matrix_multiply_f32(pl_sg_context *context,
                                        float *destination,
                                        const float *left,
                                        const float *right,
                                        size_t rows, size_t inner,
                                        size_t columns);
+
+pl_sg_status pl_sg_matrix_multiply_f32_ex(pl_sg_context *context,
+                                          float *destination,
+                                          const float *left,
+                                          const float *right,
+                                          size_t rows, size_t inner,
+                                          size_t columns,
+                                          uint32_t worker_limit);
 
 pl_sg_status pl_sg_surface_validate(const pl_sg_surface_rgba8 *surface);
 pl_sg_status pl_sg_surface_clear_rgba8(pl_sg_context *context,
