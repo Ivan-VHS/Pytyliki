@@ -147,7 +147,7 @@ static int emit_constant(
     const char *result_name) {
     uint32_t index;
     if (operation->result_type == PYTYLIKI_TYPE_CONST_BYTES) {
-        if (!ir_write(writer, "%s = constant const_bytes [%u]",
+        if (!ir_write(writer, "  %s = constant const_bytes [%u]",
                       result_name, operation->generated_length)) return 0;
         for (index = 0u; index < operation->generated_length; ++index) {
             if (!ir_write(writer, "%s%02x",
@@ -157,7 +157,7 @@ static int emit_constant(
         }
         return ir_write(writer, "\n");
     }
-    return ir_write(writer, "%s = constant %s 0x%016llx\n",
+    return ir_write(writer, "  %s = constant %s 0x%016llx\n",
                     result_name,
                     pytyliki_source_type_name_v1(
                         (pytyliki_source_type_v1)operation->result_type),
@@ -206,7 +206,7 @@ static int emit_function(
                            "%%v%u", local_index);
             if (operation->constant_valid != 0u) {
                 if (!emit_constant(writer, operation, result_name)) return 0;
-            } else if (!ir_write(writer, "%s = ", result_name) ||
+            } else if (!ir_write(writer, "  %s = ", result_name) ||
                        !emit_call(writer, function, operation) ||
                        !ir_write(writer, " : %s\n",
                            pytyliki_source_type_name_v1(
@@ -255,6 +255,96 @@ static int emit_function(
     return ir_write(writer, "}\n");
 }
 
+static int has_terminator(const char *value, size_t capacity) {
+    return value != NULL && memchr(value, '\0', capacity) != NULL;
+}
+
+static int valid_source_type(uint32_t type) {
+    return type >= (uint32_t)PYTYLIKI_TYPE_UNIT &&
+           type <= (uint32_t)PYTYLIKI_TYPE_CONST_BYTES;
+}
+
+static int valid_module_shape(const pytyliki_source_module_v1 *module) {
+    uint32_t function_index;
+    uint32_t operation_total = 0u;
+
+    if (module->abi_version != PYTYLIKI_SOURCE_ABI_V1 ||
+        module->struct_size != (uint32_t)sizeof(*module) ||
+        module->function_count == 0u ||
+        module->function_count > PYTYLIKI_SOURCE_MAX_FUNCTIONS ||
+        !has_terminator(module->module_name, sizeof(module->module_name)) ||
+        module->module_name[0] == '\0' ||
+        !has_terminator(module->target, sizeof(module->target)) ||
+        module->target[0] == '\0') {
+        return 0;
+    }
+
+    for (function_index = 0u;
+         function_index < module->function_count; ++function_index) {
+        const pytyliki_source_function_v1 *function =
+            &module->functions[function_index];
+        uint32_t index;
+
+        if (!has_terminator(function->name, sizeof(function->name)) ||
+            function->name[0] == '\0' ||
+            !valid_source_type(function->return_type) ||
+            function->parameter_count > PYTYLIKI_SOURCE_MAX_PARAMETERS ||
+            function->local_count > PYTYLIKI_SOURCE_MAX_LOCALS ||
+            function->operation_count > PYTYLIKI_SOURCE_MAX_OPERATIONS ||
+            operation_total > UINT32_MAX - function->operation_count) {
+            return 0;
+        }
+        operation_total += function->operation_count;
+
+        for (index = 0u; index < function->parameter_count; ++index) {
+            const pytyliki_source_parameter_v1 *parameter =
+                &function->parameters[index];
+            if (!has_terminator(parameter->name, sizeof(parameter->name)) ||
+                parameter->name[0] == '\0' ||
+                !valid_source_type(parameter->type)) return 0;
+        }
+        for (index = 0u; index < function->local_count; ++index) {
+            const pytyliki_source_parameter_v1 *local =
+                &function->locals[index];
+            if (!has_terminator(local->name, sizeof(local->name)) ||
+                local->name[0] == '\0' ||
+                !valid_source_type(local->type)) return 0;
+        }
+        for (index = 0u; index < function->operation_count; ++index) {
+            const pytyliki_source_operation_v1 *operation =
+                &function->operations[index];
+            uint32_t argument_index;
+            if (operation->argument_count > PYTYLIKI_SOURCE_MAX_ARGUMENTS ||
+                operation->generated_length >
+                    PYTYLIKI_SOURCE_MAX_GENERATED_BYTES) return 0;
+            if (operation->statement_kind == PYTYLIKI_STATEMENT_CALL ||
+                operation->statement_kind == PYTYLIKI_STATEMENT_BIND ||
+                operation->statement_kind == PYTYLIKI_STATEMENT_RETURN_CALL) {
+                if (!has_terminator(operation->callee,
+                                    sizeof(operation->callee)) ||
+                    operation->callee[0] == '\0') return 0;
+                if (operation->statement_kind == PYTYLIKI_STATEMENT_BIND &&
+                    (!has_terminator(operation->binding_name,
+                                     sizeof(operation->binding_name)) ||
+                     operation->binding_name[0] == '\0' ||
+                     !valid_source_type(operation->result_type))) return 0;
+                if (operation->statement_kind ==
+                        PYTYLIKI_STATEMENT_RETURN_CALL &&
+                    !valid_source_type(operation->result_type)) return 0;
+            }
+            for (argument_index = 0u;
+                 argument_index < operation->argument_count; ++argument_index) {
+                const pytyliki_source_value_v1 *value =
+                    &operation->arguments[argument_index];
+                if (value->kind == PYTYLIKI_VALUE_INVALID ||
+                    value->kind > PYTYLIKI_VALUE_MEMORY_ORDER ||
+                    !has_terminator(value->text, sizeof(value->text))) return 0;
+            }
+        }
+    }
+    return operation_total == module->operation_count;
+}
+
 pytyliki_ir_status_v1 pytyliki_ir_emit_v1(
     const pytyliki_source_module_v1 *module,
     char *output,
@@ -273,10 +363,7 @@ pytyliki_ir_status_v1 pytyliki_ir_emit_v1(
                        "module, output and non-zero capacity are required");
         return PYTYLIKI_IR_INVALID_ARGUMENT;
     }
-    if (module->abi_version != PYTYLIKI_SOURCE_ABI_V1 ||
-        module->struct_size != (uint32_t)sizeof(*module) ||
-        module->function_count == 0u ||
-        module->function_count > PYTYLIKI_SOURCE_MAX_FUNCTIONS) {
+    if (!valid_module_shape(module)) {
         report->status = PYTYLIKI_IR_INVALID_MODULE;
         (void)snprintf(report->message, sizeof(report->message),
                        "module does not match the validated Pytyliki Core v1 ABI");
