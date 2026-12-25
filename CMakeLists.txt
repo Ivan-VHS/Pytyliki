@@ -940,3 +940,26 @@ if(BUILD_TESTING)
     )
   endif()
 endif()
+
+
+# Bounded host reference runtime ABI for scalar values, errors and resource budgets.
+if(BUILD_TESTING)
+  add_executable(pytyliki-runtime-tests
+    src/pytyliki_runtime.c
+    tests/test_pytyliki_runtime.c
+  )
+  target_include_directories(pytyliki-runtime-tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+  )
+  if(MSVC)
+    target_compile_options(pytyliki-runtime-tests PRIVATE /W4 /WX)
+  else()
+    target_compile_options(pytyliki-runtime-tests PRIVATE
+      -Wall -Wextra -Wpedantic -Werror
+    )
+  endif()
+  add_test(
+    NAME pytyliki-runtime-abi-v1
+    COMMAND pytyliki-runtime-tests
+  )
+endif()
