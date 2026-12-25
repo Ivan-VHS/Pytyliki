@@ -51,14 +51,85 @@ add_subdirectory(modules/memory)
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-# Portable CPU-only replacement backend for bounded graphics and compute work.
-add_library(pytyliki_softgpu STATIC src/softgpu.c src/softgpu.h)
+# Portable CPU software device: scalar/SIMD compute, worker dispatch and raster pipeline.
+find_package(Threads REQUIRED)
+add_library(pytyliki_softgpu STATIC
+    src/softgpu.c
+    src/softgpu_cpu.c
+    src/softgpu_pipeline.c
+    src/softgpu_cuda_compat.c
+    src/softgpu.h
+    src/softgpu_cpu.h
+    src/softgpu_pipeline.h
+    src/softgpu_cuda_compat.h
+)
 target_include_directories(pytyliki_softgpu PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_softgpu PUBLIC Threads::Threads)
+if(UNIX)
+  target_link_libraries(pytyliki_softgpu PUBLIC m)
+endif()
 if(MSVC)
   target_compile_options(pytyliki_softgpu PRIVATE /W4 /sdl)
 else()
   target_compile_options(pytyliki_softgpu PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+# AVX2 code is isolated in a separate translation unit and entered only after
+# runtime feature detection. Non-AVX2 processors stay on the baseline path.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|i.86)$")
+  target_sources(pytyliki_softgpu PRIVATE src/softgpu_simd_avx2.c)
+  if(MSVC)
+    set_source_files_properties(src/softgpu_simd_avx2.c PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
+  endif()
+endif()
+
+# Optional native API providers. Their absence never breaks the CPU fallback.
+find_package(Vulkan QUIET)
+if(Vulkan_FOUND)
+  add_library(pytyliki_softgpu_vulkan STATIC src/softgpu_vulkan.c src/softgpu_vulkan.h)
+  target_include_directories(pytyliki_softgpu_vulkan PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  target_link_libraries(pytyliki_softgpu_vulkan PUBLIC Vulkan::Vulkan)
+  if(MSVC)
+    target_compile_options(pytyliki_softgpu_vulkan PRIVATE /W4 /sdl)
+  else()
+    target_compile_options(pytyliki_softgpu_vulkan PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
+  install(TARGETS pytyliki_softgpu_vulkan ARCHIVE DESTINATION lib)
+  install(FILES src/softgpu_vulkan.h DESTINATION include/pytyliki)
+endif()
+
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.17")
+  find_package(CUDAToolkit QUIET)
+  if(CUDAToolkit_FOUND AND TARGET CUDA::cuda_driver)
+    add_library(pytyliki_softgpu_cuda_driver STATIC
+      src/softgpu_cuda_driver.c src/softgpu_cuda_driver.h)
+    target_include_directories(pytyliki_softgpu_cuda_driver PUBLIC
+      ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(pytyliki_softgpu_cuda_driver PUBLIC CUDA::cuda_driver)
+    if(MSVC)
+      target_compile_options(pytyliki_softgpu_cuda_driver PRIVATE /W4 /sdl)
+    else()
+      target_compile_options(pytyliki_softgpu_cuda_driver PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    install(TARGETS pytyliki_softgpu_cuda_driver ARCHIVE DESTINATION lib)
+    install(FILES src/softgpu_cuda_driver.h DESTINATION include/pytyliki)
+  endif()
+endif()
+
+if(WIN32)
+  enable_language(CXX)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+  add_library(pytyliki_softgpu_d3d12 STATIC src/softgpu_d3d12.cpp src/softgpu_d3d12.h)
+  target_include_directories(pytyliki_softgpu_d3d12 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  target_link_libraries(pytyliki_softgpu_d3d12 PUBLIC d3d12 dxgi)
+  if(MSVC)
+    target_compile_options(pytyliki_softgpu_d3d12 PRIVATE /W4 /sdl)
+  endif()
+  install(TARGETS pytyliki_softgpu_d3d12 ARCHIVE DESTINATION lib)
+  install(FILES src/softgpu_d3d12.h DESTINATION include/pytyliki)
+endif()
+
 
 add_library(pytyliki_division STATIC src/division.c src/division.h)
 target_include_directories(pytyliki_division PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -295,7 +366,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/softgpu.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
+install(FILES src/softgpu.h src/softgpu_cpu.h src/softgpu_pipeline.h src/softgpu_cuda_compat.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -339,6 +410,14 @@ if(BUILD_TESTING)
   add_executable(pytyliki-softgpu-tests tests/test_softgpu.c)
   target_link_libraries(pytyliki-softgpu-tests PRIVATE pytyliki_softgpu)
   add_test(NAME pytyliki-softgpu-v1 COMMAND pytyliki-softgpu-tests)
+
+  add_executable(pytyliki-softgpu-pipeline-tests tests/test_softgpu_pipeline.c)
+  target_link_libraries(pytyliki-softgpu-pipeline-tests PRIVATE pytyliki_softgpu)
+  add_test(NAME pytyliki-softgpu-pipeline-v1 COMMAND pytyliki-softgpu-pipeline-tests)
+
+  add_executable(pytyliki-softgpu-cuda-compat-tests tests/test_softgpu_cuda_compat.c)
+  target_link_libraries(pytyliki-softgpu-cuda-compat-tests PRIVATE pytyliki_softgpu)
+  add_test(NAME pytyliki-softgpu-cuda-compat-v1 COMMAND pytyliki-softgpu-cuda-compat-tests)
 
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
