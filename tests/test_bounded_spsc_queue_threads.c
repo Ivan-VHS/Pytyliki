@@ -28,6 +28,9 @@ static void *producer_main(void *opaque)
             return NULL;
         }
         do {
+            if (atomic_load_explicit(&context->failed, memory_order_acquire)) {
+                return NULL;
+            }
             status = pl_spsc_queue_try_push(
                 context->queue,
                 &context->items[index]);
@@ -56,6 +59,9 @@ static void *consumer_main(void *opaque)
         pl_spsc_queue_status_t status;
 
         do {
+            if (atomic_load_explicit(&context->failed, memory_order_acquire)) {
+                return NULL;
+            }
             status = pl_spsc_queue_try_pop(context->queue, &value);
             if (status == PL_SPSC_QUEUE_EMPTY) {
                 (void)sched_yield();
