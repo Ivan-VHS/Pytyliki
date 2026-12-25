@@ -6,6 +6,7 @@
 
 static char source_buffer[PYTYLIKI_SOURCE_MAX_BYTES + 1u];
 static char ir_buffer[PYTYLIKI_IR_MAX_OUTPUT_BYTES];
+static pytyliki_source_module_v1 source_module;
 
 static int read_source(const char *path, size_t *length) {
     FILE *input = fopen(path, "rb");
@@ -42,7 +43,6 @@ int main(int argc, char **argv) {
     const char *source_path;
     const char *output_path = NULL;
     size_t source_length = 0u;
-    pytyliki_source_module_v1 module;
     pytyliki_source_report_v1 source_report;
     pytyliki_source_status_v1 source_status;
     int read_status;
@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
     }
 
     source_status = pytyliki_source_parse_v1(
-        source_buffer, source_length, &module, &source_report);
+        source_buffer, source_length, &source_module, &source_report);
     if (source_status != PYTYLIKI_SOURCE_OK) {
         (void)fprintf(stderr, "%s at %u:%u: %s\n",
             pytyliki_source_status_code_v1(source_status),
@@ -94,14 +94,15 @@ int main(int argc, char **argv) {
 
     if (strcmp(command, "check") == 0) {
         (void)printf("OK: %s (%u functions, %u operations)\n",
-            module.module_name, module.function_count, module.operation_count);
+            source_module.module_name, source_module.function_count,
+            source_module.operation_count);
         return 0;
     }
 
     {
         pytyliki_ir_report_v1 ir_report;
         pytyliki_ir_status_v1 ir_status = pytyliki_ir_emit_v1(
-            &module, ir_buffer, sizeof(ir_buffer), &ir_report);
+            &source_module, ir_buffer, sizeof(ir_buffer), &ir_report);
         if (ir_status != PYTYLIKI_IR_OK) {
             (void)fprintf(stderr, "%s: %s\n",
                 pytyliki_ir_status_code_v1(ir_status), ir_report.message);
