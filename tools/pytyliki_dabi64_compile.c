@@ -84,11 +84,16 @@ int main(int argc, char **argv) {
         (void)fprintf(stderr, "cannot create object file: %s\n", argv[3]);
         return 2;
     }
-    if (fwrite(object_buffer, 1u, object_length, output_file) != object_length ||
-        fclose(output_file) != 0) {
-        (void)remove(argv[3]);
-        (void)fprintf(stderr, "failed to write complete object file: %s\n", argv[3]);
-        return 2;
+    {
+        const size_t bytes_written =
+            fwrite(object_buffer, 1u, object_length, output_file);
+        const int close_status = fclose(output_file);
+        if (bytes_written != object_length || close_status != 0) {
+            (void)remove(argv[3]);
+            (void)fprintf(stderr,
+                "failed to write complete object file: %s\\n", argv[3]);
+            return 2;
+        }
     }
 
     (void)printf("DABI64 ELF64 object emitted: %s (%zu bytes, symbol=%s)\n",
