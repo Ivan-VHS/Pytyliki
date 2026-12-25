@@ -874,4 +874,12 @@ if(BUILD_TESTING)
     add_test(NAME duck-tool-provider-admission
         COMMAND pytyliki-duck-tool-provider-tests
     )
+    add_test(
+        NAME duck-system-primitives-source-check
+        COMMAND pytyliki-source-check
+            ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/duck_system_primitives.ptl
+    )
+    set_tests_properties(duck-system-primitives-source-check PROPERTIES
+        PASS_REGULAR_EXPRESSION "verified functions=8"
+    )
 endif()
