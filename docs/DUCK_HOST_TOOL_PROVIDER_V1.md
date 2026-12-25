@@ -28,6 +28,15 @@ isolation, deadlines, cancellation, bounded stdout/stderr capture, exit-status
 handling and audit logging. A passing Reaper admission decision does not prove
 that such a runtime is connected.
 
+## Additional checked Pytyliki source module
+
+The PR also adds examples/function-first/duck_system_primitives.ptl with eight
+function declarations for memory compare/slice, atomic load/fetch-add, I/O
+flush and compile-time size/alignment/repeated-byte operations. The source
+checker verifies their signatures and declared effects. This is a language
+front-end/conformance step only; there is not yet native code generation or
+runtime execution for these functions.
+
 ## Language maturity
 
 The current Pytyliki Core source frontend is a bounded bootstrap parser and
