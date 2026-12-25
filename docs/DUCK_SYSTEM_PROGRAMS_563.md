@@ -24,7 +24,7 @@ The compiler currently lowers only pure functions with i64 parameters/locals, i6
 
 This is not yet a complete production compiler:
 - there is no branch/loop/control-flow lowering, general user-function call lowering or optimizer;
-- there is no full runtime for strings, memory views, atomics, I/O handles or structured errors;
+- there is no full runtime for strings, memory views, atomics, I/O handles, ownership or native error propagation (only scalar reference semantics are implemented);
 - the assembler object is not yet linked into a DuckOS executable or loaded as a Duck process;
 - the generated code does not issue system calls and has no implicit kernel/device authority.
 
