@@ -136,17 +136,35 @@ int main(void) {
         static const uint8_t store_payload[] = {
             0x49u, 0x89u, 0x83u, 0x00u, 0x00u, 0x00u, 0x00u
         };
-        assert(text_size >= sizeof(load_frame_argument) +
+        static const uint8_t set_i64_tag[] = {
+            0x48u, 0xB8u, 0x01u, 0x00u, 0x00u, 0x00u,
+            0x00u, 0x00u, 0x00u, 0x00u
+        };
+        static const uint8_t store_kind_flags[] = {
+            0x49u, 0x89u, 0x83u, 0x08u, 0x00u, 0x00u, 0x00u
+        };
+        static const uint8_t success_status[] = {0x48u, 0x31u, 0xC0u, 0xC3u};
+        size_t cursor = 0u;
+        assert(text_size == sizeof(load_frame_argument) +
                             sizeof(load_second_payload) +
-                            sizeof(store_payload));
-        assert(memcmp(code, load_frame_argument,
+                            sizeof(store_payload) + sizeof(set_i64_tag) +
+                            sizeof(store_kind_flags) + sizeof(success_status));
+        assert(memcmp(code + cursor, load_frame_argument,
                       sizeof(load_frame_argument)) == 0);
-        assert(memcmp(code + sizeof(load_frame_argument), load_second_payload,
+        cursor += sizeof(load_frame_argument);
+        assert(memcmp(code + cursor, load_second_payload,
                       sizeof(load_second_payload)) == 0);
-        assert(memcmp(code + sizeof(load_frame_argument) +
-                      sizeof(load_second_payload), store_payload,
+        cursor += sizeof(load_second_payload);
+        assert(memcmp(code + cursor, store_payload,
                       sizeof(store_payload)) == 0);
-        assert(code[text_size - 1u] == 0xC3u);
+        cursor += sizeof(store_payload);
+        assert(memcmp(code + cursor, set_i64_tag, sizeof(set_i64_tag)) == 0);
+        cursor += sizeof(set_i64_tag);
+        assert(memcmp(code + cursor, store_kind_flags,
+                      sizeof(store_kind_flags)) == 0);
+        cursor += sizeof(store_kind_flags);
+        assert(memcmp(code + cursor, success_status,
+                      sizeof(success_status)) == 0);
     }
 
     {
