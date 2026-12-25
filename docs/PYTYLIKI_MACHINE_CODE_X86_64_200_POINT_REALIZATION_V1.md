@@ -19,7 +19,7 @@ The encoder:
 
 ## Verification
 
-tests/test_kremniy_x86_64.c compares exact golden byte arrays and tests invalid operands, boundary displacements, instruction limits, unsupported opcodes, and the guarantee that a failed encode leaves the caller output unchanged.
+tests/test_kremniy_x86_64.c includes exhaustive 16×16 GPR source/destination matrices for register MOV/XOR/ADD/SUB/CMP/TEST and 16×16 data/base-register matrices for memory MOV/LEA (including RSP/R12 SIB cases). It also compares golden byte arrays and tests invalid operands, boundary displacements, instruction limits, unsupported opcodes, and the guarantee that a failed encode leaves the caller output unchanged.
 
 The module is part of the root CMake graph, linked to pytyliki_core, installed with its public header and registered in CTest.
 

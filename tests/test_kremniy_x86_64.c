@@ -73,10 +73,96 @@ static void test_bounds(void) {
  assert(kremniy_x86_64_encode(NULL,1,&c)==KREMNIY_X86_64_INVALID_ARGUMENT);
  assert(kremniy_x86_64_encode(NULL,0,NULL)==KREMNIY_X86_64_INVALID_ARGUMENT);
 }
+
+static void test_all_gpr_register_pairs(void) {
+    static const struct {
+        kremniy_x86_64_opcode opcode;
+        uint8_t machine_opcode;
+    } cases[] = {
+        {KREMNIY_X86_64_MOV_REG_REG, 0x89u},
+        {KREMNIY_X86_64_XOR_REG_REG, 0x31u},
+        {KREMNIY_X86_64_ADD_REG_REG, 0x01u},
+        {KREMNIY_X86_64_SUB_REG_REG, 0x29u},
+        {KREMNIY_X86_64_CMP_REG_REG, 0x39u},
+        {KREMNIY_X86_64_TEST_REG_REG, 0x85u}
+    };
+    kremniy_x86_64_code code;
+    size_t case_index;
+    uint8_t destination;
+    uint8_t source;
+
+    for (case_index = 0u; case_index < sizeof(cases) / sizeof(cases[0]); ++case_index) {
+        for (destination = 0u; destination < 16u; ++destination) {
+            for (source = 0u; source < 16u; ++source) {
+                const kremniy_x86_64_instruction instruction = {
+                    cases[case_index].opcode, destination, source, 0
+                };
+                const uint8_t expected[] = {
+                    (uint8_t)(0x48u | (source >= 8u ? 0x04u : 0u) |
+                                      (destination >= 8u ? 0x01u : 0u)),
+                    cases[case_index].machine_opcode,
+                    (uint8_t)(0xC0u | ((source & 7u) << 3u) | (destination & 7u))
+                };
+
+                assert(kremniy_x86_64_encode(&instruction, 1u, &code) ==
+                       KREMNIY_X86_64_OK);
+                assert(code.size == sizeof(expected));
+                assert(memcmp(code.bytes, expected, sizeof(expected)) == 0);
+            }
+        }
+    }
+}
+
+static void test_all_gpr_memory_base_pairs(void) {
+    static const struct {
+        kremniy_x86_64_opcode opcode;
+        uint8_t machine_opcode;
+    } cases[] = {
+        {KREMNIY_X86_64_MOV_REG_MEM_BASE_DISP32, 0x8Bu},
+        {KREMNIY_X86_64_MOV_MEM_BASE_DISP32_REG, 0x89u},
+        {KREMNIY_X86_64_LEA_REG_BASE_DISP32, 0x8Du}
+    };
+    kremniy_x86_64_code code;
+    size_t case_index;
+    uint8_t data_register;
+    uint8_t base_register;
+
+    for (case_index = 0u; case_index < sizeof(cases) / sizeof(cases[0]); ++case_index) {
+        for (data_register = 0u; data_register < 16u; ++data_register) {
+            for (base_register = 0u; base_register < 16u; ++base_register) {
+                const int needs_sib = (base_register & 7u) == 4u;
+                const kremniy_x86_64_instruction instruction = {
+                    cases[case_index].opcode, data_register, base_register, -4
+                };
+                uint8_t expected[8];
+                size_t expected_size = 0u;
+
+                expected[expected_size++] = (uint8_t)(0x48u |
+                    (data_register >= 8u ? 0x04u : 0u) |
+                    (base_register >= 8u ? 0x01u : 0u));
+                expected[expected_size++] = cases[case_index].machine_opcode;
+                expected[expected_size++] = (uint8_t)(0x80u |
+                    ((data_register & 7u) << 3u) |
+                    (needs_sib ? 0x04u : (base_register & 7u)));
+                if (needs_sib) expected[expected_size++] = 0x24u;
+                expected[expected_size++] = 0xFCu;
+                expected[expected_size++] = 0xFFu;
+                expected[expected_size++] = 0xFFu;
+                expected[expected_size++] = 0xFFu;
+
+                assert(kremniy_x86_64_encode(&instruction, 1u, &code) ==
+                       KREMNIY_X86_64_OK);
+                assert(code.size == expected_size);
+                assert(memcmp(code.bytes, expected, expected_size) == 0);
+            }
+        }
+    }
+}
+
 int main(void) {
  kremniy_x86_64_instruction bad={(kremniy_x86_64_opcode)255,0,0,0};
  kremniy_x86_64_code c;
- test_registers(); test_addressing(); test_errors_are_transactional(); test_bounds();
+ test_registers(); test_addressing(); test_errors_are_transactional(); test_bounds(); test_all_gpr_register_pairs(); test_all_gpr_memory_base_pairs();
  assert(kremniy_x86_64_encode(&bad,1,&c)==KREMNIY_X86_64_UNSUPPORTED_INSTRUCTION);
  puts("Pytyliki KREMNIY x86-64 encoder tests passed");
  return 0;
