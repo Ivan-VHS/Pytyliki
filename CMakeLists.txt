@@ -139,6 +139,8 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/hmga_v3.c
     src/kremniy_elf64.c
     src/kremniy_frontend.c
+    src/pytyliki_source.c
+    src/pytyliki_ir.c
     src/layout_contract.c
     src/neuro_suite.c
     src/processor_affinity.c
@@ -285,7 +287,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
+install(FILES src/pytyliki_source.h src/pytyliki_ir.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -307,6 +309,11 @@ endif()
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 target_sources(pytyliki PRIVATE src/division_cli.c)
+
+# Pytyliki Core source checker and deterministic typed-IR emitter.
+add_executable(pytyliki-source src/pytyliki_source_cli.c)
+target_link_libraries(pytyliki-source PRIVATE pytyliki_core)
+install(TARGETS pytyliki-source RUNTIME DESTINATION bin)
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
@@ -326,6 +333,28 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
+  target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_core)
+  add_test(NAME pytyliki-core-function-frontend-v1-tests
+    COMMAND pytyliki-source-frontend-tests)
+
+  add_executable(pytyliki-source-ir-tests tests/test_pytyliki_ir.c)
+  target_link_libraries(pytyliki-source-ir-tests PRIVATE pytyliki_core)
+  add_test(NAME pytyliki-core-ssa-ir-v1-tests
+    COMMAND pytyliki-source-ir-tests)
+
+  add_test(NAME pytyliki-source-check-example
+    COMMAND pytyliki-source check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/checked_arithmetic.ptl)
+  set_tests_properties(pytyliki-source-check-example PROPERTIES
+    PASS_REGULAR_EXPRESSION "OK: core.checked_arithmetic")
+
+  add_test(NAME pytyliki-source-ir-example
+    COMMAND pytyliki-source ir
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/checked_arithmetic.ptl)
+  set_tests_properties(pytyliki-source-ir-example PROPERTIES
+    PASS_REGULAR_EXPRESSION "Pytyliki typed SSA IR v1")
+
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)

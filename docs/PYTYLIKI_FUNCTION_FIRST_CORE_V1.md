@@ -100,12 +100,13 @@ Build and check the example with:
 
 ~~~sh
 cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --target pytyliki-source-check pytyliki-source-frontend-tests
-ctest --test-dir build --output-on-failure -R pytyliki-core-function-frontend-v1-tests
-./build/pytyliki-source-check examples/function-first/core_primitives.ptl
+cmake --build build --target pytyliki-source --parallel
+ctest --test-dir build --output-on-failure -R 'pytyliki-core-(function-frontend|ssa-ir)-v1-tests'
+./build/pytyliki-source check examples/function-first/core_primitives.ptl
+./build/pytyliki-source ir examples/function-first/core_primitives.ptl
 ~~~
 
-pytyliki-source-check reads one bounded source file, prints the verified function signatures, and exits non-zero on a diagnostic. It is a source checker only. It does not compile an object, link a program, execute code, or access hardware.
+`pytyliki-source` reads one bounded source file, validates it with the Core frontend, and either reports the verified module or emits deterministic typed SSA text. The IR emitter uses caller-owned output storage and does not allocate, perform I/O or execute code. It does not yet emit machine instructions, an object file, relocations or an executable. See [Native compiler integration v1](PYTYLIKI_NATIVE_COMPILER_INTEGRATION_V1.md) for the pipeline and maturity gates.
 
 The C tests exercise accepted function programs and negative cases for effect omission/propagation, type mismatches, unsupported target, recursion, invalid constant bit ranges, atomic ordering, compile-time output limits, return rules and duplicate functions. Sanitizer and full CTest evidence must be obtained in GitHub Actions; a successful local translation-unit test alone is not release qualification.
 
