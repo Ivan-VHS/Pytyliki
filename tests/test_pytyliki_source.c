@@ -105,9 +105,52 @@ static void expect_failure(const char *source,
     assert(report.message[0] != '\0');
 }
 
+static void test_explicit_memory_intrinsics(void) {
+    static const char valid_memory_source[] =
+        "module core.memory_contracts; target x86_64; "
+        "fn copy(target: mut_bytes, source: bytes, count: usize) "
+        "-> result_void effects(memory_read, memory_write) { "
+        "return memory.copy_nonoverlapping(target, source, count); } "
+        "fn move(target: mut_bytes, source: bytes, count: usize) "
+        "-> result_void effects(memory_read, memory_write) { "
+        "return memory.move_overlapping(target, source, count); } "
+        "fn wipe(target: mut_bytes, count: usize) "
+        "-> result_void effects(memory_write) { "
+        "return memory.zeroize(target, count); }";
+    assert(parse(valid_memory_source) == PYTYLIKI_SOURCE_OK);
+    assert(module.function_count == 3u);
+    assert(module.operation_count == 3u);
+    assert(module.functions[0].operations[0].intrinsic_id ==
+           PYTYLIKI_INTRINSIC_MEMORY_COPY_NONOVERLAPPING);
+    assert(module.functions[1].operations[0].intrinsic_id ==
+           PYTYLIKI_INTRINSIC_MEMORY_MOVE_OVERLAPPING);
+    assert(module.functions[2].operations[0].intrinsic_id ==
+           PYTYLIKI_INTRINSIC_MEMORY_ZEROIZE);
+
+    expect_failure(
+        "module bad.copy_effect; target x86_64; "
+        "fn copy(target: mut_bytes, source: bytes, count: usize) "
+        "-> result_void effects(memory_write) { "
+        "return memory.copy_nonoverlapping(target, source, count); }",
+        PYTYLIKI_SOURCE_EFFECT_MISSING);
+    expect_failure(
+        "module bad.move_types; target x86_64; "
+        "fn move(target: mut_bytes, source: bytes, count: usize) "
+        "-> result_void effects(memory_read, memory_write) { "
+        "return memory.move_overlapping(source, target, count); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.zeroize_effect; target x86_64; "
+        "fn wipe(target: mut_bytes, count: usize) "
+        "-> result_void effects(pure) { "
+        "return memory.zeroize(target, count); }",
+        PYTYLIKI_SOURCE_EFFECT_MISSING);
+}
+
 int main(void) {
     pytyliki_source_status_v1 initial_status;
     test_source_size_bounds();
+    test_explicit_memory_intrinsics();
     initial_status = parse(valid_source);
     if (initial_status != PYTYLIKI_SOURCE_OK) {
         fprintf(stderr, "valid program rejected: %s at %u:%u: %s\n",

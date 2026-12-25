@@ -15,6 +15,7 @@
 
 ## Key pages
 - [Pytyliki Core function-first v1](PYTYLIKI_FUNCTION_FIRST_CORE_V1.md) — bounded source functions, explicit effects and intrinsic type checking; bootstrap frontend only.
+- [KREMNIY x86-64 encoder and 200-step machine-code realization](PYTYLIKI_MACHINE_CODE_X86_64_200_POINT_REALIZATION_V1.md) — fixed-subset native encoder, golden-byte fixtures and explicit production-readiness boundary.
 - [Function-first language NEXT-10](engineering/next10/pytyliki-function-first-language.md) — staged compiler/runtime qualification roadmap.
 
 - [NEXUS system-service boundaries](NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md) — service ownership and evidence limits.
@@ -78,7 +79,7 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [KREMNIY v1](KREMNIY-v1.md) — low-level hardware profile and maturity boundary.
 - [Report envelope](REPORT_ENVELOPE.md) — versioned JSON report and evidence metadata.
 - [Diagnostics C ABI v1](DIAGNOSTICS_C_ABI_V1.md) — caller-owned buffers and ABI constraints.
-- [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives.
+- [Memory arena](MEMORY_ARENA.md) — bounded allocation primitives and explicit copy/move aliasing contracts.
 - [QCS native inspection](QCS_NATIVE.md) — static syntax checks.
 - [Iron Syntax v2](IRON_SYNTAX_V2.md) — phone-keyboard-friendly ASCII record language; v1 punctuation format is deprecated.
 - [Programming mechanisms vocabulary v1](PROGRAMMING_MECHANISMS_V1.md) — Reaper-owned exact metadata labels mirrored for static inspection and documentation.

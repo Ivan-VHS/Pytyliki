@@ -9,7 +9,8 @@ extern "C" {
 typedef enum {
  PL_STATUS_OK=0, PL_STATUS_INVALID_ARGUMENT=1, PL_STATUS_OUT_OF_RANGE=2,
  PL_STATUS_OVERFLOW=3, PL_STATUS_OUT_OF_MEMORY=4, PL_STATUS_TYPE_MISMATCH=5,
- PL_STATUS_READ_ONLY=6, PL_STATUS_DIMENSION_MISMATCH=7, PL_STATUS_DEGENERATE=8
+ PL_STATUS_READ_ONLY=6, PL_STATUS_DIMENSION_MISMATCH=7, PL_STATUS_DEGENERATE=8,
+ PL_STATUS_OVERLAPPING_RANGES=9
 } pl_status_t;
 typedef enum {
  PL_TYPE_U8=1, PL_TYPE_I8, PL_TYPE_U16, PL_TYPE_I16, PL_TYPE_U32, PL_TYPE_I32,
@@ -46,6 +47,16 @@ const char *pl_status_string(pl_status_t status);
 int pl_memory_is_aligned(const void *pointer,size_t alignment);
 void *pl_aligned_alloc(size_t alignment,size_t size);
 void pl_aligned_free(void *pointer);
+/* Copy rejects any overlapping non-empty byte ranges; zero bytes is a no-op. */
+pl_status_t pl_memory_copy_nonoverlapping(void *destination,
+                                          const void *source,
+                                          size_t size);
+/* Move supports overlapping byte ranges with memmove semantics. */
+pl_status_t pl_memory_move_overlapping(void *destination,
+                                       const void *source,
+                                       size_t size);
+/* Wipe a caller-owned byte range through volatile stores. */
+pl_status_t pl_memory_zeroize(void *memory, size_t size);
 pl_status_t pl_view_init(pl_view_t *out,void *data,size_t count,pl_data_type_t type,
                          size_t stride_bytes,size_t extent_bytes,uint32_t flags);
 pl_status_t pl_view_validate(const pl_view_t *view);

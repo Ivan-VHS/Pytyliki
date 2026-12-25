@@ -7,8 +7,81 @@
 #include <stdint.h>
 #include <string.h>
 
+
+static void test_zeroize_contract(void) {
+    unsigned char secret[32];
+    void *near_address_end = (void *)(uintptr_t)(UINTPTR_MAX - 3u);
+    size_t index;
+
+    memset(secret, 0xA5, sizeof(secret));
+    assert(pl_memory_zeroize(secret, sizeof(secret)) == PL_STATUS_OK);
+    for (index = 0u; index < sizeof(secret); ++index)
+        assert(secret[index] == 0u);
+
+    assert(pl_memory_zeroize(NULL, 0u) == PL_STATUS_OK);
+    assert(pl_memory_zeroize(NULL, 1u) == PL_STATUS_INVALID_ARGUMENT);
+    assert(pl_memory_zeroize(near_address_end, 8u) == PL_STATUS_OVERFLOW);
+}
+
+static void test_explicit_copy_contracts(void) {
+    const unsigned char source[] = {10u, 20u, 30u, 40u};
+    const unsigned char expected_forward[] = {0u, 1u, 0u, 1u, 2u, 3u, 4u, 5u};
+    const unsigned char expected_backward[] = {2u, 3u, 4u, 5u, 6u, 7u, 6u, 7u};
+    unsigned char destination[4] = {0u, 0u, 0u, 0u};
+    unsigned char forward[8] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u};
+    unsigned char backward[8] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u};
+    unsigned char before[8];
+    void *near_address_end = (void *)(uintptr_t)(UINTPTR_MAX - 3u);
+
+    /* Empty operations are defined no-ops, including NULL/NULL. */
+    assert(pl_memory_copy_nonoverlapping(NULL, NULL, 0u) == PL_STATUS_OK);
+    assert(pl_memory_move_overlapping(NULL, NULL, 0u) == PL_STATUS_OK);
+
+    /* Adjacent, non-overlapping buffers are valid. */
+    assert(pl_memory_copy_nonoverlapping(destination, source,
+                                         sizeof(source)) == PL_STATUS_OK);
+    assert(memcmp(destination, source, sizeof(source)) == 0);
+
+    /* Rejected overlap must leave the destination bytes untouched. */
+    memcpy(before, forward, sizeof(forward));
+    assert(pl_memory_copy_nonoverlapping(forward + 1u, forward,
+                                         4u) == PL_STATUS_OVERLAPPING_RANGES);
+    assert(memcmp(forward, before, sizeof(forward)) == 0);
+    assert(pl_memory_copy_nonoverlapping(forward, forward,
+                                         sizeof(forward)) ==
+           PL_STATUS_OVERLAPPING_RANGES);
+    assert(memcmp(forward, before, sizeof(forward)) == 0);
+
+    /* Explicit move has memmove semantics in both overlap directions. */
+    assert(pl_memory_move_overlapping(forward + 2u, forward, 6u) ==
+           PL_STATUS_OK);
+    assert(memcmp(forward, expected_forward, sizeof(forward)) == 0);
+    assert(pl_memory_move_overlapping(backward, backward + 2u, 6u) ==
+           PL_STATUS_OK);
+    assert(memcmp(backward, expected_backward, sizeof(backward)) == 0);
+
+    /* Non-empty operations reject missing pointers before touching memory. */
+    memset(destination, 0xA5, sizeof(destination));
+    assert(pl_memory_copy_nonoverlapping(destination, NULL, 1u) ==
+           PL_STATUS_INVALID_ARGUMENT);
+    assert(destination[0] == 0xA5u && destination[3] == 0xA5u);
+    assert(pl_memory_move_overlapping(NULL, source, 1u) ==
+           PL_STATUS_INVALID_ARGUMENT);
+
+    /* Address wrap is detected before memcpy/memmove can be reached. */
+    assert(pl_memory_copy_nonoverlapping(near_address_end, source,
+                                         sizeof(source)) == PL_STATUS_OVERFLOW);
+    assert(pl_memory_move_overlapping(destination, near_address_end,
+                                      sizeof(source)) == PL_STATUS_OVERFLOW);
+
+    assert(strcmp(pl_status_string(PL_STATUS_OVERLAPPING_RANGES),
+                  "overlapping memory ranges") == 0);
+}
+
 int main(void){
  double values[]={1,2,3,4,5},value=0;pl_view_t view,slice,ro;
+ test_explicit_copy_contracts();
+ test_zeroize_contract();
  assert(pl_view_init(&view,values,5,PL_TYPE_F64,sizeof(double),sizeof(values),0)==PL_STATUS_OK);
  assert(pl_view_slice(&view,1,3,&slice)==PL_STATUS_OK);
  assert(pl_view_read_f64(&slice,2,&value)==PL_STATUS_OK&&value==4);
