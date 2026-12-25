@@ -840,3 +840,7 @@ if(BUILD_TESTING)
     WILL_FAIL TRUE
   )
 endif()
+
+
+# Duck userland utility suite (Pytyliki bootstrap implementation).
+add_subdirectory(system_tools)
