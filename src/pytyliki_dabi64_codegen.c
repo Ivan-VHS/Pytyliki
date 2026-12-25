@@ -100,7 +100,6 @@ pytyliki_dabi64_codegen_status_v1 pytyliki_dabi64_codegen_object_v1(
     kremniy_x86_64_instruction instructions[7];
     kremniy_x86_64_code code;
     const pytyliki_source_function_v1 *function;
-    pytyliki_dabi64_codegen_status_v1 status;
     kremniy_x86_64_status encode_status;
     kremniy_elf64_status object_status;
     uint32_t function_index = 0u;
