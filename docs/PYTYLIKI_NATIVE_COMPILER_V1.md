@@ -105,3 +105,20 @@ build/pytyliki-native-compile --abi win64 --format coff64 \\
 ## 7. Evidence required for the next milestone
 
 Before claiming a full compiler, add differential semantic tests for each supported source operation, multi-block CFG lowering and SSA-edge copy resolution, linear-scan allocation with ABI clobber tests, relocation-record round trips, unwind verification, and cross-host tests on Linux and Windows. Keep unsupported source constructs as explicit diagnostics until their semantics and ABI are implemented.
+
+
+## 8. Runnable Linux executable slice
+
+The compiler CLI also exposes an intentionally narrow end-to-end executable path:
+
+```sh
+build/pytyliki-native-compile --abi sysv --format elf-exe \\
+  -o build/pytyliki-app examples/native-compiler/executable_smoke.ptl
+./build/pytyliki-app
+```
+
+This mode emits a static x86-64 Linux ELF64 `ET_EXEC` file. It accepts exactly one pure, non-`comptime` `main() -> u64|u32|bool` function for the `x86_64` target. A small entry stub calls the compiled source function and exits through the Linux x86-64 `exit` syscall; the low eight bits of the return value become the process exit status. No libc, dynamic loader, import table, external call, global data, linker or relocation resolution is involved.
+
+The image has one read/execute `PT_LOAD` segment and an explicit read/write, non-executable `PT_GNU_STACK` segment. The CLI marks the output executable on POSIX hosts. The CTest regression compiles an in-memory source module, writes the ELF image to a temporary file, runs it as a child process and checks exit status 37. A separate CLI smoke test compiles and runs the example.
+
+This closes only the single-function executable path. It does **not** add general calls, multiple functions, control flow, globals, dynamic linking, relocations, unwind tables, checked-result ABI, Win64 PE executables, or a production runtime. The `elf-exe` mode targets Linux x86-64 even when the compiler itself is built on another host; it is not a portable executable format.
