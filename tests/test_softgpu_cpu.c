@@ -42,6 +42,13 @@ int main(void) {
     for (i = 0u; i < count; ++i) {
         assert(output[i] == left[i] + right[i]);
     }
+    {
+        float overlapping[8] = {0};
+        const float values[4] = {1.0f, 2.0f, 3.0f, 4.0f};
+        assert(pl_sg_vector_add_f32_ex(&context, &overlapping[1],
+            overlapping, values, 4u, 1u) == PL_SG_ERR_ARGUMENT);
+    }
+
     assert(pl_sg_parallel_for(count, 256u, 4u, fill_range, ranges,
                                &workers_used) == PL_SG_OK);
     assert(workers_used >= 1u && workers_used <= 4u);
