@@ -23,4 +23,4 @@ C11 atomics provide the ordering contract; the module does not promise that a ta
 
 ## Validation
 
-CTest covers initialization limits, invalid arguments, FIFO ordering, full/empty backpressure, ring wraparound, null payload rejection, and output preservation on empty reads. Hardware and multicore stress qualification remain target-specific follow-up work.
+CTest covers initialization limits, invalid arguments, FIFO ordering, full/empty backpressure, ring wraparound, null payload rejection, and output preservation on empty reads. On Unix, a pthread stress test concurrently transfers 100,000 ordered payloads through a 256-slot queue. Hardware lock-free guarantees and target-specific multicore qualification remain separate requirements.
