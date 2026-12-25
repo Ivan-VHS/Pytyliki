@@ -18,7 +18,7 @@
 |---:|---|---|
 | 2 | IMPLEMENTED (native API); PARTIAL (source frontend) | Explicit non-overlapping copy and overlapping move APIs; typed source intrinsics and effect checks. Runtime source lowering remains absent. |
 | 13 | IMPLEMENTED (native API); PARTIAL (source frontend) | `pl_memory_zeroize` wipes caller-owned bytes using volatile stores; typed source intrinsic is checked. Runtime source lowering remains absent. |
-| 3 | PARTIAL | Checked unsigned arithmetic intrinsics exist in the source checker; full wrapping/saturating/trapping semantics and execution remain incomplete. |
+| 3 | IMPLEMENTED (native API, u64) / PARTIAL (source frontend) | New C11 module implements checked add/subtract/multiply/divide, wrapping add/subtract/multiply and saturating add/subtract/multiply for u64 with boundary tests. Source intrinsics remain type/effect checked only; lowering/execution, other integer widths, signed semantics and trapping remain incomplete. |
 | 5 | EXISTING, AUDIT REQUIRED | Arena and pool APIs exist; a complete allocator interface including stack/heap and lifetime parity remains unverified. |
 | 6 | PARTIAL | A freestanding/no-allocation target descriptor exists; end-to-end enforcement by a complete compiler is not present. |
 | 20 | PARTIAL | Built-in layout queries and KREMNIY layout checks exist; user-defined source types and layout manifests remain incomplete. |
