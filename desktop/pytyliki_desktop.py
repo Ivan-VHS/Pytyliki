@@ -414,7 +414,7 @@ class PytylikiWorkbench(tk.Tk):
             fieldbackground=palette["surface"],
             foreground=palette["text"],
             bordercolor=palette["border"],
-            rowheight=40,
+            rowheight=44,
         )
         style.configure(
             "Treeview.Heading",
