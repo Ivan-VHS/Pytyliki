@@ -170,12 +170,10 @@ pytyliki_native_status_v1 pytyliki_native_compile_executable_v1(
         module->functions[0].parameter_count != 0u ||
         module->functions[0].effects != 0u ||
         module->functions[0].is_comptime != 0u ||
-        (module->functions[0].return_type != PYTYLIKI_TYPE_U64 &&
-         module->functions[0].return_type != PYTYLIKI_TYPE_U32 &&
-         module->functions[0].return_type != PYTYLIKI_TYPE_BOOL)) {
+        module->functions[0].return_type != PYTYLIKI_TYPE_U64) {
         return fail_executable(
             report, PYTYLIKI_NATIVE_UNSUPPORTED,
-            "ELF64 executable v1 requires one pure main() -> u64|u32|bool on x86_64");
+            "ELF64 executable v1 requires one pure main() -> u64 on x86_64");
     }
 
     status = pytyliki_native_compile_module_v1(
