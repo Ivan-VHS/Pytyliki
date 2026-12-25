@@ -296,7 +296,8 @@ jobs:
       - name: Create IVHS release index and checksums
         shell: bash
         run: python scripts/ivhs_release.py finalize --asset-dir release-assets --repository Ivan-VHS/Pytyliki --version "$GITHUB_REF_NAME" --commit "$GITHUB_SHA"
-      - uses: softprops/action-gh-release@v2
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
         with:
           path: release-assets
           format: cyclonedx-json
