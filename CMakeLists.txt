@@ -805,5 +805,42 @@ if(BUILD_TESTING)
 endif()
 
 
+# Pytyliki Core v1 source-check slice for Duck system foundations.
+if(BUILD_TESTING)
+  add_executable(pytyliki-source-check
+    src/pytyliki_source.c
+    tools/pytyliki_source_check.c
+  )
+  target_include_directories(pytyliki-source-check PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+  )
+  if(MSVC)
+    target_compile_options(pytyliki-source-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(pytyliki-source-check PRIVATE
+      -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+  endif()
+
+  add_test(
+    NAME duck-system-foundation-source-check
+    COMMAND pytyliki-source-check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/duck_system_foundation.ptl
+  )
+  set_tests_properties(duck-system-foundation-source-check PROPERTIES
+    PASS_REGULAR_EXPRESSION "verified functions=16"
+  )
+
+  add_test(
+    NAME duck-system-foundation-rejects-missing-io-effect
+    COMMAND pytyliki-source-check
+      ${CMAKE_CURRENT_SOURCE_DIR}/conformance/function-first/v1/invalid/missing-io-effect.ptl
+  )
+  set_tests_properties(duck-system-foundation-rejects-missing-io-effect PROPERTIES
+    WILL_FAIL TRUE
+  )
+endif()
+
+
 # Duck userland utility suite (Pytyliki bootstrap implementation).
 add_subdirectory(system_tools)

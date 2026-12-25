@@ -31,7 +31,7 @@ The first implementation slice provides:
 - lexical path normalization that rejects any parent-traversal component;
 - a host-side CLI with `list`, `show`, `verify`, `text-stats`, `utf8-check`, `crc32`, `hex-dump` and `normalize-path`.
 
-Eight descriptors are marked `implemented`. The other 555 remain `specified` and need real providers, dedicated tests and Duck integration before being called executable programs. The CLI reads only caller-selected files, caps input at 16 MiB, limits hex output to 4 KiB and performs no network, process-launch, write, device or kernel operation.
+Eight descriptors are marked `implemented`. The other 555 remain `specified` and need real providers, dedicated tests and Duck integration before being called executable programs. The CLI reads only caller-selected files, caps input at 16 MiB, limits hex output to 4 KiB and performs no network, process-launch, write, device or kernel operation. CTest also runs the function-first source checker against the 10-function `.ptl` foundation module when that checker target is available.
 
 ## Build and test
 
@@ -58,7 +58,7 @@ pytyliki-system-tools normalize-path /var/log/./system.log
 
 ## Pytyliki language evolution
 
-The checked-in C11 code is the current native bootstrap. It does not claim that the current Pytyliki frontend can yet compile this module. The language workstream therefore records explicit prerequisites: module imports and exports, fixed-width integer types, caller-owned byte slices, checked arithmetic, typed result/error values, bounded loops, effect annotations and target ABI declarations. These features should be implemented in the language frontend and backend with positive, negative, malformed-input, overflow and deterministic replay tests. C11 bootstrap code may be retired only after equivalent Pytyliki-native build and runtime evidence exists.
+The checked-in `system_tools/language/system_tools_foundation.ptl` module is accepted by the current function-first source checker and records typed/effect-qualified system-tool contracts. It is syntax/type/effect checked only; no code generation or execution is claimed. The checked-in C11 code is the current native bootstrap. It does not claim that the current Pytyliki frontend can yet compile this module. The language workstream therefore records explicit prerequisites: module imports and exports, fixed-width integer types, caller-owned byte slices, checked arithmetic, typed result/error values, bounded loops, effect annotations and target ABI declarations. These features should be implemented in the language frontend and backend with positive, negative, malformed-input, overflow and deterministic replay tests. C11 bootstrap code may be retired only after equivalent Pytyliki-native build and runtime evidence exists.
 
 ## Security and ownership
 

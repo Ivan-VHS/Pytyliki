@@ -46,6 +46,11 @@
       "id": "target_abi_declarations",
       "priority": "p1",
       "acceptance": "Bind a module to a versioned userland ABI and explicit target data model."
+    },
+    {
+      "id": "function_first_source_contracts",
+      "priority": "p0",
+      "acceptance": "Parse and type/effect-check the checked-in Duck userland source module with stable diagnostics; do not infer executable semantics or code generation."
     }
   ],
   "bootstrap_retirement_gate": [
@@ -55,5 +60,8 @@
     "Positive, negative, fuzzed and boundary test vectors pass.",
     "Native output matches the C11 bootstrap on deterministic reference vectors.",
     "DAK independently validates identity, capabilities, path scopes and resource limits."
-  ]
+  ],
+  "source_module": "system_tools/language/system_tools_foundation.ptl",
+  "source_check": "pytyliki-source-check",
+  "source_status": "function-first syntax, type and effect checking; no code generation or execution."
 }
