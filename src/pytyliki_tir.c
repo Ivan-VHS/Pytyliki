@@ -374,8 +374,7 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
             function->slot_count != function->parameter_count + function->local_count ||
             function->instruction_count == 0u ||
             function->instruction_count > PYTYLIKI_TIR_MAX_INSTRUCTIONS ||
-            !span_valid(&function->span, module->source_bytes) ||
-            0) {
+            !span_valid(&function->span, module->source_bytes)) {
             return fail(report, PYTYLIKI_TIR_BAD_RESULT, function_index, 0u,
                         function->span, "function header or source span is invalid");
         }
@@ -438,14 +437,20 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
                                 "operand type is invalid");
                 }
                 if (operand->kind == PYTYLIKI_TIR_OPERAND_SLOT) {
+                    uint32_t expected_slot_type;
                     if (operand->slot >= function->slot_count ||
-                        defined[operand->slot] == 0u ||
-                        operand->type != (operand->slot < function->parameter_count
-                            ? function->parameter_types[operand->slot]
-                            : function->local_types[operand->slot - function->parameter_count])) {
+                        defined[operand->slot] == 0u) {
                         return fail(report, PYTYLIKI_TIR_BAD_OPERAND, function_index,
                                     instruction_index, instruction->span,
-                                    "operand references an undefined or mistyped slot");
+                                    "operand references an undefined slot");
+                    }
+                    expected_slot_type = operand->slot < function->parameter_count
+                        ? function->parameter_types[operand->slot]
+                        : function->local_types[operand->slot - function->parameter_count];
+                    if (operand->type != expected_slot_type) {
+                        return fail(report, PYTYLIKI_TIR_BAD_TYPE, function_index,
+                                    instruction_index, instruction->span,
+                                    "operand type differs from the referenced slot type");
                     }
                 } else if (operand->kind == PYTYLIKI_TIR_OPERAND_INTEGER) {
                     if (!integer_fits_type(operand->immediate, operand->type)) {
