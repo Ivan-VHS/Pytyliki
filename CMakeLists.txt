@@ -154,6 +154,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_studio.c
     src/processor_thread_recovery.c
     src/processor_topology.c
+    src/audio_workload_budget.c
     src/project_quality.c
     src/ptfr_evidence_link.c
     src/theory_evidence.c
@@ -285,7 +286,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
+install(FILES src/audio_workload_budget.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -703,6 +704,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-processor-topology-tests tests/test_processor_topology.c)
   target_link_libraries(pytyliki-processor-topology-tests PRIVATE pytyliki_core)
   add_test(NAME processor-topology-read-only-collector COMMAND pytyliki-processor-topology-tests)
+
+  add_executable(pytyliki-audio-workload-budget-tests tests/test_audio_workload_budget.c)
+  target_link_libraries(pytyliki-audio-workload-budget-tests PRIVATE pytyliki_core)
+  add_test(NAME audio-workload-budget-v1 COMMAND pytyliki-audio-workload-budget-tests)
   add_test(NAME processor-topology-cli-json COMMAND pytyliki-topology --json)
   set_tests_properties(processor-topology-cli-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.processor-topology-evidence.v2.*hardware_access_performed.*false")
 
