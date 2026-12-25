@@ -76,3 +76,44 @@ jobs:
           python-version: "3.12"
       - name: Validate Pytyliki component manifest
         run: python -m unittest discover -s tests -p "test_vhs_toolchain_manifest.py" -v
+
+
+  native-compiler-smoke:
+    name: Native compiler / ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC release
+            cc: gcc
+            cflags: ""
+          - name: Clang release
+            cc: clang
+            cflags: ""
+          - name: GCC ASan + UBSan
+            cc: gcc
+            cflags: "-fsanitize=address,undefined -fno-omit-frame-pointer"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure focused native compiler tests
+        run: >
+          cmake -S . -B build/native-compiler-smoke
+          -DBUILD_TESTING=ON
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=${{ matrix.cc }}
+          -DCMAKE_C_FLAGS="${{ matrix.cflags }}"
+      - name: Build source frontend, native compiler, CLI and tests
+        run: >
+          cmake --build build/native-compiler-smoke --parallel 2
+          --target pytyliki-native-compile pytyliki-native-compiler-tests
+      - name: Execute compiler, ELF and traceability regressions
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: >
+          ctest --test-dir build/native-compiler-smoke
+          --output-on-failure
+          -R "pytyliki-native-compiler-v1|native-compiler-cli|pytyliki-200-requirement-traceability-v1"
+
