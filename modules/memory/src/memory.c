@@ -55,11 +55,10 @@ static pl_status_t validate_memory_range(const void *pointer, size_t size,
                                          uintptr_t *begin, uintptr_t *end) {
     uintptr_t address;
 
-    if (begin == NULL || end == NULL) return PL_STATUS_INVALID_ARGUMENT;
     if (size == 0u) {
         address = (uintptr_t)pointer;
-        *begin = address;
-        *end = address;
+        if (begin != NULL) *begin = address;
+        if (end != NULL) *end = address;
         return PL_STATUS_OK;
     }
     if (pointer == NULL) return PL_STATUS_INVALID_ARGUMENT;
@@ -68,8 +67,8 @@ static pl_status_t validate_memory_range(const void *pointer, size_t size,
     if ((uintmax_t)size > (uintmax_t)(UINTPTR_MAX - address))
         return PL_STATUS_OVERFLOW;
 
-    *begin = address;
-    *end = address + (uintptr_t)size;
+    if (begin != NULL) *begin = address;
+    if (end != NULL) *end = address + (uintptr_t)size;
     return PL_STATUS_OK;
 }
 
@@ -100,24 +99,15 @@ pl_status_t pl_memory_copy_nonoverlapping(void *destination,
 pl_status_t pl_memory_move_overlapping(void *destination,
                                        const void *source,
                                        size_t size) {
-    uintptr_t destination_begin;
-    uintptr_t destination_end;
-    uintptr_t source_begin;
-    uintptr_t source_end;
     pl_status_t status;
 
     if (size == 0u) return PL_STATUS_OK;
 
-    status = validate_memory_range(destination, size,
-                                   &destination_begin, &destination_end);
+    status = validate_memory_range(destination, size, NULL, NULL);
     if (status != PL_STATUS_OK) return status;
-    status = validate_memory_range(source, size, &source_begin, &source_end);
+    status = validate_memory_range(source, size, NULL, NULL);
     if (status != PL_STATUS_OK) return status;
 
-    (void)destination_begin;
-    (void)destination_end;
-    (void)source_begin;
-    (void)source_end;
     memmove(destination, source, size);
     return PL_STATUS_OK;
 }

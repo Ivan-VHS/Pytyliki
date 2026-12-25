@@ -10,7 +10,7 @@
 
 static void test_explicit_copy_contracts(void) {
     const unsigned char source[] = {10u, 20u, 30u, 40u};
-    const unsigned char expected_forward[] = {0u, 1u, 0u, 1u, 2u, 3u, 6u, 7u};
+    const unsigned char expected_forward[] = {0u, 1u, 0u, 1u, 2u, 3u, 4u, 5u};
     const unsigned char expected_backward[] = {2u, 3u, 4u, 5u, 6u, 7u, 6u, 7u};
     unsigned char destination[4] = {0u, 0u, 0u, 0u};
     unsigned char forward[8] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u};
