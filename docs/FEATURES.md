@@ -9,6 +9,7 @@
 | Thread placement | reversible current-thread affinity / CPU Set selection | explicit consent; no global CPU offlining |
 | Benchmarks | CPU, memory, matrices, partitioning | bounded local workloads; results are host/run-specific |
 | Host hardware qualification | Live CPU profile, active CPU/matrix workload, process-heap write/readback verification, optional leased current-thread affinity | writes only private heap memory; affinity is restored; no physical-device, MMIO, DMA, firmware or MSR writes |
+| Native Pytyliki compiler | bounded pure-scalar x86_64 backend; SysV/Win64, raw/ELF64/COFF64, optional IBT | experimental / partial; one basic block, spill-only frame, no calls, CFG lowering, emitted relocations, unwind metadata or self-hosting |
 | Source review | static diagnostics | no compile/run/rewrite |
 | Audio DSP | Migrated to VentuSample | Pytyliki retains only the ownership and migration record |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |

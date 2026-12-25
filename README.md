@@ -20,9 +20,9 @@ Compact navigation by function; all source paths remain unchanged.
 
 ## Pytyliki Core language evolution
 
-The repository now includes the first bounded, function-first Pytyliki Core source frontend. It checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and limited compile-time data generation.
+The repository includes a bounded, function-first Pytyliki Core frontend and an experimental native compiler bootstrap. The frontend checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and limited compile-time data generation. The compiler currently lowers one pure scalar function to x86_64 and can emit raw code, ELF64/SysV or COFF64/Win64 objects without LLVM.
 
-This is a bootstrap parser/type checker, **not yet a native compiler or runtime**. The existing KREMNIY hardware/layout profile remains separate.
+This is a **partial C11 bootstrap slice**, not a complete or self-hosted compiler/runtime: general CFG, calls, linear-scan allocation, emitted relocation sections, unwind metadata and the checked-result ABI are not implemented yet. See the [native compiler v1 boundary](docs/PYTYLIKI_NATIVE_COMPILER_V1.md). The existing KREMNIY hardware/layout profile remains separate.
 
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
@@ -48,6 +48,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-W
 
 - [Function-first Core v1 specification](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
 - [Function-first source example](examples/function-first/core_primitives.ptl)
+- [Native compiler v1 and CLI](docs/PYTYLIKI_NATIVE_COMPILER_V1.md)
+- [Native compiler examples](examples/native-compiler/)
 - [Language maturity and feature boundaries](docs/FEATURES.md)
 
 ## Install Pytyliki packages

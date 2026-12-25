@@ -215,12 +215,27 @@ add_library(pytyliki_project_path_policy STATIC
 )
 target_include_directories(pytyliki_project_path_policy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+add_library(pytyliki_native_compiler STATIC
+    src/pytyliki_source.c
+    src/pytyliki_native_compiler.c
+    src/pytyliki_native_executable.c
+)
+target_include_directories(pytyliki_native_compiler
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+set_target_properties(pytyliki_native_compiler PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+)
+
+add_executable(pytyliki-native-compile src/pytyliki_native_compile_cli.c)
+target_link_libraries(pytyliki-native-compile PRIVATE pytyliki_native_compiler)
+
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
-  pytyliki_project_path_policy
+  pytyliki_project_path_policy pytyliki_native_compiler
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
@@ -281,11 +296,13 @@ install(TARGETS
     pytyliki_vhs_ir
     pytyliki_json_output
     pytyliki_project_path_policy
+    pytyliki_native_compiler
+    pytyliki-native-compile
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/pytyliki_native_compiler.h src/pytyliki_source.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -326,6 +343,53 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
+  target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_native_compiler)
+  add_test(NAME pytyliki-source-frontend-v1 COMMAND pytyliki-source-frontend-tests)
+
+  add_executable(pytyliki-native-compiler-tests tests/test_pytyliki_native_compiler.c)
+  target_link_libraries(pytyliki-native-compiler-tests PRIVATE pytyliki_native_compiler)
+  add_test(NAME pytyliki-native-compiler-v1 COMMAND pytyliki-native-compiler-tests)
+
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+     CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+    set(PYTYLIKI_NATIVE_EXECUTABLE_SMOKE
+      ${CMAKE_CURRENT_BINARY_DIR}/pytyliki-native-executable-smoke)
+    add_test(NAME native-compiler-cli-emits-elf-executable
+      COMMAND pytyliki-native-compile
+        --abi sysv --format elf-exe
+        -o ${PYTYLIKI_NATIVE_EXECUTABLE_SMOKE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/examples/native-compiler/executable_smoke.ptl)
+    add_test(NAME native-compiler-cli-runs-elf-executable
+      COMMAND ${PYTYLIKI_NATIVE_EXECUTABLE_SMOKE})
+    set_tests_properties(native-compiler-cli-runs-elf-executable PROPERTIES
+      DEPENDS native-compiler-cli-emits-elf-executable)
+  endif()
+
+  add_test(
+    NAME native-compiler-source-to-elf64
+    COMMAND pytyliki-native-compile
+      --abi sysv --format elf64 -ibt
+      -o ${CMAKE_CURRENT_BINARY_DIR}/native-compiler-add-wrap.o
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/native-compiler/add_wrap.ptl
+  )
+  add_test(
+    NAME native-compiler-source-to-coff64
+    COMMAND pytyliki-native-compile
+      --abi win64 --format coff64
+      -o ${CMAKE_CURRENT_BINARY_DIR}/native-compiler-add-sat.obj
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/native-compiler/add_sat.ptl
+  )
+  add_test(
+    NAME native-compiler-rejects-unlowered-checked-result
+    COMMAND pytyliki-native-compile
+      --abi sysv --format raw
+      -o ${CMAKE_CURRENT_BINARY_DIR}/native-compiler-add-checked.bin
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/native-compiler/add_chk.ptl
+  )
+  set_tests_properties(native-compiler-rejects-unlowered-checked-result
+    PROPERTIES WILL_FAIL TRUE)
+
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)
@@ -350,6 +414,8 @@ if(BUILD_TESTING)
 
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME pytyliki-200-requirement-traceability-v1
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pytyliki_200_requirement_traceability.py)
     add_test(NAME systems-language-matrix-unique-validation COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/systems_languages.py --verify)
     add_test(NAME plugin-federation-contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_plugin_federation.py)
     add_test(NAME pytyre-reciprocal-contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pytyre_contract.py)
