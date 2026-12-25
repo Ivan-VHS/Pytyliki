@@ -11,8 +11,7 @@ enum {
     DABI64_ARGUMENTS_POINTER_OFFSET = 32,
     DABI64_ARGUMENT_VALUE_BYTES = 16,
     DABI64_VALUE_PAYLOAD_OFFSET = 0,
-    DABI64_VALUE_KIND_OFFSET = 8,
-    DABI64_VALUE_FLAGS_OFFSET = 12,
+    DABI64_VALUE_KIND_AND_FLAGS_OFFSET = 8,
     DABI64_VALUE_KIND_I64 = 1,
     DABI64_X86_RAX = 0,
     DABI64_X86_R10 = 10,
@@ -157,14 +156,14 @@ pytyliki_dabi64_codegen_status_v1 pytyliki_dabi64_codegen_object_v1(
         DABI64_VALUE_PAYLOAD_OFFSET
     };
     instructions[3] = (kremniy_x86_64_instruction){
-        KREMNIY_X86_64_MOV_MEM_IMM32_DISP32,
-        DABI64_X86_R11, 0u,
-        DABI64_VALUE_KIND_OFFSET
+        KREMNIY_X86_64_MOV_REG_IMM64,
+        DABI64_X86_RAX, 0u, DABI64_VALUE_KIND_I64
     };
+    /* kind and flags share one 64-bit word: {kind=I64, flags=0}. */
     instructions[4] = (kremniy_x86_64_instruction){
-        KREMNIY_X86_64_MOV_MEM_IMM32_DISP32,
-        DABI64_X86_R11, 0u,
-        DABI64_VALUE_FLAGS_OFFSET
+        KREMNIY_X86_64_MOV_MEM_REG_DISP32,
+        DABI64_X86_R11, DABI64_X86_RAX,
+        DABI64_VALUE_KIND_AND_FLAGS_OFFSET
     };
     instructions[5] = (kremniy_x86_64_instruction){
         KREMNIY_X86_64_XOR_REG_REG,
@@ -173,9 +172,6 @@ pytyliki_dabi64_codegen_status_v1 pytyliki_dabi64_codegen_object_v1(
     instructions[6] = (kremniy_x86_64_instruction){
         KREMNIY_X86_64_RET, 0u, 0u, 0
     };
-
-    /* Patch the I64 tag immediate into the fourth instruction. */
-    instructions[3].immediate = DABI64_VALUE_KIND_I64;
 
     encode_status = kremniy_x86_64_encode(
         instructions, sizeof(instructions) / sizeof(instructions[0]), &code);
