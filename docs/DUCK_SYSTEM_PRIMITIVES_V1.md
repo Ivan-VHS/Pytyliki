@@ -3,7 +3,7 @@
 **Target:** 56,783 distinct system programs for Duck  
 **Primary source language:** Pytyliki  
 **Source profile:** Pytyliki Core function-first v1, x86_64  
-**Delivery state:** source-checked primitive slice; not an executable OS package
+**Delivery state:** source module submitted for source checking; not an executable OS package
 
 ## What this delivery contains
 
@@ -39,7 +39,7 @@ The target count refers to 56,783 distinct, useful, independently identifiable p
 
 Domains for the programme include boot and platform discovery, kernel and memory, CPU and scheduling, processes and IPC, storage and filesystems, networking, device discovery and drivers, security and capabilities, system services, diagnostics, package and update management, recovery, power and thermal observation, compatibility, virtualization, developer tools, and desktop/session support.
 
-No placeholder catalogue row counts as an implemented program. This baseline currently contributes **16 source-checked functions and zero executable Pytyliki programs** toward the 56,783-program target.
+No placeholder catalogue row counts as an implemented program. This baseline currently contributes **16 source functions submitted for checking and zero executable Pytyliki programs** toward the 56,783-program target.
 
 ## Next qualification gates
 
