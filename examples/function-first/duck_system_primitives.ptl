@@ -1,0 +1,70 @@
+# Pytyliki Core v1 source-checked bootstrap primitives for Duck.
+# This module is parsed and type/effect checked only.
+# The current frontend does not generate objects or execute these functions.
+module duck.system.primitives;
+target x86_64;
+
+fn checked_add(left: u64, right: u64) -> result_u64 effects(pure) {
+    return checked.add_u64(left, right);
+}
+
+fn checked_sub(left: u64, right: u64) -> result_u64 effects(pure) {
+    return checked.sub_u64(left, right);
+}
+
+fn checked_mul(left: u64, right: u64) -> result_u64 effects(pure) {
+    return checked.mul_u64(left, right);
+}
+
+fn checked_div(left: u64, right: u64) -> result_u64 effects(pure) {
+    return checked.div_u64(left, right);
+}
+
+fn extract_bits(word: u64) -> result_u64 effects(pure) {
+    return bits.extract_u64(word, 8, 8);
+}
+
+fn insert_bits(word: u64, value: u64) -> result_u64 effects(pure) {
+    return bits.insert_u64(word, value, 8, 8);
+}
+
+fn rotate_bits(word: u64, count: u32) -> u64 effects(pure) {
+    return bits.rotate_left_u64(word, count);
+}
+
+fn copy_region(target: mut_bytes, source: bytes, count: usize) -> result_void effects(memory_read, memory_write) {
+    return memory.copy(target, source, count);
+}
+
+fn fill_region(target: mut_bytes, value: u8, count: usize) -> result_void effects(memory_write) {
+    return memory.fill(target, value, count);
+}
+
+fn compare_region(left: bytes, right: bytes, count: usize) -> u64 effects(memory_read) {
+    return memory.compare(left, right, count);
+}
+
+fn slice_region(source: bytes, offset: usize, count: usize) -> result_bytes effects(memory_read) {
+    return memory.slice(source, offset, count);
+}
+
+fn validate_utf8(source: bytes) -> bool effects(memory_read) {
+    return string.validate_utf8(source);
+}
+
+fn byte_length(source: str) -> usize effects(pure) {
+    return string.byte_length(source);
+}
+
+fn atomic_load(counter: atomic_u32) -> u32 effects(concurrency) {
+    return atomic.load_u32(counter, acquire);
+}
+
+fn atomic_store(counter: atomic_u32, value: u32) -> unit effects(concurrency) {
+    atomic.store_u32(counter, value, release);
+    return;
+}
+
+fn atomic_fetch_add(counter: atomic_u32, value: u32) -> u32 effects(concurrency) {
+    return atomic.fetch_add_u32(counter, value, acq_rel);
+}
