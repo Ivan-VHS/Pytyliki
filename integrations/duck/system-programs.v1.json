@@ -6,7 +6,7 @@
   "primary_language": "Pytyliki",
   "source_contract": "pytyliki.core.functions/v1",
   "source_frontend": {
-    "revision": "0.1.0",
+    "revision": "0.2.0",
     "status": "bounded_parser_and_type_effect_checker",
     "target": "x86_64",
     "execution_supported": false,
@@ -14183,5 +14183,27 @@
       "native_emission": "not_available",
       "execution_policy": "deny"
     }
-  ]
+  ],
+  "compiler_pipeline": {
+    "typed_ir": "pytyliki.typed-ir.v1",
+    "typed_ir_builder": "implemented",
+    "independent_ir_verifier": true,
+    "native_backend": "x86_64 DABI64 v1 pure scalar i64 arithmetic subset",
+    "generated_artifact": "ELF64 ET_REL assembled from emitted GNU x86-64 assembly with .note.duckos.abi",
+    "host_generated_code_smoke": "pending-ci",
+    "full_control_flow": false,
+    "user_function_call_lowering": false,
+    "full_runtime": false,
+    "runtime_connected_to_duck": false,
+    "syscall_adapter": "not_connected",
+    "syscall_adapter_qualified": false
+  },
+  "syscall_adapter": {
+    "contract_repository": "Ivan-VHS/DAK",
+    "contract_path": "integrations/pytyliki/syscall-adapter.v1.json",
+    "status": "not_connected",
+    "qualified": false,
+    "execution_enabled": false,
+    "default_policy": "deny"
+  }
 }
