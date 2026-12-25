@@ -39,7 +39,7 @@ class RequirementTraceabilityTests(unittest.TestCase):
             cells = [cell.strip() for cell in line.strip("|").split("|")]
             self.assertGreaterEqual(len(cells), 6, line)
             status = cells[3]
-            self.assertNotEqual(status, "IMPLEMENTED", line)
+            self.assertFalse(status.startswith("IMPLEMENTED"), line)
 
 
 if __name__ == "__main__":
