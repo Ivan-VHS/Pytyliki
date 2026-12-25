@@ -291,12 +291,10 @@ static uint32_t section_name_offset(const char *table, size_t table_size,
     size_t index;
     const size_t name_length = strlen(name);
     for (index = 1u; index + name_length < table_size; ++index) {
-        if (table[index] == '\0') {
-            if (index + 1u + name_length < table_size &&
-                memcmp(table + index + 1u, name, name_length) == 0 &&
-                table[index + 1u + name_length] == '\0') {
-                return (uint32_t)(index + 1u);
-            }
+        if (table[index - 1u] == '\0' &&
+            memcmp(table + index, name, name_length) == 0 &&
+            table[index + name_length] == '\0') {
+            return (uint32_t)index;
         }
     }
     return 0u;
