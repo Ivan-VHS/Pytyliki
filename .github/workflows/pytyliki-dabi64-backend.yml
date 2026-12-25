@@ -10,6 +10,9 @@ on:
       - "src/pytyliki_dabi64.c"
       - "src/pytyliki_dabi64.h"
       - "tools/pytyliki_compile.c"
+      - "src/pytyliki_runtime.c"
+      - "src/pytyliki_runtime.h"
+      - "tests/test_pytyliki_runtime.c"
       - "examples/function-first/dabi64_arithmetic.ptl"
       - "tests/test_pytyliki_tir.c"
       - "tests/test_pytyliki_dabi64_smoke.c"
@@ -27,6 +30,9 @@ on:
       - "src/pytyliki_dabi64.c"
       - "src/pytyliki_dabi64.h"
       - "tools/pytyliki_compile.c"
+      - "src/pytyliki_runtime.c"
+      - "src/pytyliki_runtime.h"
+      - "tests/test_pytyliki_runtime.c"
       - "examples/function-first/dabi64_arithmetic.ptl"
       - "tests/test_pytyliki_tir.c"
       - "tests/test_pytyliki_dabi64_smoke.c"
@@ -54,12 +60,13 @@ jobs:
             pytyliki-source-check \
             pytyliki-tir-tests \
             pytyliki-compile \
+            pytyliki-runtime-tests \
             pytyliki-dabi64-generated-smoke
 
       - name: Run focused source, IR and generated DABI64 tests
         run: |
           ctest --test-dir build --output-on-failure -R \
-            'duck-system-foundation|pytyliki-typed-ir-v1|pytyliki-dabi64-generated-code-smoke'
+            'duck-system-foundation|pytyliki-typed-ir-v1|pytyliki-runtime-abi-v1|pytyliki-dabi64-generated-code-smoke'
 
       - name: Inspect generated ELF64 object and DuckOS ABI note
         run: |
