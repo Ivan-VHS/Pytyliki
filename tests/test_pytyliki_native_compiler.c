@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#if defined(__linux__)
+#if defined(__linux__) && defined(__x86_64__)
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -395,7 +395,7 @@ static void test_executable_api_enforces_source_and_output_bounds(void) {
     output.capacity = (uint32_t)sizeof(object_memory);
 }
 
-#if defined(__linux__)
+#if defined(__linux__) && defined(__x86_64__)
 static void test_linux_static_elf_executable_runs(void) {
     static const char source[] =
         "module native.executable_test;\n"
@@ -471,7 +471,7 @@ int main(void) {
     test_explicit_unsupported_boundary();
     test_executable_api_rejects_out_of_scope_entries();
     test_executable_api_enforces_source_and_output_bounds();
-#if defined(__linux__)
+#if defined(__linux__) && defined(__x86_64__)
     test_linux_static_elf_executable_runs();
 #endif
     puts("Pytyliki native compiler v1 tests passed");
