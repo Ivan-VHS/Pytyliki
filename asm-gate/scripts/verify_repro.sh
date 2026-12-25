@@ -7,7 +7,7 @@ PASS2_BIN="${2:?usage: verify_repro.sh <pass1-bin> <pass2-bin>}"
 for artifact in "$PASS1_BIN" "$PASS2_BIN"; do
   [[ -f "$artifact" ]] || { printf 'FAIL: missing reproducibility artifact: %s\n' "$artifact" >&2; exit 1; }
 done
-for tool in cmp diff readelf objdump sha256sum; do
+for tool in cmp diff readelf objdump sha256sum sed; do
   command -v "$tool" >/dev/null 2>&1 || {
     printf 'FAIL: required tool not found: %s\n' "$tool" >&2
     exit 2
