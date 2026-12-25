@@ -40,6 +40,26 @@ static int append_modrm_registers(kremniy_x86_64_code *output,
     return append_byte(output, modrm);
 }
 
+static int append_rex_memory(kremniy_x86_64_code *output,
+                               int wide, uint8_t reg, uint8_t base) {
+    uint8_t rex = UINT8_C(0x40);
+    if (wide) rex |= UINT8_C(0x08);
+    if (reg >= 8u) rex |= UINT8_C(0x04);
+    if (base >= 8u) rex |= UINT8_C(0x01);
+    return rex == UINT8_C(0x40) || append_byte(output, rex);
+}
+
+static int append_modrm_base_disp32(kremniy_x86_64_code *output,
+                                    uint8_t reg, uint8_t base) {
+    const uint8_t low_base = (uint8_t)(base & 7u);
+    const uint8_t modrm = (uint8_t)(UINT8_C(0x80) |
+        ((uint8_t)(reg & 7u) << 3u) |
+        (low_base == 4u ? UINT8_C(0x04) : low_base));
+    if (!append_byte(output, modrm)) return 0;
+    if (low_base == 4u && !append_byte(output, UINT8_C(0x24))) return 0;
+    return 1;
+}
+
 static kremniy_x86_64_status encode_one(
     const kremniy_x86_64_instruction *instruction,
     kremniy_x86_64_code *output) {
@@ -129,6 +149,30 @@ static kremniy_x86_64_status encode_one(
             !append_byte(output, (uint8_t)(
                 (instruction->opcode == KREMNIY_X86_64_ADD_REG_IMM32
                     ? UINT8_C(0xC0) : UINT8_C(0xE8)) + (destination & 7u))) ||
+            !append_u32(output, (uint32_t)(int32_t)instruction->immediate))
+            return KREMNIY_X86_64_LIMIT_EXCEEDED;
+        return KREMNIY_X86_64_OK;
+    case KREMNIY_X86_64_MOV_REG_MEM_DISP32:
+        if (!valid_register(destination) || !valid_register(source))
+            return KREMNIY_X86_64_INVALID_REGISTER;
+        if (instruction->immediate < INT32_MIN ||
+            instruction->immediate > INT32_MAX)
+            return KREMNIY_X86_64_IMMEDIATE_RANGE;
+        if (!append_rex_memory(output, 1, destination, source) ||
+            !append_byte(output, UINT8_C(0x8B)) ||
+            !append_modrm_base_disp32(output, destination, source) ||
+            !append_u32(output, (uint32_t)(int32_t)instruction->immediate))
+            return KREMNIY_X86_64_LIMIT_EXCEEDED;
+        return KREMNIY_X86_64_OK;
+    case KREMNIY_X86_64_MOV_MEM_REG_DISP32:
+        if (!valid_register(destination) || !valid_register(source))
+            return KREMNIY_X86_64_INVALID_REGISTER;
+        if (instruction->immediate < INT32_MIN ||
+            instruction->immediate > INT32_MAX)
+            return KREMNIY_X86_64_IMMEDIATE_RANGE;
+        if (!append_rex_memory(output, 1, source, destination) ||
+            !append_byte(output, UINT8_C(0x89)) ||
+            !append_modrm_base_disp32(output, source, destination) ||
             !append_u32(output, (uint32_t)(int32_t)instruction->immediate))
             return KREMNIY_X86_64_LIMIT_EXCEEDED;
         return KREMNIY_X86_64_OK;
