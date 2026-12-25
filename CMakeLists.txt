@@ -318,6 +318,9 @@ add_executable(pytyliki-metrics src/metric_cli.c)
 target_link_libraries(pytyliki-metrics PRIVATE pytyliki_core)
 add_executable(pytyliki-benchstats src/benchstats_cli.c)
 target_link_libraries(pytyliki-benchstats PRIVATE pytyliki_core)
+add_executable(pytyliki-topology src/processor_topology_cli.c)
+target_link_libraries(pytyliki-topology PRIVATE pytyliki_core)
+install(TARGETS pytyliki-benchstats pytyliki-topology RUNTIME DESTINATION bin)
 add_executable(pytyliki-qcs src/qcs_cli.c)
 target_link_libraries(pytyliki-qcs PRIVATE pytyliki_core)
 add_executable(pytyliki-k3 src/k3_cli.c)
@@ -839,4 +842,36 @@ if(BUILD_TESTING)
   set_tests_properties(duck-system-foundation-rejects-missing-io-effect PROPERTIES
     WILL_FAIL TRUE
   )
+endif()
+
+# Read-only admission provider for Duck system-tool contracts.
+add_library(pytyliki_duck_tool_provider STATIC src/duck_tool_provider.c)
+target_include_directories(pytyliki_duck_tool_provider
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+set_target_properties(pytyliki_duck_tool_provider PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(pytyliki_duck_tool_provider PRIVATE /W4 /sdl)
+else()
+    target_compile_options(pytyliki_duck_tool_provider PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+install(TARGETS pytyliki_duck_tool_provider ARCHIVE DESTINATION lib)
+install(FILES src/duck_tool_provider.h DESTINATION include/pytyliki)
+
+if(BUILD_TESTING)
+    add_executable(pytyliki-duck-tool-provider-tests
+        tests/test_duck_tool_provider.c
+    )
+    target_link_libraries(pytyliki-duck-tool-provider-tests
+        PRIVATE pytyliki_duck_tool_provider
+    )
+    add_test(NAME duck-tool-provider-admission
+        COMMAND pytyliki-duck-tool-provider-tests
+    )
 endif()

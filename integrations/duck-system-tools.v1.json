@@ -1,0 +1,76 @@
+{
+  "schema": "pytyliki.duck-system-tool-provider.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "integration_target": "Ivan-VHS/DAK",
+  "provider_library": {
+    "target": "pytyliki_duck_tool_provider",
+    "source": "src/duck_tool_provider.c",
+    "header": "src/duck_tool_provider.h",
+    "abi_version": 1,
+    "implementation_track": "C11 native compatibility core",
+    "maturity": "host_admission_provider",
+    "performs_process_spawn": false,
+    "performs_host_mutation": false
+  },
+  "tools": [
+    {
+      "id": "DKSYS-0065",
+      "name": "scheduler-cpu-topology-profile",
+      "executable": "pytyliki-workbench-cli",
+      "argv": [
+        "pytyliki-workbench-cli",
+        "--profile",
+        "--json"
+      ],
+      "capability": "system.scheduler.read",
+      "max_output_bytes": 65536,
+      "read_only": true,
+      "privileged": false,
+      "maturity": "existing_host_tool"
+    },
+    {
+      "id": "DKSYS-0063",
+      "name": "scheduler-cpu-topology-inspect",
+      "executable": "pytyliki-topology",
+      "argv": [
+        "pytyliki-topology",
+        "--json"
+      ],
+      "capability": "system.scheduler.read",
+      "max_output_bytes": 1048576,
+      "read_only": true,
+      "privileged": false,
+      "maturity": "existing_host_tool_after_cmake_target_fix"
+    },
+    {
+      "id": "DKSYS-0389",
+      "name": "diagnostics-benchmark-result-inspect",
+      "executable": "pytyliki-benchstats",
+      "argv": [
+        "pytyliki-benchstats",
+        "<samples_csv>"
+      ],
+      "capability": "system.diagnostics.read",
+      "max_output_bytes": 65536,
+      "read_only": true,
+      "privileged": false,
+      "maturity": "existing_host_tool"
+    }
+  ],
+  "invariants": [
+    "The provider validates requests but does not spawn a process.",
+    "The Duck service supervisor owns process creation, timeout, cancellation, sandboxing and output capture.",
+    "The supervisor must pass an argv vector and must never invoke a shell.",
+    "Unknown IDs, missing grants, inactive callers and oversized output budgets are rejected.",
+    "All mapped operations are read-only and unprivileged.",
+    "Host inventory does not grant driver, MMIO, DMA, firmware or power authority."
+  ],
+  "language_migration": {
+    "target_language": "Pytyliki",
+    "current_native_track": "C11 native compatibility core",
+    "source_frontend": "bounded bootstrap parser and type/effect checker",
+    "full_compiler": "not_complete",
+    "promotion_gate": "compile equivalent Pytyliki source through typed IR, target lowering and a qualified native backend; then pass semantic and ABI conformance tests"
+  }
+}
