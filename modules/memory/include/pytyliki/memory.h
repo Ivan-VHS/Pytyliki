@@ -55,6 +55,8 @@ pl_status_t pl_memory_copy_nonoverlapping(void *destination,
 pl_status_t pl_memory_move_overlapping(void *destination,
                                        const void *source,
                                        size_t size);
+/* Wipe a caller-owned byte range through volatile stores. */
+pl_status_t pl_memory_zeroize(void *memory, size_t size);
 pl_status_t pl_view_init(pl_view_t *out,void *data,size_t count,pl_data_type_t type,
                          size_t stride_bytes,size_t extent_bytes,uint32_t flags);
 pl_status_t pl_view_validate(const pl_view_t *view);

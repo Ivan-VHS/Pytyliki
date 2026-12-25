@@ -112,6 +112,19 @@ pl_status_t pl_memory_move_overlapping(void *destination,
     return PL_STATUS_OK;
 }
 
+pl_status_t pl_memory_zeroize(void *memory, size_t size) {
+    volatile unsigned char *bytes;
+    pl_status_t status;
+    size_t index;
+
+    status = validate_memory_range(memory, size, NULL, NULL);
+    if (status != PL_STATUS_OK) return status;
+
+    bytes = (volatile unsigned char *)memory;
+    for (index = 0u; index < size; ++index) bytes[index] = 0u;
+    return PL_STATUS_OK;
+}
+
 pl_status_t pl_view_init(pl_view_t *out,void *data,size_t count,pl_data_type_t type,
                          size_t stride,size_t extent,uint32_t flags){
  size_t elem=pl_data_type_size(type),offset,required;

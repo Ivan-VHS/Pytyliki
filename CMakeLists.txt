@@ -215,12 +215,29 @@ add_library(pytyliki_project_path_policy STATIC
 )
 target_include_directories(pytyliki_project_path_policy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+# Bounded Pytyliki Core source frontend. This is a checker/parser bootstrap,
+# not an object-code compiler or runtime.
+add_library(pytyliki_source_frontend STATIC
+    src/pytyliki_source.c
+    src/pytyliki_source.h
+)
+target_include_directories(pytyliki_source_frontend
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+set_target_properties(pytyliki_source_frontend PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+)
+
+add_executable(pytyliki-source-check tools/pytyliki_source_check.c)
+target_link_libraries(pytyliki-source-check PRIVATE pytyliki_source_frontend)
+
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
   pytyliki_project_path_policy
+  pytyliki_source_frontend
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
@@ -281,11 +298,13 @@ install(TARGETS
     pytyliki_vhs_ir
     pytyliki_json_output
     pytyliki_project_path_policy
+    pytyliki_source_frontend
+    pytyliki-source-check
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/pytyliki_source.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -326,6 +345,17 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
+  target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
+  add_test(NAME pytyliki-core-function-frontend-v1-tests
+    COMMAND pytyliki-source-frontend-tests)
+  add_test(NAME pytyliki-core-primitives-source-check
+    COMMAND pytyliki-source-check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/core_primitives.ptl)
+  add_test(NAME pytyliki-core-memory-contracts-source-check
+    COMMAND pytyliki-source-check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/memory_contracts.ptl)
+
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)

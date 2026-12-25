@@ -8,6 +8,21 @@
 #include <string.h>
 
 
+static void test_zeroize_contract(void) {
+    unsigned char secret[32];
+    void *near_address_end = (void *)(uintptr_t)(UINTPTR_MAX - 3u);
+    size_t index;
+
+    memset(secret, 0xA5, sizeof(secret));
+    assert(pl_memory_zeroize(secret, sizeof(secret)) == PL_STATUS_OK);
+    for (index = 0u; index < sizeof(secret); ++index)
+        assert(secret[index] == 0u);
+
+    assert(pl_memory_zeroize(NULL, 0u) == PL_STATUS_OK);
+    assert(pl_memory_zeroize(NULL, 1u) == PL_STATUS_INVALID_ARGUMENT);
+    assert(pl_memory_zeroize(near_address_end, 8u) == PL_STATUS_OVERFLOW);
+}
+
 static void test_explicit_copy_contracts(void) {
     const unsigned char source[] = {10u, 20u, 30u, 40u};
     const unsigned char expected_forward[] = {0u, 1u, 0u, 1u, 2u, 3u, 4u, 5u};
@@ -66,6 +81,7 @@ static void test_explicit_copy_contracts(void) {
 int main(void){
  double values[]={1,2,3,4,5},value=0;pl_view_t view,slice,ro;
  test_explicit_copy_contracts();
+ test_zeroize_contract();
  assert(pl_view_init(&view,values,5,PL_TYPE_F64,sizeof(double),sizeof(values),0)==PL_STATUS_OK);
  assert(pl_view_slice(&view,1,3,&slice)==PL_STATUS_OK);
  assert(pl_view_read_f64(&slice,2,&value)==PL_STATUS_OK&&value==4);
