@@ -361,7 +361,7 @@ static void test_executable_api_rejects_out_of_scope_entries(void) {
         wrong_name, sizeof(wrong_name) - 1u,
         &arena, &output, &report) == PYTYLIKI_NATIVE_UNSUPPORTED);
     assert(output.size == 0u);
-    assert(report.message[0] != '\\0');
+    assert(report.message[0] != '\0');
 
     output.size = 0u;
     assert(pytyliki_native_compile_executable_v1(
