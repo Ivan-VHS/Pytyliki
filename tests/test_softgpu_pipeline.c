@@ -52,6 +52,37 @@ int main(void) {
         &context, &colour, &depth, &blended, half_green) == PL_SG_OK);
     assert(pixels[center + 1u] > 100u);
     assert(context.completed_commands >= 3u);
+
+    {
+        uint8_t texture_pixels[2u * 2u * 4u] = {
+            0u, 0u, 255u, 255u, 0u, 0u, 255u, 255u,
+            0u, 0u, 255u, 255u, 0u, 0u, 255u, 255u
+        };
+        const uint8_t background[4] = {0u, 0u, 0u, 255u};
+        const pl_sg_texture_rgba8 texture = {
+            texture_pixels, sizeof(texture_pixels), 2u, 2u, 8u,
+            PL_SG_TEXTURE_LINEAR, PL_SG_TEXTURE_CLAMP
+        };
+        const pl_sg_pipeline_state scissored = {
+            0u, 0u, 0u, 0u, 1u, 6u, 5u, 6u, 6u
+        };
+        const pl_sg_vertex_rgba textured_triangle[3] = {
+            {0.0f, 0.0f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f},
+            {15.0f, 0.0f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f},
+            {8.0f, 15.0f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 1.0f}
+        };
+        assert(pl_sg_texture_validate(&texture) == PL_SG_OK);
+        assert(pl_sg_surface_clear_rgba8(&context, &colour, background) == PL_SG_OK);
+        assert(pl_sg_pipeline_draw_triangle_textured_rgba8(
+            &context, &colour, NULL, &texture, &scissored,
+            textured_triangle) == PL_SG_OK);
+        center = ((size_t)6u * 16u + 8u) * 4u;
+        assert(pixels[center + 2u] > 240u);
+        assert(pixels[center] == 0u);
+        assert(pixels[0] == background[0]);
+        assert(pl_sg_texture_validate(NULL) == PL_SG_ERR_ARGUMENT);
+    }
+
     puts("Pytyliki Software GPU pipeline tests passed.");
     return 0;
 }
