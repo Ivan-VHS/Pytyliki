@@ -14196,7 +14196,10 @@
     "full_runtime": false,
     "runtime_connected_to_duck": false,
     "syscall_adapter": "not_connected",
-    "syscall_adapter_qualified": false
+    "syscall_adapter_qualified": false,
+    "runtime_abi": "partial scalar runtime-reference ABI v1; full execution runtime not connected",
+    "runtime_reference_implemented": true,
+    "runtime_reference_scope": "unit/i64/bool values, structured errors, borrowed byte-view validation, fuel/memory accounting, call-depth budget and checked i64 arithmetic"
   },
   "syscall_adapter": {
     "contract_repository": "Ivan-VHS/DAK",
