@@ -20,9 +20,13 @@ Compact navigation by function; all source paths remain unchanged.
 
 ## Pytyliki Core language evolution
 
-The repository now includes the first bounded, function-first Pytyliki Core source frontend. It checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and limited compile-time data generation.
+The repository includes a bounded, function-first Pytyliki Core source frontend. It checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges, bounded compile-time data generation and (revision 1.1) signed integer literal ranges with checked i64 intrinsic signatures.
 
-This is a bootstrap parser/type checker, **not yet a native compiler or runtime**. The existing KREMNIY hardware/layout profile remains separate.
+The C11 frontend is a bootstrap parser/type/effect checker, **not yet a native compiler or runtime**. It is built as the standalone `pytyliki-source-check` tool and covered by CTest. The existing KREMNIY hardware/layout profile remains separate.
+
+- [Pytyliki Core v1 function-first contract](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
+- [Low-level language design and semantic roadmap](docs/PYTYLIKI_LOW_LEVEL_LANGUAGE_VISION_V1.md)
+- [Signed arithmetic example](examples/function-first/signed_arithmetic.ptl)
 
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
