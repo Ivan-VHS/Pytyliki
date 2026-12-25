@@ -8,9 +8,9 @@ fn add_checked(left: u64, right: u64) -> result_u64 effects(pure) {
     return checked.add_u64(left, right);
 }
 
-fn add_twice(left: u64, right: u64) -> result_u64 effects(pure) {
-    let first: result_u64 = add_checked(left, right);
-    return add_checked(left, right);
+fn add_via_helper(left: u64, right: u64) -> result_u64 effects(pure) {
+    let total: result_u64 = add_checked(left, right);
+    return total;
 }
 
 comptime fn pointer_width() -> usize effects(comptime) {
