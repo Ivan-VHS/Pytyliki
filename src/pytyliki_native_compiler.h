@@ -174,7 +174,7 @@ pytyliki_native_status_v1 pytyliki_native_compile_source_v1(
     pytyliki_native_report_v1 *report);
 
 /*
- * Compile one pure scalar Pytyliki main() into a static Linux x86_64 ELF64
+ * Compile one pure Pytyliki main() -> u64 into a static Linux x86_64 ELF64
  * ET_EXEC. The program returns main()'s low eight bits as its process status.
  * The caller owns the arena, output buffer and source bytes.
  */
