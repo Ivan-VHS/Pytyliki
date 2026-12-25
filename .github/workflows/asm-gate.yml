@@ -1,0 +1,132 @@
+name: Pytyliki ASM Gate
+
+on:
+  pull_request:
+    paths:
+      - "asm-gate/**"
+      - "src/kremniy_cli.c"
+      - "src/kremniy_frontend.c"
+      - "src/kremniy_frontend.h"
+      - "src/layout_contract.c"
+      - "src/layout_contract.h"
+      - ".github/workflows/asm-gate.yml"
+  push:
+    branches: [main, "feat/**", "integration/**"]
+    tags: ["v*"]
+    paths:
+      - "asm-gate/**"
+      - "src/kremniy_cli.c"
+      - "src/kremniy_frontend.c"
+      - "src/kremniy_frontend.h"
+      - "src/layout_contract.c"
+      - "src/layout_contract.h"
+      - ".github/workflows/asm-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pytyliki-asm-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reproducible-assembly:
+    name: Two-pass x86-64 ELF / SHA-256 / signature gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Validate the Pytyliki x86-64 target contract
+        run: |
+          validator="$RUNNER_TEMP/pytyliki-kremniy"
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Isrc src/layout_contract.c src/kremniy_frontend.c src/kremniy_cli.c \
+            -o "$validator"
+          "$validator" --check asm-gate/contract/target.ptl
+
+      - name: Test the hash, byte-diff and GPG helpers
+        run: bash asm-gate/tests/test_scripts.sh
+
+      - name: Build two isolated passes and verify ELF hardening
+        env:
+          SOURCE_DATE_EPOCH: "1735689600"
+          LC_ALL: C
+          TZ: UTC
+        run: |
+          set -euo pipefail
+          umask 022
+          root="$GITHUB_WORKSPACE"
+          work="$RUNNER_TEMP/pytyliki-asm-gate"
+          rm -rf "$work" "$root/dist"
+          mkdir -p "$work" "$root/dist"
+
+          build_pass() {
+            local out_dir="$1"
+            rm -rf "$out_dir"
+            mkdir -p "$out_dir"
+
+            cc -m64 -c -fno-pie -fno-ident -fno-common -g0 \
+              -fno-asynchronous-unwind-tables -fno-unwind-tables \
+              "-ffile-prefix-map=$root=." \
+              "$root/asm-gate/src/entry_linux.S" \
+              -o "$out_dir/entry_linux.o"
+            cc -m64 -c -fno-pie -fno-ident -fno-common -g0 \
+              -fno-asynchronous-unwind-tables -fno-unwind-tables \
+              "-ffile-prefix-map=$root=." \
+              "$root/asm-gate/src/kernel_add.S" \
+              -o "$out_dir/kernel_add.o"
+
+            ld -m elf_x86_64 -pie --no-dynamic-linker --entry=_start \
+              --build-id=sha1 -z noexecstack -z relro -z now -z ibt -z shstk -z text \
+              --gc-sections --fatal-warnings \
+              "$out_dir/entry_linux.o" "$out_dir/kernel_add.o" \
+              -o "$out_dir/smoke_elf"
+
+            "$root/asm-gate/scripts/verify_elf.sh" "$out_dir/smoke_elf"
+            "$out_dir/smoke_elf"
+          }
+
+          build_pass "$work/build-pass1"
+          build_pass "$work/build-pass2"
+          "$root/asm-gate/scripts/verify_repro.sh" \
+            "$work/build-pass1/smoke_elf" "$work/build-pass2/smoke_elf"
+
+          install -m 0755 "$work/build-pass1/smoke_elf" "$root/dist/smoke_elf"
+          "$root/asm-gate/scripts/sha256sums.sh" generate \
+            "$root/dist/SHA256SUMS" "$root/dist/smoke_elf"
+          "$root/asm-gate/scripts/verify_hashes.sh" check "$root/dist/SHA256SUMS"
+
+      - name: Import release signing key
+        if: github.ref_type == 'tag'
+        env:
+          GPG_PRIVATE_KEY_B64: ${{ secrets.RELEASE_GPG_PRIVATE_KEY_B64 }}
+        run: |
+          set -euo pipefail
+          : "${GPG_PRIVATE_KEY_B64:?RELEASE_GPG_PRIVATE_KEY_B64 is required for release tags}"
+          printf '%s' "$GPG_PRIVATE_KEY_B64" | base64 --decode | gpg --batch --import
+
+      - name: Sign SHA256SUMS for release tags
+        if: github.ref_type == 'tag'
+        env:
+          GPG_KEY_ID: ${{ secrets.RELEASE_GPG_KEY_ID }}
+          GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          : "${GPG_KEY_ID:?RELEASE_GPG_KEY_ID is required for release tags}"
+          asm-gate/scripts/sign_manifest.sh sign dist/SHA256SUMS dist/SHA256SUMS.asc
+
+      - name: Gate - verify hashes and release signature
+        env:
+          EXPECTED_FPR: ${{ secrets.RELEASE_GPG_FPR }}
+        run: |
+          set -euo pipefail
+          asm-gate/scripts/sha256sums.sh check dist/SHA256SUMS
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            : "${EXPECTED_FPR:?RELEASE_GPG_FPR is required for release tags}"
+            asm-gate/scripts/sign_manifest.sh verify dist/SHA256SUMS dist/SHA256SUMS.asc
+          else
+            echo "PASS: PR/branch hash gate complete; release signature is tag-only"
+          fi
