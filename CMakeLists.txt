@@ -139,6 +139,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/hmga_v3.c
     src/kremniy_elf64.c
     src/kremniy_frontend.c
+    src/kremniy_x86_64.c
     src/layout_contract.c
     src/neuro_suite.c
     src/processor_affinity.c
@@ -290,17 +291,33 @@ install(TARGETS
     pytyliki_json_output
     pytyliki_project_path_policy
     pytyliki_source_frontend
+    pytyliki_dabi64_codegen
+    pytyliki-dabi64-compile
     pytyliki-source-check
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/pytyliki_source.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/pytyliki_source.h src/pytyliki_dabi64_codegen.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
 
 target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
+
+# DABI64 backend: source functions are lowered only after the Core v1 parser
+# has validated their types/effects; unsupported shapes are rejected.
+add_library(pytyliki_dabi64_codegen STATIC src/pytyliki_dabi64_codegen.c)
+target_include_directories(pytyliki_dabi64_codegen PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_dabi64_codegen PUBLIC pytyliki_source_frontend pytyliki_core)
+set_target_properties(pytyliki_dabi64_codegen PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+
+add_executable(pytyliki-dabi64-compile tools/pytyliki_dabi64_compile.c)
+target_link_libraries(pytyliki-dabi64-compile PRIVATE pytyliki_dabi64_codegen)
+
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
 if(WIN32)
@@ -345,6 +362,17 @@ if(BUILD_TESTING)
       ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/duck_system_primitives.ptl)
   set_tests_properties(duck-system-primitives-source-check PROPERTIES
     PASS_REGULAR_EXPRESSION "verified functions=16 operations=16")
+
+  add_executable(pytyliki-dabi64-codegen-tests tests/test_pytyliki_dabi64_codegen.c)
+  target_link_libraries(pytyliki-dabi64-codegen-tests PRIVATE pytyliki_dabi64_codegen)
+  add_test(NAME pytyliki-dabi64-codegen-v1 COMMAND pytyliki-dabi64-codegen-tests)
+  add_test(NAME duck-dabi64-identity-object
+    COMMAND pytyliki-dabi64-compile
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/dabi64_identity.ptl
+      return_second
+      ${CMAKE_CURRENT_BINARY_DIR}/duck-dabi64-identity.o)
+  set_tests_properties(duck-dabi64-identity-object PROPERTIES
+    PASS_REGULAR_EXPRESSION "DABI64 ELF64 object emitted")
 
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
