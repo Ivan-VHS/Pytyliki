@@ -15,7 +15,7 @@ The portable target pytyliki_softgpu now includes:
 - AVX2 vector-add code isolated from the baseline object and entered only after runtime feature detection;
 - bounded parallel range dispatch using native Windows threads or POSIX threads;
 - parallel F32 vector addition and matrix multiplication;
-- RGBA8 triangle rasterization with interpolated vertex colour, optional depth test/write and alpha blending;
+- RGBA8 triangle rasterization with interpolated colour/UV, nearest and bilinear texture sampling, clamp/repeat addressing, scissor clipping, optional depth test/write and straight-alpha compositing;
 - a CUDA-style CPU host-kernel compatibility subset with bounded allocations, checked copy direction and parallel one-dimensional callback dispatch.
 
 The worker dispatcher is per-command and creates a bounded set of workers. It is not a persistent background service. Callbacks submitted to the CUDA-style host-kernel path must be thread-safe and must not assume CUDA warp, barrier, shared-memory or device scheduling semantics.
@@ -91,6 +91,8 @@ The operating system must broker access to native API handles. A Reaper policy r
 ## Current maturity and remaining work
 
 Implemented in this increment: CPU SIMD dispatch, bounded parallel compute, depth/blend software rasterization, CPU CUDA-style host callback compatibility, optional CUDA Driver API PTX launch, Vulkan device-local buffers and transfer, Direct3D 12/WARP buffers and transfer, provider inventory probe and provider smoke tests.
+
+The CPU raster pipeline currently uses screen-space triangles and affine UV interpolation. It is not a complete programmable shader machine and does not yet implement homogeneous clip-space transforms, perspective-correct interpolation, stencil, MSAA, mipmapping, render-to-texture barriers or a complete graphics API compatibility layer.
 
 Still required before claiming a complete GPU stack:
 
