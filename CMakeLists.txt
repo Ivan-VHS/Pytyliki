@@ -839,4 +839,39 @@ if(BUILD_TESTING)
   set_tests_properties(duck-system-foundation-rejects-missing-io-effect PROPERTIES
     WILL_FAIL TRUE
   )
+
+  # Pytyliki Core v1 system-capability regression and Duck toolkit modules.
+  add_executable(pytyliki-source-tests
+    src/pytyliki_source.c
+    tests/test_pytyliki_source.c
+  )
+  target_include_directories(pytyliki-source-tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+  )
+  if(MSVC)
+    target_compile_options(pytyliki-source-tests PRIVATE /W4 /WX)
+  else()
+    target_compile_options(pytyliki-source-tests PRIVATE
+      -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+  endif()
+  add_test(NAME pytyliki-source-function-frontend-v1
+    COMMAND pytyliki-source-tests)
+
+  set(PYTYLIKI_DUCK_SYSKIT_MODULES
+    system_observability
+    system_storage_runtime
+    system_events_security
+  )
+  foreach(module IN LISTS PYTYLIKI_DUCK_SYSKIT_MODULES)
+    add_test(
+      NAME duck-syskit-${module}-type-effect-check
+      COMMAND pytyliki-source-check
+        ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/duck_syskit/${module}.ptl
+    )
+    set_tests_properties(duck-syskit-${module}-type-effect-check PROPERTIES
+      PASS_REGULAR_EXPRESSION "verified functions=15"
+    )
+  endforeach()
+
 endif()
