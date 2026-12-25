@@ -23,7 +23,8 @@ PALETTES: dict[str, dict[str, str]] = {
         "focus": "#FFD600",
         "selection": "#514400",
         "selection_text": "#FFFFFF",
-        
+        "label_accent": "#FFD600",
+        "warning": "#E3C36A",
         "warning_text": "#050505",
     },
     "paper": {
