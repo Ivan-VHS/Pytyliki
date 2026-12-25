@@ -210,6 +210,23 @@ int main(void) {
     assert(parse(
         "module core.usize; target x86_64; fn take_count(count: usize) -> usize effects(pure) { return count; } fn caller() -> usize effects(pure) { let result: usize = take_count(18446744073709551615); return result; }") ==
         PYTYLIKI_SOURCE_OK);
+    assert(parse(
+        "module core.add_wrap; target x86_64; fn sum(left: u64, right: u64) -> u64 effects(pure) { return add.wrap(left, right); }") ==
+        PYTYLIKI_SOURCE_OK);
+    assert(module.functions[0].operations[0].intrinsic_id ==
+           PYTYLIKI_INTRINSIC_ADD_WRAP_U64);
+    assert(parse(
+        "module core.add_sat; target x86_64; fn sum(left: u64, right: u64) -> u64 effects(pure) { return add.sat(left, right); }") ==
+        PYTYLIKI_SOURCE_OK);
+    assert(module.functions[0].operations[0].intrinsic_id ==
+           PYTYLIKI_INTRINSIC_ADD_SAT_U64);
+    assert(parse(
+        "module core.add_checked; target x86_64; fn sum(left: u64, right: u64) -> result_u64 effects(pure) { return add.chk(left, right); }") ==
+        PYTYLIKI_SOURCE_OK);
+    assert(module.functions[0].operations[0].intrinsic_id ==
+           PYTYLIKI_INTRINSIC_ADD_CHECKED_U64);
+    assert(module.functions[0].operations[0].result_type ==
+           PYTYLIKI_TYPE_RESULT_U64);
 
     assert(pytyliki_source_parse_v1(NULL, 0u, &module, &report) ==
            PYTYLIKI_SOURCE_INVALID_ARGUMENT);

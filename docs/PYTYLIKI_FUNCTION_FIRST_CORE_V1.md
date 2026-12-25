@@ -1,7 +1,7 @@
 # Pytyliki Core — function-first source language v1
 
 **Contract:** pytyliki.core.functions/v1  
-**Frontend revision:** 0.1.0 (bounded bootstrap implementation)  
+**Frontend revision:** 0.2.0 (bounded bootstrap implementation)  
 **Primary workstream:** Language Engineering  
 **Primary language:** Pytyliki  
 **Native bootstrap:** C11, no parser heap allocation  
@@ -77,7 +77,8 @@ The v1 intrinsic registry assigns stable numeric IDs in pytyliki_source_intrinsi
 |---|---|---|
 | Memory | memory.copy, memory.fill, memory.compare, memory.slice | Explicit byte views; read/write effects follow the operation; runtime bounds and aliasing rules remain backend obligations |
 | Bits | bits.extract_u64, bits.insert_u64, bits.rotate_left_u64 | Fixed-width unsigned operands; constant extract/insert ranges must satisfy 1 <= width <= 64 and offset + width <= 64 |
-| Safe arithmetic | checked.add_u64, checked.sub_u64, checked.mul_u64, checked.div_u64 | Return result_u64; overflow and divide-by-zero are represented by the result contract, never implicit wrapping |
+| Explicit unsigned arithmetic | add.wrap, add.sat, add.chk | add.wrap is modulo 2^64; add.sat clamps overflow to UINT64_MAX; add.chk returns result_u64 and preserves overflow as an explicit failure |
+| Safe arithmetic intrinsics | checked.add_u64, checked.sub_u64, checked.mul_u64, checked.div_u64 | Return result_u64; overflow and divide-by-zero are represented by the result contract, never implicit wrapping |
 | Strings | string.validate_utf8, string.byte_length | UTF-8 validation reads the byte view; byte length is not a character count |
 | Concurrency | atomic.load_u32, atomic.store_u32, atomic.fetch_add_u32, atomic.compare_exchange_u32, concurrency.fence | memory_order is explicit and must be a compile-time constant in v1; load/store order subsets, read-modify-write order validity, acquire/release fence requirements and compare-exchange failure-order constraints are checked |
 | I/O | io.read, io.write, io.flush | Explicit host handle and read/write effects; no implicit filesystem, socket, device, or console access |
