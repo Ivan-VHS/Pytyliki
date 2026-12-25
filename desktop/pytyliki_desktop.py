@@ -160,7 +160,7 @@ def _load_ui_preferences() -> dict[str, object]:
         theme = data.get("theme")
         font_size = data.get("font_size")
         repeat_count = data.get("repeat_count")
-        if theme in {"dark", "paper"}:
+        if theme in {"dark", "paper", "studio"}:
             defaults["theme"] = theme
         if isinstance(font_size, int) and not isinstance(font_size, bool) and 9 <= font_size <= 16:
             defaults["font_size"] = font_size

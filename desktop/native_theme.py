@@ -14,9 +14,9 @@ PALETTES: dict[str, dict[str, str]] = {
         "ink": "#080808",
         "text": "#FFFFFF",
         "secondary": "#E4E4E4",
-        "muted": "#B8B8B8",
-        "disabled": "#8D8D8D",
-        "border": "#3A3A3A",
+        "muted": "#C6C6C6",
+        "disabled": "#A6A6A6",
+        "border": "#525252",
         "accent": "#FFD600",
         "hover": "#FFE66E",
         "accent_ink": "#080808",
@@ -37,8 +37,8 @@ PALETTES: dict[str, dict[str, str]] = {
         "secondary": "#303030",
         "muted": "#555555",
         "disabled": "#686868",
-        "border": "#D0CFCA",
-        "accent": "#D6A900",
+        "border": "#B9B7B0",
+        "accent": "#D1A900",
         "hover": "#F0C900",
         "accent_ink": "#080808",
         "focus": "#080808",
@@ -47,6 +47,27 @@ PALETTES: dict[str, dict[str, str]] = {
         "label_accent": "#0A0A0A",
         "warning": "#D6B85D",
         "warning_text": "#050505",
+    },
+    "studio": {
+        "page": "#080808",
+        "surface": "#181818",
+        "raised": "#252525",
+        "active": "#574800",
+        "ink": "#080808",
+        "text": "#FFFFFF",
+        "secondary": "#EEEEEE",
+        "muted": "#C7C7C7",
+        "disabled": "#AFAFAF",
+        "border": "#5A5A5A",
+        "accent": "#FFD600",
+        "hover": "#FFE66E",
+        "accent_ink": "#080808",
+        "focus": "#FFD600",
+        "selection": "#574800",
+        "selection_text": "#FFFFFF",
+        "label_accent": "#FFD600",
+        "warning": "#F0CB65",
+        "warning_text": "#080808",
     },
 }
 
@@ -107,7 +128,7 @@ def palette_for(mode: str = "dark") -> dict[str, str]:
     """Return a validated copy of the requested native appearance palette."""
     selected = str(mode or "dark").strip().casefold()
     if selected not in PALETTES:
-        raise ValueError("Theme must be 'dark' or 'paper'.")
+        raise ValueError("Theme must be 'dark', 'paper', or 'studio'.")
     palette = dict(PALETTES[selected])
     issues = palette_contrast_issues(palette)
     if issues:
