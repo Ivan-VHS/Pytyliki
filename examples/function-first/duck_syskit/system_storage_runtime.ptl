@@ -19,8 +19,8 @@ fn mount_audit(cap: system_capability, request: bytes, output: mut_bytes) -> res
     return system.mount_inspect(cap, "mount-audit", request, output);
 }
 
-fn cpu_affinity_pin(cap: system_capability, request: bytes, output: mut_bytes) -> result_usize effects(process_inspect, memory_read, memory_write) {
-    return system.process_inspect(cap, "cpu-affinity-pin", request, output);
+fn cpu_affinity_pin(cap: system_capability, request: bytes, output: mut_bytes) -> result_usize effects(system_plan, memory_read, memory_write) {
+    return system.plan(cap, "cpu-affinity-pin", request, output);
 }
 
 fn pagecache_dropper(cap: system_capability, request: bytes, output: mut_bytes) -> result_usize effects(system_plan, memory_read, memory_write) {
