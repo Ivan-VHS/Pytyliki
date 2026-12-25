@@ -252,6 +252,17 @@ __attribute__((target("avx2")))
 void pl_sg_avx2_vector_add_f32(float *destination, const float *left,
                                const float *right, size_t count);
 
+#if !defined(__i386__) && !defined(__x86_64__) && \
+    !defined(_M_IX86) && !defined(_M_X64)
+void pl_sg_avx2_vector_add_f32(float *destination, const float *left,
+                               const float *right, size_t count) {
+    size_t i;
+    for (i = 0u; i < count; ++i) {
+        destination[i] = left[i] + right[i];
+    }
+}
+#endif
+
 void pl_sg_simd_vector_add_f32(float *destination, const float *left,
                                const float *right, size_t count) {
     size_t i = 0u;
