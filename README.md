@@ -5,6 +5,10 @@
 <!-- /README_LANGUAGE_SWITCHER -->
 
 ![Pytyliki — C11 processor diagnostics and repeatable measurement](docs/uiux/hero.svg)
+
+![Pytyliki native Workbench screenshot](assets/screenshots/pytyliki-workstation.png)
+
+> Current Workbench interface preview.
 ## Repository map
 
 Compact navigation by function; all source paths remain unchanged.
