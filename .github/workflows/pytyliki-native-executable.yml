@@ -9,6 +9,8 @@ on:
       - "src/pytyliki_native_compile_cli.c"
       - "tests/test_pytyliki_source.c"
       - "tests/test_pytyliki_native_compiler.c"
+      - "tests/test_pytyliki_200_requirement_traceability.py"
+      - "docs/PYTYLIKI_200_REQUIREMENTS_TRACEABILITY_V1.md"
       - "examples/native-compiler/**"
       - "CMakeLists.txt"
       - ".github/workflows/pytyliki-native-executable.yml"
@@ -62,4 +64,4 @@ jobs:
         run: >
           ctest --test-dir build/native-compiler
           --output-on-failure
-          -R "pytyliki-native-compiler-v1|native-compiler-cli"
+          -R "pytyliki-native-compiler-v1|native-compiler-cli|pytyliki-200-requirement-traceability-v1"
