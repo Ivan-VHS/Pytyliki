@@ -177,8 +177,11 @@ pl_sg_status pl_sg_parallel_for(size_t count, size_t grain,
     }
     for (i = 0u; i < workers; ++i) {
         size_t begin = (size_t)i * chunk;
-        size_t end = begin > count || chunk > count - begin
-            ? count : begin + chunk;
+        size_t end;
+        if (begin > count) {
+            begin = count;
+        }
+        end = chunk > count - begin ? count : begin + chunk;
         atomic_init(&jobs[i].gate, 0);
         jobs[i].callback = callback;
         jobs[i].user_data = user_data;
