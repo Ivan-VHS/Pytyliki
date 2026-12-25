@@ -165,7 +165,7 @@ static int emit_note(FILE *output) {
         ".long 7\n"
         ".long 16\n"
         ".long 0x%08x\n"
-        ".asciz \"DAK\"\n"
+        ".asciz \"DUCKOS\"\n"
         ".balign 4\n"
         ".long %u\n"
         ".long %u\n"
