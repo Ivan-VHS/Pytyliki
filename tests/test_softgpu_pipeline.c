@@ -18,22 +18,22 @@ int main(void) {
         depths, 16u * 16u, 16u, 16u, 16u
     };
     const uint8_t clear[4] = {0u, 0u, 0u, 255u};
-    const pl_sg_pipeline_state opaque = {1u, 1u, 0u, 0u};
-    const pl_sg_pipeline_state blended = {1u, 1u, 1u, 0u};
+    const pl_sg_pipeline_state opaque = {1u, 1u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+    const pl_sg_pipeline_state blended = {1u, 1u, 1u, 0u, 0u, 0u, 0u, 0u, 0u};
     const pl_sg_vertex_rgba near_triangle[3] = {
-        {2.0f, 2.0f, 0.25f, 1.0f, 0.0f, 0.0f, 1.0f},
-        {14.0f, 2.0f, 0.25f, 1.0f, 0.0f, 0.0f, 1.0f},
-        {8.0f, 14.0f, 0.25f, 1.0f, 0.0f, 0.0f, 1.0f}
+        {2.0f, 2.0f, 0.25f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f},
+        {14.0f, 2.0f, 0.25f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f},
+        {8.0f, 14.0f, 0.25f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f}
     };
     const pl_sg_vertex_rgba far_triangle[3] = {
-        {2.0f, 2.0f, 0.75f, 0.0f, 0.0f, 1.0f, 1.0f},
-        {14.0f, 2.0f, 0.75f, 0.0f, 0.0f, 1.0f, 1.0f},
-        {8.0f, 14.0f, 0.75f, 0.0f, 0.0f, 1.0f, 1.0f}
+        {2.0f, 2.0f, 0.75f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f},
+        {14.0f, 2.0f, 0.75f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f},
+        {8.0f, 14.0f, 0.75f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f}
     };
     const pl_sg_vertex_rgba half_green[3] = {
-        {2.0f, 2.0f, 0.1f, 0.0f, 1.0f, 0.0f, 0.5f},
-        {14.0f, 2.0f, 0.1f, 0.0f, 1.0f, 0.0f, 0.5f},
-        {8.0f, 14.0f, 0.1f, 0.0f, 1.0f, 0.0f, 0.5f}
+        {2.0f, 2.0f, 0.1f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 0.0f},
+        {14.0f, 2.0f, 0.1f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 0.0f},
+        {8.0f, 14.0f, 0.1f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 0.0f}
     };
     size_t center = ((size_t)6u * 16u + 8u) * 4u;
 
