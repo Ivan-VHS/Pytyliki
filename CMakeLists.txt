@@ -33,9 +33,14 @@ option(PYTYLIKI_BUILD_LEGACY_WIN32_GUI "Build the superseded Win32 GUI source (n
 option(PYTYLIKI_ENABLE_X86_64_NASM "Build the optional x86_64 NASM ABI primitive when NASM is installed" ON)
 
 if(MSVC)
-  add_compile_options(/W4 /sdl)
+  add_compile_options(
+      "$<$<COMPILE_LANGUAGE:C>:/W4>"
+      "$<$<COMPILE_LANGUAGE:C>:/sdl>")
 else()
-  add_compile_options(-Wall -Wextra -Wpedantic)
+  add_compile_options(
+      "$<$<COMPILE_LANGUAGE:C>:-Wall>"
+      "$<$<COMPILE_LANGUAGE:C>:-Wextra>"
+      "$<$<COMPILE_LANGUAGE:C>:-Wpedantic>")
 endif()
 
 if(PYTYLIKI_ENABLE_SANITIZERS)
