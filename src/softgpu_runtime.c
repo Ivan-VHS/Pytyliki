@@ -405,6 +405,7 @@ static pl_sg_status pl_sg_gpu_resource_create(
     if (resource->generation == UINT32_MAX) {
         free(resource->bytes);
         resource->bytes = NULL;
+        resource->retired = 1;
         return PL_SG_ERR_CAPACITY;
     }
     resource->generation += 1u;
@@ -557,6 +558,10 @@ static pl_sg_status pl_sg_gpu_enqueue(pl_sg_gpu_runtime_state *state,
                                      pl_sg_gpu_command *command) {
     if (state == NULL || command == NULL) {
         return PL_SG_ERR_ARGUMENT;
+    }
+    /* A failed synchronous batch faults this runtime; recreate it to resume. */
+    if (state->failed_sequence != 0u) {
+        return PL_SG_ERR_STATE;
     }
     if (state->pending_count >= PL_SG_GPU_RUNTIME_MAX_COMMANDS) {
         return PL_SG_ERR_QUEUE;
