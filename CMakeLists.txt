@@ -351,7 +351,8 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-native-compiler-tests PRIVATE pytyliki_native_compiler)
   add_test(NAME pytyliki-native-compiler-v1 COMMAND pytyliki-native-compiler-tests)
 
-  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+     CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
     set(PYTYLIKI_NATIVE_EXECUTABLE_SMOKE
       ${CMAKE_CURRENT_BINARY_DIR}/pytyliki-native-executable-smoke)
     add_test(NAME native-compiler-cli-emits-elf-executable
