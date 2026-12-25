@@ -369,20 +369,24 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
         uint32_t prior_function;
         if (!valid_identifier(function->name, sizeof(function->name)) ||
             !valid_type(function->return_type) ||
-            (function->effects & ~PYTYLIKI_TIR_KNOWN_EFFECTS) != 0u ||
-            function->is_comptime > 1u ||
             function->parameter_count > PYTYLIKI_SOURCE_MAX_PARAMETERS ||
             function->local_count > PYTYLIKI_SOURCE_MAX_LOCALS ||
             function->slot_count != function->parameter_count + function->local_count ||
             function->instruction_count == 0u ||
             function->instruction_count > PYTYLIKI_TIR_MAX_INSTRUCTIONS ||
             !span_valid(&function->span, module->source_bytes) ||
+            0) {
+            return fail(report, PYTYLIKI_TIR_BAD_RESULT, function_index, 0u,
+                        function->span, "function header or source span is invalid");
+        }
+        if ((function->effects & ~PYTYLIKI_TIR_KNOWN_EFFECTS) != 0u ||
+            function->is_comptime > 1u ||
             (function->is_comptime != 0u &&
              function->effects != PYTYLIKI_EFFECT_COMPTIME) ||
             (function->is_comptime == 0u &&
              (function->effects & PYTYLIKI_EFFECT_COMPTIME) != 0u)) {
-            return fail(report, PYTYLIKI_TIR_BAD_RESULT, function_index, 0u,
-                        function->span, "function header or source span is invalid");
+            return fail(report, PYTYLIKI_TIR_BAD_EFFECT, function_index, 0u,
+                        function->span, "function effect mask or comptime contract is invalid");
         }
         for (prior_function = 0u; prior_function < function_index; ++prior_function) {
             if (strcmp(module->functions[prior_function].name, function->name) == 0) {
@@ -423,7 +427,12 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
                  ++operand_index) {
                 const pytyliki_tir_operand_v1 *operand =
                     &instruction->operands[operand_index];
-                if (operand->reserved != 0u || !valid_type(operand->type)) {
+                if (operand->reserved != 0u) {
+                    return fail(report, PYTYLIKI_TIR_BAD_OPERAND, function_index,
+                                instruction_index, instruction->span,
+                                "operand reserved field must be zero");
+                }
+                if (!valid_type(operand->type)) {
                     return fail(report, PYTYLIKI_TIR_BAD_TYPE, function_index,
                                 instruction_index, instruction->span,
                                 "operand type is invalid");
