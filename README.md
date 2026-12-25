@@ -1,7 +1,9 @@
 # Pytyliki
 
 <p align="center"><strong>Native C11 workstation for host inspection, bounded measurements, and Embedded C workflows.</strong></p>
+<!-- README_LANGUAGE_SWITCHER -->
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+<!-- /README_LANGUAGE_SWITCHER -->
 
 <p align="center"><img src="assets/pytyliki-workstation-preview.svg" alt="Pytyliki Workbench visual preview" width="100%"></p>
 

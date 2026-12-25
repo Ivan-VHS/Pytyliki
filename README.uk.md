@@ -1,7 +1,9 @@
 # Pytyliki
 
 <p align="center"><strong>Нативна C11-робоча станція для діагностики хоста, обмежених вимірювань та Embedded C.</strong></p>
+<!-- README_LANGUAGE_SWITCHER -->
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+<!-- /README_LANGUAGE_SWITCHER -->
 
 <p align="center"><img src="assets/pytyliki-workstation-preview.svg" alt="Візуальне прев’ю Pytyliki Workbench" width="100%"></p>
 
