@@ -6,7 +6,7 @@ The native C11 manager is implemented in src/softgpu_vram.c and exposed by src/s
 
 The manager implements:
 - sparse logical address-space reservation without allocating a contiguous 32 GiB block;
-- contiguous virtual allocation handles with slot/generation checks;
+- contiguous logical resource offsets with slot/generation checks (not OS GPU virtual addresses);
 - on-demand page commitment using pageable process system memory;
 - bounded host-memory commitment under a caller-supplied budget;
 - cross-page read/write operations;
@@ -63,4 +63,4 @@ The test reserves 32 GiB logically while committing at most two 64 KiB pages. It
 
 ## Physical boundary
 
-This module does not create physical GDDR/HBM, a PCIe endpoint, DMA, MMIO access, or a display driver. It does not claim that spare motherboard diodes/transistors can be repurposed. The 32 GiB figure is virtual addressable capacity, while committed storage remains pageable system RAM. Existing CPU SIMD instructions and available CPU cores can accelerate software rasterization/compute in later backend work, but they do not increase memory capacity or bandwidth to that of a discrete GPU.
+This module does not create physical GDDR/HBM, a PCIe endpoint, DMA, MMIO access, or a display driver. It does not claim that spare motherboard diodes/transistors can be repurposed. The 32 GiB figure is a software-managed resource-pool capacity inside this library. It is not exposed as OS/driver GPU virtual addresses. Committed storage remains pageable system RAM. Existing CPU SIMD instructions and available CPU cores can accelerate software rasterization/compute in later backend work, but they do not increase memory capacity or bandwidth to that of a discrete GPU.
