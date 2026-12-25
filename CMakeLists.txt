@@ -803,3 +803,7 @@ if(BUILD_TESTING)
   add_test(NAME example-benchmark-stats COMMAND pytyliki-example-benchmark-stats)
 
 endif()
+
+
+# Duck userland utility suite (Pytyliki bootstrap implementation).
+add_subdirectory(system_tools)

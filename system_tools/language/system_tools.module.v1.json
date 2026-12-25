@@ -1,0 +1,59 @@
+{
+  "schema": "pytyliki.system-tools-language-module.v1",
+  "version": 1,
+  "module": "system_tools",
+  "target_os": "Duck",
+  "current_status": "c11_bootstrap",
+  "source_of_truth": "Ivan-VHS/Pytyliki",
+  "language_frontend_status": "The Pytyliki frontend is not yet a complete compiler for this module; do not label the C11 bootstrap as native Pytyliki source.",
+  "required_language_capabilities": [
+    {
+      "id": "module_import_export",
+      "priority": "p0",
+      "acceptance": "Resolve versioned module imports and exported symbols without ambient filesystem access."
+    },
+    {
+      "id": "fixed_width_integer_types",
+      "priority": "p0",
+      "acceptance": "Provide explicit u8/u16/u32/u64 and checked conversion diagnostics."
+    },
+    {
+      "id": "bounded_byte_slices",
+      "priority": "p0",
+      "acceptance": "Represent caller-owned byte spans with explicit length and capacity; reject overflow before access."
+    },
+    {
+      "id": "typed_result_errors",
+      "priority": "p0",
+      "acceptance": "Return typed success/error values with stable diagnostic codes and source spans."
+    },
+    {
+      "id": "checked_arithmetic",
+      "priority": "p0",
+      "acceptance": "Detect add/multiply/offset overflow before allocation, indexing or range construction."
+    },
+    {
+      "id": "bounded_iteration",
+      "priority": "p1",
+      "acceptance": "Support statically or dynamically bounded loops with a verifiable iteration budget."
+    },
+    {
+      "id": "effect_annotations",
+      "priority": "p0",
+      "acceptance": "Distinguish pure, read-only, filesystem-read, network and privileged effects; unknown effects are rejected."
+    },
+    {
+      "id": "target_abi_declarations",
+      "priority": "p1",
+      "acceptance": "Bind a module to a versioned userland ABI and explicit target data model."
+    }
+  ],
+  "bootstrap_retirement_gate": [
+    "Pytyliki lexer/parser accepts the module's source syntax.",
+    "Typed IR preserves byte-span ownership, bounds and read-only effects.",
+    "The selected backend emits a reproducible Duck userland artifact.",
+    "Positive, negative, fuzzed and boundary test vectors pass.",
+    "Native output matches the C11 bootstrap on deterministic reference vectors.",
+    "DAK independently validates identity, capabilities, path scopes and resource limits."
+  ]
+}
