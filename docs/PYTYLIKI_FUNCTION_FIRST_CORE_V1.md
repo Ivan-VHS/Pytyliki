@@ -71,7 +71,7 @@ Effects are declared by each function. Available effects are memory_read, memory
 
 A result carrier represents a fallible operation. The frontend verifies its type; it does not yet define a general propagation operator or exception model. In revision 1.1, result_i64 is the checked result type for signed 64-bit arithmetic. A native implementation must report signed overflow and division by zero (including INT64_MIN / -1) as errors; it must never rely on wrapping or undefined signed arithmetic.
 
-Signed integer literals use an optional unary minus followed directly by an integer token. The parser stores the magnitude and sign as separate AST value-kind information, avoiding implementation-defined unsigned-to-signed conversion. Range checks are exact: i8 is -128..127, i16 is -32768..32767, i32 is -2147483648..2147483647, and i64 is -9223372036854775808..9223372036854775807. Negative literals cannot bind to unsigned types. Existing v1 enum values and public structure layouts remain unchanged; new type/intrinsic/value-kind IDs are appended.
+Signed integer literals use an optional unary minus before an integer token (ordinary whitespace is insignificant between tokens). The parser stores the magnitude and sign as separate AST value-kind information, avoiding implementation-defined unsigned-to-signed conversion. Range checks are exact: i8 is -128..127, i16 is -32768..32767, i32 is -2147483648..2147483647, and i64 is -9223372036854775808..9223372036854775807. Negative literals cannot bind to unsigned types. Existing v1 enum values and public structure layouts remain unchanged; new type/intrinsic/value-kind IDs are appended.
 
 ## 4. Intrinsic families
 
