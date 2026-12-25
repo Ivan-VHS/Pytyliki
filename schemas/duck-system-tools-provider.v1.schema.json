@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Pytyliki/blob/main/schemas/duck-system-tools-provider.v1.schema.json",
+  "title": "Pytyliki Duck system tools provider contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "provider_id",
+    "upstream",
+    "implementation",
+    "target",
+    "integration",
+    "coverage",
+    "security",
+    "bindings"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "pytyliki.duck-system-tools-provider.v1"
+    },
+    "provider_id": {
+      "const": "pytyliki.duck.system-tools.bootstrap.v1"
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "catalog_path",
+        "catalog_schema",
+        "catalog_count",
+        "stable_id_range"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "catalog_path": {
+          "const": "catalogs/duck-system-programs-563.v1.json"
+        },
+        "catalog_schema": {
+          "const": "duck.system-programs.563.v1"
+        },
+        "catalog_count": {
+          "const": 563
+        },
+        "stable_id_range": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "last"
+          ],
+          "properties": {
+            "first": {
+              "const": "DKSYS-0001"
+            },
+            "last": {
+              "const": "DKSYS-0563"
+            }
+          }
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language_owner",
+        "source_language_status",
+        "bootstrap_implementation",
+        "bootstrap_abi",
+        "compiler_backend_qualified",
+        "native_runtime_qualified",
+        "maturity"
+      ],
+      "properties": {
+        "language_owner": {
+          "const": "Pytyliki"
+        },
+        "source_language_status": {
+          "const": "not_yet_compiled_or_executed_for_this_module"
+        },
+        "bootstrap_implementation": {
+          "const": "C11 compatibility layer"
+        },
+        "bootstrap_abi": {
+          "const": "pytyliki.duck-system-tools.abi.v1"
+        },
+        "compiler_backend_qualified": {
+          "const": false
+        },
+        "native_runtime_qualified": {
+          "const": false
+        },
+        "maturity": {
+          "const": "bootstrap-host-probe"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "platforms",
+        "sources",
+        "effects",
+        "max_arguments",
+        "max_output_bytes"
+      ],
+      "properties": {
+        "profile": {
+          "const": "linux-host-readonly-v1"
+        },
+        "platforms": {
+          "const": [
+            "linux"
+          ]
+        },
+        "sources": {
+          "const": [
+            "/proc",
+            "/sys",
+            "uname",
+            "CLOCK_MONOTONIC"
+          ]
+        },
+        "effects": {
+          "const": [
+            "read"
+          ]
+        },
+        "max_arguments": {
+          "const": 0
+        },
+        "max_output_bytes": {
+          "const": 65536
+        }
+      }
+    },
+    "integration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duck_runtime_attached",
+        "reaper_admission_only",
+        "host_adapter_required",
+        "independent_capability_revalidation_required",
+        "no_ambient_authority"
+      ],
+      "properties": {
+        "duck_runtime_attached": {
+          "const": false
+        },
+        "reaper_admission_only": {
+          "const": true
+        },
+        "host_adapter_required": {
+          "const": true
+        },
+        "independent_capability_revalidation_required": {
+          "const": true
+        },
+        "no_ambient_authority": {
+          "const": true
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream_catalog_entries",
+        "native_bootstrap_handlers",
+        "catalogue_entries_without_native_handler",
+        "unimplemented_effect_classes",
+        "write_handlers",
+        "privileged_handlers"
+      ],
+      "properties": {
+        "upstream_catalog_entries": {
+          "const": 563
+        },
+        "native_bootstrap_handlers": {
+          "const": 14
+        },
+        "catalogue_entries_without_native_handler": {
+          "const": 549
+        },
+        "unimplemented_effect_classes": {
+          "const": [
+            "write",
+            "privileged"
+          ]
+        },
+        "write_handlers": {
+          "const": 0
+        },
+        "privileged_handlers": {
+          "const": 0
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read_only",
+        "unprivileged_only",
+        "no_process_control",
+        "no_filesystem_mutation",
+        "no_network_configuration",
+        "no_driver_or_firmware_operations",
+        "no_mmio_or_dma",
+        "no_shell_execution"
+      ],
+      "properties": {
+        "read_only": {
+          "const": true
+        },
+        "unprivileged_only": {
+          "const": true
+        },
+        "no_process_control": {
+          "const": true
+        },
+        "no_filesystem_mutation": {
+          "const": true
+        },
+        "no_network_configuration": {
+          "const": true
+        },
+        "no_driver_or_firmware_operations": {
+          "const": true
+        },
+        "no_mmio_or_dma": {
+          "const": true
+        },
+        "no_shell_execution": {
+          "const": true
+        }
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "capability",
+          "effect",
+          "native_operation",
+          "maturity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DKSYS-\\d{4}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capability": {
+            "type": "string",
+            "pattern": "^system\\.[a-z]+\\.read$"
+          },
+          "effect": {
+            "const": "read"
+          },
+          "native_operation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maturity": {
+            "const": "bootstrap-host-probe"
+          }
+        }
+      }
+    }
+  }
+}
