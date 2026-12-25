@@ -14,6 +14,7 @@ Pytyliki combines a native C11 core, host-inspection tools, bounded benchmark wo
 ## Highlights
 
 - Read CPU topology, memory, and reported ISA capabilities.
+- Build and inspect the Duck System Suite: 563 stable user-space program IDs, with native, DAK-delegated, and specified maturity states kept explicit.
 - Run bounded CPU, memory, and numerical measurements with checksums.
 - Inspect results as versioned pytyliki.report.v1 JSON.
 - Work with Embedded C projects, targets, builds, and linker memory reports.
