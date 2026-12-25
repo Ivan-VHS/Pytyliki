@@ -69,7 +69,7 @@ static uint32_t pl_sg_processor_count(void) {
 
 static uint32_t pl_sg_cpu_features(void) {
     uint32_t features = 0u;
-#if defined(_M_X64) || defined(_M_IX86_FP) && (_M_IX86_FP >= 2) || defined(__SSE2__)
+#if defined(_M_X64) || (defined(_M_IX86_FP) && (_M_IX86_FP >= 2)) || defined(__SSE2__)
     features |= PL_SG_CPU_SSE2;
 #endif
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
@@ -249,7 +249,8 @@ pl_sg_status pl_sg_parallel_for(size_t count, size_t grain,
     return PL_SG_OK;
 }
 
-#if defined(__GNUC__) || defined(__clang__)
+#if (defined(__GNUC__) || defined(__clang__)) && \
+    (defined(__i386__) || defined(__x86_64__))
 __attribute__((target("avx2")))
 #endif
 void pl_sg_avx2_vector_add_f32(float *destination, const float *left,
