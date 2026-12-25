@@ -176,19 +176,6 @@ static kremniy_x86_64_status encode_one(
             !append_u32(output, (uint32_t)(int32_t)instruction->immediate))
             return KREMNIY_X86_64_LIMIT_EXCEEDED;
         return KREMNIY_X86_64_OK;
-    case KREMNIY_X86_64_MOV_MEM_IMM32_DISP32:
-        if (source != 0u) return KREMNIY_X86_64_INVALID_ARGUMENT;
-        if (!valid_register(destination)) return KREMNIY_X86_64_INVALID_REGISTER;
-        if (instruction->immediate < INT32_MIN ||
-            instruction->immediate > INT32_MAX)
-            return KREMNIY_X86_64_IMMEDIATE_RANGE;
-        if (!append_rex_memory(output, 0, 0u, destination) ||
-            !append_byte(output, UINT8_C(0xC7)) ||
-            !append_modrm_base_disp32(output, 0u, destination) ||
-            !append_u32(output, (uint32_t)(int32_t)instruction->immediate) ||
-            !append_u32(output, (uint32_t)(int32_t)instruction->immediate))
-            return KREMNIY_X86_64_LIMIT_EXCEEDED;
-        return KREMNIY_X86_64_OK;
     case KREMNIY_X86_64_JMP_REG:
     case KREMNIY_X86_64_CALL_REG:
         if (source != 0u || instruction->immediate != 0)
