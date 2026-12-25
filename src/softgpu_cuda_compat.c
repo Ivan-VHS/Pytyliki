@@ -226,7 +226,7 @@ pl_sg_status pl_sg_cuda_compat_launch_1d(pl_sg_cuda_compat_runtime *runtime,
     launch.kernel = kernel;
     launch.user_data = user_data;
     launch.total_threads = total_threads;
-    if (pl_sg_parallel_for(total_threads, 256u, worker_limit,
+    if (pl_sg_parallel_for(total_threads, 64u, worker_limit,
                            pl_sg_cuda_launch_range, &launch, NULL) != PL_SG_OK) {
         return PL_SG_ERR_THREAD;
     }
