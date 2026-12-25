@@ -130,6 +130,24 @@ if(WIN32)
   install(FILES src/softgpu_d3d12.h DESTINATION include/pytyliki)
 endif()
 
+# Unified read-only provider probe. Missing SDKs/devices are reported, not fatal.
+add_executable(pytyliki-gpu-probe src/softgpu_probe_cli.c)
+target_link_libraries(pytyliki-gpu-probe PRIVATE pytyliki_softgpu)
+if(TARGET pytyliki_softgpu_vulkan)
+  target_link_libraries(pytyliki-gpu-probe PRIVATE pytyliki_softgpu_vulkan)
+  target_compile_definitions(pytyliki-gpu-probe PRIVATE PYTYLIKI_HAVE_VULKAN=1)
+endif()
+if(TARGET pytyliki_softgpu_cuda_driver)
+  target_link_libraries(pytyliki-gpu-probe PRIVATE pytyliki_softgpu_cuda_driver)
+  target_compile_definitions(pytyliki-gpu-probe PRIVATE PYTYLIKI_HAVE_CUDA_DRIVER=1)
+endif()
+if(TARGET pytyliki_softgpu_d3d12)
+  target_link_libraries(pytyliki-gpu-probe PRIVATE pytyliki_softgpu_d3d12)
+  target_compile_definitions(pytyliki-gpu-probe PRIVATE PYTYLIKI_HAVE_D3D12=1)
+endif()
+install(TARGETS pytyliki-gpu-probe RUNTIME DESTINATION bin)
+
+
 
 add_library(pytyliki_division STATIC src/division.c src/division.h)
 target_include_directories(pytyliki_division PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -443,6 +461,8 @@ if(BUILD_TESTING)
     add_test(NAME pytyliki-softgpu-d3d12-v1 COMMAND pytyliki-softgpu-d3d12-tests)
     set_tests_properties(pytyliki-softgpu-d3d12-v1 PROPERTIES SKIP_RETURN_CODE 77)
   endif()
+
+  add_test(NAME pytyliki-gpu-probe-json COMMAND pytyliki-gpu-probe)
 
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
