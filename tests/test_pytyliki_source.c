@@ -118,6 +118,16 @@ static void test_signed_integer_semantics(void) {
     assert(module.functions[1].operations[0].arguments[0].span.byte_length == 4u);
 
     assert(parse(
+        "module core.signed_widths; target x86_64; "
+        "fn echo_i16(value: i16) -> i16 effects(pure) { return value; } "
+        "fn min_i16() -> i16 effects(pure) { return echo_i16(-32768); } "
+        "fn max_i16() -> i16 effects(pure) { return echo_i16(32767); } "
+        "fn echo_i32(value: i32) -> i32 effects(pure) { return value; } "
+        "fn min_i32() -> i32 effects(pure) { return echo_i32(-2147483648); } "
+        "fn max_i32() -> i32 effects(pure) { return echo_i32(2147483647); }") ==
+        PYTYLIKI_SOURCE_OK);
+
+    assert(parse(
         "module core.signed64; target x86_64; "
         "fn minimum() -> result_i64 effects(pure) { "
         "return checked.add_i64(-9223372036854775808, 0); } "
@@ -138,6 +148,26 @@ static void test_signed_integer_semantics(void) {
         "module bad.signed_high; target x86_64; "
         "fn echo(value: i8) -> i8 effects(pure) { return value; } "
         "fn high() -> i8 effects(pure) { return echo(128); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i16_low; target x86_64; "
+        "fn echo(value: i16) -> i16 effects(pure) { return value; } "
+        "fn low() -> i16 effects(pure) { return echo(-32769); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i16_high; target x86_64; "
+        "fn echo(value: i16) -> i16 effects(pure) { return value; } "
+        "fn high() -> i16 effects(pure) { return echo(32768); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i32_low; target x86_64; "
+        "fn echo(value: i32) -> i32 effects(pure) { return value; } "
+        "fn low() -> i32 effects(pure) { return echo(-2147483649); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i32_high; target x86_64; "
+        "fn echo(value: i32) -> i32 effects(pure) { return value; } "
+        "fn high() -> i32 effects(pure) { return echo(2147483648); }",
         PYTYLIKI_SOURCE_TYPE_MISMATCH);
     expect_failure(
         "module bad.unsigned_negative; target x86_64; "
