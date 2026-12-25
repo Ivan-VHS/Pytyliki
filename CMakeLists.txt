@@ -324,8 +324,31 @@ add_executable(pytyliki-k3 src/k3_cli.c)
 target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
+# The bounded Pytyliki Core source frontend is a standalone language tool.
+add_library(pytyliki_source_frontend STATIC src/pytyliki_source.c src/pytyliki_source.h)
+target_include_directories(pytyliki_source_frontend PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+add_executable(pytyliki-source-check tools/pytyliki_source_check.c)
+target_link_libraries(pytyliki-source-check PRIVATE pytyliki_source_frontend)
+install(TARGETS pytyliki-source-check RUNTIME DESTINATION bin)
+install(FILES src/pytyliki_source.h DESTINATION include/pytyliki)
+
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
+  target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
+  add_test(NAME pytyliki-core-function-frontend-v1-tests
+    COMMAND pytyliki-source-frontend-tests)
+  add_test(NAME pytyliki-source-check-core-example
+    COMMAND pytyliki-source-check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/core_primitives.ptl)
+  set_tests_properties(pytyliki-source-check-core-example PROPERTIES
+    PASS_REGULAR_EXPRESSION "verified functions=16 operations=21")
+  add_test(NAME pytyliki-source-check-signed-example
+    COMMAND pytyliki-source-check
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/signed_arithmetic.ptl)
+  set_tests_properties(pytyliki-source-check-signed-example PROPERTIES
+    PASS_REGULAR_EXPRESSION "verified functions=5 operations=5")
+
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)
