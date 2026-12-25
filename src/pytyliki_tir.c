@@ -53,9 +53,14 @@ static int valid_type(uint32_t type) {
            type <= (uint32_t)PYTYLIKI_TYPE_CONST_BYTES;
 }
 
-static int valid_identifier(const char *text) {
+static int text_terminated(const char *text, size_t capacity) {
+    return text != NULL && capacity != 0u &&
+           memchr(text, '\0', capacity) != NULL;
+}
+
+static int valid_identifier(const char *text, size_t capacity) {
     size_t index;
-    if (text == NULL || text[0] == '\0') return 0;
+    if (!text_terminated(text, capacity) || text[0] == '\0') return 0;
     for (index = 0u; text[index] != '\0'; ++index) {
         const unsigned char value = (unsigned char)text[index];
         if (!((value >= (unsigned char)'a' && value <= (unsigned char)'z') ||
@@ -65,6 +70,12 @@ static int valid_identifier(const char *text) {
     }
     return 1;
 }
+
+#define PYTYLIKI_TIR_KNOWN_EFFECTS \
+    (PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE | \
+     PYTYLIKI_EFFECT_CONCURRENCY | PYTYLIKI_EFFECT_IO_READ | \
+     PYTYLIKI_EFFECT_IO_WRITE | PYTYLIKI_EFFECT_TELEMETRY | \
+     PYTYLIKI_EFFECT_COMPTIME)
 
 static void report_reset(pytyliki_tir_report_v1 *report) {
     if (report == NULL) return;
@@ -339,7 +350,8 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
     if (module->function_count == 0u ||
         module->function_count > PYTYLIKI_TIR_MAX_FUNCTIONS ||
         module->source_bytes == 0u ||
-        !valid_identifier(module->module_name) ||
+        !valid_identifier(module->module_name, sizeof(module->module_name)) ||
+        !text_terminated(module->target, sizeof(module->target)) ||
         strcmp(module->target, "x86_64") != 0) {
         return fail(report, PYTYLIKI_TIR_LIMIT_EXCEEDED, 0u, 0u,
                     (pytyliki_source_span_v1){0u,0u,0u,0u},
@@ -354,8 +366,11 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
         uint32_t instruction_index;
         uint32_t observed_effects = 0u;
         uint32_t return_count = 0u;
-        if (!valid_identifier(function->name) ||
+        uint32_t prior_function;
+        if (!valid_identifier(function->name, sizeof(function->name)) ||
             !valid_type(function->return_type) ||
+            (function->effects & ~PYTYLIKI_TIR_KNOWN_EFFECTS) != 0u ||
+            function->is_comptime > 1u ||
             function->parameter_count > PYTYLIKI_SOURCE_MAX_PARAMETERS ||
             function->local_count > PYTYLIKI_SOURCE_MAX_LOCALS ||
             function->slot_count != function->parameter_count + function->local_count ||
@@ -368,6 +383,19 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
              (function->effects & PYTYLIKI_EFFECT_COMPTIME) != 0u)) {
             return fail(report, PYTYLIKI_TIR_BAD_RESULT, function_index, 0u,
                         function->span, "function header or source span is invalid");
+        }
+        for (prior_function = 0u; prior_function < function_index; ++prior_function) {
+            if (strcmp(module->functions[prior_function].name, function->name) == 0) {
+                return fail(report, PYTYLIKI_TIR_BAD_NAME, function_index, 0u,
+                            function->span, "duplicate function name in typed IR module");
+            }
+        }
+        for (uint32_t local_index = 0u;
+             local_index < function->local_count; ++local_index) {
+            if (!valid_type(function->local_types[local_index])) {
+                return fail(report, PYTYLIKI_TIR_BAD_TYPE, function_index, 0u,
+                            function->span, "function local type is invalid");
+            }
         }
         for (uint32_t parameter_index = 0u;
              parameter_index < function->parameter_count; ++parameter_index) {
@@ -395,7 +423,7 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
                  ++operand_index) {
                 const pytyliki_tir_operand_v1 *operand =
                     &instruction->operands[operand_index];
-                if (!valid_type(operand->type)) {
+                if (operand->reserved != 0u || !valid_type(operand->type)) {
                     return fail(report, PYTYLIKI_TIR_BAD_TYPE, function_index,
                                 instruction_index, instruction->span,
                                 "operand type is invalid");
@@ -418,7 +446,7 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
                     }
                 } else if (operand->kind == PYTYLIKI_TIR_OPERAND_STRING) {
                     if (operand->type != PYTYLIKI_TYPE_STR ||
-                        memchr(operand->text, '\0', sizeof(operand->text)) == NULL) {
+                        !text_terminated(operand->text, sizeof(operand->text))) {
                         return fail(report, PYTYLIKI_TIR_BAD_OPERAND, function_index,
                                     instruction_index, instruction->span,
                                     "string operand is malformed");
