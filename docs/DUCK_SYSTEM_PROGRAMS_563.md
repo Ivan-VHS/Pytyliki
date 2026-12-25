@@ -7,25 +7,44 @@
 
 ## What is delivered
 
-- A versioned catalogue of exactly 563 distinct system utilities across 20 system domains.
-- A 16-function Pytyliki Core v1 foundation module covering checked arithmetic, bit operations, bounded memory views, UTF-8/text inspection, explicit I/O handles, atomics and telemetry.
-- A JSON Schema for the catalogue.
-- A CMake/CTest source-check target and a negative fixture proving that a missing I/O effect is rejected.
-- A DAK-side ID projection and versioned integration contract.
+- A versioned catalogue of exactly 563 distinct system-program contracts across 20 system domains.
+- A 16-function Pytyliki Core foundation module covering checked arithmetic, bit operations, bounded memory views, UTF-8/text inspection, explicit I/O handles, atomics and telemetry.
+- A typed IR v1 builder and independent verifier.
+- A bounded x86_64/DABI64 v1 code-generation slice for pure scalar i64 arithmetic.
+- CMake/CTest tests for the source checker, typed IR and generated-code smoke harness.
+- A DAK-side ID projection and a separate deny-by-default syscall-adapter contract.
 
-## Maturity — read this before enabling anything
+## Current compiler maturity
 
-The current Pytyliki Core v1 frontend is a bounded parser and type/effect checker. It verifies source declarations and intrinsic calls. It **does not** generate machine code, link an executable, execute a source function or provide a runtime adapter for these 563 utilities.
+Pytyliki now has a first executable compilation slice:
 
-Accordingly, all 563 entries are marked `contract_only`, with `runtime_adapter=not_connected`, `native_emission=not_available` and `execution_policy=deny`. The foundation module is source-checked, not an executable system library. DAK registers the catalogue only; it does not install 563 binaries or expose them as runnable commands.
+`source (.ptl) → checked source module → typed IR v1 → independent IR verifier → DABI64 x86_64 assembly → ELF64 ET_REL → host execution smoke tests`.
 
-The target records x86_64 / DABI64 as the intended integration profile. DABI64 compatibility is not yet qualified for this Pytyliki source surface.
+The compiler currently lowers only pure functions with i64 parameters/locals, i64 or unit results, and `i64.add`, `i64.sub`, `i64.mul`, `i64.div`. It emits the actual DABI64 v1 function-call registers `R10` (call frame), `R11` (result) and returns status in `RAX`. The host smoke harness checks results and malformed-frame/error cases.
+
+This is not yet a complete production compiler:
+- there is no branch/loop/control-flow lowering, general user-function call lowering or optimizer;
+- there is no full runtime for strings, memory views, atomics, I/O handles, ownership or native error propagation (only scalar reference semantics are implemented);
+- the assembler object is not yet linked into a DuckOS executable or loaded as a Duck process;
+- the generated code does not issue system calls and has no implicit kernel/device authority.
+
+The generated object has an ELF64 relocatable format and a `.note.duckos.abi` note. Duck's final linker/loader must still apply the DuckOS ELF identity, including `EI_OSABI=0xD5`, validate the note and perform the defined relocations. The host smoke test is not QEMU/boot evidence.
+
+## Syscall adapter status
+
+DABI64 function calls and kernel syscalls are separate interfaces. DAK's current active syscall path uses `int 0x80`; the live registry currently implements `io.write`, `io.read`, `fs.open`, `fs.close` and `scheduler.yield`. Registry numbers for process, IPC, network, clock and memory remain planned.
+
+The syscall policy currently checks maturity and pointer/length shape, but it is not connected to the DAK capability broker for per-task authorization. The Pytyliki syscall adapter therefore remains disconnected, unqualified and disabled. Do not execute I/O from Pytyliki until kernel-side capability authorization, safe user-buffer handling, stable error mapping and negative/QEMU tests are in place.
+
+## The 563 programs are still not executable packages
+
+All 563 catalogue records remain marked `contract_only`, with `runtime_adapter=not_connected`, `native_emission=not_available` and `execution_policy=deny`. The current backend cannot compile these utility contracts as a class. The 16-function system foundation is source-checked; the scalar arithmetic fixture is the only generated-code sample in this compiler slice.
+
+DAK registers the catalogue and contracts only. It does not install 563 binaries, add runnable commands or start services.
 
 ## Safety boundary
 
-All host interaction must arrive through explicit capability handles. Catalogue membership is not authority. The default policy is deny. The current source module has no ambient filesystem, process, network, device or kernel authority.
-
-MMIO writes, DMA mapping, firmware writes, kernel-module loading, unattended package installation, automatic filesystem repair and unattended reboot remain forbidden. Read-only inventory and planning are the first integration stage; any future mutation requires a separately granted capability, target-specific evidence, an audit trail and a recovery plan.
+All host interaction must arrive through explicit capability handles. Catalogue membership and source annotations do not grant authority. MMIO writes, DMA mapping, firmware writes, kernel-module loading, unattended package installation, automatic filesystem repair and unattended reboot remain forbidden. Read-only inventory and planning are the first integration stage; future mutations require a separately granted capability, target-specific evidence, an audit trail and recovery plan.
 
 ## Domains and counts
 
@@ -57,18 +76,21 @@ MMIO writes, DMA mapping, firmware writes, kernel-module loading, unattended pac
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --target pytyliki-source-check
-ctest --test-dir build --output-on-failure -R duck-system-foundation
+cmake --build build --target pytyliki-source-check pytyliki-tir-tests pytyliki-compile pytyliki-dabi64-generated-smoke
+ctest --test-dir build --output-on-failure -R 'duck-system-foundation|pytyliki-typed-ir-v1|pytyliki-dabi64-generated-code-smoke'
+readelf -h build/pytyliki_dabi64_generated.o
+readelf -n build/pytyliki_dabi64_generated.o
 ```
 
-The positive test checks all 16 function definitions. The negative fixture is expected to fail because it calls `io.read` without declaring `io_read`. A passing source check is not evidence of code generation or runtime behavior.
+The focused workflow must pass before the host code-generation slice is treated as qualified. See [Pytyliki Compiler and DABI64 v1](PYTYLIKI_COMPILER_AND_DABI64_V1.md) for the current support matrix and next gates.
 
-## Required next implementation gates
+## Promotion gates for the 563 utilities
 
-1. Version and implement bounded control flow, local data structures, imports/modules, ownership and result/error propagation in the Pytyliki language contract.
-2. Define the capability-handle ABI and host adapters for each OS service family; preserve deny-by-default and bounded resource contracts.
-3. Implement typed IR, independent verification, deterministic x86_64/DABI64 lowering and object/linker integration.
-4. Execute reference semantics and native conformance tests for every promoted utility, including malformed input, overflow, cancellation, deadlines, restart and rollback cases.
-5. Connect the DAK service manager, capability broker, package database and sandbox only after target-specific CI and boot-path evidence pass.
+1. Add bounded control flow, general function calls, signed/unsigned conversions and structured result/error propagation.
+2. Complete the runtime ABI: ownership, byte/string views, opaque handles, allocation, startup, panic and process exit.
+3. Implement deterministic object/linker/relocation output and DAK loader verification, then prove execution under QEMU.
+4. Select the active syscall interface, connect current-task identity and scoped capability checks through the DAK broker, and pass negative pointer/capability tests.
+5. Implement each service adapter separately and test its actual behavior, failure paths, resource limits and sandbox.
+6. Promote individual utilities only after per-program build, runtime and target-specific evidence.
 
-Promotion is per program and per target. Catalogue count alone never promotes maturity.
+Catalogue count alone never promotes maturity.
