@@ -12,6 +12,8 @@ extern "C" {
 #define KREMNIY_ELF64_MAX_TEXT_BYTES ((size_t)65536u)
 #define KREMNIY_ELF64_MAX_SYMBOL_NAME ((size_t)128u)
 #define KREMNIY_ELF64_MAX_OBJECT_SIZE (KREMNIY_ELF64_MAX_TEXT_BYTES + (size_t)1024u)
+#define KREMNIY_ELF64_DABI64_OSABI UINT8_C(0xD5)
+#define KREMNIY_ELF64_DABI64_NOTE_TYPE UINT32_C(0x44414249)
 
 typedef enum {
     KREMNIY_ELF64_OK = 0,
@@ -30,6 +32,14 @@ kremniy_elf64_status kremniy_emit_probe_elf64(uint8_t *output,
    Inputs are caller-owned and must not overlap output. No allocation or
    execution occurs; output is unchanged when capacity is insufficient. */
 kremniy_elf64_status kremniy_emit_x86_64_elf64_object(
+    uint8_t *output, size_t capacity,
+    const uint8_t *text, size_t text_size,
+    const char *symbol_name, size_t symbol_name_size,
+    size_t *written);
+
+/* Emit an ELF64 ET_REL object qualified for Duck DABI64 v1. The object
+   carries EI_OSABI 0xD5 and a .note.duckos.abi record. */
+kremniy_elf64_status kremniy_emit_dabi64_x86_64_elf64_object(
     uint8_t *output, size_t capacity,
     const uint8_t *text, size_t text_size,
     const char *symbol_name, size_t symbol_name_size,
