@@ -419,6 +419,10 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-softgpu-cuda-compat-tests PRIVATE pytyliki_softgpu)
   add_test(NAME pytyliki-softgpu-cuda-compat-v1 COMMAND pytyliki-softgpu-cuda-compat-tests)
 
+  add_executable(pytyliki-softgpu-cpu-tests tests/test_softgpu_cpu.c)
+  target_link_libraries(pytyliki-softgpu-cpu-tests PRIVATE pytyliki_softgpu)
+  add_test(NAME pytyliki-softgpu-simd-parallel-v1 COMMAND pytyliki-softgpu-cpu-tests)
+
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)
