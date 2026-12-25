@@ -208,7 +208,7 @@ static pytyliki_tir_status_v1 lower_instruction(
         output->operand_count = 1u;
         return lower_operand(source_function, &source_operation->arguments[0],
                              output->result_type, &output->operands[0], report,
-                             function_index, source_function->instruction_count);
+                             function_index, source_function->operation_count);
     }
 
     output->opcode = source_operation->intrinsic_id != 0u
@@ -218,7 +218,7 @@ static pytyliki_tir_status_v1 lower_instruction(
         const intrinsic_signature *signature = find_signature(output->intrinsic_id);
         if (signature == NULL) {
             return fail(report, PYTYLIKI_TIR_BAD_CALL, function_index,
-                        source_function->instruction_count, source_operation->span,
+                        source_function->operation_count, source_operation->span,
                         "intrinsic is not registered in typed IR v1");
         }
         output->result_type = signature->result_type;
@@ -226,7 +226,7 @@ static pytyliki_tir_status_v1 lower_instruction(
         if (!source_function_index(source_module, source_operation->callee,
                                    &output->callee_index)) {
             return fail(report, PYTYLIKI_TIR_BAD_CALL, function_index,
-                        source_function->instruction_count, source_operation->span,
+                        source_function->operation_count, source_operation->span,
                         "function call target is missing from typed IR module");
         }
         output->result_type =
@@ -246,12 +246,12 @@ static pytyliki_tir_status_v1 lower_instruction(
         }
         if (!found) {
             return fail(report, PYTYLIKI_TIR_BAD_RESULT, function_index,
-                        source_function->instruction_count, source_operation->span,
+                        source_function->operation_count, source_operation->span,
                         "local binding does not have a declared slot");
         }
         if (output->result_type != source_operation->result_type) {
             return fail(report, PYTYLIKI_TIR_BAD_RESULT, function_index,
-                        source_function->instruction_count, source_operation->span,
+                        source_function->operation_count, source_operation->span,
                         "source binding type differs from intrinsic result type");
         }
     } else if (source_operation->statement_kind ==
@@ -262,7 +262,7 @@ static pytyliki_tir_status_v1 lower_instruction(
     output->operand_count = source_operation->argument_count;
     if (output->operand_count > PYTYLIKI_SOURCE_MAX_ARGUMENTS) {
         return fail(report, PYTYLIKI_TIR_LIMIT_EXCEEDED, function_index,
-                    source_function->instruction_count, source_operation->span,
+                    source_function->operation_count, source_operation->span,
                     "IR argument count exceeds the fixed limit");
     }
     for (index = 0u; index < output->operand_count; ++index) {
@@ -272,7 +272,7 @@ static pytyliki_tir_status_v1 lower_instruction(
         pytyliki_tir_status_v1 status = lower_operand(
             source_function, &source_operation->arguments[index], expected,
             &output->operands[index], report, function_index,
-            source_function->instruction_count);
+            source_function->operation_count);
         if (status != PYTYLIKI_TIR_OK) return status;
     }
     return PYTYLIKI_TIR_OK;
@@ -361,7 +361,11 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
             function->slot_count != function->parameter_count + function->local_count ||
             function->instruction_count == 0u ||
             function->instruction_count > PYTYLIKI_TIR_MAX_INSTRUCTIONS ||
-            !span_valid(&function->span, module->source_bytes)) {
+            !span_valid(&function->span, module->source_bytes) ||
+            (function->is_comptime != 0u &&
+             function->effects != PYTYLIKI_EFFECT_COMPTIME) ||
+            (function->is_comptime == 0u &&
+             (function->effects & PYTYLIKI_EFFECT_COMPTIME) != 0u)) {
             return fail(report, PYTYLIKI_TIR_BAD_RESULT, function_index, 0u,
                         function->span, "function header or source span is invalid");
         }
@@ -380,7 +384,9 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
             uint32_t operand_index;
             const int is_last = instruction_index + 1u == function->instruction_count;
             if (!span_valid(&instruction->span, module->source_bytes) ||
-                instruction->operand_count > PYTYLIKI_SOURCE_MAX_ARGUMENTS) {
+                instruction->operand_count > PYTYLIKI_SOURCE_MAX_ARGUMENTS ||
+                instruction->reserved != 0u ||
+                (instruction->flags & ~PYTYLIKI_TIR_FLAG_RETURN_RESULT) != 0u) {
                 return fail(report, PYTYLIKI_TIR_BAD_SPAN, function_index,
                             instruction_index, instruction->span,
                             "instruction span or operand count is invalid");
@@ -493,9 +499,9 @@ pytyliki_tir_status_v1 pytyliki_tir_verify_v1(
                 callee = &module->functions[instruction->callee_index];
                 if (instruction->operand_count != callee->parameter_count ||
                     instruction->result_type != callee->return_type ||
-                    (instruction->flags & PYTYLIKI_TIR_FLAG_RETURN_RESULT) == 0u &&
-                    instruction->result_slot == PYTYLIKI_TIR_NO_SLOT &&
-                    callee->return_type != PYTYLIKI_TYPE_UNIT) {
+                    (((instruction->flags & PYTYLIKI_TIR_FLAG_RETURN_RESULT) == 0u) &&
+                     instruction->result_slot == PYTYLIKI_TIR_NO_SLOT &&
+                     callee->return_type != PYTYLIKI_TYPE_UNIT)) {
                     return fail(report, PYTYLIKI_TIR_BAD_CALL, function_index,
                                 instruction_index, instruction->span,
                                 "function-call shape is not valid");
