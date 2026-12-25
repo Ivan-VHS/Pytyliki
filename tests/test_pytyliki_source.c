@@ -105,9 +105,61 @@ static void expect_failure(const char *source,
     assert(report.message[0] != '\0');
 }
 
+static void test_signed_integer_semantics(void) {
+    assert(parse(
+        "module core.signed; target x86_64; "
+        "fn echo_i8(value: i8) -> i8 effects(pure) { return value; } "
+        "fn low() -> i8 effects(pure) { return echo_i8(-128); } "
+        "fn high() -> i8 effects(pure) { return echo_i8(127); }") ==
+        PYTYLIKI_SOURCE_OK);
+    assert(module.functions[1].operations[0].arguments[0].kind ==
+           PYTYLIKI_VALUE_NEGATIVE_INTEGER);
+    assert(module.functions[1].operations[0].arguments[0].integer == 128u);
+    assert(module.functions[1].operations[0].arguments[0].span.byte_length == 4u);
+
+    assert(parse(
+        "module core.signed64; target x86_64; "
+        "fn minimum() -> result_i64 effects(pure) { "
+        "return checked.add_i64(-9223372036854775808, 0); } "
+        "fn maximum() -> result_i64 effects(pure) { "
+        "return checked.add_i64(9223372036854775807, 0); }") ==
+        PYTYLIKI_SOURCE_OK);
+    assert(module.functions[0].operations[0].intrinsic_id ==
+           PYTYLIKI_INTRINSIC_CHECKED_ADD_I64);
+    assert(module.functions[0].operations[0].result_type ==
+           PYTYLIKI_TYPE_RESULT_I64);
+
+    expect_failure(
+        "module bad.signed_low; target x86_64; "
+        "fn echo(value: i8) -> i8 effects(pure) { return value; } "
+        "fn low() -> i8 effects(pure) { return echo(-129); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.signed_high; target x86_64; "
+        "fn echo(value: i8) -> i8 effects(pure) { return value; } "
+        "fn high() -> i8 effects(pure) { return echo(128); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.unsigned_negative; target x86_64; "
+        "fn sum() -> result_u64 effects(pure) { "
+        "return checked.add_u64(-1, 2); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i64_low; target x86_64; "
+        "fn sum() -> result_i64 effects(pure) { "
+        "return checked.add_i64(-9223372036854775809, 0); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i64_high; target x86_64; "
+        "fn sum() -> result_i64 effects(pure) { "
+        "return checked.add_i64(9223372036854775808, 0); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+}
+
 int main(void) {
     pytyliki_source_status_v1 initial_status;
     test_source_size_bounds();
+    test_signed_integer_semantics();
     initial_status = parse(valid_source);
     if (initial_status != PYTYLIKI_SOURCE_OK) {
         fprintf(stderr, "valid program rejected: %s at %u:%u: %s\n",
