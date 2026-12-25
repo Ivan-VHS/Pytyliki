@@ -2,6 +2,9 @@
 
 #include <stdio.h>
 #include <string.h>
+#if defined(__unix__) || defined(__APPLE__)
+#include <sys/stat.h>
+#endif
 
 #define PYTYLIKI_CLI_ARENA_BYTES (UINT32_C(1024) * UINT32_C(1024))
 #define PYTYLIKI_CLI_OUTPUT_BYTES (UINT32_C(64) * UINT32_C(1024))
@@ -13,7 +16,8 @@ static char source_memory[PYTYLIKI_SOURCE_MAX_BYTES + 1u];
 static void print_usage(const char *program) {
     fprintf(stderr,
             "Usage: %s --abi sysv|win64 --format raw|elf64|coff64 "
-            "[-ibt] -o OUTPUT INPUT.ptl\n",
+            "[-ibt] -o OUTPUT INPUT.ptl\n"
+            "       format: raw | elf64 | coff64 | elf-exe\n",
             program);
 }
 
@@ -75,6 +79,7 @@ int main(int argc, char **argv) {
     size_t source_length = 0u;
     int have_abi = 0;
     int have_format = 0;
+    int executable_format = 0;
     int i;
     pytyliki_native_status_v1 status;
 
@@ -98,7 +103,10 @@ int main(int argc, char **argv) {
                 options.object_kind = PYTYLIKI_NATIVE_OBJECT_ELF64;
             else if (strcmp(value, "coff64") == 0)
                 options.object_kind = PYTYLIKI_NATIVE_OBJECT_COFF64;
-            else {
+            else if (strcmp(value, "elf-exe") == 0) {
+                options.object_kind = PYTYLIKI_NATIVE_OBJECT_RAW;
+                executable_format = 1;
+            } else {
                 fprintf(stderr, "unsupported object format: %s\n", value);
                 return 2;
             }
@@ -129,16 +137,32 @@ int main(int argc, char **argv) {
         fprintf(stderr, "object format and ABI must be paired (ELF64/SysV, COFF64/Win64)\n");
         return 2;
     }
+    if (executable_format &&
+        options.abi_kind != PYTYLIKI_NATIVE_ABI_SYSV_AMD64) {
+        fprintf(stderr, "elf-exe requires the System V AMD64 ABI\n");
+        return 2;
+    }
     if (!read_source(input_path, &source_length)) return 1;
 
-    status = pytyliki_native_compile_source_v1(
-        source_memory, source_length, &options, &arena, &output, &report);
+    if (executable_format) {
+        status = pytyliki_native_compile_executable_v1(
+            source_memory, source_length, &arena, &output, &report);
+    } else {
+        status = pytyliki_native_compile_source_v1(
+            source_memory, source_length, &options, &arena, &output, &report);
+    }
     if (status != PYTYLIKI_NATIVE_OK) {
         fprintf(stderr, "%s: %s\n",
                 pytyliki_native_status_code_v1(status), report.message);
         return 1;
     }
     if (!write_output(output_path, &output)) return 1;
+#if defined(__unix__) || defined(__APPLE__)
+    if (executable_format && chmod(output_path, 0755) != 0) {
+        perror("cannot mark ELF executable");
+        return 1;
+    }
+#endif
     printf("%s: wrote %u bytes (%s)\n",
            pytyliki_native_status_code_v1(status),
            (unsigned)output.size, output_path);
