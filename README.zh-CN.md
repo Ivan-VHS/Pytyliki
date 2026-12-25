@@ -12,6 +12,10 @@
 
 ![Pytyliki unified UI/UX hero](docs/uiux/hero.svg)
 
+![Pytyliki 原生 Workbench 界面截图](assets/screenshots/pytyliki-workstation.png)
+
+> 当前 Workbench 界面预览。
+
 **统一 UI/UX 2026：** 共享组件、无障碍与动效规范；[50 种产品 UX 模式规范](docs/UTKA_UNIFIED_UI_UX_2026.md)（设计目录，不代表功能已经实现）。
 
 
