@@ -327,7 +327,10 @@
         "full_runtime",
         "runtime_connected_to_duck",
         "syscall_adapter",
-        "syscall_adapter_qualified"
+        "syscall_adapter_qualified",
+        "runtime_abi",
+        "runtime_reference_implemented",
+        "runtime_reference_scope"
       ],
       "properties": {
         "typed_ir": {
@@ -368,6 +371,15 @@
         },
         "syscall_adapter_qualified": {
           "const": false
+        },
+        "runtime_abi": {
+          "type": "string"
+        },
+        "runtime_reference_implemented": {
+          "const": true
+        },
+        "runtime_reference_scope": {
+          "type": "string"
         }
       }
     },
