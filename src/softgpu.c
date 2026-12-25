@@ -29,6 +29,24 @@ static int pl_sg_add_size(size_t left, size_t right, size_t *result) {
     return 1;
 }
 
+static int pl_sg_ranges_overlap(const void *left, size_t left_bytes,
+                                    const void *right, size_t right_bytes) {
+    const uintptr_t left_begin = (uintptr_t)left;
+    const uintptr_t right_begin = (uintptr_t)right;
+    uintptr_t left_end;
+    uintptr_t right_end;
+    if (left == NULL || right == NULL || left_bytes == 0u || right_bytes == 0u) {
+        return 0;
+    }
+    if (left_begin > UINTPTR_MAX - left_bytes ||
+        right_begin > UINTPTR_MAX - right_bytes) {
+        return 1;
+    }
+    left_end = left_begin + left_bytes;
+    right_end = right_begin + right_bytes;
+    return left_begin < right_end && right_begin < left_end;
+}
+
 static int pl_sg_budget_allows(const pl_sg_context *context, size_t bytes) {
     return pl_sg_context_valid(context) &&
            (uint64_t)bytes <= context->memory_budget_bytes;
@@ -180,6 +198,18 @@ pl_sg_status pl_sg_vector_add_f32_ex(pl_sg_context *context,
         !pl_sg_mul_size(element_count, sizeof(float), &one_buffer_bytes) ||
         !pl_sg_mul_size(one_buffer_bytes, 3u, &total_bytes)) {
         return PL_SG_ERR_CAPACITY;
+    }
+    if (destination != left &&
+        pl_sg_ranges_overlap(destination, one_buffer_bytes, left, one_buffer_bytes)) {
+        return PL_SG_ERR_ARGUMENT;
+    }
+    if (destination != right &&
+        pl_sg_ranges_overlap(destination, one_buffer_bytes, right, one_buffer_bytes)) {
+        return PL_SG_ERR_ARGUMENT;
+    }
+    if (pl_sg_ranges_overlap(destination, output_bytes, left, left_bytes) ||
+        pl_sg_ranges_overlap(destination, output_bytes, right, right_bytes)) {
+        return PL_SG_ERR_ARGUMENT;
     }
     if (!pl_sg_budget_allows(context, total_bytes)) {
         return PL_SG_ERR_BUDGET;
