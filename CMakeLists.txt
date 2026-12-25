@@ -224,6 +224,19 @@ set_target_properties(
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
+add_library(pytyliki_offline_tensor STATIC src/offline_tensor.c)
+target_include_directories(pytyliki_offline_tensor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_offline_tensor PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+  target_compile_options(pytyliki_offline_tensor PRIVATE /W4 /sdl)
+else()
+  target_compile_options(pytyliki_offline_tensor PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+
 add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_foundation_objects>
     $<TARGET_OBJECTS:pytyliki_processor_objects>
@@ -281,11 +294,12 @@ install(TARGETS
     pytyliki_vhs_ir
     pytyliki_json_output
     pytyliki_project_path_policy
+    pytyliki_offline_tensor
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/offline_tensor.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -326,6 +340,15 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-offline-tensor-tests tests/test_offline_tensor.c)
+  target_link_libraries(pytyliki-offline-tensor-tests PRIVATE pytyliki_offline_tensor)
+  if(MSVC)
+    target_compile_options(pytyliki-offline-tensor-tests PRIVATE /W4 /UNDEBUG)
+  else()
+    target_compile_options(pytyliki-offline-tensor-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -UNDEBUG)
+  endif()
+  add_test(NAME pytyliki-offline-cpu-tensor COMMAND pytyliki-offline-tensor-tests)
+
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)
