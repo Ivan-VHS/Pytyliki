@@ -35,6 +35,7 @@
 #define ENTRY_LIMIT 200u
 #define PROCESS_LIMIT 128u
 #define LOG_LINES 40u
+#define LOG_READ_LIMIT (8u * 1024u * 1024u)
 
 static const char *arg_path(int argc, char **argv)
 {
@@ -246,9 +247,16 @@ static int network_interfaces(void)
 #else
     DIR *dir = opendir("/sys/class/net");
     struct dirent *entry;
+    size_t count = 0u;
     if (dir == NULL) { perror("/sys/class/net"); return 2; }
-    while ((entry = readdir(dir)) != NULL) if (entry->d_name[0] != '.') puts(entry->d_name);
+    while ((entry = readdir(dir)) != NULL && count < ENTRY_LIMIT) {
+        if (entry->d_name[0] != '.') {
+            puts(entry->d_name);
+            ++count;
+        }
+    }
     closedir(dir);
+    printf("shown: %u (bounded)\n", (unsigned)count);
     return 0;
 #endif
 }
@@ -305,10 +313,18 @@ static int log_tail(const char *path)
 {
     FILE *file = fopen(path, "r");
     char lines[LOG_LINES][1024];
-    size_t count = 0u, next = 0u, i;
+    size_t count = 0u, next = 0u, i, bytes = 0u;
     if (file == NULL) { fprintf(stderr, "%s: %s\n", path, strerror(errno)); return 2; }
     while (fgets(lines[next], sizeof lines[next], file) != NULL) {
+        size_t length;
         lines[next][sizeof lines[next] - 1u] = '\0';
+        length = strlen(lines[next]);
+        if (length > LOG_READ_LIMIT - bytes) {
+            fclose(file);
+            fputs("log exceeds the 8 MiB read limit\n", stderr);
+            return 2;
+        }
+        bytes += length;
         next = (next + 1u) % LOG_LINES;
         if (count < LOG_LINES) ++count;
     }
