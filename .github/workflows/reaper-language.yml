@@ -53,6 +53,16 @@ jobs:
         run: |
           python -m reaper automation/reaper/neural_metrics.rpr | tee neural-metrics.txt
           grep -qx "PYTYLIKI_REAPER_NEURAL_METRICS:PASS" neural-metrics.txt
+      - name: Check Ventu offline-worker admission against Pytyliki memory evidence
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper --check automation/reaper/ventu_audio_capacity_v1.rpr
+      - name: Execute Ventu offline-worker admission fixtures
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          python -m reaper automation/reaper/ventu_audio_capacity_v1.rpr | tee ventu-audio-capacity.txt
+          grep -qx "PYTYLIKI_VENTU_AUDIO_CAPACITY_V1:PASS" ventu-audio-capacity.txt
       - name: Execute Reaper program against the native Pytyliki ABI
         env:
           PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
