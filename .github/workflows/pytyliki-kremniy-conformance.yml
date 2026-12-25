@@ -16,7 +16,6 @@ on:
       - "tests/test_kremniy_frontend.c"
       - "tests/test_kremniy_elf64.c"
       - "tests/test_kremniy_x86_64.c"
-      - "tests/test_kremniy_x86_64.c"
       - "tests/x86_64_abi_probe.c"
       - "conformance/kremniy/**"
       - "contracts/pytyliki-layout.v1.json"
