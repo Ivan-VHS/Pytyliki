@@ -383,7 +383,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command_line, 
         WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1030, 720,
         NULL, NULL, instance, NULL);
     if (window == NULL) return 1;
-    ShowWindow(window, show);
+    ShowWindow(window, show == SW_HIDE ? SW_SHOWNORMAL : show);
     UpdateWindow(window);
 
     while (GetMessageW(&message, NULL, 0u, 0u) > 0) {
