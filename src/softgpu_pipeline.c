@@ -240,24 +240,31 @@ pl_sg_status pl_sg_pipeline_draw_triangle_textured_rgba8(
             (uint64_t)state->scissor_x + state->scissor_width;
         const uint64_t scissor_bottom =
             (uint64_t)state->scissor_y + state->scissor_height;
-        const uint32_t clipped_min_x =
-            state->scissor_x > min_x ? state->scissor_x : min_x;
-        const uint32_t clipped_min_y =
-            state->scissor_y > min_y ? state->scissor_y : min_y;
-        const uint64_t clipped_max_x = scissor_right == 0u ? 0u : scissor_right - 1u;
-        const uint64_t clipped_max_y = scissor_bottom == 0u ? 0u : scissor_bottom - 1u;
+        uint32_t scissor_max_x;
+        uint32_t scissor_max_y;
         if (state->scissor_x >= colour->width ||
-            state->scissor_y >= colour->height ||
-            clipped_min_x > max_x || clipped_min_y > max_y) {
+            state->scissor_y >= colour->height) {
             return PL_SG_OK;
         }
-        min_x = clipped_min_x;
-        min_y = clipped_min_y;
-        if (clipped_max_x < max_x) {
-            max_x = (uint32_t)clipped_max_x;
+        scissor_max_x = scissor_right > colour->width
+            ? colour->width - 1u : (uint32_t)(scissor_right - 1u);
+        scissor_max_y = scissor_bottom > colour->height
+            ? colour->height - 1u : (uint32_t)(scissor_bottom - 1u);
+        if (state->scissor_x > max_x || state->scissor_y > max_y ||
+            scissor_max_x < min_x || scissor_max_y < min_y) {
+            return PL_SG_OK;
         }
-        if (clipped_max_y < max_y) {
-            max_y = (uint32_t)clipped_max_y;
+        if (state->scissor_x > min_x) {
+            min_x = state->scissor_x;
+        }
+        if (state->scissor_y > min_y) {
+            min_y = state->scissor_y;
+        }
+        if (scissor_max_x < max_x) {
+            max_x = scissor_max_x;
+        }
+        if (scissor_max_y < max_y) {
+            max_y = scissor_max_y;
         }
     }
 
