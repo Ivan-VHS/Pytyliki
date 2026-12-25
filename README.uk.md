@@ -12,6 +12,10 @@
 
 ![Pytyliki unified UI/UX hero](docs/uiux/hero.svg)
 
+![Знімок інтерфейсу нативного Pytyliki Workbench](assets/screenshots/pytyliki-workstation.png)
+
+> Попередній перегляд поточного інтерфейсу Workbench.
+
 **Єдиний UI/UX 2026:** спільні компоненти, доступність і правила руху; [специфікація UX із 50 шаблонів](docs/UTKA_UNIFIED_UI_UX_2026.md) (каталог дизайну, не підтвердження реалізації).
 
 
