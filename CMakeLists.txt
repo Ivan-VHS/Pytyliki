@@ -272,6 +272,20 @@ if(REAPER_SOURCE_DIR)
   target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_WITH_REAPER=1)
 endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
+
+# DABI64 backend: source functions are lowered only after the Core v1 parser
+# has validated their types/effects; unsupported shapes are rejected.
+add_library(pytyliki_dabi64_codegen STATIC src/pytyliki_dabi64_codegen.c)
+target_include_directories(pytyliki_dabi64_codegen PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_dabi64_codegen PUBLIC pytyliki_source_frontend pytyliki_core)
+set_target_properties(pytyliki_dabi64_codegen PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+
+add_executable(pytyliki-dabi64-compile tools/pytyliki_dabi64_compile.c)
+target_link_libraries(pytyliki-dabi64-compile PRIVATE pytyliki_dabi64_codegen)
+
 install(TARGETS
     pytyliki_ffi
     pytyliki_core
@@ -304,19 +318,6 @@ if(UNIX)
 endif()
 
 target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
-
-# DABI64 backend: source functions are lowered only after the Core v1 parser
-# has validated their types/effects; unsupported shapes are rejected.
-add_library(pytyliki_dabi64_codegen STATIC src/pytyliki_dabi64_codegen.c)
-target_include_directories(pytyliki_dabi64_codegen PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_dabi64_codegen PUBLIC pytyliki_source_frontend pytyliki_core)
-set_target_properties(pytyliki_dabi64_codegen PROPERTIES
-    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
-    POSITION_INDEPENDENT_CODE ON
-)
-
-add_executable(pytyliki-dabi64-compile tools/pytyliki_dabi64_compile.c)
-target_link_libraries(pytyliki-dabi64-compile PRIVATE pytyliki_dabi64_codegen)
 
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
