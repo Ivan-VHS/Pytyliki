@@ -62,7 +62,8 @@ typedef struct {
     uint32_t host_memory_pinned;
 } pl_sg_vram_stats;
 
-/* Reserves a sparse, GPU-addressable virtual pool. No 32 GiB block is allocated.
+/* Reserves a sparse software-resource offset pool. This is not an OS GPUVA,
+ * a driver mapping, or physical VRAM. No 32 GiB block is allocated.
  * host_budget_bytes limits pageable host-memory backing as pages are committed. */
 pl_sg_vram_status pl_sg_vram_init(pl_sg_vram_manager *manager,
                                   uint64_t logical_capacity_bytes,
