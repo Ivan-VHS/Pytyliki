@@ -22,7 +22,7 @@ Pytyliki Core v1 source (.ptl)
   -> host smoke harness using the DABI64 register bridge
 ```
 
-The source frontend remains the C11 bootstrap implementation. It is not self-hosted. The new IR and backend are implemented as bounded C11 compiler stages under the existing bootstrap/compatibility policy.
+The source frontend remains the C11 bootstrap implementation. It is not self-hosted. The new IR and backend are implemented as bounded C11 compiler stages under the existing bootstrap/compatibility policy. A first host runtime-reference ABI now defines scalar values, structured errors, borrowed byte-view validation, fuel/memory accounting, call-depth limits and checked i64 arithmetic.
 
 ## 2. Typed IR v1
 
@@ -85,7 +85,13 @@ The generated-code smoke test executes compiled x86_64 code through a narrow tes
 
 This is host execution evidence for the emitted scalar DABI64 functions. It is **not** proof of execution as a Duck process, kernel entry, DAK loader acceptance, or real hardware/boot integration. The new workflow must pass before this slice is promoted.
 
-## 6. Syscalls and capability adapters: not yet qualified
+## 6. Runtime ABI v1 reference surface
+
+The host reference runtime in `src/pytyliki_runtime.h` / `.c` defines a 16-byte scalar value compatible with DABI64 UNIT/I64/BOOL tags, a separate structured error record, borrowed byte-view validation and fixed resource accounting. It implements deterministic checked i64 add/subtract/multiply/divide semantics, fuel consumption, memory budget reserve/release and call-depth bounds. The test suite covers layout, arithmetic boundaries, fuel exhaustion and malformed views.
+
+This is not yet a production execution runtime: it has no allocator, owned objects, borrow checker, arrays/iterators, async scheduler, panic/unwind, general error propagation or native call dispatcher. It performs no I/O and grants no host effect. See [Pytyliki Runtime ABI v1](PYTYLIKI_RUNTIME_ABI_V1.md).
+
+## 7. Syscalls and capability adapters: not yet qualified
 
 DABI64 function entry and a kernel system-call interface are different boundaries. The backend in this revision emits only pure scalar arithmetic and contains no syscall operation. It cannot open files, read/write streams, spawn processes, access devices, map DMA, change clocks or load drivers.
 
@@ -104,7 +110,7 @@ The live kernel path uses the existing `int 0x80` register interface described b
 
 The next integration must select and freeze one versioned kernel entry convention, connect task identity and scoped capabilities at the kernel boundary, validate/copy user buffers, map stable errors, audit denials, and pass negative, boundary and QEMU process tests before any Pytyliki I/O or OS utility is enabled.
 
-## 7. Remaining compiler/runtime gates
+## 8. Remaining compiler/runtime gates
 
 1. General Core v1 AST/IR hardening, negative corpus and fuzzing; then bounded control flow and verified basic blocks.
 2. Explicit signed/unsigned conversions, arithmetic semantics, result/error propagation and stable diagnostic codes.
