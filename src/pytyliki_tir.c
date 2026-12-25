@@ -654,6 +654,14 @@ pytyliki_tir_status_v1 pytyliki_tir_build_v1(
                     (pytyliki_source_span_v1){0u,0u,0u,0u},
                     "source module version, size or source bounds are invalid");
     }
+    if (!valid_identifier(source_module->module_name,
+                          sizeof(source_module->module_name)) ||
+        !text_terminated(source_module->target, sizeof(source_module->target)) ||
+        strcmp(source_module->target, "x86_64") != 0) {
+        return fail(report, PYTYLIKI_TIR_BAD_NAME, 0u, 0u,
+                    source_module->module_span,
+                    "source module name or target is invalid for typed IR v1");
+    }
     output->struct_size = (uint32_t)sizeof(*output);
     output->abi_version = PYTYLIKI_TIR_ABI_V1;
     output->function_count = source_module->function_count;
@@ -668,6 +676,58 @@ pytyliki_tir_status_v1 pytyliki_tir_build_v1(
             &source_module->functions[function_index];
         pytyliki_tir_function_v1 *function = &output->functions[function_index];
         uint32_t index;
+        if (!valid_identifier(source_function->name,
+                              sizeof(source_function->name)) ||
+            source_function->parameter_count > PYTYLIKI_SOURCE_MAX_PARAMETERS ||
+            source_function->local_count > PYTYLIKI_SOURCE_MAX_LOCALS ||
+            source_function->operation_count == 0u ||
+            source_function->operation_count > PYTYLIKI_TIR_MAX_INSTRUCTIONS ||
+            !valid_type(source_function->return_type) ||
+            source_function->is_comptime > 1u ||
+            (source_function->effects & ~PYTYLIKI_TIR_KNOWN_EFFECTS) != 0u) {
+            return fail(report, PYTYLIKI_TIR_BAD_RESULT, function_index, 0u,
+                        source_function->span,
+                        "source function header is malformed");
+        }
+        for (index = 0u; index < source_function->parameter_count; ++index) {
+            if (!valid_identifier(source_function->parameters[index].name,
+                                  sizeof(source_function->parameters[index].name)) ||
+                !valid_type(source_function->parameters[index].type)) {
+                return fail(report, PYTYLIKI_TIR_BAD_TYPE, function_index, 0u,
+                            source_function->span,
+                            "source parameter name or type is malformed");
+            }
+        }
+        for (index = 0u; index < source_function->local_count; ++index) {
+            if (!valid_identifier(source_function->locals[index].name,
+                                  sizeof(source_function->locals[index].name)) ||
+                !valid_type(source_function->locals[index].type)) {
+                return fail(report, PYTYLIKI_TIR_BAD_TYPE, function_index, 0u,
+                            source_function->span,
+                            "source local name or type is malformed");
+            }
+        }
+        for (index = 0u; index < source_function->operation_count; ++index) {
+            const pytyliki_source_operation_v1 *operation =
+                &source_function->operations[index];
+            if (!text_terminated(operation->callee, sizeof(operation->callee)) ||
+                !text_terminated(operation->binding_name,
+                                 sizeof(operation->binding_name)) ||
+                operation->argument_count > PYTYLIKI_SOURCE_MAX_ARGUMENTS) {
+                return fail(report, PYTYLIKI_TIR_BAD_NAME, function_index, index,
+                            operation->span,
+                            "source operation strings or argument count are malformed");
+            }
+            for (uint32_t argument_index = 0u;
+                 argument_index < operation->argument_count; ++argument_index) {
+                if (!text_terminated(operation->arguments[argument_index].text,
+                                     sizeof(operation->arguments[argument_index].text))) {
+                    return fail(report, PYTYLIKI_TIR_BAD_OPERAND, function_index,
+                                index, operation->arguments[argument_index].span,
+                                "source operand text is not terminated");
+                }
+            }
+        }
         function->span = source_function->span;
         (void)snprintf(function->name, sizeof(function->name), "%s",
                        source_function->name);
