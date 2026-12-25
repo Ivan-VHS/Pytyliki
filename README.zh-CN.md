@@ -156,3 +156,117 @@ Pytyliki 采用 [Apache-2.0](LICENSE) 许可证发布。
 
 - [入门指南](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [常见问题](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## Pytyliki Core 语言前端
+
+仓库还包含第一版有界、函数优先的 Pytyliki Core 源码前端。它检查显式函数签名、内建类型、副作用、无环调用、原子顺序、常量位范围，以及有限的编译期数据生成。
+
+这是引导阶段的解析器和类型检查器，**目前还不是原生编译器或运行时**。KREMNIY 硬件/布局配置仍是独立部分。参见 [Function-first Core v1 规范](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)、[示例](examples/function-first/core_primitives.ptl) 和 [功能成熟度边界](docs/FEATURES.md)。
+
+## 安装工作台与工具包
+
+从仓库根目录运行安装器：
+
+```sh
+python .ivhs-package-manager/installer.py
+python .ivhs-package-manager/installer.py list
+python .ivhs-package-manager/installer.py install <package-id> --target ~/Applications/Pytyliki
+python .ivhs-package-manager/installer.py verify --target ~/Applications/Pytyliki
+```
+
+安装器将组件放在 `~/Applications/Pytyliki/<package-id>`，不会自动启动程序。可用 ID 以 `list` 输出为准。完整说明见[安装器指南](.ivhs-package-manager/README.md)和[软件包目录](.ivhs-package-manager/catalog.json)。
+
+## 已交付能力与明确边界
+
+| 功能面 | 当前范围 | 边界 |
+|---|---|---|
+| C11 核心与 CLI | 处理器信息、有界工作负载、报告和原生工具 | 测量仅描述指定主机与本次运行，不是通用排名 |
+| Windows 桌面端 | 原生 Win32 工作台 | GUI 仅支持 Windows |
+| Linux / Windows 构建 | 核心与 CLI 的构建、测试路径 | 其他 CPU/操作系统需要单独验证 |
+| 可靠性与 CPU 放置工具 | 只读证据和明确请求、可回滚的当前线程放置 | 不会全局下线 CPU，也不做持久系统调优 |
+| 嵌入式与硬件模型 | 类型化契约、估算与模拟/测试后端 | 不提供物理 MMIO/DMA 后端、固件编程器或驱动安装器 |
+| Kaskad K3 计算器 | 规范格式化和检查过的有符号算术 | 原生计算器限于 signed int64，不支持任意精度 |
+
+处理器发现始终为只读。AETHER API 增加只读主机电源遥测，以及仅针对调用线程、可显式撤销的 affinity lease；它不会改变电压、频率、固件或其他进程的状态。
+
+## AETHER-2X 主机电源与线程控制
+
+原生实现包含共享遥测 ABI（`0x00040200`）、只读电池/电源与在线 CPU 信息、有界 Eco/Survival/Quiet 策略判断，以及可撤销的当前线程 affinity lease。
+
+```sh
+pytyliki-aetherctl --snapshot --json
+```
+
+策略上下文必须由调用方提供，包括最近交互、音频/网络、温度和空闲预测。线程固定是可选操作；调用方必须从可信拓扑证据中选择允许的 CPU，并在同一线程上恢复 lease。
+
+## 构建与测试矩阵
+
+CMake 3.20 或更新版本可使用统一 preset：
+
+```sh
+cmake --preset release
+cmake --build --preset release --parallel 2
+ctest --preset release
+```
+
+使用 `sanitized` preset 可在 GCC/Clang 下启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。CMake 3.16–3.19 仍可使用直接命令。
+
+Windows / MSVC：
+
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Linux / GCC 或 Clang：
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+依赖项：CMake 3.16+、GCC/Clang/MSVC 之一、Git；桌面工作台需要 Python 3.10+ 与 Tkinter。Windows 是当前配置的独立桌面包目标，但 Releases 尚无可下载的 Windows 二进制文件。
+
+## 读取基准结果
+
+每份基准报告都属于特定主机、构建、配置和运行时刻。温度、电源策略、后台进程、内存压力和工作负载参数都会影响结果。请只比较兼容的运行，并保留校验和与完整性标志。
+
+- `--profile --json`：CPU 身份、内存和 ISA 能力。
+- `--suite --repeat 1..10 --json`：一次预热后执行有界 CPU、内存和矩阵测量。
+- `--suite --repeat 1..10 --affinity-group N --affinity-cpu N --json`：在当前线程允许的 CPU 上执行，并在完成前恢复原 affinity。
+- JSON 使用版本化的 `pytyliki.report.v1` envelope。
+
+## 主机硬件资格检查
+
+构建检查工具：
+
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --target pytyliki-hardware-check
+.\build\Release\pytyliki-hardware-check.exe --json
+```
+
+Linux：
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel --target pytyliki-hardware-check
+./build/pytyliki-hardware-check --json
+```
+
+默认执行 500 万次 CPU 迭代、8 MiB 私有堆内存和两次读写检查。可用 `--iterations N`、`--memory-mib 1..64` 与 `--passes 1..32` 调整。可选 `--pin-cpu N` 只改变调用线程的 affinity，并在返回前恢复。该测试不是物理 DIMM 认证，也不访问 MMIO、DMA、MSR、固件或电压/频率控制。
+
+## 编译选项与文档入口
+
+| 选项 | 默认值 | 作用 |
+|---|---:|---|
+| `BUILD_TESTING` | 项目默认值 | 配置测试目标 |
+| `PYTYLIKI_ENABLE_SANITIZERS` | `OFF` | 使用 GCC/Clang 启用 ASan 与 UBSan |
+| `PYTYLIKI_ENABLE_RUST_EDAC` | `OFF` | 启用只读 Linux EDAC adapter |
+| `REAPER_SOURCE_DIR` | 空 | 可选 PytyRe bridge 的本地 Reaper 路径 |
+
+重点文档：[架构](docs/ARCHITECTURE.md)、[Embedded C Workbench v1](docs/EMBEDDED_WORKBENCH_V1.md)、[硬件资格检查](docs/HARDWARE_QUALIFICATION_V1.md)、[入门](docs/ONBOARDING.md)、[安全与信任边界](docs/SECURITY_AND_TRUST_BOUNDARIES.md)、[联邦工具链](docs/VHS_FEDERATED_TOOLCHAIN.md)、[功能矩阵](docs/FEATURES.md)。
+
+Pytyliki 使用 [Apache-2.0](LICENSE)。修改 C ABI、测量行为或基准契约前，请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
