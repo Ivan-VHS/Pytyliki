@@ -81,6 +81,24 @@ int main(void) {
         assert(pixels[center] == 0u);
         assert(pixels[0] == background[0]);
         assert(pl_sg_texture_validate(NULL) == PL_SG_ERR_ARGUMENT);
+
+        {
+            uint8_t before[sizeof(pixels)];
+            const pl_sg_pipeline_state outside_scissor = {
+                0u, 0u, 0u, 0u, 1u, 0u, 0u, 2u, 2u
+            };
+            const pl_sg_vertex_rgba offscreen_triangle[3] = {
+                {4.0f, 4.0f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f},
+                {12.0f, 4.0f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f},
+                {8.0f, 12.0f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 1.0f}
+            };
+            assert(pl_sg_surface_clear_rgba8(&context, &colour, background) == PL_SG_OK);
+            (void)memcpy(before, pixels, sizeof(before));
+            assert(pl_sg_pipeline_draw_triangle_textured_rgba8(
+                &context, &colour, NULL, &texture, &outside_scissor,
+                offscreen_triangle) == PL_SG_OK);
+            assert(memcmp(before, pixels, sizeof(before)) == 0);
+        }
     }
 
     puts("Pytyliki Software GPU pipeline tests passed.");
