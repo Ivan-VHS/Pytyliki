@@ -218,6 +218,7 @@ target_include_directories(pytyliki_project_path_policy PUBLIC ${CMAKE_CURRENT_S
 add_library(pytyliki_native_compiler STATIC
     src/pytyliki_source.c
     src/pytyliki_native_compiler.c
+    src/pytyliki_native_executable.c
 )
 target_include_directories(pytyliki_native_compiler
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
@@ -349,6 +350,20 @@ if(BUILD_TESTING)
   add_executable(pytyliki-native-compiler-tests tests/test_pytyliki_native_compiler.c)
   target_link_libraries(pytyliki-native-compiler-tests PRIVATE pytyliki_native_compiler)
   add_test(NAME pytyliki-native-compiler-v1 COMMAND pytyliki-native-compiler-tests)
+
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(PYTYLIKI_NATIVE_EXECUTABLE_SMOKE
+      ${CMAKE_CURRENT_BINARY_DIR}/pytyliki-native-executable-smoke)
+    add_test(NAME native-compiler-cli-emits-elf-executable
+      COMMAND pytyliki-native-compile
+        --abi sysv --format elf-exe
+        -o ${PYTYLIKI_NATIVE_EXECUTABLE_SMOKE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/examples/native-compiler/executable_smoke.ptl)
+    add_test(NAME native-compiler-cli-runs-elf-executable
+      COMMAND ${PYTYLIKI_NATIVE_EXECUTABLE_SMOKE})
+    set_tests_properties(native-compiler-cli-runs-elf-executable PROPERTIES
+      DEPENDS native-compiler-cli-emits-elf-executable)
+  endif()
 
   add_test(
     NAME native-compiler-source-to-elf64
