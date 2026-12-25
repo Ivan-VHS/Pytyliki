@@ -1,0 +1,47 @@
+#ifndef PYTYLIKI_SOFTGPU_PIPELINE_H
+#define PYTYLIKI_SOFTGPU_PIPELINE_H
+
+#include "softgpu.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct {
+    float x;
+    float y;
+    float z;
+    float red;
+    float green;
+    float blue;
+    float alpha;
+} pl_sg_vertex_rgba;
+
+typedef struct {
+    float *values;
+    size_t capacity_elements;
+    uint32_t width;
+    uint32_t height;
+    uint32_t stride_elements;
+} pl_sg_depth_surface;
+
+typedef struct {
+    uint32_t depth_test;
+    uint32_t depth_write;
+    uint32_t blend;
+    uint32_t cull_backfaces;
+} pl_sg_pipeline_state;
+
+pl_sg_status pl_sg_depth_surface_validate(const pl_sg_depth_surface *depth);
+pl_sg_status pl_sg_depth_surface_clear(pl_sg_depth_surface *depth, float value);
+pl_sg_status pl_sg_pipeline_draw_triangle_rgba8(
+    pl_sg_context *context,
+    pl_sg_surface_rgba8 *colour,
+    pl_sg_depth_surface *depth,
+    const pl_sg_pipeline_state *state,
+    const pl_sg_vertex_rgba vertices[3]);
+
+#ifdef __cplusplus
+}
+#endif
+#endif
