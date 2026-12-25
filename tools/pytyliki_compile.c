@@ -87,9 +87,13 @@ static int compile_source(const char *source_path, const char *output_path) {
         (void)fclose(output);
         return 1;
     }
-    if (fflush(output) != 0 || fclose(output) != 0) {
-        (void)fprintf(stderr, "pytyliki-compile: failed to finish '%s'\n", output_path);
-        return 2;
+    {
+        const int flush_status = fflush(output);
+        const int close_status = fclose(output);
+        if (flush_status != 0 || close_status != 0) {
+            (void)fprintf(stderr, "pytyliki-compile: failed to finish '%s'\\n", output_path);
+            return 2;
+        }
     }
 
     (void)printf("Pytyliki Core v1: %s\n", typed_module.module_name);
