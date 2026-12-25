@@ -15,6 +15,7 @@
 
 ## Key pages
 - [Pytyliki Core function-first v1](PYTYLIKI_FUNCTION_FIRST_CORE_V1.md) — bounded source functions, explicit effects and intrinsic type checking; bootstrap frontend only.
+- [KREMNIY x86-64 encoder and 200-step machine-code realization](PYTYLIKI_MACHINE_CODE_X86_64_200_POINT_REALIZATION_V1.md) — fixed-subset native encoder, golden-byte fixtures and explicit production-readiness boundary.
 - [Function-first language NEXT-10](engineering/next10/pytyliki-function-first-language.md) — staged compiler/runtime qualification roadmap.
 
 - [NEXUS system-service boundaries](NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md) — service ownership and evidence limits.

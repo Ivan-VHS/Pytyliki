@@ -48,6 +48,7 @@ endif()
 
 add_subdirectory(modules/memory)
 add_subdirectory(modules/checked)
+add_subdirectory(modules/kremniy_x86_64)
 
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -262,6 +263,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_self_product
     pytyliki_architecture_atlas
     pytyliki_memory
+    pytyliki_kremniy_x86_64
     pytyliki_preservation
     pytyliki_project_path_policy
 )
@@ -349,6 +351,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-checked-arithmetic-tests tests/test_checked_arithmetic.c)
   target_link_libraries(pytyliki-checked-arithmetic-tests PRIVATE pytyliki_checked)
   add_test(NAME checked-arithmetic-u64-v1-tests COMMAND pytyliki-checked-arithmetic-tests)
+
+  add_executable(pytyliki-kremniy-x86-64-tests tests/test_kremniy_x86_64.c)
+  target_link_libraries(pytyliki-kremniy-x86-64-tests PRIVATE pytyliki_kremniy_x86_64)
+  add_test(NAME kremniy-x86-64-encoder-v1-tests COMMAND pytyliki-kremniy-x86-64-tests)
 
   add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
   target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
