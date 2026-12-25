@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L
 #include "pytyliki_native_compiler.h"
 
 #ifdef NDEBUG
@@ -7,6 +8,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #if defined(__linux__)
 #include <sys/types.h>
 #include <sys/stat.h>
