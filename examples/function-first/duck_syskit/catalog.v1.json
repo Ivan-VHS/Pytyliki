@@ -266,12 +266,12 @@
       "id": "cpu-affinity-pin",
       "source_module": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
       "source_function": "cpu_affinity_pin",
-      "provider_intrinsic": "system.process_inspect",
-      "requested_effect": "process_inspect",
+      "provider_intrinsic": "system.plan",
+      "requested_effect": "system_plan",
       "request_type": "bytes",
       "output_type": "mut_bytes",
       "return_type": "result_usize",
-      "source_status": "type_effect_checked_when_module_test_passes",
+      "source_status": "type_effect_checked_dry_run_plan_only_when_tests_pass",
       "native_execution": "not_implemented"
     },
     {
@@ -446,12 +446,12 @@
       "id": "xattr-sync",
       "source_module": "examples/function-first/duck_syskit/system_events_security.ptl",
       "source_function": "xattr_sync",
-      "provider_intrinsic": "system.security_inspect",
-      "requested_effect": "security_inspect",
+      "provider_intrinsic": "system.plan",
+      "requested_effect": "system_plan",
       "request_type": "bytes",
       "output_type": "mut_bytes",
       "return_type": "result_usize",
-      "source_status": "type_effect_checked_when_module_test_passes",
+      "source_status": "type_effect_checked_dry_run_plan_only_when_tests_pass",
       "native_execution": "not_implemented"
     },
     {
@@ -470,12 +470,12 @@
       "id": "zombie-reaper-init",
       "source_module": "examples/function-first/duck_syskit/system_events_security.ptl",
       "source_function": "zombie_reaper_init",
-      "provider_intrinsic": "system.process_inspect",
-      "requested_effect": "process_inspect",
+      "provider_intrinsic": "system.plan",
+      "requested_effect": "system_plan",
       "request_type": "bytes",
       "output_type": "mut_bytes",
       "return_type": "result_usize",
-      "source_status": "type_effect_checked_when_module_test_passes",
+      "source_status": "type_effect_checked_dry_run_plan_only_when_tests_pass",
       "native_execution": "not_implemented"
     },
     {
