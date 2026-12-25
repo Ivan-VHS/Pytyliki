@@ -20,6 +20,7 @@ on:
       - "conformance/kremniy/**"
       - "contracts/pytyliki-layout.v1.json"
       - "docs/SPEC_PYTYLIKI_V1.md"
+      - "docs/KREMNIY_X86_64_ASSEMBLY_V1.md"
       - ".github/workflows/pytyliki-kremniy-conformance.yml"
   push:
     branches: [main, "feat/**"]
@@ -29,16 +30,19 @@ on:
       - "src/kremniy_frontend.*"
       - "src/kremniy_cli.c"
       - "src/kremniy_elf64.*"
+      - "src/kremniy_x86_64.*"
       - "src/kremniy_elf64_cli.c"
       - "src/low_level_contract.h"
       - "src/flow_contract.h"
       - "tests/test_layout_contract.c"
       - "tests/test_kremniy_frontend.c"
       - "tests/test_kremniy_elf64.c"
+      - "tests/test_kremniy_x86_64.c"
       - "tests/x86_64_abi_probe.c"
       - "conformance/kremniy/**"
       - "contracts/pytyliki-layout.v1.json"
       - "docs/SPEC_PYTYLIKI_V1.md"
+      - "docs/KREMNIY_X86_64_ASSEMBLY_V1.md"
       - ".github/workflows/pytyliki-kremniy-conformance.yml"
   workflow_dispatch:
 
