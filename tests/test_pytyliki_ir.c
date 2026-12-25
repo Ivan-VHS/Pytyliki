@@ -59,6 +59,16 @@ int main(void) {
     assert(strcmp(pytyliki_ir_status_code_v1(ir_status),
                   "PYT-IR-E0003") == 0);
 
+    {
+        uint32_t saved_count = module.functions[0].operation_count;
+        module.functions[0].operation_count =
+            PYTYLIKI_SOURCE_MAX_OPERATIONS + 1u;
+        ir_status = pytyliki_ir_emit_v1(
+            &module, second_output, sizeof(second_output), &ir_report);
+        assert(ir_status == PYTYLIKI_IR_INVALID_MODULE);
+        module.functions[0].operation_count = saved_count;
+    }
+
     puts("PASS: Pytyliki typed SSA IR lowering and deterministic output");
     return 0;
 }
