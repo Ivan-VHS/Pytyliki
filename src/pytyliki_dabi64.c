@@ -228,7 +228,7 @@ static int emit_function(FILE *output,
         DABI64_MAGIC, function_index, DABI64_MAJOR, function_index,
         DABI64_MINOR, function_index, DABI64_FRAME_BYTES, function_index,
         function->parameter_count, function_index, function_index,
-        function_index, function_index, function_index) < 0) return 0;
+        function_index, function_index, function_index, function_index) < 0) return 0;
 
     if (function->parameter_count == 0u) {
         if (fprintf(output,
