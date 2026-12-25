@@ -47,6 +47,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
 endif()
 
 add_subdirectory(modules/memory)
+add_subdirectory(modules/checked)
 
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -345,6 +346,10 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-checked-arithmetic-tests tests/test_checked_arithmetic.c)
+  target_link_libraries(pytyliki-checked-arithmetic-tests PRIVATE pytyliki_checked)
+  add_test(NAME checked-arithmetic-u64-v1-tests COMMAND pytyliki-checked-arithmetic-tests)
+
   add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
   target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
   add_test(NAME pytyliki-core-function-frontend-v1-tests
