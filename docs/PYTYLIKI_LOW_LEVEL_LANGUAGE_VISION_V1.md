@@ -24,8 +24,14 @@ The visual vocabulary behind the language is useful as a design test, not as a c
 | **Warrior** | A state transition under contention | Atomic operations require an explicit memory order and expose success/failure. |
 | **Soldier** | A fixed position in a machine word or register | Bit fields and register layouts use numeric widths and offsets, not compiler-dependent packing. |
 | **Jing / Freaks** | Deterministic machine-level transformation | Optimizer passes may rearrange representation only when the observable semantics and declared effects are preserved. |
+| **Baby steps** | A beginner can read and predict each operation | Start with one named function, one type per parameter, one explicit result and one declared effect set. Add control flow only after its verifier exists. |
+| **Creative minimalism** | Memorable concepts without syntax clutter | Put expressive ideas in standard-library names and examples; keep the grammar small, regular and ASCII-first. |
 
 These motifs describe standard, auditable systems concepts. They do not create alternate spellings for fundamental syntax, and they do not authorize hidden host or hardware access.
+
+### 1.1 The beginner rule
+
+The first lesson should fit on one screen: declare a module, declare a target, declare a function signature, state its effects, call one named operation and return the result. No invisible coercions, hidden allocations, operator precedence surprises or context-dependent machine widths. A novice should be able to predict what memory is read, what memory may be written and what error can be returned from the signature alone.
 
 ## 2. Design laws
 
