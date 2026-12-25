@@ -35,18 +35,21 @@ static int pl_sg_budget_allows(const pl_sg_context *context, size_t bytes) {
 
 static void pl_sg_account(pl_sg_context *context, uint64_t operations,
                           uint64_t bytes) {
-    if (UINT64_MAX - context->completed_commands >= 1u) {
+    const uint64_t maximum = (uint64_t)INT64_MAX;
+    if (context->completed_commands < maximum) {
         context->completed_commands += 1u;
     }
-    if (UINT64_MAX - context->scalar_operations >= operations) {
+    if (context->scalar_operations <= maximum &&
+        operations <= maximum - context->scalar_operations) {
         context->scalar_operations += operations;
     } else {
-        context->scalar_operations = UINT64_MAX;
+        context->scalar_operations = maximum;
     }
-    if (UINT64_MAX - context->bytes_touched >= bytes) {
+    if (context->bytes_touched <= maximum &&
+        bytes <= maximum - context->bytes_touched) {
         context->bytes_touched += bytes;
     } else {
-        context->bytes_touched = UINT64_MAX;
+        context->bytes_touched = maximum;
     }
 }
 
