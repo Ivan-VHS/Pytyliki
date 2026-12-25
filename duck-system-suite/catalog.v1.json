@@ -675,7 +675,7 @@
       "executor": "native",
       "handler": "process_list",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "process.metadata_read",
       "risk_class": "read-only"
     },
     {
@@ -1263,7 +1263,7 @@
       "executor": "native",
       "handler": "file_inspect",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "filesystem.metadata_read",
       "risk_class": "read-only"
     },
     {
@@ -1287,7 +1287,7 @@
       "executor": "native",
       "handler": "file_hash",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "filesystem.content_read",
       "risk_class": "read-only"
     },
     {
@@ -1359,7 +1359,7 @@
       "executor": "native",
       "handler": "directory_list",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "filesystem.metadata_read",
       "risk_class": "read-only"
     },
     {
@@ -1863,7 +1863,7 @@
       "executor": "native",
       "handler": "network_interfaces",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "network.interface_read",
       "risk_class": "read-only"
     },
     {
@@ -2451,7 +2451,7 @@
       "executor": "native",
       "handler": "permission_audit",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "filesystem.metadata_read",
       "risk_class": "read-only"
     },
     {
@@ -3039,7 +3039,7 @@
       "executor": "native",
       "handler": "kernel_info",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "system.kernel_info_read",
       "risk_class": "read-only"
     },
     {
@@ -3639,7 +3639,7 @@
       "executor": "native",
       "handler": "disk_usage",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "storage.metadata_read",
       "risk_class": "read-only"
     },
     {
@@ -4203,7 +4203,7 @@
       "executor": "native",
       "handler": "cpu_bench",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "bench.run.bounded",
       "risk_class": "read-only"
     },
     {
@@ -4791,7 +4791,7 @@
       "executor": "native",
       "handler": "log_tail",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "filesystem.content_read",
       "risk_class": "read-only"
     },
     {
@@ -5379,7 +5379,7 @@
       "executor": "native",
       "handler": "elf_inspect",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "filesystem.content_read",
       "risk_class": "read-only"
     },
     {
@@ -5847,7 +5847,7 @@
       "executor": "native",
       "handler": "path_resolve",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "filesystem.metadata_read",
       "risk_class": "read-only"
     },
     {
@@ -5967,7 +5967,7 @@
       "executor": "native",
       "handler": "display_info",
       "dak_command": null,
-      "permission": "system.inspect",
+      "permission": "desktop.display_read",
       "risk_class": "read-only"
     },
     {
