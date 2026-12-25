@@ -1,7 +1,7 @@
 # Pytyliki Memory
 
-The module owns bounded typed views, checked slices, caller-configurable arenas,
-checkpoints, fixed-block pools and secure release operations.
+The module owns bounded typed views, checked slices, explicit byte-copy contracts,
+caller-configurable arenas, checkpoints, fixed-block pools and secure release operations.
 
 ## Contract
 
@@ -9,6 +9,11 @@ checkpoints, fixed-block pools and secure release operations.
 - CMake target: `pytyliki_memory`
 - Implementation: `src/memory.c`
 - Verification: `tests/test_memory.c` and `examples/02_memory_arena.c`
+
+The byte-copy API makes aliasing intent explicit: `pl_memory_copy_nonoverlapping`
+rejects intersecting ranges before writing, while `pl_memory_move_overlapping`
+uses `memmove` semantics. Both reject non-empty address ranges that would wrap
+and define a zero-byte operation as a no-op, even with null pointers.
 
 The implementation depends only on the C11 runtime and platform allocation
 primitives. It does not include or call processor discovery, CLI, hardware

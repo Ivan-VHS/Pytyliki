@@ -28,7 +28,9 @@ const char *pl_status_string(pl_status_t s){
  case PL_STATUS_OUT_OF_RANGE:return "out of range";case PL_STATUS_OVERFLOW:return "size overflow";
  case PL_STATUS_OUT_OF_MEMORY:return "out of memory";case PL_STATUS_TYPE_MISMATCH:return "type mismatch";
  case PL_STATUS_READ_ONLY:return "view is read-only";case PL_STATUS_DIMENSION_MISMATCH:return "dimension mismatch";
- case PL_STATUS_DEGENERATE:return "degenerate input";default:return "unknown status";
+ case PL_STATUS_DEGENERATE:return "degenerate input";
+ case PL_STATUS_OVERLAPPING_RANGES:return "overlapping memory ranges";
+ default:return "unknown status";
  }}
 int pl_memory_is_aligned(const void *p,size_t a){
  if(p==NULL||!power_of_two(a))return 0;return ((uintptr_t)p&(uintptr_t)(a-1u))==0u;
@@ -48,6 +50,78 @@ void pl_aligned_free(void *p){
  free(p);
 #endif
 }
+
+static pl_status_t validate_memory_range(const void *pointer, size_t size,
+                                         uintptr_t *begin, uintptr_t *end) {
+    uintptr_t address;
+
+    if (begin == NULL || end == NULL) return PL_STATUS_INVALID_ARGUMENT;
+    if (size == 0u) {
+        address = (uintptr_t)pointer;
+        *begin = address;
+        *end = address;
+        return PL_STATUS_OK;
+    }
+    if (pointer == NULL) return PL_STATUS_INVALID_ARGUMENT;
+
+    address = (uintptr_t)pointer;
+    if ((uintmax_t)size > (uintmax_t)(UINTPTR_MAX - address))
+        return PL_STATUS_OVERFLOW;
+
+    *begin = address;
+    *end = address + (uintptr_t)size;
+    return PL_STATUS_OK;
+}
+
+pl_status_t pl_memory_copy_nonoverlapping(void *destination,
+                                          const void *source,
+                                          size_t size) {
+    uintptr_t destination_begin;
+    uintptr_t destination_end;
+    uintptr_t source_begin;
+    uintptr_t source_end;
+    pl_status_t status;
+
+    if (size == 0u) return PL_STATUS_OK;
+
+    status = validate_memory_range(destination, size,
+                                   &destination_begin, &destination_end);
+    if (status != PL_STATUS_OK) return status;
+    status = validate_memory_range(source, size, &source_begin, &source_end);
+    if (status != PL_STATUS_OK) return status;
+
+    if (destination_begin < source_end && source_begin < destination_end)
+        return PL_STATUS_OVERLAPPING_RANGES;
+
+    memcpy(destination, source, size);
+    return PL_STATUS_OK;
+}
+
+pl_status_t pl_memory_move_overlapping(void *destination,
+                                       const void *source,
+                                       size_t size) {
+    uintptr_t destination_begin;
+    uintptr_t destination_end;
+    uintptr_t source_begin;
+    uintptr_t source_end;
+    pl_status_t status;
+
+    if (size == 0u) return PL_STATUS_OK;
+
+    status = validate_memory_range(destination, size,
+                                   &destination_begin, &destination_end);
+    if (status != PL_STATUS_OK) return status;
+    status = validate_memory_range(source, size, &source_begin, &source_end);
+    if (status != PL_STATUS_OK) return status;
+
+    (void)destination_begin;
+    (void)destination_end;
+    (void)source_begin;
+    (void)source_end;
+    memmove(destination, source, size);
+    return PL_STATUS_OK;
+}
+
 pl_status_t pl_view_init(pl_view_t *out,void *data,size_t count,pl_data_type_t type,
                          size_t stride,size_t extent,uint32_t flags){
  size_t elem=pl_data_type_size(type),offset,required;
