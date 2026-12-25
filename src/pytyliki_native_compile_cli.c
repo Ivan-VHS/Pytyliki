@@ -143,7 +143,7 @@ int main(int argc, char **argv) {
         return 2;
     }
     if (executable_format && options.enable_ibt != 0u) {
-        fprintf(stderr, "elf-exe v1 does not advertise CET/IBT properties\\n");
+        fprintf(stderr, "elf-exe v1 does not advertise CET/IBT properties\n");
         return 2;
     }
     if (!read_source(input_path, &source_length)) return 1;
