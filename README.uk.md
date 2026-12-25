@@ -141,3 +141,117 @@ Pytyliki поширюється за ліцензією [Apache-2.0](LICENSE).
 
 - [Початок роботи](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [Поширені запитання](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## Мовний frontend Pytyliki Core
+
+Репозиторій містить перший обмежений, function-first frontend вихідного коду Pytyliki Core. Він перевіряє явні сигнатури функцій, вбудовані типи, ефекти, ациклічні виклики, порядок атомарних операцій, сталі бітові діапазони та обмежену генерацію даних під час компіляції.
+
+Це bootstrap-парсер і type checker, **а не повноцінний нативний компілятор чи runtime**. Профіль апаратного компонування KREMNIY залишається окремим. Див. [специфікацію Function-first Core v1](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md), [приклад коду](examples/function-first/core_primitives.ptl) і [межі зрілості мови](docs/FEATURES.md).
+
+## Встановлення Workbench і пакетів
+
+Із кореня репозиторію:
+
+```sh
+python .ivhs-package-manager/installer.py
+python .ivhs-package-manager/installer.py list
+python .ivhs-package-manager/installer.py install <package-id> --target ~/Applications/Pytyliki
+python .ivhs-package-manager/installer.py verify --target ~/Applications/Pytyliki
+```
+
+Інсталятор розміщує пакети в `~/Applications/Pytyliki/<package-id>` і не запускає програми автоматично. Використовуй ID з виводу `list`. Докладніше: [інструкція інсталятора](.ivhs-package-manager/README.md) і [каталог пакетів](.ivhs-package-manager/catalog.json).
+
+## Склад постачання та технічні межі
+
+| Поверхня | Доступний обсяг | Важлива межа |
+|---|---|---|
+| C11 core і CLI | Інвентаризація процесора, обмежені workloads, звіти й native utilities | Вимірювання описують одну машину та один запуск, а не універсальний рейтинг |
+| Windows desktop | Нативна Win32 workstation | GUI працює лише у Windows |
+| Linux / Windows | Збирання й тестування core/CLI | Інші CPU та ОС потребують окремої перевірки |
+| Надійність і розміщення | Read-only evidence та явно запитуване зворотне розміщення поточного потоку | Немає глобального вимкнення CPU або постійного системного налаштування |
+| Embedded/hardware models | Типізовані контракти, оцінки й fake/test backends | Немає фізичного MMIO/DMA backend, прошивальника чи інсталятора драйверів |
+| Kaskad K3 calculator | Канонічне форматування та перевірена signed arithmetic | Нативний калькулятор обмежений signed int64, не довільною точністю |
+
+Виявлення процесора залишається read-only. AETHER API додає read-only телеметрію живлення хоста та явно вмикану affinity lease лише для поточного потоку. Вона не змінює напругу, частоту, firmware або стан інших процесів.
+
+## AETHER-2X: живлення хоста та affinity потоку
+
+Нативний зріз містить спільний telemetry ABI (`0x00040200`), read-only збирання даних про батарею/джерело живлення й online CPU, обмежені рішення Eco/Survival/Quiet та зворотну affinity lease поточного потоку.
+
+```sh
+pytyliki-aetherctl --snapshot --json
+```
+
+Контекст політики передається викликачем: недавня взаємодія, аудіо/мережа, температура й прогноз простою. Закріплення потоку виконується лише за явним запитом: CPU обирається з довірених даних топології, а lease відновлюється в тому самому потоці.
+
+## Єдині профілі збирання та тестування
+
+Для CMake 3.20+ повний C11 Workbench і набір CTest використовують узгоджений preset:
+
+```sh
+cmake --preset release
+cmake --build --preset release --parallel 2
+ctest --preset release
+```
+
+Для AddressSanitizer і UndefinedBehaviorSanitizer у GCC/Clang використовуй preset `sanitized`. Прямі команди CMake залишаються доступними для версій 3.16–3.19.
+
+Windows / MSVC:
+
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Linux / GCC або Clang:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+Потрібні CMake 3.16+, GCC/Clang/MSVC, Git; для desktop Workbench — Python 3.10+ і Tkinter. Windows є налаштованою ціллю standalone desktop-пакета, але готовий Windows binary поки не опубліковано в Releases.
+
+## Як правильно читати вимірювання
+
+Результат benchmark належить конкретній машині, збірці, конфігурації та моменту часу. Температура, енергополітика, фонові процеси, тиск на пам'ять і параметри навантаження впливають на результат. Порівнюй сумісні запуски та зберігай checksums і integrity flags.
+
+- `--profile --json`: ідентичність CPU, пам'ять і можливості ISA.
+- `--suite --repeat 1..10 --json`: один прогрів, далі обмежені CPU-, memory- та matrix-вимірювання.
+- `--suite --repeat 1..10 --affinity-group N --affinity-cpu N --json`: запуск на CPU з дозволеного набору поточного потоку з подальшим відновленням попередньої affinity.
+- JSON використовує версійований envelope `pytyliki.report.v1`.
+
+## Перевірка апаратної платформи хоста
+
+Збирання qualification tool:
+
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --target pytyliki-hardware-check
+.\build\Release\pytyliki-hardware-check.exe --json
+```
+
+Linux:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel --target pytyliki-hardware-check
+./build/pytyliki-hardware-check --json
+```
+
+За замовчуванням виконується 5 млн CPU-ітерацій, 8 MiB private heap і два проходи читання/запису. Параметри можна змінити через `--iterations N`, `--memory-mib 1..64` і `--passes 1..32`. Необов'язковий `--pin-cpu N` змінює affinity лише поточного потоку й відновлює її перед завершенням. Це активна перевірка навантаження хоста, а не сертифікація фізичних DIMM; вона не звертається до MMIO, DMA, MSR, firmware або керування напругою/частотою.
+
+## Параметри збирання та документація
+
+| Параметр | Типове значення | Призначення |
+|---|---:|---|
+| `BUILD_TESTING` | значення проєкту | Налаштування тестових targets |
+| `PYTYLIKI_ENABLE_SANITIZERS` | `OFF` | ASan та UBSan для GCC/Clang |
+| `PYTYLIKI_ENABLE_RUST_EDAC` | `OFF` | Необов'язковий read-only Linux EDAC adapter |
+| `REAPER_SOURCE_DIR` | порожньо | Локальний Reaper checkout для необов'язкового PytyRe bridge |
+
+Документи: [архітектура](docs/ARCHITECTURE.md), [Embedded C Workbench v1](docs/EMBEDDED_WORKBENCH_V1.md), [апаратна кваліфікація](docs/HARDWARE_QUALIFICATION_V1.md), [перший запуск](docs/ONBOARDING.md), [межі безпеки](docs/SECURITY_AND_TRUST_BOUNDARIES.md), [федеративний toolchain](docs/VHS_FEDERATED_TOOLCHAIN.md), [матриця можливостей](docs/FEATURES.md).
+
+Pytyliki поширюється за [Apache-2.0](LICENSE). Перед зміною C ABI, вимірювань або benchmark-контрактів прочитай [CONTRIBUTING.md](CONTRIBUTING.md).
