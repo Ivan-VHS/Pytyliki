@@ -77,8 +77,11 @@ pl_sg_status pl_sg_cuda_driver_open(uint32_t device_index,
     (void)cuDriverGetVersion(&value);
     info->driver_version = value < 0 ? 0u : (uint32_t)value;
     (void)cuCtxSetCurrent(context);
-    (void)cuCtxGetApiVersion(context, &value);
-    info->runtime_version = value < 0 ? 0u : (uint32_t)value;
+    {
+        unsigned int api_version = 0u;
+        (void)cuCtxGetApiVersion(context, &api_version);
+        info->runtime_version = (uint32_t)api_version;
+    }
     *driver = created;
     return PL_SG_OK;
 }
