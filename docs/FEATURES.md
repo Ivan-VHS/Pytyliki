@@ -3,6 +3,7 @@
 | Area | Scope | Boundary |
 |---|---|---|
 | CPU | identity, topology, memory, ISA/XCR0 | host discovery plus reversible calling-thread affinity |
+| Software GPU | scalar F32 vector add/matrix multiply, RGBA8 clear and triangle rasterization | CPU-only fallback; caller-owned buffers; bounded working set; no physical GPU or driver access |
 | PTFR | periodic fault correlation, CSV import, bounded recovery plans | task recovery stays within application-owned workers |
 | RAS providers | WHEA-Logger events and Linux EDAC CE/UE counter deltas | event evidence; no inferred worker attribution or automatic remediation |
 | RAS evidence journal | 128-entry bounded ring, deduplication, atomic snapshot checkpoint | caller-selected local file; CRC integrity, no hardware writes |

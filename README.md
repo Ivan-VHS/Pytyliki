@@ -15,6 +15,7 @@ Pytyliki combines a native C11 core, host-inspection tools, bounded benchmark wo
 
 - Read CPU topology, memory, and reported ISA capabilities.
 - Run bounded CPU, memory, and numerical measurements with checksums.
+- Provide a CPU-only Software GPU fallback for bounded vector/matrix compute and RGBA8 rasterization.
 - Inspect results as versioned pytyliki.report.v1 JSON.
 - Work with Embedded C projects, targets, builds, and linker memory reports.
 
