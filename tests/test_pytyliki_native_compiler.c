@@ -344,11 +344,11 @@ static void test_explicit_unsupported_boundary(void) {
 #if defined(__linux__)
 static void test_linux_static_elf_executable_runs(void) {
     static const char source[] =
-        "module native.executable_test;\\n"
-        "target x86_64;\\n"
-        "fn main() -> u64 effects(pure) {\\n"
-        "    return add.wrap(36, 1);\\n"
-        "}\\n";
+        "module native.executable_test;\n"
+        "target x86_64;\n"
+        "fn main() -> u64 effects(pure) {\n"
+        "    return add.wrap(36, 1);\n"
+        "}\n";
     char path[] = "/tmp/pytyliki-native-executable-XXXXXX";
     int descriptor;
     size_t offset = 0u;
