@@ -52,3 +52,6 @@ ctest --test-dir build -C Release -R 'pytyliki-softgpu-(v1|runtime-v2)' --output
 - AMD Radeon RX 6950 XT specifications: https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6950-xt.html (16 GB GDDR6, 5,120 stream processors, up to 2,310 MHz boost, up to 576 GB/s).
 
 These are reference hardware specifications, not performance claims for this software implementation.
+
+
+Queue recovery: a command execution failure records the failing sequence, discards the remainder of the submitted batch and faults that runtime instance. Create a fresh runtime before submitting more work. The provider is single-threaded and synchronous; it makes no asynchronous GPU scheduling claim.
