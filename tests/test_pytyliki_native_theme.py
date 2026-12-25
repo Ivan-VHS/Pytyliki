@@ -68,7 +68,7 @@ class NativeThemeTests(unittest.TestCase):
             source,
         )
         self.assertIn('"*Text.background": palette["surface"]', source)
-        self.assertIn('rowheight=40', source)
+        self.assertIn('rowheight=44', source)
 
 
 if __name__ == "__main__":
