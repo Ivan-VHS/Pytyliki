@@ -45,7 +45,7 @@ case "$MODE" in
     if [[ -n "${EXPECTED_FPR:-}" ]]; then
       expected="$(printf '%s' "$EXPECTED_FPR" | tr '[:lower:]' '[:upper:]' | tr -d '[:space:]')"
       signer="$(awk '/^\[GNUPG:\] VALIDSIG / { print toupper($3); exit }' "$status_file")"
-      primary="$(awk '/^\[GNUPG:\] VALIDSIG / { print toupper(NF >= 12 ? $NF : $3); exit }' "$status_file")"
+      primary="$(awk '/^\[GNUPG:\] VALIDSIG / { print toupper(NF >= 11 ? $NF : $3); exit }' "$status_file")"
       if [[ "$expected" != "$signer" && "$expected" != "$primary" ]]; then
         printf 'FAIL: signer fingerprint mismatch (expected %s, signer %s, primary %s)\n' \
           "$expected" "${signer:-missing}" "${primary:-missing}" >&2
