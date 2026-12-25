@@ -39,21 +39,30 @@ int main(void)
           PYTYLIKI_ASM_ADD_OK);
     CHECK(out == UINT64_MAX);
 
+    uint64_t successful_cases = 0;
+    uint64_t overflow_cases = 0;
     for (uint64_t index = 0; index < UINT64_C(100000); ++index) {
-        const uint64_t lhs = index * UINT64_C(2654435761);
-        const uint64_t rhs = index ^ UINT64_C(0xA5A5A5A5A5A5A5A5);
+        const uint64_t lhs =
+            (index + UINT64_C(1)) * UINT64_C(0x9E3779B97F4A7C15);
+        const uint64_t rhs =
+            (index ^ UINT64_C(0xA5A5A5A5A5A5A5A5)) *
+            UINT64_C(0xD6E8FEB86659FD93);
         const int expected_overflow = (UINT64_MAX - lhs < rhs) ? 1 : 0;
         uint64_t actual = UINT64_C(0xC0FFEE);
         const int status = asm_add_checked(lhs, rhs, &actual);
 
         CHECK(status == expected_overflow);
         if (expected_overflow != 0) {
+            ++overflow_cases;
             CHECK(actual == UINT64_C(0xC0FFEE));
         } else {
+            ++successful_cases;
             CHECK(actual == lhs + rhs);
         }
     }
+    CHECK(successful_cases > 0);
+    CHECK(overflow_cases > 0);
 
-    puts("PASS: Pytyliki x86_64 checked-add ABI (100000 differential cases)");
+    puts("PASS: Pytyliki x86_64 checked-add ABI (100000 mixed differential cases)");
     return EXIT_SUCCESS;
 }
