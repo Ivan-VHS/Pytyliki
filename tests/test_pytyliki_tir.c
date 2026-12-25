@@ -72,11 +72,55 @@ static void test_verifier_rejects_invalid_source_span(void) {
            PYTYLIKI_TIR_BAD_SPAN);
 }
 
+
+static void test_verifier_rejects_duplicate_functions(void) {
+    pytyliki_tir_module_v1 invalid = typed_module;
+    (void)snprintf(invalid.functions[1].name,
+                   sizeof(invalid.functions[1].name), "%s",
+                   invalid.functions[0].name);
+    assert(pytyliki_tir_verify_v1(&invalid, &tir_report) ==
+           PYTYLIKI_TIR_BAD_NAME);
+}
+
+static void test_verifier_rejects_invalid_unused_local_type(void) {
+    pytyliki_tir_module_v1 invalid = typed_module;
+    invalid.functions[1].local_types[0] =
+        (uint32_t)PYTYLIKI_TYPE_INVALID;
+    assert(pytyliki_tir_verify_v1(&invalid, &tir_report) ==
+           PYTYLIKI_TIR_BAD_TYPE);
+}
+
+static void test_verifier_rejects_unknown_effect_bits(void) {
+    pytyliki_tir_module_v1 invalid = typed_module;
+    invalid.functions[0].effects |= UINT32_C(1) << 30u;
+    assert(pytyliki_tir_verify_v1(&invalid, &tir_report) ==
+           PYTYLIKI_TIR_BAD_EFFECT);
+}
+
+static void test_verifier_rejects_reserved_operand_bits(void) {
+    pytyliki_tir_module_v1 invalid = typed_module;
+    invalid.functions[0].instructions[0].operands[0].reserved = 1u;
+    assert(pytyliki_tir_verify_v1(&invalid, &tir_report) ==
+           PYTYLIKI_TIR_BAD_OPERAND);
+}
+
+static void test_verifier_rejects_unterminated_module_target(void) {
+    pytyliki_tir_module_v1 invalid = typed_module;
+    memset(invalid.target, 'x', sizeof(invalid.target));
+    assert(pytyliki_tir_verify_v1(&invalid, &tir_report) ==
+           PYTYLIKI_TIR_LIMIT_EXCEEDED);
+}
+
 int main(void) {
     test_builds_and_verifies_typed_ir();
     test_verifier_rejects_mistyped_operand();
     test_verifier_rejects_undefined_slot();
     test_verifier_rejects_invalid_source_span();
+    test_verifier_rejects_duplicate_functions();
+    test_verifier_rejects_invalid_unused_local_type();
+    test_verifier_rejects_unknown_effect_bits();
+    test_verifier_rejects_reserved_operand_bits();
+    test_verifier_rejects_unterminated_module_target();
     puts("Pytyliki typed IR v1 tests passed");
     return 0;
 }
