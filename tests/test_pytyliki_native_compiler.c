@@ -341,6 +341,60 @@ static void test_explicit_unsupported_boundary(void) {
 }
 
 
+
+static void test_executable_api_rejects_out_of_scope_entries(void) {
+    static const char wrong_name[] =
+        "module native.bad_entry;\n"
+        "target x86_64;\n"
+        "fn start() -> u64 effects(pure) { return add.wrap(1, 2); }\n";
+    static const char parameterized_main[] =
+        "module native.bad_entry;\n"
+        "target x86_64;\n"
+        "fn main(value: u64) -> u64 effects(pure) { return value; }\n";
+    arena.memory = arena_memory;
+    arena.capacity = (uint32_t)sizeof(arena_memory);
+    output.data = object_memory;
+    output.capacity = (uint32_t)sizeof(object_memory);
+
+    output.size = 0u;
+    assert(pytyliki_native_compile_executable_v1(
+        wrong_name, sizeof(wrong_name) - 1u,
+        &arena, &output, &report) == PYTYLIKI_NATIVE_UNSUPPORTED);
+    assert(output.size == 0u);
+    assert(report.message[0] != '\\0');
+
+    output.size = 0u;
+    assert(pytyliki_native_compile_executable_v1(
+        parameterized_main, sizeof(parameterized_main) - 1u,
+        &arena, &output, &report) == PYTYLIKI_NATIVE_UNSUPPORTED);
+    assert(output.size == 0u);
+}
+
+static void test_executable_api_enforces_source_and_output_bounds(void) {
+    static char oversized_source[PYTYLIKI_SOURCE_MAX_BYTES + 1u];
+    static const char source[] =
+        "module native.small_output;\n"
+        "target x86_64;\n"
+        "fn main() -> u64 effects(pure) { return add.wrap(0, 0); }\n";
+    arena.memory = arena_memory;
+    arena.capacity = (uint32_t)sizeof(arena_memory);
+    output.data = object_memory;
+    output.capacity = (uint32_t)sizeof(object_memory);
+    output.size = 0u;
+
+    assert(pytyliki_native_compile_executable_v1(
+        oversized_source, sizeof(oversized_source),
+        &arena, &output, &report) == PYTYLIKI_NATIVE_LIMIT_EXCEEDED);
+    assert(output.size == 0u);
+
+    output.capacity = 1u;
+    assert(pytyliki_native_compile_executable_v1(
+        source, sizeof(source) - 1u,
+        &arena, &output, &report) == PYTYLIKI_NATIVE_OUTPUT_TOO_SMALL);
+    assert(output.size == 0u);
+    output.capacity = (uint32_t)sizeof(object_memory);
+}
+
 #if defined(__linux__)
 static void test_linux_static_elf_executable_runs(void) {
     static const char source[] =
@@ -415,6 +469,8 @@ int main(void) {
     test_source_pipeline();
     test_module_input_may_live_in_compiler_arena();
     test_explicit_unsupported_boundary();
+    test_executable_api_rejects_out_of_scope_entries();
+    test_executable_api_enforces_source_and_output_bounds();
 #if defined(__linux__)
     test_linux_static_elf_executable_runs();
 #endif
