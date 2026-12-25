@@ -4,7 +4,7 @@ set -euo pipefail
 BINARY="${1:?usage: verify_elf.sh <elf-binary>}"
 [[ -f "$BINARY" ]] || { printf 'FAIL: ELF artifact not found: %s\n' "$BINARY" >&2; exit 1; }
 
-for tool in readelf objdump grep awk; do
+for tool in readelf objdump grep awk sed head; do
   command -v "$tool" >/dev/null 2>&1 || {
     printf 'FAIL: required tool not found: %s\n' "$tool" >&2
     exit 2
