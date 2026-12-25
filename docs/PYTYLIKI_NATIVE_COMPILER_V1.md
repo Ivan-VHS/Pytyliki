@@ -117,7 +117,7 @@ build/pytyliki-native-compile --abi sysv --format elf-exe \\
 ./build/pytyliki-app
 ```
 
-This mode emits a static x86-64 Linux ELF64 `ET_EXEC` file. It accepts exactly one pure, non-`comptime` `main() -> u64|u32|bool` function for the `x86_64` target. A small entry stub calls the compiled source function and exits through the Linux x86-64 `exit` syscall; the low eight bits of the return value become the process exit status. No libc, dynamic loader, import table, external call, global data, linker or relocation resolution is involved.
+This mode emits a static x86-64 Linux ELF64 `ET_EXEC` file. It accepts exactly one pure, non-`comptime` `main() -> u64` function for the `x86_64` target. A small entry stub calls the compiled source function and exits through the Linux x86-64 `exit` syscall; the low eight bits of the return value become the process exit status. No libc, dynamic loader, import table, external call, global data, linker or relocation resolution is involved.
 
 The image has one read/execute `PT_LOAD` segment and an explicit read/write, non-executable `PT_GNU_STACK` segment. The CLI marks the output executable on POSIX hosts. The CTest regression compiles an in-memory source module, writes the ELF image to a temporary file, runs it as a child process and checks exit status 37. A separate CLI smoke test compiles and runs the example.
 
