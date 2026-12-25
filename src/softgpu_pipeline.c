@@ -144,6 +144,18 @@ pl_sg_status pl_sg_pipeline_draw_triangle_rgba8(
                                  &required_bytes)) {
         return PL_SG_ERR_CAPACITY;
     }
+    if (depth != NULL && (state->depth_test != 0u || state->depth_write != 0u)) {
+        size_t depth_bytes;
+        if (!pl_sg_pipeline_mul_size((size_t)(max_x - min_x + 1u),
+                                     sizeof(float), &depth_bytes) ||
+            !pl_sg_pipeline_mul_size(depth_bytes,
+                                     (size_t)(max_y - min_y + 1u),
+                                     &depth_bytes) ||
+            depth_bytes > SIZE_MAX - required_bytes) {
+            return PL_SG_ERR_CAPACITY;
+        }
+        required_bytes += depth_bytes;
+    }
     if ((uint64_t)required_bytes > context->memory_budget_bytes) {
         return PL_SG_ERR_BUDGET;
     }
@@ -190,9 +202,17 @@ pl_sg_status pl_sg_pipeline_draw_triangle_rgba8(
                         const float dst_g = (float)pixel[1] / 255.0f;
                         const float dst_b = (float)pixel[2] / 255.0f;
                         const float out_a = src_a + dst_a * (1.0f - src_a);
-                        const float out_r = src_r * src_a + dst_r * (1.0f - src_a);
-                        const float out_g = src_g * src_a + dst_g * (1.0f - src_a);
-                        const float out_b = src_b * src_a + dst_b * (1.0f - src_a);
+                        float out_r = 0.0f;
+                        float out_g = 0.0f;
+                        float out_b = 0.0f;
+                        if (out_a > 0.0f) {
+                            out_r = (src_r * src_a +
+                                     dst_r * dst_a * (1.0f - src_a)) / out_a;
+                            out_g = (src_g * src_a +
+                                     dst_g * dst_a * (1.0f - src_a)) / out_a;
+                            out_b = (src_b * src_a +
+                                     dst_b * dst_a * (1.0f - src_a)) / out_a;
+                        }
                         pixel[0] = pl_sg_to_u8(out_r);
                         pixel[1] = pl_sg_to_u8(out_g);
                         pixel[2] = pl_sg_to_u8(out_b);
