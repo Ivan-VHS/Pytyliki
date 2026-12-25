@@ -651,7 +651,8 @@ static int parse_value(parser *state,
         value->kind = PYTYLIKI_VALUE_NEGATIVE_INTEGER;
         value->integer = state->current.integer;
         value->span.byte_offset = (uint32_t)sign.offset;
-        value->span.byte_length = (uint32_t)(1u + state->current.length);
+        value->span.byte_length =
+            (uint32_t)(state->position - sign.offset);
         return advance(state);
     }
     if (state->current.kind == TOKEN_INTEGER) {
