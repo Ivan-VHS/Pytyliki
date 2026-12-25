@@ -160,7 +160,7 @@ static int backend_function_supported(
 
 static int emit_note(FILE *output) {
     return fprintf(output,
-        ".section .note.dak.abi,\"a\",@note\n"
+        "    .section .note.duckos.abi,\"a\",@note\n"
         ".balign 4\n"
         ".long 7\n"
         ".long 16\n"
