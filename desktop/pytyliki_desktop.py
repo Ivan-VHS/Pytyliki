@@ -1250,7 +1250,8 @@ def run_package_smoke_test() -> int:
         return 1
     app = PytylikiWorkbench.__new__(PytylikiWorkbench)
     app._cli = find_cli()
-    if not app._cli:
+    cli = app._cli
+    if not cli:
         print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: native CLI is missing", file=sys.stderr)
         return 1
 
