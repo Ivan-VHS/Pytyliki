@@ -300,6 +300,7 @@ install(TARGETS
     pytyliki_trace
     pytyliki_budget
     pytyliki_self_product
+    pytyliki_x86_64_mmu_contract
     pytyliki_architecture_atlas
     pytyliki_vhs_language_host
     pytyliki_vhs_ir
