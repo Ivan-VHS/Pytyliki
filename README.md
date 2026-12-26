@@ -1,5 +1,8 @@
 # Pytyliki
 
+> **Project Atlas:** [Measurement architecture and module map](PROJECT_ATLAS.md) · [Interactive Control Center](control-center/index.html)
+
+
 <p align="center"><strong>Native C11 workstation for host inspection, bounded measurements, and Embedded C workflows.</strong></p>
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
