@@ -1,5 +1,9 @@
+#include "file_integrity.h"
 #include "processor.h"
+#include "processor_affinity.h"
+#include "processor_control.h"
 #include "project_path_policy.h"
+#include "workspace_layout.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -121,7 +125,8 @@ static int print_shell_layout_json(uint32_t viewport_width)
     return ferror(stdout) ? 1 : 0;
 }
 
-static int run_suite(unsigned repeat)
+static int run_suite(unsigned repeat, int affinity_requested,
+                       uint32_t affinity_group, uint32_t affinity_cpu)
 {
     pl_suite_result results[WORKBENCH_MAX_REPEAT];
     pl_suite_result warmup;
