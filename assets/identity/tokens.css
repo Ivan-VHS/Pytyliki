@@ -1,87 +1,40 @@
-/* IVHS identity tokens — shared black / white / signal-yellow palette. */
-:root,[data-theme="dark"] {
-  color-scheme: dark;
-  --color-page:#050505;
-  --color-canvas:#050505;
-  --color-surface:#111111;
-  --color-elevated:#1c1c1c;
-  --color-surface-active:#252525;
-  --color-text:#f7f7f3;
-  --color-secondary:#d0d0cb;
-  --color-muted:#a5a5a0;
-  --color-border:#303030;
-  --color-border-strong:#4a4a45;
-  --color-brand:#ffe600;
-  --color-on-brand:#050505;
-  --color-brand-subtle:rgba(255,230,0,.12);
-  --color-accent:#ffe600;
-  --color-success:#deded8;
-  --color-warning:#ffe600;
-  --color-danger:#bdbdb8;
-  --color-info:#d0d0cb;
-  --color-focus:#fff26b;
-  --color-glass:rgba(12,12,12,.92);
-  --color-glass-border:rgba(255,230,0,.2);
-  --ivhs-canvas:#050505;
-  --ivhs-surface:#111111;
-  --ivhs-surface-raised:#1c1c1c;
-  --ivhs-text:#f7f7f3;
-  --ivhs-text-muted:#a5a5a0;
-  --ivhs-border:#303030;
-  --ivhs-accent:#ffe600;
-  --ivhs-focus:#fff26b;
-  --space-unit:4px;
-  --radius-control:6px;
-  --radius-card:10px;
-  --radius-panel:14px;
-  --radius-window:16px;
-  --focus-width:2px;
-  --target-min:44px;
-  --font-ui:Inter,"Segoe UI Variable","Segoe UI",Arial,sans-serif;
-  --font-display:"Space Grotesk",Inter,"Segoe UI",sans-serif;
-  --font-code:"JetBrains Mono","Cascadia Code",Consolas,monospace;
-  --motion-fast:120ms;
-  --motion-standard:180ms;
-  --motion-spatial:260ms;
-  --ease-standard:cubic-bezier(.2,.72,.2,1);
-}
-[data-theme="light"] {
-  color-scheme:light;
-  --color-page:#ffffff;
-  --color-canvas:#fafafa;
-  --color-surface:#ffffff;
-  --color-elevated:#f2f2f2;
-  --color-surface-active:#e8e8e8;
-  --color-text:#080808;
-  --color-secondary:#2d2d2d;
-  --color-muted:#5f5f5f;
-  --color-border:#d4d4d4;
-  --color-border-strong:#a6a6a6;
-  --color-brand:#b79f00;
-  --color-on-brand:#050505;
-  --color-brand-subtle:#fff8b8;
-  --color-accent:#b79f00;
-  --color-success:#292929;
-  --color-warning:#806d00;
-  --color-danger:#505050;
-  --color-info:#424242;
-  --color-focus:#806d00;
-  --color-glass:rgba(255,255,255,.94);
-  --color-glass-border:rgba(0,0,0,.16);
-  --ivhs-canvas:#fafafa;
-  --ivhs-surface:#ffffff;
-  --ivhs-surface-raised:#f2f2f2;
-  --ivhs-text:#080808;
-  --ivhs-text-muted:#5f5f5f;
-  --ivhs-border:#d4d4d4;
-  --ivhs-accent:#b79f00;
-  --ivhs-focus:#806d00;
-}
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    scroll-behavior:auto!important;
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
-  }
-}
+/* Pytyliki product identity — Ion Teal. */
+/* IVHS Product Palette v2 — Pytyliki / Ion Teal. */
+:root,[data-product-theme="dark"]{color-scheme:dark;
+  --ivhs-page:#0B1118;
+  --ivhs-surface:#141E28;
+  --ivhs-elevated:#202D39;
+  --ivhs-text:#EAF4F5;
+  --ivhs-secondary:#CADBDD;
+  --ivhs-muted:#A3B8BC;
+  --ivhs-border:#3B5260;
+  --ivhs-accent:#46D6C8;
+  --ivhs-accent-hover:#75E4DA;
+  --ivhs-on-accent:#071A1B;
+  --ivhs-selection:#173E45;
+  --ivhs-focus:#8CF5EB;
+  --ivhs-success:#64CFA1;
+  --ivhs-warning:#F0C16D;
+  --ivhs-danger:#E1736A;
+  --ivhs-info:#73C8E2;
+  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:12px;--ivhs-radius-panel:16px;--ivhs-radius-window:18px;--ivhs-target-min:44px;--ivhs-focus-width:2px}
+[data-product-theme="light"]{color-scheme:light;
+  --ivhs-page:#F3F6F7;
+  --ivhs-surface:#FFFFFF;
+  --ivhs-elevated:#E8EEF0;
+  --ivhs-text:#15262B;
+  --ivhs-secondary:#334C54;
+  --ivhs-muted:#506B73;
+  --ivhs-border:#C7D3D7;
+  --ivhs-accent:#0F7778;
+  --ivhs-accent-hover:#0B6365;
+  --ivhs-on-accent:#FFFFFF;
+  --ivhs-selection:#CFEDEA;
+  --ivhs-focus:#0F7778;
+  --ivhs-success:#236A50;
+  --ivhs-warning:#76500D;
+  --ivhs-danger:#A13D38;
+  --ivhs-info:#176A85;
+  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:12px;--ivhs-radius-panel:16px;--ivhs-radius-window:18px;--ivhs-target-min:44px;--ivhs-focus-width:2px}
+:focus-visible{outline:2px solid var(--ivhs-focus);outline-offset:2px}::selection{background:var(--ivhs-selection);color:var(--ivhs-text)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
