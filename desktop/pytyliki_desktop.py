@@ -39,6 +39,7 @@ from tkinter.scrolledtext import ScrolledText
 
 from control_center import ControlCenterWindow
 from native_theme import palette_for
+import pytyliki_embedded as embedded
 
 
 def _candidate_cli_paths() -> list[Path]:
