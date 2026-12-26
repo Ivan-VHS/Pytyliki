@@ -268,9 +268,9 @@ static void print_improvement_plan(void) {
     size_t count = pl_improvement_catalog(&items);
     puts("Recursive processor improvement capability matrix:");
     for (size_t i = 0u; i < count; ++i)
-        printf("%02u | %-18s | %-16s | %-28s | %s\n", items[i].id,
-               items[i].function_name, items[i].room_name,
-               items[i].level_name, items[i].operation);
+        printf("%02u | %-18s | %-16s | %s\n", items[i].id,
+               items[i].engineering, items[i].optimization,
+               items[i].automation);
     puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine");
     printf("Evidence-gated iteration target: %llu (maximum %llu)\n",
            (unsigned long long)PL_IMPROVEMENT_DEFAULT_ITERATIONS,
@@ -450,14 +450,6 @@ int main(int argc, char **argv) {
         return pl_thread_recovery_cli(argv[2]);
     if (argc > 1 && strcmp(argv[1], "--embedded") == 0)
         return pl_embedded_cli(argc - 1, argv + 1);
-    int profile=0,bench=0,capabilities=0,suite=0,improvement_plan=0,trimatrix=0,syntax_pie=0,hw_rules=0,pipeline=0,catalog=0,policy=0,evolve=0,berry_list=0,e2k_profile=0,systems=0,systems_lab=0,architectures=0; const char *architecture_name=NULL; const char *berry_name=NULL; unsigned berry_core=0u; const char *analyze=NULL,*json=NULL;
-    int json_stdout=0;
-    unsigned repeat=1u;
-    pl_pipeline_target pipeline_target=PL_TARGET_C11; pl_role policy_role=PL_ROLE_VIEWER; pl_action policy_action=PL_ACTION_READ;
-    unsigned evolution_rounds=8u;
-    int budget=0, budget_set[PL_BUDGET_CATEGORY_COUNT]={0};
-    int64_t budget_limit=500, budget_values[PL_BUDGET_CATEGORY_COUNT]={0};
-    const char *budget_scenario="weekly";
     for(int i=1;i<argc;i++) {
         if(!strcmp(argv[i],"--profile")) profile=1;
         else if(!strcmp(argv[i],"--e2k-profile")) e2k_profile=1;
@@ -470,16 +462,16 @@ int main(int argc, char **argv) {
             if(!end||*end||n<1u||n>100u) {
                 fprintf(stderr,"Repeat count must be 1..100.\n"); return 2;
             }
-            repeat = (unsigned)value;
-        } else if (strcmp(option, "--improvement-plan") == 0) improvement_plan = 1;
-        else if (strcmp(option, "--hw-rules") == 0) hw_rules = 1;
-        else if (strcmp(option, "--pipeline") == 0) pipeline = 1;
-        else if (strcmp(option, "--processor-catalog") == 0) catalog = 1;
-        else if (strcmp(option, "--policy-check") == 0 && i + 2 < argc) {
+            repeat = (unsigned)n;
+        } else if (strcmp(argv[i], "--improvement-plan") == 0) improvement_plan = 1;
+        else if (strcmp(argv[i], "--hw-rules") == 0) hw_rules = 1;
+        else if (strcmp(argv[i], "--pipeline") == 0) pipeline = 1;
+        else if (strcmp(argv[i], "--processor-catalog") == 0) catalog = 1;
+        else if (strcmp(argv[i], "--policy-check") == 0 && i + 2 < argc) {
             policy = 1;
             if (pl_policy_parse_role(argv[++i], &policy_role) != 0 ||
                 pl_policy_parse_action(argv[++i], &policy_action) != 0) return 2;
-        } else if (strcmp(option, "--target") == 0 && i + 1 < argc) {
+        } else if (strcmp(argv[i], "--target") == 0 && i + 1 < argc) {
             const char *value = argv[++i];
             if (strcmp(value, "c11") == 0) pipeline_target = PL_TARGET_C11;
             else if (strcmp(value, "c23") == 0) pipeline_target = PL_TARGET_C23;
@@ -487,8 +479,8 @@ int main(int argc, char **argv) {
                 fputs("Target must be c11 or c23.\n", stderr);
                 return 2;
             }
-        } else if (strcmp(option, "--evolve") == 0) evolve = 1;
-        else if (strcmp(option, "--evolution-rounds") == 0 && i + 1 < argc) {
+        } else if (strcmp(argv[i], "--evolve") == 0) evolve = 1;
+        else if (strcmp(argv[i], "--evolution-rounds") == 0 && i + 1 < argc) {
             char *end = NULL;
             const unsigned long value = strtoul(argv[++i], &end, 10);
             if (end == argv[i] || *end != '\0' || value < 1u ||
@@ -498,27 +490,27 @@ int main(int argc, char **argv) {
             }
             evolution_rounds = (unsigned)value;
             evolve = 1;
-        } else if (strcmp(option, "--review-processor") == 0 ||
-                   strcmp(option, "--analyze") == 0) {
+        } else if (strcmp(argv[i], "--review-processor") == 0 ||
+                   strcmp(argv[i], "--analyze") == 0) {
             if (i + 1 >= argc) return 2;
             analyze = argv[++i];
-        } else if (strcmp(option, "--json") == 0) {
+        } else if (strcmp(argv[i], "--json") == 0) {
             if (i + 1 < argc && argv[i + 1][0] != '-') json_path = argv[++i];
             else json_stdout = 1;
-        } else if (strcmp(option, "--architectures") == 0) architectures = 1;
-        else if (strcmp(option, "--architecture-profile") == 0 && i + 1 < argc)
+        } else if (strcmp(argv[i], "--architectures") == 0) architectures = 1;
+        else if (strcmp(argv[i], "--architecture-profile") == 0 && i + 1 < argc)
             architecture_name = argv[++i];
-        else if (strcmp(option, "--systems") == 0) systems = 1;
-        else if (strcmp(option, "--systems-lab") == 0) systems_lab = 1;
-        else if (strcmp(option, "--berry-list") == 0) berry_list = 1;
-        else if (strcmp(option, "--berry-command") == 0 && i + 1 < argc)
+        else if (strcmp(argv[i], "--systems") == 0) systems = 1;
+        else if (strcmp(argv[i], "--systems-lab") == 0) systems_lab = 1;
+        else if (strcmp(argv[i], "--berry-list") == 0) berry_list = 1;
+        else if (strcmp(argv[i], "--berry-command") == 0 && i + 1 < argc)
             berry_name = argv[++i];
-        else if (strcmp(option, "--berry-core") == 0 && i + 1 < argc) {
+        else if (strcmp(argv[i], "--berry-core") == 0 && i + 1 < argc) {
             uint64_t value = 0;
             if (parse_u64(argv[++i], &value) != 0 || value > UINT_MAX) return 2;
             berry_core = (unsigned)value;
-        } else if (strcmp(option, "--syntax-pie") == 0) syntax_pie = 1;
-        else if (strcmp(option, "--trimatrix") == 0) {
+        } else if (strcmp(argv[i], "--syntax-pie") == 0) syntax_pie = 1;
+        else if (strcmp(argv[i], "--trimatrix") == 0) {
             trimatrix = 1;
             if (i + 1 < argc && argv[i + 1][0] != '-') {
                 uint64_t value = 0;
@@ -526,24 +518,24 @@ int main(int argc, char **argv) {
                     value < 1u || value > PL_TMA_MAX_DEPTH) return 2;
                 trimatrix_depth = (unsigned)value;
             }
-        } else if (strcmp(option, "--budget") == 0) budget_requested = 1;
-        else if (strcmp(option, "--budget-amount") == 0 && i + 1 < argc) {
+        } else if (strcmp(argv[i], "--budget") == 0) budget_requested = 1;
+        else if (strcmp(argv[i], "--budget-amount") == 0 && i + 1 < argc) {
             if (parse_i64(argv[++i], &budget_limit) != 0 ||
                 budget_limit < 0 || budget_limit > PL_BUDGET_MAX_UAH) return 2;
             budget_requested = 1;
-        } else if (strcmp(option, "--budget-scenario") == 0 && i + 1 < argc) {
+        } else if (strcmp(argv[i], "--budget-scenario") == 0 && i + 1 < argc) {
             budget_scenario = argv[++i];
             budget_requested = 1;
-        } else if (strcmp(option, "--budget-set") == 0 && i + 2 < argc) {
+        } else if (strcmp(argv[i], "--budget-set") == 0 && i + 2 < argc) {
             const int category = budget_category_index(argv[++i]);
             if (category < 0 || parse_i64(argv[++i], &budget_values[category]) != 0 ||
                 budget_values[category] < 0 || budget_values[category] > PL_BUDGET_MAX_UAH)
                 return 2;
             budget_set[category] = 1;
             budget_requested = 1;
-        } else if (strcmp(option, "--explain") == 0 && i + 1 < argc)
+        } else if (strcmp(argv[i], "--explain") == 0 && i + 1 < argc)
             error_code = argv[++i];
-        else if (strcmp(option, "--help") == 0) {
+        else if (strcmp(argv[i], "--help") == 0) {
             usage();
             return 0;
         } else {
@@ -551,18 +543,6 @@ int main(int argc, char **argv) {
             usage();
             return 2;
         }
-        else if(!strcmp(argv[i],"--improvement-plan")) improvement_plan=1;
-        else if(!strcmp(argv[i],"--hw-rules")) hw_rules=1;
-        else if(!strcmp(argv[i],"--pipeline")) pipeline=1;
-        else if(!strcmp(argv[i],"--processor-catalog")) catalog=1;
-        else if(!strcmp(argv[i],"--evolve")) evolve=1;
-        else if(!strcmp(argv[i],"--evolution-rounds")&&i+1<argc){char *end=NULL;unsigned long n=strtoul(argv[++i],&end,10);if(!end||*end||n<1u||n>PL_EVOLUTION_MAX_ROUNDS){fprintf(stderr,"Evolution rounds must be 1..%u.\n",PL_EVOLUTION_MAX_ROUNDS);return 2;}evolution_rounds=(unsigned)n;evolve=1;}
-        else if(!strcmp(argv[i],"--target")&&i+1<argc){const char *v=argv[++i];if(!strcmp(v,"c11"))pipeline_target=PL_TARGET_C11;else if(!strcmp(v,"c23"))pipeline_target=PL_TARGET_C23;else return 2;}
-        else if(!strcmp(argv[i],"--policy-check")&&i+2<argc){policy=1;if(pl_policy_parse_role(argv[++i],&policy_role)!=0||pl_policy_parse_action(argv[++i],&policy_action)!=0)return 2;}
-        else if((!strcmp(argv[i],"--review-processor")||!strcmp(argv[i],"--analyze"))&&i+1<argc) analyze=argv[++i];
-        else if(!strcmp(argv[i],"--json")&&i+1<argc) json=argv[++i];
-        else if(!strcmp(argv[i],"--help")){usage();return 0;}
-        else {fprintf(stderr,"Unknown or incomplete option: %s\n",argv[i]);usage();return 2;}
     }
     if(e2k_profile) print_e2k_profile();
     if(berry_list) { print_berry_core_catalog(); if(argc==2) return 0; }
