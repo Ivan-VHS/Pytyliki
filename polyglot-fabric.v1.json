@@ -1,0 +1,58 @@
+{
+  "schema": "ivhs.polyglot-fabric.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "source_of_truth": "LANGUAGE_PORTFOLIO.json",
+  "mode": "parallel-host-readiness",
+  "parallelism": "auto",
+  "policy": {
+    "toolchain_discovery": "read-only-path-lookup",
+    "automatic_install": false,
+    "automatic_code_execution": false,
+    "adapter_verification": "separate-required-gate",
+    "language_tests": "existing-language-specific-workflows"
+  },
+  "surfaces": [
+    {
+      "id": "c11-hardware-and-abi",
+      "language": "C11",
+      "kind": "native-runtime",
+      "maturity": "partial",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "c",
+        "cmake"
+      ]
+    },
+    {
+      "id": "kremniy-ptl",
+      "language": "Kremniy/PTL",
+      "kind": "domain-dsl",
+      "maturity": "partial",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "python"
+      ]
+    },
+    {
+      "id": "python-workbench",
+      "language": "Python",
+      "kind": "language",
+      "maturity": "partial",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "python"
+      ]
+    },
+    {
+      "id": "reaper-integration",
+      "language": "Reaper (.rpr)",
+      "kind": "adapter-set",
+      "maturity": "adapter",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "reaper-cli"
+      ]
+    }
+  ]
+}
