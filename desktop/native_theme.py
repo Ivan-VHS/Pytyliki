@@ -1,6 +1,6 @@
 """Native semantic palettes for the Pytyliki Tk/ttk workbench.
 
-The palette is an implementation adapter for design-system/ivhs-color-system-v1.json.
+The palette is Pytyliki's product adapter for design-system/product-palette.v2.json.
 Keep product data, benchmark values and hardware evidence outside the brand palette.
 """
 from __future__ import annotations
