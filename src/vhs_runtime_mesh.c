@@ -137,11 +137,17 @@ pl_vlf_status pl_vlf_mesh_execute_parallel(
     index = 0u;
     while (index < request_count) {
         pl_vlf_mesh_worker_context contexts[PL_VLF_MESH_MAX_PARALLELISM];
+#if defined(_WIN32)
+        HANDLE workers[PL_VLF_MESH_MAX_PARALLELISM];
+#else
+        pthread_t workers[PL_VLF_MESH_MAX_PARALLELISM];
+#endif
         const size_t remaining = request_count - index;
         const size_t wave_count = remaining < (size_t)max_parallel
             ? remaining : (size_t)max_parallel;
         size_t started = 0u;
-        int thread_creation_failed = 0;
+        size_t joined;
+        int scheduler_degraded = 0;
 
         memset(contexts, 0, sizeof(contexts));
         while (started < wave_count) {
@@ -154,38 +160,38 @@ pl_vlf_status pl_vlf_mesh_execute_parallel(
                 uintptr_t handle = _beginthreadex(
                     NULL, 0u, execute_worker_entry, &contexts[started], 0u, NULL);
                 if (handle == 0u) {
-                    thread_creation_failed = 1;
+                    scheduler_degraded = 1;
                     break;
                 }
-                /* The handle is closed only after this worker has completed. */
-                {
-                    HANDLE native_handle = (HANDLE)handle;
-                    DWORD wait_status = WaitForSingleObject(native_handle, INFINITE);
-                    if (wait_status != WAIT_OBJECT_0) {
-                        (void)WaitForSingleObject(native_handle, INFINITE);
-                        thread_creation_failed = 1;
-                    }
-                    CloseHandle(native_handle);
-                }
+                workers[started] = (HANDLE)handle;
             }
 #else
-            {
-                pthread_t worker;
-                if (pthread_create(&worker, NULL, execute_worker_entry,
-                                   &contexts[started]) != 0) {
-                    thread_creation_failed = 1;
-                    break;
-                }
-                if (pthread_join(worker, NULL) != 0) {
-                    thread_creation_failed = 1;
-                    break;
-                }
+            if (pthread_create(&workers[started], NULL, execute_worker_entry,
+                               &contexts[started]) != 0) {
+                scheduler_degraded = 1;
+                break;
             }
 #endif
             ++started;
         }
 
-        if (thread_creation_failed) {
+        /* Join only after the whole wave has been launched. */
+        for (joined = 0u; joined < started; ++joined) {
+#if defined(_WIN32)
+            DWORD wait_status = WaitForSingleObject(workers[joined], INFINITE);
+            if (wait_status != WAIT_OBJECT_0) {
+                wait_status = WaitForSingleObject(workers[joined], INFINITE);
+                if (wait_status != WAIT_OBJECT_0) scheduler_degraded = 1;
+            }
+            CloseHandle(workers[joined]);
+#else
+            if (pthread_join(workers[joined], NULL) != 0) {
+                scheduler_degraded = 1;
+            }
+#endif
+        }
+
+        if (scheduler_degraded) {
             size_t pending = index + started;
             while (pending < request_count) {
                 (void)pl_vlf_execute(registry, &requests[pending], &results[pending]);
