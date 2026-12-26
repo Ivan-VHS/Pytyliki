@@ -7,6 +7,13 @@
   "frontend_status": "implemented_subset",
   "fixtures": [
     {
+      "id": "layout-type-v1-abi",
+      "file": "valid/layout-type-v1-abi.ptl",
+      "status": "frontend_validated",
+      "mirrors": "src/layout_contract.h::pl_layout_type_v1",
+      "abi_probe": "tests/x86_64_abi_probe.c"
+    },
+    {
       "id": "natural-struct",
       "file": "valid/natural-struct.ptl",
       "status": "frontend_validated"
