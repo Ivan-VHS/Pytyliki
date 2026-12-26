@@ -141,6 +141,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/abi_layout.c
     src/errors.c
     src/evidence_record.c
+    src/file_integrity.c
     src/godra.c
     src/hardware_resource.c
     src/hardware_resources.c
@@ -162,6 +163,9 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_silicon.c
     src/processor_studio.c
     src/processor_thread_recovery.c
+    src/processor_thread_recovery_cli.c
+    src/ras_evidence.c
+    src/ras_provider_cli.c
     src/processor_topology.c
     src/project_quality.c
     src/ptfr_evidence_link.c
@@ -171,7 +175,14 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/semantic_hardware.c
     src/system_sigil.c
     src/virtual_programmer.c
+    src/workspace_layout.c
 )
+
+if(WIN32)
+  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_windows.c)
+else()
+  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_stub.c)
+endif()
 
 if(MSVC)
   # MSVC exposes <stdatomic.h> only under its explicit C11 language mode.
@@ -256,6 +267,9 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_preservation
     pytyliki_project_path_policy
 )
+if(WIN32)
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
@@ -374,7 +388,7 @@ if(BUILD_TESTING)
     PASS_REGULAR_EXPRESSION "pytyliki.report.v1")
   add_test(NAME processor-suite-repeat-json COMMAND pytyliki --suite --repeat 3 --json)
   set_tests_properties(processor-suite-repeat-json PROPERTIES
-    PASS_REGULAR_EXPRESSION "\"measured_runs\":2")
+    PASS_REGULAR_EXPRESSION "\"measured_runs\":3")
 
   endif()
   add_executable(pytyliki-ui-ux-40026-tests tests/test_ui_ux_40026.c)
