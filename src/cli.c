@@ -82,11 +82,13 @@ static void print_suite_json(FILE *out, const pl_suite_result *runs,
     double integer_sum = 0.0, memory_sum = 0.0, matrix_sum = 0.0;
     double integer_min = HUGE_VAL, integer_max = 0.0;
     double integer_stddev = 0.0;
+    int integrity_ok = 1;
     unsigned measured = repeat - warmup_count;
     for (unsigned i = 0u; i < repeat; ++i) {
         integer_ms[i] = runs[i].integer_ms;
         memory_ms[i] = runs[i].memory_ms;
         matrix_ms[i] = runs[i].matrix_ms;
+        if (!runs[i].integrity_ok) integrity_ok = 0;
         if (i >= warmup_count) {
             integer_sum += runs[i].integer_ms;
             memory_sum += runs[i].memory_ms;
@@ -105,8 +107,9 @@ static void print_suite_json(FILE *out, const pl_suite_result *runs,
             ? sqrt(integer_stddev / (measured - 1u)) : 0.0;
     }
     fputs("\"suite\":{\"schema\":\"pytyliki.suite.v1\",", out);
-    fprintf(out, "\"repeat\":%u,\"warmup_runs\":%u,\"measured_runs\":%u,\"runs\":[",
-            repeat, warmup_count, measured);
+    fprintf(out, "\"repeat\":%u,\"warmup_runs\":%u,\"measured_runs\":%u,"
+                 "\"integrity_ok\":%s,\"runs\":[",
+            repeat, warmup_count, measured, integrity_ok ? "true" : "false");
     for (unsigned i = 0u; i < repeat; ++i) {
         if (i != 0u) fputc(',', out);
         fprintf(out,
