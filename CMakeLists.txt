@@ -180,7 +180,6 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
 
 if(WIN32)
   target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_windows.c)
-  target_link_libraries(pytyliki_core PUBLIC wevtapi)
 else()
   target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_stub.c)
 endif()
@@ -268,6 +267,9 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_preservation
     pytyliki_project_path_policy
 )
+if(WIN32)
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(pytyliki_core PRIVATE -Werror=multichar)
@@ -386,7 +388,7 @@ if(BUILD_TESTING)
     PASS_REGULAR_EXPRESSION "pytyliki.report.v1")
   add_test(NAME processor-suite-repeat-json COMMAND pytyliki --suite --repeat 3 --json)
   set_tests_properties(processor-suite-repeat-json PROPERTIES
-    PASS_REGULAR_EXPRESSION "\"measured_runs\":2")
+    PASS_REGULAR_EXPRESSION "\"measured_runs\":3")
 
   endif()
   add_executable(pytyliki-ui-ux-40026-tests tests/test_ui_ux_40026.c)
