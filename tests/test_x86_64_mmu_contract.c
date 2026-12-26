@@ -66,7 +66,7 @@ static void test_virtual_and_physical_ranges(void)
     ) == PL_X86_64_OK);
     assert(pl_x86_64_virtual_range_validate(
         &target, UINT64_C(0x00007ffffffff000), 8192u, 1
-    ) == PL_X86_64_PERMISSION_DENIED);
+    ) == PL_X86_64_NONCANONICAL_ADDRESS);
     assert(pl_x86_64_virtual_range_validate(
         &target, UINT64_C(0x00007ffffffff000), 8192u, 0
     ) == PL_X86_64_NONCANONICAL_ADDRESS);
