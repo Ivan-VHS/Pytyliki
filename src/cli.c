@@ -17,6 +17,9 @@
 #include "systems_accel.h"
 #include "trimatrix_autoforge.h"
 #include "embedded.h"
+#include "processor_thread_recovery_cli.h"
+#include "ras_evidence.h"
+#include "ras_provider_cli.h"
 #include "json_output.h"
 #include <stdio.h>
 #include <inttypes.h>
@@ -29,6 +32,17 @@
 
 static void print_json_string(FILE *out, const char *value) {
     (void)pl_json_write_string(out, value);
+}
+
+static int parse_i64(const char *text, int64_t *out) {
+    char *end = NULL;
+    long long value;
+    if (text == NULL || out == NULL || text[0] == '\0') return -1;
+    errno = 0;
+    value = strtoll(text, &end, 10);
+    if (errno == ERANGE || end == text || end == NULL || *end != '\0') return -1;
+    *out = (int64_t)value;
+    return 0;
 }
 
 static int compare_doubles(const void *left, const void *right) {
