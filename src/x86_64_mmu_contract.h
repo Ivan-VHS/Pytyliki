@@ -19,6 +19,8 @@ extern "C" {
 #define PL_X86_64_PTE_USER (UINT64_C(1) << 2)
 #define PL_X86_64_PTE_WRITE_THROUGH (UINT64_C(1) << 3)
 #define PL_X86_64_PTE_CACHE_DISABLE (UINT64_C(1) << 4)
+#define PL_X86_64_PTE_ACCESSED (UINT64_C(1) << 5)
+#define PL_X86_64_PTE_DIRTY (UINT64_C(1) << 6)
 #define PL_X86_64_PTE_LARGE (UINT64_C(1) << 7)
 #define PL_X86_64_PTE_GLOBAL (UINT64_C(1) << 8)
 #define PL_X86_64_PTE_NX (UINT64_C(1) << 63)
