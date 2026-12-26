@@ -67,12 +67,13 @@ int pl_x86_64_address_is_canonical(
     uint8_t paging_levels
 )
 {
-    const uint8_t bits = virtual_address_bits(paging_levels);
+    uint8_t bits;
     uint64_t upper;
     uint64_t expected_upper;
     int sign;
 
     if (!valid_paging_levels(paging_levels)) return 0;
+    bits = virtual_address_bits(paging_levels);
     sign = (int)((address >> (bits - 1u)) & UINT64_C(1));
     upper = address >> bits;
     expected_upper = sign != 0
