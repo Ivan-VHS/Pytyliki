@@ -213,6 +213,19 @@ target_include_directories(pytyliki_x86_64_mmu_contract PUBLIC
 set_target_properties(pytyliki_x86_64_mmu_contract PROPERTIES
     POSITION_INDEPENDENT_CODE ON
 )
+set_target_properties(pytyliki_x86_64_mmu_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+  target_compile_options(pytyliki_x86_64_mmu_contract PRIVATE /W4 /sdl)
+else()
+  target_compile_options(pytyliki_x86_64_mmu_contract PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    -ffreestanding -fno-builtin
+  )
+endif()
 
 add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
 target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
