@@ -1,0 +1,39 @@
+{
+  "schema": "polyglot-nexus.project.v1",
+  "version": 1,
+  "project": {
+    "id": "pytyliki",
+    "repository": "Ivan-VHS/Pytyliki"
+  },
+  "role": "native C11 workstation, host characterization, bounded systems tooling and Embedded C workflows",
+  "execution_boundary": "host-user-space; hardware discovery remains read-only",
+  "supervisor": "Ivan-VHS/DAK/tools/polyglot_nexus.py",
+  "source_container": ".pnx",
+  "transport": "polyglot-nexus.json.v1",
+  "languages": [
+    {
+      "id": "c11",
+      "maturity": "confirmed",
+      "adapter": "nexus.c11.v1",
+      "evidence": "The project documents a C11/CMake native core and C11 build/test path."
+    },
+    {
+      "id": "python3",
+      "maturity": "confirmed",
+      "adapter": "nexus.python3.v1",
+      "evidence": "Python-based project validation and host-side tooling are part of the repository workflows."
+    }
+  ],
+  "integration_status": "manifest-declared; native build graphs remain project-owned",
+  "policy": {
+    "kernel_execution": false,
+    "implicit_ffi": false,
+    "network_access": "host-policy",
+    "max_parallel_cells": 4
+  },
+  "notes": [
+    "The maturity value records evidence in this repository and is not a claim of universal compiler/runtime availability.",
+    "A language adapter must be installed and discoverable on the host before its cells can execute.",
+    "The existing project compiler, runtime, build graph and domain ownership remain authoritative."
+  ]
+}
