@@ -3,7 +3,7 @@
 **Canonical specification owner:** Reaper  
 **Native host owner:** Pytyliki  
 **Contract:** `vhs.language-host.v1`  
-**Status:** C11 host foundation implemented; platform build and sandbox qualification pending  
+**Status:** C11 host foundation and bounded parallel-batch dispatch implemented; platform build and sandbox qualification pending  
 **Machine-readable contract:** [`vhs.language-host.v1`](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/host-contract.v1.json)  
 **Canonical schemas:** [host contract](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/host-contract.schema.json) · [VHS-IR](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/ir.schema.json) · [Module Call](https://github.com/Ivan-VHS/Reaper/blob/main/language-fabric/v1/module-call.schema.json)
 
@@ -24,6 +24,7 @@ The host consumes a validated plan and returns a structured result. It must not 
 | `ir.verify` | Verify VHS-IR types, CFG, effects, ownership, ABI and resource bounds |
 | `execution.plan` | Produce an inert launch plan; do not spawn processes |
 | `execution.launch` | Launch one approved backend with structured argv, environment allowlist and sandbox policy |
+| `execution.launch_batch` | Preflight and run up to 64 independent requests with a bounded concurrency ceiling of 16 |
 | `execution.cancel` | Cancel only a process created by the current host session |
 | `execution.evidence` | Return exit status, timing, resource accounting, stdout/stderr references and source/adapter hashes |
 
@@ -62,6 +63,8 @@ The `src/vhs_language_host.h` / `src/vhs_language_host.c` implementation provide
 - The trusted host supplies the signature-verification callback. The host code does not ship its own Ed25519 keyring.
 - The registry is currently in-memory. Atomic `.vlfp` manifest/signature persistence is present, but registry loading/recovery after restart, compiler version probes, output capture, durable evidence, process cancellation handles and instruction-level step metering remain pending.
 - Runtime extra-path mounts are disabled in v1. This avoids exposing arbitrary host files through caller-supplied read-only mounts.
+- `src/vhs_runtime_mesh.h` / `src/vhs_runtime_mesh.c` add bounded parallel batches on top of the same host launcher. Every request is admitted before the first launch, each worker receives a distinct sandbox directory, and result records stay in input order. The host caps a batch at 64 requests and 16 concurrent invocations; repositories should use a lower local ceiling where appropriate.
+- The mesh API is a finite-job scheduler, not a persistent service daemon. Async IPC, streaming results, live cancellation handles, automatic restart and always-on service management remain separate work.
 
 The native GUI target `vhs-foundry` is an initial read-only Windows shell. It lists language identities, discovers/fingerprints candidate toolchains and opens source files for bounded inspection/preview (1 MiB maximum, no execution). It does not yet import complete workspace trees, install adapters, launch jobs or display durable execution evidence.
 
