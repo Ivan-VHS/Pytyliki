@@ -51,5 +51,6 @@
     "toolchain_discovery": "read-only",
     "automatic_install": false
   },
-  "language_surface_semantics": "source_languages records source surfaces present in the repository; it does not assert that every compiler, interpreter or managed runtime is installed, available or enabled."
+  "language_surface_semantics": "source_languages records source surfaces present in the repository; it does not assert that every compiler, interpreter or managed runtime is installed, available or enabled.",
+  "conformance_revision": 2
 }
