@@ -66,6 +66,7 @@ static void test_mesh_enforces_batch_and_parallelism_limits(void) {
 #include <unistd.h>
 #endif
 
+#if !defined(_WIN32)
 static int test_verify_signature(const unsigned char *manifest,
                                  size_t manifest_size,
                                  const unsigned char *signature,
@@ -82,7 +83,6 @@ static int test_verify_signature(const unsigned char *manifest,
                   "d8b92a12595e6175addc7ab7c904c22b75a2f5bc56c9a1022e787c18da394468") == 0;
 }
 
-#if !defined(_WIN32)
 static uint64_t test_monotonic_ms(void) {
     struct timespec value;
     assert(clock_gettime(CLOCK_MONOTONIC, &value) == 0);
@@ -217,6 +217,6 @@ int main(void) {
 #if !defined(_WIN32)
     test_mesh_runs_two_sandboxed_jobs_concurrently();
 #endif
-    puts("VHS Runtime Mesh tests: 2 groups passed");
+    puts("VHS Runtime Mesh tests completed");
     return 0;
 }
