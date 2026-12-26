@@ -42,6 +42,38 @@ static void print_json_string(const char *value)
     putchar('"');
 }
 
+static int parse_u32(const char *text, uint32_t *value)
+{
+    char *end = NULL;
+    unsigned long parsed;
+
+    if (text == NULL || text[0] == '\0' || value == NULL) return -1;
+    errno = 0;
+    parsed = strtoul(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || parsed > UINT32_MAX) {
+        return -1;
+    }
+    *value = (uint32_t)parsed;
+    return 0;
+}
+
+static void print_thread_affinity_json(void)
+{
+    pl_tr_affinity_info info;
+    if (pl_tr_affinity_query_current(&info) != 0) {
+        fputs("{\"available\":false}", stdout);
+        return;
+    }
+    fputs("{\"available\":true,\"processor_group_count\":", stdout);
+    printf("%u,\"current_group\":%u,\"logical_processors\":[",
+           info.processor_group_count, info.current_group);
+    for (uint32_t index = 0u; index < info.processor_count; ++index) {
+        if (index != 0u) putchar(',');
+        printf("%u", info.logical_processors[index]);
+    }
+    fputs("]}", stdout);
+}
+
 static void print_bool(unsigned value)
 {
     fputs(value != 0u ? "true" : "false", stdout);
@@ -396,6 +428,8 @@ int main(int argc, char **argv)
     unsigned repeat = WORKBENCH_DEFAULT_REPEAT;
     uint32_t affinity_group = 0u;
     uint32_t affinity_cpu = 0u;
+    int affinity_group_set = 0;
+    int affinity_cpu_set = 0;
     int profile_requested = 0;
     int suite_requested = 0;
     int shell_layout_requested = 0;
