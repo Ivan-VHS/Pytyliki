@@ -539,7 +539,7 @@ int main(int argc, char **argv) {
             usage();
             return 0;
         } else {
-            fprintf(stderr, "Unknown or incomplete option: %s\n", option);
+            fprintf(stderr, "Unknown or incomplete option: %s\n", argv[i]);
             usage();
             return 2;
         }
@@ -556,14 +556,67 @@ int main(int argc, char **argv) {
     if(pipeline||catalog||policy) print_foundations(pipeline,catalog,policy,pipeline_target,policy_role,policy_action);
     if(policy && !pl_policy_authorize(policy_role,policy_action)) return 3;
     if((improvement_plan || syntax_pie || trimatrix || e2k_profile) && (argc==2 || (trimatrix && argc<=3))) return 0;
-    if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile){profile=1;bench=1;}
-    pl_cpu_info cpu; pl_benchmark b={0}; pl_analysis a={0}; char details[8192]={0};
+    if(!profile&&!bench&&!suite&&!capabilities&&!analyze&&!json_path&&!json_stdout&&!improvement_plan&&!trimatrix&&!syntax_pie&&!hw_rules&&!pipeline&&!catalog&&!policy&&!evolve&&!e2k_profile){profile=1;bench=1;}
+    pl_cpu_info cpu;
+    pl_processor_snapshot snapshot;
+    pl_benchmark b={0};
+    pl_analysis a={0};
+    pl_suite_result suite_runs[100] = {{0}};
+    char details[8192]={0};
+    const int json_mode = json_stdout || json_path != NULL;
+
     if(pl_cpu_profile(&cpu)!=0)return 1;
-    if((profile||capabilities))print_profile();
-    if(bench){if(pl_run_benchmark(UINT64_C(10000000),&b)!=0)return 1;printf("Benchmark: %llu iterations, %.3f ms, %.1f iterations/ms\n",(unsigned long long)b.iterations,b.elapsed_ms,b.score);}
-    if(suite){pl_suite_result sr;int rc=pl_processor_benchmark_suite(UINT64_C(12000000),8,4,&sr);if(rc!=0){fprintf(stderr,"Processor suite failed (%d).\n",rc);return 1;}printf("Suite: integer %.2f ms | memory %.2f ms | matrix %.2f ms | checksum %llu | integrity %s\n",sr.integer_ms,sr.memory_ms,sr.matrix_ms,(unsigned long long)sr.checksum,sr.integrity_ok?"PASS":"CHECK");}
+    if((profile||capabilities) && !json_mode)print_profile();
+    if(bench){if(pl_run_benchmark(UINT64_C(10000000),&b)!=0)return 1;if(!json_mode)printf("Benchmark: %llu iterations, %.3f ms, %.1f iterations/ms\n",(unsigned long long)b.iterations,b.elapsed_ms,b.score);}
+    if (suite) {
+        for (unsigned i = 0u; i < repeat; ++i) {
+            const int rc = pl_processor_benchmark_suite(
+                UINT64_C(12000000), 8u, 4u, &suite_runs[i]);
+            if (rc != 0) {
+                fprintf(stderr, "Processor suite run %u failed (%d).\n", i + 1u, rc);
+                return 1;
+            }
+            if (!json_mode) {
+                const pl_suite_result *run = &suite_runs[i];
+                printf("Suite run %u/%u: integer %.2f ms | memory %.2f ms | "
+                       "matrix %.2f ms | checksum %llu | integrity %s\n",
+                       i + 1u, repeat, run->integer_ms, run->memory_ms,
+                       run->matrix_ms, (unsigned long long)run->checksum,
+                       run->integrity_ok ? "PASS" : "CHECK");
+            }
+        }
+    }
     if(analyze){if(pl_analyze_file(analyze,&a,details,sizeof(details))!=0){fprintf(stderr,"Could not inspect processor source: %s\n",analyze);return 1;}printf("Processor implementation review: %u file(s), %u finding(s), %u read error(s)\n%s",a.files_scanned,a.findings,a.read_errors,details);}
-    if(json){if(pl_write_json(json,&cpu,&b,&a)!=0){fprintf(stderr,"Could not write JSON report: %s\n",json);return 1;}printf("JSON report: %s\n",json);}
+    if (json_mode) {
+        FILE *out = json_stdout ? stdout : open_report_file(json_path);
+        if (out == NULL) {
+            fprintf(stderr, "Could not open JSON report: %s\n",
+                    json_path != NULL ? json_path : "(stdout)");
+            return 1;
+        }
+        if (profile || capabilities) {
+            if (pl_processor_scan(&snapshot) != 0) {
+                if (out != stdout) fclose(out);
+                fputs("Could not collect processor profile for JSON report.\n", stderr);
+                return 1;
+            }
+        }
+        fputs("{\"schema\":\"pytyliki.report.v1\",\"ok\":true", out);
+        if (profile || capabilities) {
+            fputc(',', out);
+            print_profile_json(out, &snapshot);
+        }
+        if (suite) {
+            fputc(',', out);
+            print_suite_json(out, suite_runs, repeat, 0u);
+        }
+        fputs("}\n", out);
+        if (out != stdout && fclose(out) != 0) {
+            fprintf(stderr, "Could not finish JSON report: %s\n", json_path);
+            return 1;
+        }
+        if (!json_stdout) printf("JSON report: %s\n", json_path);
+    }
     if(evolve){
         pl_processor_snapshot snapshot;
         pl_evolution_input input = {0};
