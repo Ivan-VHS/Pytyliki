@@ -184,6 +184,7 @@ static void test_page_table_entry_decoding(void)
         &target,
         UINT64_C(0x00200000) | PL_X86_64_PTE_PRESENT |
             PL_X86_64_PTE_WRITABLE | PL_X86_64_PTE_USER |
+            PL_X86_64_PTE_ACCESSED | PL_X86_64_PTE_DIRTY |
             PL_X86_64_PTE_NX,
         1u, &mapping
     ) == PL_X86_64_OK);
@@ -201,6 +202,12 @@ static void test_page_table_entry_decoding(void)
         &target,
         UINT64_C(0x00200000) | PL_X86_64_PTE_PRESENT |
             PL_X86_64_PTE_NX | (UINT64_C(1) << 52u),
+        1u, &mapping
+    ) == PL_X86_64_RESERVED_BITS);
+    assert(pl_x86_64_pte_decode(
+        &target,
+        UINT64_C(0x00200000) | PL_X86_64_PTE_PRESENT |
+            PL_X86_64_PTE_NX | (UINT64_C(1) << 9u),
         1u, &mapping
     ) == PL_X86_64_RESERVED_BITS);
     assert(pl_x86_64_pte_decode(
