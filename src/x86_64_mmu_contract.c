@@ -233,7 +233,16 @@ pl_x86_64_status pl_x86_64_pte_decode(
         return PL_X86_64_RESERVED_BITS;
 
     address_mask = physical_address_mask(target->physical_address_bits);
-    allowed_bits = address_mask | UINT64_C(0xfff);
+    allowed_bits = address_mask |
+        PL_X86_64_PTE_PRESENT |
+        PL_X86_64_PTE_WRITABLE |
+        PL_X86_64_PTE_USER |
+        PL_X86_64_PTE_WRITE_THROUGH |
+        PL_X86_64_PTE_CACHE_DISABLE |
+        PL_X86_64_PTE_ACCESSED |
+        PL_X86_64_PTE_DIRTY |
+        PL_X86_64_PTE_LARGE |
+        PL_X86_64_PTE_GLOBAL;
     if (target->nx_enabled != 0u) allowed_bits |= PL_X86_64_PTE_NX;
     if ((entry & ~allowed_bits) != 0u)
         return PL_X86_64_RESERVED_BITS;
