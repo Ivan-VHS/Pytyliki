@@ -1,7 +1,9 @@
 # Pytyliki
 
 <p align="center"><strong>面向主机检测、限定范围性能测量与嵌入式 C 工作流的原生 C11 工作台。</strong></p>
+<!-- README_LANGUAGE_SWITCHER -->
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+<!-- /README_LANGUAGE_SWITCHER -->
 
 <p align="center"><img src="assets/pytyliki-workstation-preview.svg" alt="Pytyliki Workbench 界面预览" width="100%"></p>
 
