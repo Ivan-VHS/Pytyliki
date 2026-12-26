@@ -163,6 +163,9 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/processor_silicon.c
     src/processor_studio.c
     src/processor_thread_recovery.c
+    src/processor_thread_recovery_cli.c
+    src/ras_evidence.c
+    src/ras_provider_cli.c
     src/processor_topology.c
     src/project_quality.c
     src/ptfr_evidence_link.c
@@ -174,6 +177,13 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/virtual_programmer.c
     src/workspace_layout.c
 )
+
+if(WIN32)
+  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_windows.c)
+  target_link_libraries(pytyliki_core PUBLIC wevtapi)
+else()
+  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_stub.c)
+endif()
 
 if(MSVC)
   # MSVC exposes <stdatomic.h> only under its explicit C11 language mode.
