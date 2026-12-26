@@ -39,7 +39,8 @@ typedef enum {
     PL_VLF_PROCESS_FAILED = 11,
     PL_VLF_PROCESS_TIMEOUT = 12,
     PL_VLF_IO_ERROR = 13,
-    PL_VLF_IR_REJECTED = 14
+    PL_VLF_IR_REJECTED = 14,
+    PL_VLF_BATCH_NOT_STARTED = 16
 } pl_vlf_status;
 
 typedef enum {
