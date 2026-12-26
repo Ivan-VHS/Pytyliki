@@ -202,6 +202,18 @@ target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sr
 add_library(pytyliki_self_product STATIC src/self_product.c)
 target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+# Freestanding-friendly x86-64 MMU arithmetic and PTE contract.
+add_library(pytyliki_x86_64_mmu_contract STATIC
+    src/x86_64_mmu_contract.c
+    src/x86_64_mmu_contract.h
+)
+target_include_directories(pytyliki_x86_64_mmu_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+set_target_properties(pytyliki_x86_64_mmu_contract PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+)
+
 add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
 target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
@@ -227,7 +239,8 @@ target_include_directories(pytyliki_project_path_policy PUBLIC ${CMAKE_CURRENT_S
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
-  pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
+  pytyliki_budget pytyliki_self_product pytyliki_x86_64_mmu_contract
+  pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
   pytyliki_project_path_policy
   PROPERTIES POSITION_INDEPENDENT_CODE ON
@@ -251,6 +264,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_trace
     pytyliki_budget
     pytyliki_self_product
+    pytyliki_x86_64_mmu_contract
     pytyliki_architecture_atlas
     pytyliki_memory
     pytyliki_preservation
@@ -295,7 +309,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/softgpu.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
+install(FILES src/softgpu.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/x86_64_mmu_contract.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -632,6 +646,16 @@ if(BUILD_TESTING)
   add_executable(pytyliki-low-level-contract-tests tests/test_low_level_contract.c)
   target_link_libraries(pytyliki-low-level-contract-tests PRIVATE pytyliki_core)
   add_test(NAME low-level-hardware-contract-tests COMMAND pytyliki-low-level-contract-tests)
+
+  add_executable(pytyliki-x86-64-mmu-contract-tests
+    tests/test_x86_64_mmu_contract.c
+  )
+  target_link_libraries(pytyliki-x86-64-mmu-contract-tests
+    PRIVATE pytyliki_x86_64_mmu_contract
+  )
+  add_test(NAME x86-64-mmu-contract-v1
+    COMMAND pytyliki-x86-64-mmu-contract-tests
+  )
 
   add_executable(pytyliki-abi-layout-tests tests/test_abi_layout.c)
   target_link_libraries(pytyliki-abi-layout-tests PRIVATE pytyliki_core)
