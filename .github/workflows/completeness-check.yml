@@ -280,6 +280,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -m pip install --disable-pip-version-check pytest
 
           if [[ -f tools/validate_app_catalog.py ]]; then
             python -m pip install --disable-pip-version-check jsonschema PyYAML
