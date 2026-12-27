@@ -38,7 +38,7 @@ class WorkbenchUiContractTests(unittest.TestCase):
         self.assertEqual(self.constants["MIN_REPEAT"], 1)
         self.assertEqual(self.constants["DEFAULT_REPEAT"], 3)
         self.assertEqual(self.constants["MAX_REPEAT"], 10)
-        match = re.search(r"#define\\s+WORKBENCH_MAX_REPEAT\\s+(\\d+)u", self.native_source)
+        match = re.search(r"#define\s+WORKBENCH_MAX_REPEAT\s+(\d+)u", self.native_source)
         self.assertIsNotNone(match)
         self.assertEqual(int(match.group(1)), self.constants["MAX_REPEAT"])
 
