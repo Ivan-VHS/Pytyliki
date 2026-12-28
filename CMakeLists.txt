@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(PytylikiProcessorWorkstation VERSION 0.7.0 LANGUAGES C)
+project(Pytyliki VERSION 0.7.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -32,7 +32,6 @@ endif()
 
 option(PYTYLIKI_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(PYTYLIKI_ENABLE_RUST_EDAC "Build the optional read-only Linux EDAC adapter with Rust" OFF)
-option(PYTYLIKI_BUILD_LEGACY_WIN32_GUI "Build the superseded Win32 GUI source (not part of the verified workstation)" OFF)
 option(PYTYLIKI_INSTALL_DESKTOP_WORKBENCH "Install the Python desktop Workbench and its runtime resources with the native application" ON)
 
 if(MSVC)
@@ -325,17 +324,8 @@ endif()
 target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
-if(WIN32)
-  # The legacy Win32 shell remains excluded until its native UI is revalidated.
-  # The supported desktop UI is desktop/pytyliki_desktop.py over the verified CLI.
-  if(PYTYLIKI_BUILD_LEGACY_WIN32_GUI)
-    add_executable(pytyliki-gui WIN32 src/win_gui.c)
-    target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
-  endif()
-  add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
-  target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
-  target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
-endif()
+# Obsolete Win32 form frontends were retired. Processor, Embedded C, language-host,
+# and evidence capabilities remain available through the native core and CLI.
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 install(TARGETS pytyliki RUNTIME DESTINATION bin)
@@ -346,8 +336,8 @@ add_executable(pytyliki-workbench-cli src/workbench_cli.c)
 target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core pytyliki_project_path_policy)
 install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
 
-# One installed workstation: the desktop shell, its native workbench CLI,
-# capability catalog and visual resources live under the same install prefix.
+# One installed application: the desktop shell, native CLI, capability catalog,
+# and product resources live under the same install prefix.
 if(PYTYLIKI_INSTALL_DESKTOP_WORKBENCH)
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
