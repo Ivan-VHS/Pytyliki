@@ -5,6 +5,9 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+include(CTest)
+add_subdirectory(integrations/potreby-telemetry)
+
 # Optional reciprocal PytyRe link. The user supplies a trusted local Reaper
 # source checkout; this build never fetches or searches for a peer repository.
 set(REAPER_SOURCE_DIR "" CACHE PATH
