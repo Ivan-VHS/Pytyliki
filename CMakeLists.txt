@@ -94,6 +94,7 @@ pytyliki_add_core_module(pytyliki_foundation_objects
 
 pytyliki_add_core_module(pytyliki_processor_objects
     src/processor.c
+    src/facade.c
     src/processor_catalog.c
     src/cpu_suite.c
     src/hw_rules.c
@@ -336,6 +337,10 @@ install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(pytyliki-facade-tests tests/test_facade.c)
+  target_link_libraries(pytyliki-facade-tests PRIVATE pytyliki_core)
+  add_test(NAME pytyliki-facade-contract COMMAND pytyliki-facade-tests)
+
   add_executable(pytyliki-softgpu-tests tests/test_softgpu.c)
   target_link_libraries(pytyliki-softgpu-tests PRIVATE pytyliki_softgpu)
   add_test(NAME pytyliki-softgpu-v1 COMMAND pytyliki-softgpu-tests)
