@@ -1,86 +1,49 @@
-# UI/UX 2026 — shared product interface contract
+# Pytyliki UI/UX contract — supported Workbench
 
-**Maintainer:** Ivan-VHS · **Product:** Pytyliki  
-**Design language:** Imperial Noir — black / white / yellow with audio-derived tonal roles, adapted to native Win32 controls.
+**Maintainer:** Ivan-VHS  
+**Supported product surface:** Tk/ttk desktop Workbench in `desktop/pytyliki_desktop.py`  
+**Backend:** bounded C11 Workbench CLI
 
-This is an implementation contract for an operational desktop tool, not a marketing dashboard. The next useful task should be obvious; information should remain legible; visual polish must never interfere with processing, diagnostics or file operations.
+This document describes the supported product, not the retired Win32 Processor Systems Workstation. It is an operational engineering tool, not a marketing dashboard. The current task, relevant evidence and safe next action must be obvious without decorative noise.
 
-## Semantic palette
+## Application structure
 
-| Token | Value | Role |
-|---|---|---|
-| page | #070707 | Stable tonic foundation |
-| surface | #111315 | Main work surface and logs |
-| elevated | #1A1C20 | Secondary panels |
-| fg | #FFFFFF | Primary text |
-| secondary | #E5E5E5 | Supporting content |
-| muted | #A6A6A6 | Hints and metadata |
-| brand | #FFD400 | Perfect-fifth action signal |
-| brand_hover | #FFE45C | Hover emphasis |
-| on_brand | #070707 | Text on gold actions |
-| selection | #332A00 | Selected content |
-| danger | #FF6B72 | Critical/destructive status |
-| success | #2EAD68 | Successful operation |
-| info | #6CA8FF | Informational status |
+One application window contains seven work areas: Overview, Processor, Measurements, Reports, Console, Capabilities and Settings. Navigation changes the content inside that window. Keep logs, reports and source diagnostics reachable without letting an empty output pane dominate the entire interface.
 
-The native Win32 implementation uses the same semantic palette. Status meaning
-remains explicit in text and icons; tonal colour never replaces severity or
-hardware evidence.
+## Tokens and materials
 
-## Audio-derived tonal roles
-
-The supplied recordings point to C natural minor in the first version and a
-G-minor centre with mixed passages in the second. The role mapping is
-transposable: C/G are tonic anchors, Eb/Bb are the minor-third support layer,
-and G/D are perfect-fifth action anchors. The shell stays neutral; yellow is
-reserved for the dominant action/focus role and white carries primary content.
-
-The shared reference is [Reaper's native tonal UI contract](https://github.com/Ivan-VHS/Reaper/blob/main/docs/UI_UX_2026_CONVERGENCE.md).
-Do not put beat-driven animation into the C11 processing, benchmark, FFI or
-worker paths. Existing Reduced Motion and Eco limits remain authoritative.
+The canonical semantic tokens are in `design-system/ivhs-color-system-v1.json`; the native Tk/ttk adapter is `desktop/native_theme.py`. The supported appearance modes are dark and paper. Use semantic page/surface/raised/text/muted/border/focus/selection/accent/status roles; do not scatter one-off colors through widgets. Diagnostic and measurement meanings are not redefined by brand color.
 
 ## Hierarchy and density
 
-- Task-first workflow: primary operation first, supporting context second, logs and diagnostics in separate reachable panes.
-- Use an 8 px spacing rhythm. Keep labels, values and units visible.
-- Prefer 40–44 px action targets and 38–44 px inputs where native controls allow it. Dense tables may use 34–36 px rows when readable.
-- Use native system typography for controls and monospace text for logs, hashes and numeric diagnostics.
-- Never communicate success, failure or risk through color alone.
+- One primary task area, persistent navigation and a contextual page heading.
+- Keep labels, values and units together. Use aligned numeric columns for measurements.
+- Group actions by task; reserve the primary treatment for the next meaningful action.
+- Avoid oversized button bars, tiny labels, unexplained empty panes, decorative badges and unbounded nested cards.
+- Use a consistent 4 px base spacing rhythm and preserve the existing 16:9 launch geometry while allowing useful resizing.
 
 ## Accessibility and input
 
-- Give interactive controls meaningful accessible names and visible keyboard focus.
-- Preserve native keyboard navigation, shortcuts, selection behavior, text scaling and high-DPI handling.
-- Target 4.5:1 contrast for normal text, 3:1 for large text/focus, and 7:1 for primary body text where practical.
-- Reduced Motion overrides Expressive Motion. Eco suppresses nonessential transitions.
-- Respect OS accessibility preferences and `UI_REDUCED_MOTION`; hover, color or motion must never be the only cue.
+- Every active control has a meaningful name and a visible focus state.
+- Keyboard navigation and existing shortcuts remain available.
+- Normal text targets at least 4.5:1 contrast; focus and large-text contrast follow applicable accessibility guidance.
+- State and severity are communicated by text and structure as well as color.
+- Long values, localized text, empty/error/success states and narrow windows remain usable.
 
-## Motion 2026
+## Motion
 
-| Event | Timing |
-|---|---:|
-| Direct acknowledgement | 0–40 ms |
-| Hover/focus/state | 80–140 ms |
-| Pane/graph transition | 160–240 ms |
-| Context transition | 260–380 ms |
-| Reduced-motion replacement | ≤80 ms |
+The supported frontend does not require motion. Keep state changes immediate and preserve native input response. Any future motion feature must have a tested reduced-motion path and may not animate measurement or processing work.
 
-Motion is functional feedback, not ambient decoration. Expressive Motion may scale supported transitions by 1.35×, capped at 380 ms. Reduced Motion removes spatial movement and caps retained fades at 80 ms; Eco follows the same conservative path. OS preferences and `UI_REDUCED_MOTION` take precedence.
+## Backend truth
 
-Animation stays outside processor benchmarks, C11 workers, FFI and DSP paths. Cancel transitions when their owner is destroyed. Do not invent BPM/transport sync without a real tempo source.
+The only processor operations presented as active are the real read-only profile and bounded CPU/memory/matrix suite provided by the C11 CLI. The interface must not fabricate progress, telemetry or hardware controls. Unknown/unavailable values remain explicit. Hardware mutation, firmware, clock, voltage, driver and device controls are not part of this Workbench.
 
-## Responsive and high-DPI
+## Review and release gate
 
-Reflow panels instead of compressing labels or hiding actions. Test narrow/wide windows, keyboard-only use, and 100%, 125%, 150% and 200% scaling. Manual monitor review remains an acceptance item until performed.
+A visible interface change requires:
+- all DR-01…DR-08 review items checked in the PR;
+- a screenshot of the running application showing the changed screen/state;
+- relevant native/build/UI test output;
+- review of compact and wide layouts, keyboard/focus, contrast, long content and error states.
 
-## Product-specific implementation
-
-Native Win32 processor workstation: retain responsive control layout, owner-drawn feedback, DPI awareness, persisted Normal / Expressive / Reduced / Eco preferences and registry compatibility. Do not add browser-only blur/parallax or motion to precision controls. Keep visuals separate from C11 processor, FFI, benchmarks and DSP execution. The GUI remains Windows-only.
-
-## Engineering references
-
-- [Qt Accessibility](https://doc.qt.io/qt-6/accessible.html) · [Qt High DPI](https://doc.qt.io/qt-6/highdpi.html)
-- [WCAG 2.2 Focus Appearance](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html)
-- [Microsoft Windows app design](https://learn.microsoft.com/windows/apps/design/)
-
-References define targets; this document does not claim all manual tests have passed.
+The exact merge blockers and legacy-signature firewall are in [DESIGN_REVIEW.md](../DESIGN_REVIEW.md) and [UI_NON_REGRESSION_POLICY_V1.md](UI_NON_REGRESSION_POLICY_V1.md). Do not reintroduce the removed Win32 implementation or its distinctive screen content.
