@@ -335,6 +335,9 @@ target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
+
+# Keep the native function-access CLI and GUI in the canonical root build graph.
+add_subdirectory(native/function_access)
 if(BUILD_TESTING)
   add_executable(pytyliki-softgpu-tests tests/test_softgpu.c)
   target_link_libraries(pytyliki-softgpu-tests PRIVATE pytyliki_softgpu)
