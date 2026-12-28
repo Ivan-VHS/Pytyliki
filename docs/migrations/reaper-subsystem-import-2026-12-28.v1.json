@@ -1,0 +1,22 @@
+{
+  "schema": "ecosystem.subsystem-import-receipt.v1",
+  "batch_id": "2026-12-28-reaper-subsystem-import",
+  "destination": "Ivan-VHS/Pytyliki",
+  "archive_sha256": "9e9f4b26d586e307a5bfdef743486474f88b2f39ec8047ac0198a89a85a0d400",
+  "source": {
+    "id": "source-telemetry-04",
+    "content_class": "host counter telemetry schema and projection behavior",
+    "license": "Apache-2.0",
+    "notice_preserved": true,
+    "disposition": "reaper_projection_for_host_supplied_windows_counters"
+  },
+  "new_files": [
+    "automation/reaper/windows_telemetry_projection.rpr",
+    "tests/reaper/windows_telemetry_projection.rpr"
+  ],
+  "validation": {
+    "input_contract": "bounded integer counters and normalized snapshot",
+    "runtime": "not executed in preparation environment",
+    "mutation_scope": "read-only"
+  }
+}
