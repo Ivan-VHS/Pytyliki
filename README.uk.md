@@ -1,30 +1,32 @@
 # Pytyliki
 
-<p align="center"><strong>Нативна C11-робоча станція для діагностики хоста, обмежених вимірювань та Embedded C.</strong></p>
-<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+<p align="center"><strong>C11 / АНАЛІЗ ХОСТА / EMBEDDED WORKBENCH</strong></p>
+<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
+<p align="center"><sub>SOVEREIGN EDITION 2027 · PYTYLIKI</sub></p>
 
-<p align="center"><img src="assets/pytyliki-workstation-preview.svg" alt="Візуальне прев’ю Pytyliki Workbench" width="100%"></p>
+## 1. 🜏 ОНТОЛОГІЧНИЙ КОНТРАКТ
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml) [![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml) [![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
+Pytyliki — інструмент доказового аналізу локальної машини: він перевіряє те, що відкриває хост, вимірює обмежені навантаження й зберігає умови отримання кожного результату.
 
-## Мапа проєкту
+## 2. ⚔️ ДЕКЛАРАЦІЯ СУВЕРЕНІТЕТУ
 
-[Відкрити інтерактивну мапу проєкту](https://cdn.jsdelivr.net/gh/Ivan-VHS/Pytyliki@main/PROJECT_ATLAS.html) · [Машиночитаний маніфест](project-atlas/atlas.json) · [Збірка та перевірка мапи](tools/project_atlas.py)
+Інспекція та основні навантаження розраховані на локальне виконання. Для задокументованого ядра не потрібні хмарний обліковий запис або telemetry service. Windows desktop і Embedded C залежать від ОС та toolchain, установлених користувачем. Це контрольована локальність, а не театральна обіцянка нульових залежностей.
 
-## Про проєкт
+## 3. 🩸 СПЕЦИФІКАЦІЯ КРИВАВОГО ПАКТУ
 
-Pytyliki поєднує нативне ядро на C11, інструменти діагностики хоста, обмежені бенчмарки та настільну Workbench для Windows. Робоче середовище Embedded C підключає зовнішні toolchain-комплекти.
+- Не називати програмний CPU fallback фізичним GPU.
+- Явно задавати межі бенчмарку й контрольні суми.
+- Версіонувати звіти як `pytyliki.report.v1`.
+- Відокремлювати можливості, повідомлені хостом, від виміряної продуктивності.
+- Не переносити результат однієї машини на іншу.
 
-## Можливості
+## 4. 🔮 ДОРОЖНЯ КАРТА СТАДІЇ Ω
 
-- Читання топології CPU, пам’яті та заявлених можливостей ISA.
-- Обмежені вимірювання CPU, пам’яті й числових задач із контрольними сумами.
-- Виведення результатів у версіонованому форматі JSON pytyliki.report.v1.
-- Робота з Embedded C-проєктами, цілями збірки та звітами пам’яті лінкера.
+Зараз: інвентаризація хоста й обмежені навантаження. Далі: суворіші пакети доказів і профілі цілей. Ω: переносимі записи можливостей хоста з походженням даних і повторною перевіркою; твердження про пристрої потребують реальної апаратної валідації.
 
-## Збірка й тести
+## 5. ⚙️ ЛАНЦЮГ САМОЗАПУСКУ
 
-Потрібні CMake та компілятор C11 (GCC, Clang або MSVC).
+CMake налаштовує переносиме ядро C11; його компілює toolchain користувача. Windows Workbench і Embedded C — окремі поверхні. Self-hosting-компілятор або бінарник без залежностей не заявляється.
 
 ~~~sh
 cmake -S . -B build -DBUILD_TESTING=ON
@@ -32,8 +34,68 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ~~~
 
-## Статус
+## 6. 🛡️ МАТРИЦЯ МОДЕЛІ ЗАГРОЗ
 
-Фронтенд Pytyliki Core — обмежений bootstrap-парсер і перевірка типів, а не готові нативні компілятор і runtime. Приклади Embedded MMIO/DMA є тестовими моделями; фізичного програматора та драйвера немає. Результати вимірювань стосуються лише перевіреного хоста й конкретного запуску.
+| Поверхня загрози | Контроль / реакція | Межа |
+|---|---|---|
+| Необмежений ввід бенчмарку | Перевіряти параметри й обмежувати розмір навантаження до запуску. | Результат стосується лише фактично виміряного навантаження. |
+| Перебільшення можливостей хоста | Окремо фіксувати докази функції та їх походження. | ISA, повідомлений хостом, не гарантує доступність кожному процесу. |
+| Дрейф схеми звіту | Використовувати версійований контракт `pytyliki.report.v1`. | Споживачі мають відхиляти непідтримувані версії. |
 
-**Докладніше:** [Архітектура](docs/ARCHITECTURE.md) · [Межі можливостей](docs/FEATURES.md) · [Посібник Workbench](docs/EMBEDDED_WORKBENCH_V1.md) · [Релізи](https://github.com/Ivan-VHS/Pytyliki/releases) · [Ліцензія](LICENSE) · [Ліцензування та співпраця](LICENSING_AND_COLLABORATION.md)
+## 7. 📐 ВЕКТОРИ ВІДПОВІДНОСТІ
+
+Маршрут відповідності охоплює CMake, CTest, fixture інспекції хоста, перевірки обмежених навантажень і схеми звіту. Фіксований відсоток проходження не заявляється без відповідного CI run.
+
+~~~sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+python -m pytest
+~~~
+
+Наведені команди визначають маршрут відтворюваної перевірки. Це не універсальна обіцянка відсотка проходження; актуальний статус перевіряйте за CI run точного commit.
+
+## 8. 🗣️ ДІАЛЕКТ ПОМИЛОК
+
+Діагностика зберігає контекст команди й стабільні ідентифікатори Pytyliki сімейства `PYT-E` там, де їх визначено. Зберігайте початковий код і дієві деталі; не виводьте значення лише з номера.
+
+Зберігайте підсистему, операцію, контекст вводу, нативні деталі помилки та дієві кроки відновлення. Стабільні числові коди використовуються лише там, де їх справді визначено; нові сімейства кодів тут не вигадуються.
+
+## 9. 🧬 АЛГЕБРА ABI / ТИПІВ
+
+Основна межа звіту — версійований JSON `pytyliki.report.v1`. Профілі цілей Embedded C і звіти компонувальника відокремлені від інвентаризації хоста. Вимірювання мають одиниці й походження; невідомі апаратні факти залишаються невідомими.
+
+## 10. ⏳ ЧАСОВИЙ ЯКІР
+
+- **Anchor date:** 2026-12-28
+- **Baseline commit:** `1a88700fbced15a7c7a20150b46d43e31b5280d5`
+- **Git tree object:** `3796c0c0836cdaa2d05530d84895712195ca48da`
+- **Digest semantics:** native Git object ID; not relabelled as SHA-3 or a release signature.
+
+Commit і Git tree ID нижче визначають точний базовий знімок для цієї редакції README. Це нативні ідентифікатори об'єктів Git, а не вигаданий SHA-3 digest чи твердження про підписаний реліз.
+
+## 11. 🎭 ЕСТЕТИЧНИЙ АРХЕТИП
+
+Dark Architect / Instrument Panel: графітові поверхні, точне вирівнювання, компактна технічна типографіка, стримані сигнальні акценти й жодної вигаданої телеметрії. README використовує Sovereign-редакцію; Workbench зберігає власну палітру.
+
+## 12. 🔄 СИМБІОЗ ЕКОСИСТЕМИ
+
+Pytyliki надає Reaper докази host profile для Embedded C. DIND та інші споживачі можуть читати версійовані звіти; це не робить Pytyliki хмарним benchmark-сервісом.
+
+## 13. 🪦 КЛАДОВИЩЕ АНТИПАТЕРНІВ
+
+Жодної фальшивої GPU-телеметрії. Жодних універсальних рейтингів. Жодних необмежених навантажень. Жодних заяв, що Core frontend уже є production-компілятором. Жодного прихованого мережевого завантаження.
+
+## 14. 📜 ЛІЦЕНЗІЯ ЯК ЗАВІТ
+
+MIT License. Використовуйте, змінюйте й розповсюджуйте код за фактичними умовами MIT; зберігайте copyright та license notices. README не додає обмежень і не замінює сторонні повідомлення.
+
+## 15. ✍️ АВТОРСЬКИЙ ПІДПИС
+
+Власник репозиторію / maintainer handle: `Ivan-VHS`. Цей README не заявляє персональний GPG fingerprint. Підпис commit перевіряйте через метадані GitHub.
+
+**Maintainer seal:** Ivan-VHS · **Repository:** Pytyliki · **Edition:** Sovereign 2027
+
+---
+
+<p align="center"><sub>Cold clarity. Explicit boundaries. Verifiable claims. No decorative promises.</sub></p>
