@@ -92,6 +92,8 @@ pytyliki_add_core_module(pytyliki_foundation_objects
     src/embedded.c
 )
 
+target_include_directories(pytyliki_processor_objects PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
 pytyliki_add_core_module(pytyliki_processor_objects
     src/processor.c
     src/facade.c
