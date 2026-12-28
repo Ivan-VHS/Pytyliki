@@ -26,5 +26,6 @@ assert(budget["native_health_gate"](120, 200, 8000, 9000, true), "healthy teleme
 assert(not budget["native_health_gate"](250, 200, 8000, 9000, true), "loss regression must fail the health gate")
 assert(not budget["native_health_gate"](120, 200, 9100, 9000, true), "queue saturation must fail the health gate")
 assert(not budget["native_health_gate"](120, 200, 8000, 9000, false), "invalid diagnostic evidence must fail")
+assert(not budget["native_health_gate"](120, 10001, 8000, 9000, true), "invalid loss budget must fail")
 
 emit "PYTYLIKI_TELEMETRY_BUDGET_V1:PASS"
