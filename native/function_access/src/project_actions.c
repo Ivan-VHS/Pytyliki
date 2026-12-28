@@ -21,15 +21,10 @@ int fa_project_action_available(const char *id)
          strcmp(id, "neuro-suite-demo-infer") == 0);
 }
 
-fa_action_result fa_project_action(const char *id, const char *request,
-                                   char *output, size_t output_capacity)
+static fa_action_result action_cpu_profile(const char *id, const char *request, char *output, size_t output_capacity)
 {
     (void)request;
-    if (id == NULL || output == NULL || output_capacity == 0u) {
-        return FA_ACTION_INVALID_ARGUMENT;
-    }
 
-    if (strcmp(id, "cpu-profile") == 0) {
         pl_processor_snapshot profile;
         if (pl_processor_scan(&profile) != 0) {
             (void)snprintf(output, output_capacity,
@@ -46,9 +41,13 @@ fa_action_result fa_project_action(const char *id, const char *request,
             profile.available_memory_mib, profile.sse2, profile.sse42,
             profile.avx, profile.avx2, profile.avx512f, profile.aes, profile.fma);
         return FA_ACTION_OK;
-    }
+    
+}
 
-    if (strcmp(id, "cpu-suite-pro-78") == 0) {
+static fa_action_result action_cpu_suite(const char *id, const char *request, char *output, size_t output_capacity)
+{
+    (void)request;
+
         const pl_cpu_suite_module *modules = NULL;
         const size_t count = pl_cpu_suite_catalog(&modules);
         size_t index;
@@ -75,9 +74,13 @@ fa_action_result fa_project_action(const char *id, const char *request,
             output_capacity - strlen(output),
             "Descriptors are catalogue entries; live hardware providers remain platform-specific.");
         return FA_ACTION_OK;
-    }
+    
+}
 
-    if (strcmp(id, "processor-benchmark") == 0) {
+static fa_action_result action_processor_benchmark(const char *id, const char *request, char *output, size_t output_capacity)
+{
+    (void)request;
+
         pl_suite_result result;
         if (pl_processor_benchmark_suite(UINT64_C(1000000), 1u, 1u, &result) != 0) {
             (void)snprintf(output, output_capacity, "Bounded processor benchmark failed.");
@@ -90,10 +93,13 @@ fa_action_result fa_project_action(const char *id, const char *request,
             result.integer_ms, result.memory_ms, result.matrix_ms,
             result.checksum, result.integrity_ok ? "PASS" : "CHECK");
         return FA_ACTION_OK;
-    }
+    
+}
 
+static fa_action_result action_processor_studio_catalog(const char *id, const char *request, char *output, size_t output_capacity)
+{
+    (void)request;
 
-    if (strcmp(id, "processor-studio-catalog") == 0) {
         size_t count = 0u;
         const pl_processor_studio_domain_descriptor *domains =
             pl_processor_studio_catalog(&count);
@@ -120,9 +126,13 @@ fa_action_result fa_project_action(const char *id, const char *request,
         (void)snprintf(output + strlen(output), output_capacity - strlen(output),
             "Logical bounded model only: no physical memory, MMIO, DMA or worker threads are used.");
         return FA_ACTION_OK;
-    }
+    
+}
 
-    if (strcmp(id, "processor-studio-run") == 0) {
+static fa_action_result action_processor_studio_run(const char *id, const char *request, char *output, size_t output_capacity)
+{
+    (void)request;
+
         pl_processor_studio studio;
         pl_processor_studio_config config;
         pl_processor_studio_error error;
@@ -180,10 +190,13 @@ studio_failed:
             pl_processor_studio_status_name(status),
             error.message[0] != '\0' ? error.message : "no additional detail");
         return FA_ACTION_FAILED;
-    }
+    
+}
 
-    if (strcmp(id, "neuro-suite-catalog") == 0 ||
-        strcmp(id, "neuro-suite-contract-check") == 0) {
+static fa_action_result action_neuro_suite(const char *id, const char *request, char *output, size_t output_capacity)
+{
+    (void)request;
+
         size_t count = pl_neuro_framework_count();
         size_t index;
         size_t used;
@@ -227,9 +240,13 @@ studio_failed:
                 "SELITOL remains a peer-manifest/quorum validator; no network I/O is performed.");
         }
         return FA_ACTION_OK;
-    }
+    
+}
 
-    if (strcmp(id, "neuro-suite-demo-infer") == 0) {
+static fa_action_result action_neuro_demo(const char *id, const char *request, char *output, size_t output_capacity)
+{
+    (void)request;
+
         pl_neuro_contract contract;
         pl_neuro_layer layer;
         pl_neuro_model model;
@@ -263,7 +280,71 @@ studio_failed:
             "This is an offline reference model, not a deployed NPU/GPU service.",
             model_report.parameter_count, input[0], input[1], result[0]);
         return FA_ACTION_OK;
-    }
+    
+}
+typedef fa_action_result (*fa_action_handler)(const char *, const char *, char *, size_t);
+typedef struct fa_action_descriptor { const char *id; fa_action_handler handler; } fa_action_descriptor;
 
-    return FA_ACTION_NOT_AVAILABLE;
+static const fa_action_descriptor action_registry[] = {
+    {"cpu-profile", action_cpu_profile},
+    {"cpu-suite-pro-78", action_cpu_suite},
+    {"processor-benchmark", action_processor_benchmark},
+    {"processor-studio-catalog", action_processor_studio_catalog},
+    {"processor-studio-run", action_processor_studio_run},
+    {"neuro-suite-catalog", action_neuro_suite},
+    {"neuro-suite-contract-check", action_neuro_suite},
+    {"neuro-suite-demo-infer", action_neuro_demo}
+};
+
+static const fa_action_descriptor *resolve_action(const char *id)
+{
+    size_t index;
+    if (id == NULL || id[0] == '\0') return NULL;
+    for (index = 0u; index < sizeof(action_registry) / sizeof(action_registry[0]); ++index) {
+        if (strcmp(action_registry[index].id, id) == 0) return &action_registry[index];
+    }
+    return NULL;
+}
+
+static fa_action_result plan_action(const fa_action_descriptor *descriptor,
+                                    const char *request, char *output,
+                                    size_t output_capacity)
+{
+    if (descriptor == NULL || descriptor->handler == NULL) return FA_ACTION_NOT_FOUND;
+    if (request == NULL || output == NULL || output_capacity == 0u) return FA_ACTION_INVALID_ARGUMENT;
+    output[0] = '\0';
+    return FA_ACTION_OK;
+}
+
+static fa_action_result execute_action(const fa_action_descriptor *descriptor,
+                                       const char *id, const char *request,
+                                       char *output, size_t output_capacity)
+{
+    return descriptor->handler(id, request, output, output_capacity);
+}
+
+static fa_action_result commit_action(fa_action_result result, char *output,
+                                      size_t output_capacity)
+{
+    if (output != NULL && output_capacity > 0u && output[0] == '\0' &&
+        result != FA_ACTION_OK) {
+        (void)snprintf(output, output_capacity, "%s", "Native action failed without a diagnostic.");
+    }
+    return result;
+}
+
+int fa_project_action_available(const char *id)
+{
+    return resolve_action(id) != NULL;
+}
+
+fa_action_result fa_project_action(const char *id, const char *request,
+                                   char *output, size_t output_capacity)
+{
+    const fa_action_descriptor *descriptor = resolve_action(id);
+    const fa_action_result planned = plan_action(descriptor, request, output, output_capacity);
+    fa_action_result result;
+    if (planned != FA_ACTION_OK) return commit_action(planned, output, output_capacity);
+    result = execute_action(descriptor, id, request, output, output_capacity);
+    return commit_action(result, output, output_capacity);
 }
