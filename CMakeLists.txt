@@ -174,8 +174,11 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
 )
 
 if(MSVC)
-  # MSVC exposes <stdatomic.h> only under its explicit C11 language mode.
-  target_compile_options(pytyliki_native_contract_objects PRIVATE /std:c11)
+  # MSVC gates its C11 atomics implementation behind the experimental switch.
+  target_compile_options(pytyliki_native_contract_objects PRIVATE
+    /std:c11
+    /experimental:c11atomics
+  )
 endif()
 
 # Compatibility aggregate: executables and FFI consumers keep the same target
@@ -335,6 +338,9 @@ target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
 include(CTest)
+
+# Keep the native function-access CLI and GUI in the canonical root build graph.
+add_subdirectory(native/function_access)
 if(BUILD_TESTING)
   add_executable(pytyliki-softgpu-tests tests/test_softgpu.c)
   target_link_libraries(pytyliki-softgpu-tests PRIVATE pytyliki_softgpu)
