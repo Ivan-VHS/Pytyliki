@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+bin_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+prefix_dir=$(CDPATH= cd -- "$bin_dir/.." && pwd)
+desktop_entry="$prefix_dir/share/pytyliki/desktop/pytyliki_desktop.py"
+
+if [ ! -f "$desktop_entry" ]; then
+    printf '%s\n' "Pytyliki Studio is not installed completely: $desktop_entry is missing." >&2
+    exit 1
+fi
+
+export PYTYLIKI_CLI="${PYTYLIKI_CLI:-$bin_dir/pytyliki-workbench-cli}"
+exec "${PYTHON:-python3}" "$desktop_entry" "$@"
