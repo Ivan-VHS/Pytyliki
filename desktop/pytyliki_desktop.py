@@ -38,6 +38,7 @@ from tkinter.scrolledtext import ScrolledText
 
 from control_center import ControlCenterWindow
 from native_theme import palette_for
+from sovereign_tk import apply_sovereign_ttk
 
 
 def _candidate_cli_paths() -> list[Path]:
@@ -464,6 +465,8 @@ class PytylikiWorkbench(tk.Tk):
         )
         style.configure("TSeparator", background=palette["border"])
         apply_concept_tk(self, style, "voxel")
+        apply_sovereign_ttk(self, style=style, accent=palette["accent"],
+                            accent_secondary=palette.get("accent_secondary", "#78C8B8"))
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=14)
