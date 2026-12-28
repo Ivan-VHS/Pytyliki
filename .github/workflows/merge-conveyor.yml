@@ -9,6 +9,13 @@ on:
   workflow_run:
     branches-ignore: [main]
     workflows:
+      - "C11 CI"
+      - "Repository Security Assurance"
+      - "Repository completeness gate"
+      - "CodeQL Security Analysis"
+      - "Beelzebul security gate"
+      - "Repository quality"
+      - "Secret history scan"
       - "Orchestration Contract"
     types: [completed]
   push:
