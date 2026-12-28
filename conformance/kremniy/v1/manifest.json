@@ -73,6 +73,12 @@
       "file": "invalid/reserved-irq-vector.ptl",
       "status": "frontend_rejected",
       "error": "KREMNIY-0012"
+    },
+    {
+      "id": "ventu-audio-worker-block-header",
+      "file": "valid/ventu-audio-worker-block-header.ptl",
+      "status": "layout_contract_fixture",
+      "notes": "Metadata ABI layout only; no sample execution, allocator, MMIO, DMA or device access."
     }
   ],
   "elf64_writer_runner": "tests/test_kremniy_elf64.c",
