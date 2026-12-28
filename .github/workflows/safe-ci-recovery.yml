@@ -47,8 +47,8 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID_INPUT/rerun-failed-jobs"
           {
             echo "## Safe CI recovery"
-            echo "- Requester: `$GITHUB_ACTOR`"
-            echo "- Run ID: `$RUN_ID_INPUT`"
+            echo "- Requester: ${GITHUB_ACTOR}"
+            echo "- Run ID: ${RUN_ID_INPUT}"
             echo "- Result: one manual rerun of failed jobs requested."
             echo "- Retry ceiling: two total attempts."
           } >> "$GITHUB_STEP_SUMMARY"

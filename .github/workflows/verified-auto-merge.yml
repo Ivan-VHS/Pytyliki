@@ -28,6 +28,7 @@ jobs:
           persist-credentials: false
       - name: Validate shell syntax and policy schema
         run: |
+          # shellcheck disable=SC2016
           set -euo pipefail
           bash -n .github/auto-merge-omega.sh
           jq -e '

@@ -21,8 +21,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Prove Python is absent
         run: |
-          ! command -v python >/dev/null 2>&1
-          ! command -v python3 >/dev/null 2>&1
+          if command -v python >/dev/null 2>&1; then
+            echo "Python unexpectedly exists in the no-Python build environment." >&2
+            exit 1
+          fi
+          if command -v python3 >/dev/null 2>&1; then
+            echo "Python 3 unexpectedly exists in the no-Python build environment." >&2
+            exit 1
+          fi
       - name: Configure native C11 workstation
         run: cmake -S . -B build/no-python -DBUILD_TESTING=ON -DCMAKE_DISABLE_FIND_PACKAGE_Python3=TRUE
       - run: cmake --build build/no-python --parallel 2
