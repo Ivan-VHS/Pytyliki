@@ -23,6 +23,8 @@ int main(void){
  void *near_address_end=(void *)(uintptr_t)(UINTPTR_MAX-3u);
  assert(pl_view_init(&address_overflow,near_address_end,1u,PL_TYPE_F64,
                      sizeof(double),sizeof(double),0u)==PL_STATUS_OVERFLOW);
+ assert(pl_view_init(&address_overflow,values,SIZE_MAX,PL_TYPE_F64,
+                     SIZE_MAX,sizeof(values),0u)==PL_STATUS_OVERFLOW);
 
  unsigned char scratch[160];pl_arena_t arena;
  assert(pl_arena_init(&arena,scratch+1,sizeof(scratch)-1)==PL_STATUS_OK);
