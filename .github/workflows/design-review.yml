@@ -45,7 +45,4 @@ jobs:
         run: |
           gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" > "${RUNNER_TEMP}/pr-files.json"
           : > "${RUNNER_TEMP}/empty-files.txt"
-          python3 .github/scripts/ui_quality_gate.py \\
-            --event "${GITHUB_EVENT_PATH}" \\
-            --files "${RUNNER_TEMP}/empty-files.txt" \\
-            --metadata "${RUNNER_TEMP}/pr-files.json"
+          python3 .github/scripts/ui_quality_gate.py --event "${GITHUB_EVENT_PATH}" --files "${RUNNER_TEMP}/empty-files.txt" --metadata "${RUNNER_TEMP}/pr-files.json"
