@@ -37,13 +37,26 @@ static int revision_valid(const char *value) {
     return (length == 40u || length == 64u) && hex_string(value, 65u, length);
 }
 
+static int repository_component_valid(const char *value, size_t length) {
+    size_t index;
+    if (length == 0u || (length == 1u && value[0] == '.') ||
+        (length == 2u && value[0] == '.' && value[1] == '.')) return 0;
+    for (index = 0u; index < length; ++index) {
+        const unsigned char ch = (unsigned char)value[index];
+        if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+              (ch >= '0' && ch <= '9') || ch == '.' || ch == '_' || ch == '-')) return 0;
+    }
+    return value[0] != '.' && value[length - 1u] != '.';
+}
+
 static int repository_valid(const char *value) {
-    size_t length = bounded_length(value, 96u);
+    const size_t length = bounded_length(value, 96u);
     const char *slash;
     if (length == 0u || length >= 96u || !plain_text(value, 96u, 0)) return 0;
     slash = strchr(value, '/');
-    return slash != NULL && slash != value && slash[1] != '\0' &&
-           strchr(slash + 1, '/') == NULL;
+    if (slash == NULL || strchr(slash + 1, '/') != NULL) return 0;
+    return repository_component_valid(value, (size_t)(slash - value)) &&
+           repository_component_valid(slash + 1, length - (size_t)(slash - value) - 1u);
 }
 
 static int relative_source_path_valid(const char *value) {
