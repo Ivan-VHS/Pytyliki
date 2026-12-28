@@ -72,7 +72,11 @@ int pl_compute_compound(const double *left, const double *right,
                         size_t count, double *out) {
     if (!valid_values(left, count) || !valid_values(right, count) || out == NULL) return -1;
     for (size_t i = 0u; i < count; ++i) {
-        if (store_finite((long double)left[i] * (long double)right[i], &out[i]) != 0) return -1;
+        double candidate = 0.0;
+        if (store_finite((long double)left[i] * (long double)right[i], &candidate) != 0) return -1;
+    }
+    for (size_t i = 0u; i < count; ++i) {
+        out[i] = left[i] * right[i];
     }
     return 0;
 }
@@ -86,7 +90,11 @@ int pl_compute_exponentiate(double base, double exponent, double *out) {
 int pl_compute_scale(const double *values, size_t count, double factor, double *out) {
     if (!valid_values(values, count) || !isfinite(factor) || out == NULL) return -1;
     for (size_t i = 0u; i < count; ++i) {
-        if (store_finite((long double)values[i] * (long double)factor, &out[i]) != 0) return -1;
+        double candidate = 0.0;
+        if (store_finite((long double)values[i] * (long double)factor, &candidate) != 0) return -1;
+    }
+    for (size_t i = 0u; i < count; ++i) {
+        out[i] = values[i] * factor;
     }
     return 0;
 }
@@ -96,7 +104,13 @@ int pl_compute_accumulate(const double *values, size_t count, double *out) {
     long double total = 0.0L;
     for (size_t i = 0u; i < count; ++i) {
         total += (long double)values[i];
-        if (store_finite(total, &out[i]) != 0) return -1;
+        double candidate = 0.0;
+        if (store_finite(total, &candidate) != 0) return -1;
+    }
+    total = 0.0L;
+    for (size_t i = 0u; i < count; ++i) {
+        total += (long double)values[i];
+        out[i] = (double)total;
     }
     return 0;
 }
@@ -104,7 +118,11 @@ int pl_compute_accumulate(const double *values, size_t count, double *out) {
 int pl_compute_combine(const double *left, const double *right, size_t count, double *out) {
     if (!valid_values(left, count) || !valid_values(right, count) || out == NULL) return -1;
     for (size_t i = 0u; i < count; ++i) {
-        if (store_finite((long double)left[i] + (long double)right[i], &out[i]) != 0) return -1;
+        double candidate = 0.0;
+        if (store_finite((long double)left[i] + (long double)right[i], &candidate) != 0) return -1;
+    }
+    for (size_t i = 0u; i < count; ++i) {
+        out[i] = left[i] + right[i];
     }
     return 0;
 }
@@ -118,8 +136,14 @@ int pl_compute_outer_product(const double *left, size_t left_count,
     if (required > capacity || required > PL_COMPUTE_MAX_ITEMS) return -1;
     for (size_t i = 0u; i < left_count; ++i) {
         for (size_t j = 0u; j < right_count; ++j) {
+            double candidate = 0.0;
             if (store_finite((long double)left[i] * (long double)right[j],
-                             &out[i * right_count + j]) != 0) return -1;
+                             &candidate) != 0) return -1;
+        }
+    }
+    for (size_t i = 0u; i < left_count; ++i) {
+        for (size_t j = 0u; j < right_count; ++j) {
+            out[i * right_count + j] = left[i] * right[j];
         }
     }
     return 0;
@@ -162,7 +186,18 @@ int pl_compute_convolve(const double *signal, size_t signal_count,
             size_t j = index - i;
             total += (long double)signal[i] * (long double)kernel[j];
         }
-        if (store_finite(total, &out[index]) != 0) return -1;
+        double candidate = 0.0;
+        if (store_finite(total, &candidate) != 0) return -1;
+    }
+    for (size_t index = 0u; index < required; ++index) {
+        long double total = 0.0L;
+        size_t first = index >= kernel_count - 1u ? index - (kernel_count - 1u) : 0u;
+        size_t last = index < signal_count - 1u ? index : signal_count - 1u;
+        for (size_t i = first; i <= last; ++i) {
+            size_t j = index - i;
+            total += (long double)signal[i] * (long double)kernel[j];
+        }
+        out[index] = (double)total;
     }
     *out_count = required;
     return 0;
