@@ -1,10 +1,13 @@
-# NEXT-10 — Pytyliki Teal Industrial visual refresh
+# Historical plan — Pytyliki Teal Industrial visual refresh
+
+> The legacy Win32 Processor Systems Workstation described in this plan has been retired. The Teal token stylesheet remains for web surfaces only; the supported Tk/ttk Workbench uses `design-system/ivhs-color-system-v1.json` via `desktop/native_theme.py`. This file records the historical visual work, not a current native-Win32 implementation plan.
+
 
 **Outcome:** apply the supplied five-color theme to native UI tokens, web surfaces and first-party product graphics without changing diagnostics or measured-data semantics.
 
 ## Known / Inferred / Unknown
 
-- **Known:** `src/win_gui.c` consumes semantic roles from `src/mora_theme.h`; the previous native dark palette was gold/black and the light profile was warm brown.
+- **Historical:** the retired `src/win_gui.c` consumed roles from `src/mora_theme.h`; both legacy native files are no longer part of the supported build.
 - **Known:** `site/index.html` and `control-center/styles.css` had independent gold accents; authored SVGs used mixed blue, amber and coral accents.
 - **Inferred:** the five supplied colors are the intended brand palette for Pytyliki UI chrome, not a replacement for status and measurement colors.
 - **Unknown:** whether a Windows live-window qualification runner is available in the current environment.
