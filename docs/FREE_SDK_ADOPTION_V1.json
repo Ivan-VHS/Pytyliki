@@ -1,0 +1,40 @@
+{
+  "schema": "ivhs.free-sdk-adoption.v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "project_role": "Native mechanisms, target-specific host services and bounded ABI adapters",
+  "canonical_policy": "https://github.com/Ivan-VHS/Reaper/blob/main/applications/toolforge/free_sdk_registry.rpr",
+  "adoption_status": "inventory_only_unlinked",
+  "selected_dependencies": [],
+  "candidates": [
+    {
+      "id": "sdl3",
+      "purpose": "Optional desktop input/window host and audio-device abstraction",
+      "status": "candidate_not_installed",
+      "gate": "host ABI adapter, platform builds and input/audio regression tests"
+    },
+    {
+      "id": "glfw",
+      "purpose": "Alternative minimal native window/input host; do not make SDL3 and GLFW mandatory together",
+      "status": "candidate_not_installed",
+      "gate": "window/input parity and target-specific host tests"
+    },
+    {
+      "id": "vulkan-headers",
+      "purpose": "GPU API declarations for a future qualified graphics backend",
+      "status": "candidate_not_installed",
+      "gate": "driver/device capability checks and graphics conformance"
+    },
+    {
+      "id": "lvgl",
+      "purpose": "Embedded/device UI only; core library, not the separately licensed Pro tooling",
+      "status": "candidate_not_installed",
+      "gate": "embedded target qualification and UI/input parity"
+    }
+  ],
+  "constraints": [
+    "Do not move application/domain policy from Reaper into Pytyliki.",
+    "Keep third-party libraries outside the kernel and privileged boundary unless the target ABI explicitly requires them.",
+    "Pin exact releases and file-level licenses before linking; preserve LICENSE and NOTICE files.",
+    "Do not claim a native host is complete until OS-specific build and behavior tests pass."
+  ]
+}
