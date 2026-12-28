@@ -8,12 +8,40 @@
 extern "C" {
 #endif
 
-/* Stable application entry points over the existing processor and planning APIs. */
-int pl_facade_inspect_host(pl_processor_snapshot *out);
-int pl_facade_inspect_arm(pl_processor_arm_capabilities *out);
-int pl_facade_run_measurement(uint64_t iterations, unsigned memory_mib,
-                              unsigned passes, pl_suite_result *out);
-int pl_facade_build_plan(pl_pipeline_target target, pl_pipeline_plan *out);
+/* One application entry point routes all processor/workflow facade actions. */
+typedef enum {
+    PL_FACADE_INSPECT_HOST = 1,
+    PL_FACADE_INSPECT_ARM,
+    PL_FACADE_RUN_MEASUREMENT,
+    PL_FACADE_BUILD_PLAN
+} pl_facade_operation;
+
+typedef struct {
+    pl_facade_operation operation;
+    union {
+        struct {
+            uint64_t iterations;
+            unsigned memory_mib;
+            unsigned passes;
+        } measurement;
+        struct {
+            pl_pipeline_target target;
+        } plan;
+    } input;
+} pl_facade_request;
+
+typedef struct {
+    int status;
+    union {
+        pl_processor_snapshot host;
+        pl_processor_arm_capabilities arm;
+        pl_suite_result measurement;
+        pl_pipeline_plan plan;
+    } output;
+} pl_facade_response;
+
+int pl_facade_execute(const pl_facade_request *request,
+                      pl_facade_response *response);
 
 #ifdef __cplusplus
 }
