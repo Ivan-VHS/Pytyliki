@@ -20,9 +20,6 @@ PALETTES: dict[str, dict[str, str]] = {
         "accent": "#D7B65A",
         "hover": "#E9CF85",
         "accent_ink": "#080808",
-        "accent_secondary": "#4D8F87",
-        "shadow": "#D7D9DE",
-        "shadow_soft": "#ECEEF2",
         "accent_secondary": "#78C8B8",
         "shadow": "#03070B",
         "shadow_soft": "#0D141C",
@@ -59,6 +56,9 @@ PALETTES: dict[str, dict[str, str]] = {
         "label_accent": "#0A0A0A",
         "warning": "#D6B85D",
         "warning_text": "#050505",
+        "accent_secondary": "#A68A3D",
+        "shadow": "#D7D9DE",
+        "shadow_soft": "#ECEEF2",
     },
 }
 
