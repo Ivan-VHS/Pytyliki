@@ -38,3 +38,9 @@ ctest --test-dir build -C Release --output-on-failure
 The Pytyliki Core frontend is a bounded bootstrap parser/type checker, not yet a native compiler or runtime. Embedded MMIO/DMA examples are test models; no physical hardware programmer or driver is included. Measurements describe the tested host and run.
 
 **Explore:** [Architecture](docs/ARCHITECTURE.md) · [Feature boundaries](docs/FEATURES.md) · [Workbench guide](docs/EMBEDDED_WORKBENCH_V1.md) · [Releases](https://github.com/Ivan-VHS/Pytyliki/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
+
+## Reaper host-profile integration
+
+[reaper-ops/host_profile.rpr](reaper-ops/host_profile.rpr) · [Integration contract](reaper-ops/README.md)
+
+Consumes supplied host evidence, evaluates compiler/target profiles and plans bounded measurement workloads.
