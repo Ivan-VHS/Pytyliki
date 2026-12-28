@@ -513,7 +513,6 @@ if(BUILD_TESTING)
   add_test(NAME budget-planner-cli-smoke COMMAND pytyliki --budget --budget-scenario coffee)
   set_tests_properties(budget-planner-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "460 грн")
 
-
   add_executable(pytyliki-atomic-quantum-tests tests/test_atomic_quantum.c)
   target_link_libraries(pytyliki-atomic-quantum-tests PRIVATE pytyliki_atomic_quantum)
   add_test(NAME atomic-quantum-133-tests COMMAND pytyliki-atomic-quantum-tests)
