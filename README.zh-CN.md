@@ -1,45 +1,32 @@
 # Pytyliki
 
-<p align="center"><strong>面向主机检查、受限测量与 Embedded C 工作流的原生 C11 工作台。</strong></p>
-<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)</p>
+<p align="center"><strong>C11 主机情报 / EMBEDDED WORKBENCH</strong></p>
+<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
+<p align="center"><sub>SOVEREIGN EDITION 2027 · PYTYLIKI</sub></p>
 
-<p align="center"><img src="assets/pytyliki-workstation-preview.svg" alt="Pytyliki Workbench" width="100%"></p>
+## 1. 🜏 本体契约
 
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml) [![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml) [![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
+Pytyliki 是本地机器的证据工具：检查主机实际公开的能力，只测量有界工作负载，并保留每项结果的环境条件。
 
-[Project Atlas](https://cdn.jsdelivr.net/gh/Ivan-VHS/Pytyliki@main/PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Atlas builder and validator](tools/project_atlas.py)
+## 2. ⚔️ 主权宣言
 
-## 项目概览
+检查和核心负载面向本地执行。文档所述核心路径不要求云账户或遥测服务。Windows Workbench 与 Embedded C 仍依赖主机系统及用户安装的工具链。这是受控本地化，不是零依赖宣言。
 
-Pytyliki 将原生 C11 核心、主机检查工具、范围受限的基准负载、结构化报告和 Windows 桌面 Workbench 整合在一起。Embedded C 工作区连接开发者自行安装和维护的工具链。项目强调公开主机能力、测量假设与功能边界，而不是用不透明的基准分数掩盖细节。
+## 3. 🩸 血契规范
 
-## 核心能力
+- 绝不把 CPU 软件回退称为实体 GPU 执行。
+- 明确限制基准负载并保留结果校验和。
+- 结构化报告使用 `pytyliki.report.v1`。
+- 区分主机报告的能力与实际测得的性能。
+- 不把一台机器的结果推广到其他机器。
 
-- 检查 CPU 拓扑、内存信息以及主机报告的 ISA 能力。
-- 运行带结果校验和的、范围受限的 CPU、内存和数值工作负载。
-- 使用纯 CPU 的 Software GPU 回退实现受限向量/矩阵计算和 RGBA8 光栅化。
-- 导出带版本的 `pytyliki.report.v1` JSON，供后续检查。
-- 管理 Embedded C 项目、目标、构建配置和链接器内存报告。
+## 4. 🔮 Ω 阶段路线图
 
-## 端到端工作流程
+当前：主机清单和有界工作负载。下一阶段：更严格的证据包和目标配置。Ω：建立可移植、可复核、可比较的主机能力记录，并保留来源；硬件结论必须经过真实设备验证。
 
-典型测量流程从主机清单开始，随后选择工作负载并明确限制，最后生成包含校验和的结构化报告。只有在了解硬件、运行条件、构建配置和负载参数后，才应比较不同结果。使用 Embedded C 时，请在构建前检查所选目标和工具链；链接器内存报告反映当前构建，并不保证实体开发板上的行为。
+## 5. ⚙️ 自举链
 
-## 架构与数据边界
-
-C11 核心负责可移植的主机检查和受限测量逻辑。Workbench 是用户界面层，用于查看主机信息、启动受支持的工作负载以及管理 Embedded C 项目。报告采用带版本的 schema，便于下游消费者在处理前验证字段。只有在主机提供相应证据时才报告硬件能力；软件回退不会被称作真实 GPU。
-
-### 报告契约的使用
-
-`pytyliki.report.v1` JSON 格式是测量阶段与后续分析之间的边界。下游消费者在汇总或比较结果前，应检查 schema 版本、字段是否存在、单位和数据来源。应将主机上下文与负载配置一同保存。硬件字段缺失表示当前检查路径未能确认该能力；不得通过推测静默补全。
-
-### 主机配置集成
-
-Reaper 主机配置 work order 使用提供的主机证据，评估编译器和目标配置，并规划范围受限的测量负载。它是一项集成契约，不替代 Pytyliki 原生检查流程，也不保证所提目标在物理设备上真实可用。
-
-## 构建与测试
-
-需要 CMake 和 GCC、Clang 或 MSVC 等 C11 编译器。
+可移植核心由 CMake 配置并使用用户提供的 C11 工具链编译。Windows Workbench 和 Embedded C 是独立的主机侧界面。不宣称自举编译器或零依赖独立二进制。
 
 ~~~sh
 cmake -S . -B build -DBUILD_TESTING=ON
@@ -47,34 +34,68 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ~~~
 
-## 验证清单
+## 6. 🛡️ 威胁模型矩阵
 
-- 从干净的 checkout 开始，并记录被测试的提交版本。
-- 使用文档规定的编译器和选项配置构建。
-- 运行完整测试命令，同时检查警告和退出状态。
-- 在下游使用结构化报告前，检查内容并验证 schema。
-- 只有记录输入和环境后，才重复执行测量。
+| 威胁面 | 控制 / 响应 | 边界 |
+|---|---|---|
+| 无界基准输入 | 执行前验证参数并限制负载规模。 | 结论仅适用于实际测量的工作负载。 |
+| 夸大主机能力 | 分别记录能力证据及其来源。 | 主机报告的 ISA 不保证每个进程都能使用。 |
+| 报告 schema 漂移 | 使用版本化 `pytyliki.report.v1` 契约。 | 消费者必须拒绝不支持的版本。 |
 
-## 测量质量与可复现性
+## 7. 📐 一致性向量
 
-使用可复现的负载、明确的限制和校验和，使测量结果可以被审查。主机清单与基准测试解释应分开：报告中出现某项 CPU 特性，并不证明当前进程能够启用它。每项结果都应保留构建配置。缺失的遥测数据应标记为不可用，不应用估算值填充 GPU、VRAM、温度或耗时字段。
+一致性路径包括 CMake、CTest、主机检查 fixture、有界负载验证和报告 schema 检查。没有对应 CI run 时，不宣称固定通过率。
 
-## 状态与限制
+~~~sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+python -m pytest
+~~~
 
-Pytyliki Core 前端目前是受限的引导式解析器/类型检查器，并非完整的原生编译器或语言运行时。Embedded MMIO/DMA 示例属于测试模型；仓库不包含实体硬件编程器或特定开发板驱动。测量结果仅描述本次运行的主机和条件。软件测试成功并不能认证开发板、固件映像或设备驱动。
+以下命令定义可复现的验证路径，并非对通用通过率的承诺。当前状态应以对应 commit 的 CI workflow run 为准。
 
-本 README 是项目入口，不取代详细的架构、安全、功能和发布文档。功能可用性取决于当前检出的版本及其依赖配置。在自动化或生产环境中依赖某项能力之前，请检查相关源文件和测试。
+## 8. 🗣️ 错误方言
 
-## 贡献指南
+诊断界面保留命令上下文，以及项目实际定义的 `PYT-E` 系列稳定标识。保留原始代码和可操作细节；不能仅凭编号猜测错误含义。
 
-保持改动范围清晰，并遵守 C11 可移植性边界。每项行为修复都应添加回归测试，同时覆盖有效和拒绝的输入，并同步更新功能文档。不要提交绑定个人机器的报告、本地缓存、编译器二进制文件、凭据或私钥。变更说明应注明平台和编译器，并区分已验证行为与仍需目标硬件验证的工作。
+保留子系统、操作、输入上下文、原生错误详情和可执行的恢复建议。仅在项目实际定义稳定数字代码时才使用；本文不会虚构错误代码体系。
 
-## 文档与项目地图
+## 9. 🧬 ABI / 类型代数
 
-[架构](docs/ARCHITECTURE.md) · [功能边界](docs/FEATURES.md) · [Embedded Workbench 指南](docs/EMBEDDED_WORKBENCH_V1.md) · [Reaper 主机配置集成](reaper-ops/host_profile.rpr) · [发行版本](https://github.com/Ivan-VHS/Pytyliki/releases) · [许可证](LICENSE) · [许可与协作](LICENSING_AND_COLLABORATION.md)
+报告边界为版本化 JSON `pytyliki.report.v1`。Embedded C 目标配置和链接器内存报告与主机清单分离。测量包含单位和来源；未知硬件事实保持未知。
 
-提交有效的问题报告时，请提供操作系统、编译器及版本、CMake generator、相关配置、确切命令、退出码和最小复现示例。公开分享报告前，请隐藏主机标识符和项目私有数据。
+## 10. ⏳ 时间锚点
+
+- **Anchor date:** 2026-12-28
+- **Baseline commit:** `1a88700fbced15a7c7a20150b46d43e31b5280d5`
+- **Git tree object:** `3796c0c0836cdaa2d05530d84895712195ca48da`
+- **Digest semantics:** native Git object ID; not relabelled as SHA-3 or a release signature.
+
+下方的 commit 和 Git tree ID 标识本次 README 改版所依据的精确仓库快照。它们是原生 Git 对象标识，不是虚构的 SHA-3 摘要，也不代表已签名发行版。
+
+## 11. 🎭 美学原型
+
+Dark Architect / Instrument Panel：石墨表面、严格对齐、紧凑技术字体、克制的信号强调，不显示虚构遥测。README 采用 Sovereign 编辑风格；Workbench 保留自身配色。
+
+## 12. 🔄 生态共生
+
+Pytyliki 为 Reaper 提供 Embedded C host profile 证据。DIND 等消费者可读取版本化报告，但不会因此变成云端基准服务。
+
+## 13. 🪦 反模式墓园
+
+不伪造 GPU 遥测。不发布通用性能排名。不接受无界负载。不宣称 Core frontend 已是生产级原生编译器。不进行隐式网络上传。
+
+## 14. 📜 许可证即契约
+
+MIT License。按实际 MIT 条款使用、修改和再分发；保留版权和许可证声明。本 README 不增加额外限制，也不替代第三方声明。
+
+## 15. ✍️ 作者签名
+
+仓库所有者 / 维护者标识：`Ivan-VHS`。本 README 不声明个人 GPG 指纹。请通过 GitHub commit 验证元数据核验提交签名。
+
+**Maintainer seal:** Ivan-VHS · **Repository:** Pytyliki · **Edition:** Sovereign 2027
 
 ---
 
-<p align="center"><sub>Pytyliki · Native C11 · Host inspection · Embedded C · Documentation available in four languages</sub></p>
+<p align="center"><sub>Cold clarity. Explicit boundaries. Verifiable claims. No decorative promises.</sub></p>
