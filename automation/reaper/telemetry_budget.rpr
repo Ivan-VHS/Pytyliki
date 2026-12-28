@@ -36,7 +36,9 @@ export craft bounded_sample_permitted(sample_bytes, maximum_sample_bytes, count,
 }
 
 export craft native_health_gate(loss_bp, maximum_loss_bp, pressure_bp, maximum_pressure_bp, diagnostics_valid) {
-    yield loss_bp >= 0 and loss_bp <= maximum_loss_bp and
+    yield maximum_loss_bp >= 0 and maximum_loss_bp <= 10000 and
+        maximum_pressure_bp >= 0 and maximum_pressure_bp <= 10000 and
+        loss_bp >= 0 and loss_bp <= maximum_loss_bp and
         pressure_bp >= 0 and pressure_bp <= maximum_pressure_bp and
         diagnostics_valid == true
 }
