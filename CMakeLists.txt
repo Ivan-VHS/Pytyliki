@@ -146,6 +146,7 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/abi_layout.c
     src/errors.c
     src/evidence_record.c
+    src/file_integrity.c
     src/godra.c
     src/hardware_resource.c
     src/hardware_resources.c
