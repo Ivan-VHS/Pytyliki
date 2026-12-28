@@ -4,29 +4,33 @@
 #include <string.h>
 
 int main(void) {
-    pl_processor_snapshot host;
-    pl_processor_arm_capabilities arm;
-    pl_suite_result measurement;
-    pl_pipeline_plan plan;
+    pl_facade_request request;
+    pl_facade_response response;
 
-    memset(&host, 0, sizeof host);
-    memset(&arm, 0, sizeof arm);
-    memset(&measurement, 0, sizeof measurement);
-    memset(&plan, 0, sizeof plan);
+    memset(&request, 0, sizeof request);
+    request.operation = PL_FACADE_INSPECT_HOST;
+    assert(pl_facade_execute(&request, &response) == 0);
+    assert(response.output.host.architecture[0] != '\0');
 
-    assert(pl_facade_inspect_host(&host) == 0);
-    assert(host.architecture[0] != '\0');
-    assert(pl_facade_inspect_arm(&arm) == 0);
+    request.operation = PL_FACADE_INSPECT_ARM;
+    assert(pl_facade_execute(&request, &response) == 0);
 
-    assert(pl_facade_run_measurement(1u, 1u, 1u, &measurement) == 0);
-    assert(measurement.iterations == 1u);
-    assert(measurement.memory_mib == 1u);
-    assert(measurement.passes == 1u);
-    assert(measurement.integrity_ok != 0);
+    request.operation = PL_FACADE_RUN_MEASUREMENT;
+    request.input.measurement.iterations = 1u;
+    request.input.measurement.memory_mib = 1u;
+    request.input.measurement.passes = 1u;
+    assert(pl_facade_execute(&request, &response) == 0);
+    assert(response.output.measurement.iterations == 1u);
+    assert(response.output.measurement.integrity_ok != 0);
 
-    assert(pl_facade_build_plan(PL_TARGET_C11, &plan) == 0);
-    assert(plan.stage_count > 0u);
-    assert(plan.target == PL_TARGET_C11);
-    assert(pl_facade_build_plan((pl_pipeline_target)99, &plan) != 0);
+    request.operation = PL_FACADE_BUILD_PLAN;
+    request.input.plan.target = PL_TARGET_C11;
+    assert(pl_facade_execute(&request, &response) == 0);
+    assert(response.output.plan.stage_count > 0u);
+
+    request.operation = (pl_facade_operation)99;
+    assert(pl_facade_execute(&request, &response) != 0);
+    assert(pl_facade_execute(NULL, &response) != 0);
+    assert(pl_facade_execute(&request, NULL) != 0);
     return 0;
 }
