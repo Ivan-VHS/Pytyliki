@@ -463,7 +463,7 @@ class PytylikiWorkbench(tk.Tk):
             thickness=8,
         )
         style.configure("TSeparator", background=palette["border"])
-        apply_concept_tk(self, style, "chronos")
+        apply_concept_tk(self, style, "voxel")
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=14)
