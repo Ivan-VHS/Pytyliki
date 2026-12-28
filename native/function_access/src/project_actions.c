@@ -23,6 +23,7 @@ int fa_project_action_available(const char *id)
 
 static fa_action_result action_cpu_profile(const char *id, const char *request, char *output, size_t output_capacity)
 {
+    (void)id;
     (void)request;
 
         pl_processor_snapshot profile;
@@ -46,6 +47,7 @@ static fa_action_result action_cpu_profile(const char *id, const char *request, 
 
 static fa_action_result action_cpu_suite(const char *id, const char *request, char *output, size_t output_capacity)
 {
+    (void)id;
     (void)request;
 
         const pl_cpu_suite_module *modules = NULL;
@@ -79,6 +81,7 @@ static fa_action_result action_cpu_suite(const char *id, const char *request, ch
 
 static fa_action_result action_processor_benchmark(const char *id, const char *request, char *output, size_t output_capacity)
 {
+    (void)id;
     (void)request;
 
         pl_suite_result result;
@@ -98,6 +101,7 @@ static fa_action_result action_processor_benchmark(const char *id, const char *r
 
 static fa_action_result action_processor_studio_catalog(const char *id, const char *request, char *output, size_t output_capacity)
 {
+    (void)id;
     (void)request;
 
         size_t count = 0u;
@@ -131,6 +135,7 @@ static fa_action_result action_processor_studio_catalog(const char *id, const ch
 
 static fa_action_result action_processor_studio_run(const char *id, const char *request, char *output, size_t output_capacity)
 {
+    (void)id;
     (void)request;
 
         pl_processor_studio studio;
@@ -195,6 +200,7 @@ studio_failed:
 
 static fa_action_result action_neuro_suite(const char *id, const char *request, char *output, size_t output_capacity)
 {
+    (void)id;
     (void)request;
 
         size_t count = pl_neuro_framework_count();
@@ -245,6 +251,7 @@ static fa_action_result action_neuro_suite(const char *id, const char *request, 
 
 static fa_action_result action_neuro_demo(const char *id, const char *request, char *output, size_t output_capacity)
 {
+    (void)id;
     (void)request;
 
         pl_neuro_contract contract;
