@@ -244,6 +244,7 @@ add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_native_contract_objects>
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
     pytyliki_locale_tag
