@@ -1,0 +1,109 @@
+{
+  "schema": "ivhs.functional-compression.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "status": "target-contract-added; source-refactor-pending-callgraph-and-parity-audit",
+  "goal": "Expose exactly four orchestration mechanisms while preserving specialized leaf handlers and all current behavior.",
+  "api_contract": {
+    "resolve": "resolve(input, context) -> ResolvedInput | Diagnostic",
+    "plan": "plan(resolved, operation, budget) -> ExecutionPlan | Diagnostic",
+    "execute": "execute(plan, backend) -> ExecutionResult | Diagnostic",
+    "commit": "commit(result, target, telemetry) -> CommitReceipt | Diagnostic"
+  },
+  "mechanisms": [
+    {
+      "id": "resolve",
+      "api": "resolve(input, context)",
+      "responsibility": "Проверить и канонизировать входные views, CPU/OS facts, QCS/AST, config и evidence snapshots; нормализовать типы, размеры и единицы.",
+      "absorbs": [
+        "view validation",
+        "processor discovery normalization",
+        "QCS parse",
+        "config validation",
+        "snapshot intake"
+      ],
+      "owner_paths": [
+        "modules/",
+        "adapters/",
+        "automation/reaper/processor/",
+        "frameworks/",
+        "contracts/"
+      ]
+    },
+    {
+      "id": "plan",
+      "api": "plan(input, context)",
+      "responsibility": "Собрать детерминированный measurement/diagnostic plan по capability profile, budget, cadence и ограничениям платформы.",
+      "absorbs": [
+        "budget allocation",
+        "capability selection",
+        "trace scheduling",
+        "measurement profile selection",
+        "adapter routing"
+      ],
+      "owner_paths": [
+        "modules/",
+        "automation/reaper/",
+        "examples/",
+        ".architecture/"
+      ]
+    },
+    {
+      "id": "execute",
+      "api": "execute(input, context)",
+      "responsibility": "Выполнить ограниченные C11 операции над bounded views и запустить выбранные измерители/анализаторы через платформенные adapters.",
+      "absorbs": [
+        "memory views/arenas/pools",
+        "processor measurements",
+        "trace analysis",
+        "bounded algorithms",
+        "platform adapter calls"
+      ],
+      "owner_paths": [
+        "modules/",
+        "adapters/",
+        "native/",
+        "integrations/reaper/"
+      ]
+    },
+    {
+      "id": "commit",
+      "api": "commit(input, context)",
+      "responsibility": "Сериализовать единый результат: JSON/CLI output, trace/evidence, metrics и воспроизводимые параметры запуска.",
+      "absorbs": [
+        "result serialization",
+        "evidence emission",
+        "CLI report",
+        "telemetry",
+        "run receipt"
+      ],
+      "owner_paths": [
+        "cli/",
+        "tools/",
+        "tests/",
+        "contracts/",
+        "docs/"
+      ]
+    }
+  ],
+  "guards": [
+    "Read-only discovery остаётся read-only; план измерения не выполняет изменение устройства.",
+    "Сохраняются ABI, units, precision, ordering, source revision и deterministic seeds.",
+    "C11 остаётся bounded core; UI и hosted adapters не становятся владельцами measurement semantics.",
+    "Тонкие CLI и API aliases допустимы, но делегируют четырём механизмам."
+  ],
+  "migration_sequence": [
+    "Inventory exported functions and actual callers; classify wrappers, configuration data and leaf algorithms.",
+    "Move repeated formats, presets, thresholds, units and profiles into typed declarative registries.",
+    "Route public operations through the four orchestration mechanisms; retain domain-specific handlers behind them.",
+    "Add old/new parity tests for success, boundary, failure, determinism and compatibility cases.",
+    "Remove duplicate public implementations only after zero-caller proof and passing CI."
+  ],
+  "acceptance": [
+    "There are four public orchestration entry points; internal leaf handlers may be numerous and specialized.",
+    "No mode-flag mega-function, 300-line branch or generic untyped argument bag is introduced.",
+    "Existing API/ABI, serialized forms, identifiers and user-visible behavior are preserved.",
+    "Planning is deterministic and side-effect-free unless the domain explicitly defines a later commit stage.",
+    "Tests and CI validate each stage independently."
+  ]
+}
