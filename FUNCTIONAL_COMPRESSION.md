@@ -1,6 +1,6 @@
 # Functional Compression Contract — Pytyliki
 
-**Target:** Pytyliki processor and diagnostics toolkit  
+**Target:** Pytyliki processor and diagnostics toolkit
 **Status:** Target architecture added; implementation refactor remains gated on caller/dependency audit and parity tests.
 
 Свести диагностику, аппаратные снимки и измерения к одной цепочке resolve/plan/execute/commit, сохранив C11 ядра и адаптеры как специализированные обработчики.
