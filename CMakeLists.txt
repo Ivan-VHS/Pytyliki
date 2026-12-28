@@ -174,8 +174,11 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
 )
 
 if(MSVC)
-  # MSVC exposes <stdatomic.h> only under its explicit C11 language mode.
-  target_compile_options(pytyliki_native_contract_objects PRIVATE /std:c11)
+  # MSVC gates its C11 atomics implementation behind the experimental switch.
+  target_compile_options(pytyliki_native_contract_objects PRIVATE
+    /std:c11
+    /experimental:c11atomics
+  )
 endif()
 
 # Compatibility aggregate: executables and FFI consumers keep the same target
