@@ -324,8 +324,13 @@ endif()
 target_sources(pytyliki_core PRIVATE src/silicon_runtime.c src/silicon_runtime_integrity.c)
 install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h DESTINATION include/pytyliki)
 
-# Obsolete Win32 form frontends were retired. Processor, Embedded C, language-host,
-# and evidence capabilities remain available through the native core and CLI.
+# Retire the legacy Processor Systems Workstation form. VHS Foundry is a
+# separate language-host frontend and remains a supported Windows application.
+if(WIN32)
+  add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
+  target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
+  target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
+endif()
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
 install(TARGETS pytyliki RUNTIME DESTINATION bin)
