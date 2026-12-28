@@ -146,13 +146,6 @@ export craft report_disposition(has_source_trace, measurements_valid, claims_bou
 
 
 # Experience-shell extensions remain workstation-scoped and read-only by default.
-export craft workstation_ephemeral_panel_valid(panel) {
-    when kind(panel) != "list" or size(panel) != 5 { yield false }
-    when kind(panel[0]) != "text" or kind(panel[1]) != "text" or kind(panel[2]) != "number" or kind(panel[3]) != "number" or kind(panel[4]) != "boolean" { yield false }
-    when panel[0] == "" or panel[1] == "" or panel[2] < 1 or panel[2] > 8 or panel[3] < 1 or panel[3] > 900 { yield false }
-    yield panel[4] == true
-}
-
 export craft workstation_intent_decision(screen, action, granted_capability, local_only, previewed, approved) {
     when not screen_valid(screen) or not action_valid(screen, action) { yield "deny-unknown-workstation-action" }
     when kind(granted_capability) != "text" or kind(local_only) != "boolean" or kind(previewed) != "boolean" or kind(approved) != "boolean" { yield "deny-invalid-authority" }
@@ -187,12 +180,4 @@ export craft workstation_privacy_flow(source, destination, local_only, consent, 
     when destination == "remote-network" or destination == "third-party" { yield "deny-external-transfer" }
     when local_only != true or consent != true or capability != true { yield "deny-by-default" }
     yield "allow-declared-local-evidence-flow"
-}
-
-export craft workstation_visual_profile_valid(profile) {
-    when kind(profile) != "list" or size(profile) != 4 { yield false }
-    when kind(profile[0]) != "boolean" or kind(profile[1]) != "boolean" or kind(profile[2]) != "number" or kind(profile[3]) != "boolean" { yield false }
-    when profile[2] < 1 or profile[2] > 60 { yield false }
-    when (profile[0] == true or profile[1] == true) and profile[2] > 24 { yield false }
-    yield true
 }
