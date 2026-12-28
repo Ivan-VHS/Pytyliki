@@ -3,6 +3,7 @@
 #undef NDEBUG
 #endif
 #include <assert.h>
+#include <float.h>
 #include <math.h>
 #include <string.h>
 
@@ -110,6 +111,27 @@ int main(void) {
     assert(pl_trace_compare(&left, &right, &result) == -1);
     assert(pl_trace_compare(&left, &right, NULL) == -1);
     assert(pl_trace_compare(NULL, &right, &result) == -1);
+
+    /* Individually finite uncertainty values can still overflow when combined. */
+    left = sample_record(
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        0.0, DBL_MAX
+    );
+    right = sample_record(
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        1.0, DBL_MAX
+    );
+    assert(pl_trace_compare(&left, &right, &result) == -1);
+
+    left = sample_record(
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        -DBL_MAX, 0.0
+    );
+    right = sample_record(
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        DBL_MAX, 0.0
+    );
+    assert(pl_trace_compare(&left, &right, &result) == -1);
 
     return 0;
 }
