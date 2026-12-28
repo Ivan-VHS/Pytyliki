@@ -1,8 +1,8 @@
 # Pytyliki: core function compression architecture
 
-**Version:** 1.0  
-**Status:** target architecture / migration blueprint  
-**Target public domain operations:** **16** (within the portfolio standard of 4–40)  
+**Version:** 1.0
+**Status:** target architecture / migration blueprint
+**Target public domain operations:** **16** (within the portfolio standard of 4–40)
 **Primary implementation:** C11 native core; existing C++ compatibility headers where required
 
 ## 1. Objective and scope
