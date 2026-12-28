@@ -162,7 +162,7 @@ static void print_improvement_plan(void) {
     size_t count = pl_improvement_catalog(&items);
     puts("Recursive processor improvement capability matrix:");
     for (size_t i = 0u; i < count; ++i)
-        printf("%02u | %-18s | %-16s | %-28s | %s\n", items[i].id,
+        printf("%02u | %-24s | %-28s | %s\n", items[i].id,
                items[i].engineering, items[i].optimization,
                items[i].automation);
     puts("Lifecycle: observe -> diagnose -> propose -> implement -> verify -> evaluate -> review -> integrate -> learn -> improve-engine");
