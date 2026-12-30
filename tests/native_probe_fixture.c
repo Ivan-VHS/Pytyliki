@@ -13,7 +13,7 @@ static int run_probe(const char *request_json, char *result_json, size_t result_
     static const char result[] = "{\"status\":\"ok\",\"module\":\"native-fixture\"}";
     size_t index;
     if (request_json == NULL || result_json == NULL
-        || result_capacity < sizeof result || sizeof expected - 1U != 14U) {
+        || result_capacity < sizeof result) {
         return 1;
     }
     for (index = 0U; expected[index] != '\0'; ++index) {
