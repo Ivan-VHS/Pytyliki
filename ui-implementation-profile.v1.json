@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "repository": "Ivan-VHS/Pytyliki",
   "product": "Pytyliki Processor Engineering Workbench",
-  "status": "existing-native-ui",
-  "primary_surface": "desktop/pytyliki_desktop.py",
+  "status": "existing-native-ui-partial",
+  "primary_surface": "desktop/pytyliki_desktop.py (Tk/ttk Workbench; native C11 diagnostic CLI and Embedded C project services)",
   "renderer": {
     "framework": "Tk/ttk native desktop",
-    "language": "Python shell + C11 core",
-    "platform": "Windows desktop; portable CLI/native core",
-    "maturity": "implemented"
+    "language": "Python UI/orchestration + C11 host diagnostics and file-integrity core",
+    "platform": "Windows desktop with Per-Monitor-V2 DPI; portable native CLI where supported",
+    "maturity": "implemented-partial"
   },
   "supporting_stack": [
     "C11",
@@ -42,28 +42,35 @@
     }
   ],
   "owned_surfaces": [
-    "host inventory",
-    "CPU topology",
-    "bounded measurements",
-    "runbook editor",
-    "evidence receipt",
-    "compatible comparison"
+    "Embedded C project explorer and source editor",
+    "build planner, cancellable execution and structured diagnostics",
+    "linker memory-region analysis",
+    "host processor profile and bounded CPU suite",
+    "native file integrity inspection and content comparison",
+    "read-only memory/swap/host health telemetry",
+    "96-entry capability registry with evidence and honest planned/implemented states",
+    "native Control Center and report management"
   ],
   "guardrails": [
-    "Keep measurement semantics in the native core, not in widgets.",
-    "Never invent CPU frequency, cache, ISA, topology or benchmark values.",
-    "Keep unknown and inconclusive states distinct.",
-    "Keep offline/headless workflows available."
+    "Measurement semantics remain in C11/domain services, never in widgets.",
+    "The capability registry is loaded from catalogs/workbench-capabilities.v1.json and is data, not executable code.",
+    "Only the eight evidence-backed capabilities have native action routes; planned capabilities remain visible and disabled.",
+    "All external commands use argument vectors with shell=False and bounded timeouts.",
+    "File inspection/comparison and host telemetry are read-only; never invent CPU, cache, ISA, topology or benchmark values.",
+    "Unknown and inconclusive states remain distinct from zero or success.",
+    "Offline/headless CLI workflows remain available."
   ],
   "next_steps": [
-    "Rework the current Tk/ttk shell around a three-region Workbench layout without replacing its renderer.",
-    "Add responsive table/detail split, runbook preview and immutable receipt viewer.",
-    "Keep charting optional and tied to source-attributed measurements."
+    "Add native routes for the remaining process, IPC, system-event and device-evidence capabilities only as their owning services become implemented.",
+    "Expose typed command forms for supported developer tools without duplicating their domain implementations.",
+    "Add UI tests for search/filter, focus, large catalogue virtualization and disabled/unavailable states.",
+    "Continue linking host inventory to OPlague and DAK only through versioned evidence/capability contracts."
   ],
   "validation": [
-    "Run palette_contrast_issues for dark and paper palettes.",
-    "Run existing Pytyliki desktop and core tests.",
-    "Smoke-test 100%, 150% and 200% Windows display scaling.",
-    "Verify empty, inconclusive, error and cancelled measurement states."
+    "Run pytest tests/test_capability_ui_contract.py and tests/test_workbench_capabilities.py.",
+    "Run existing desktop and C11 file-integrity/core tests.",
+    "Smoke-test Tk/ttk on Windows at 100%, 150% and 200% scaling.",
+    "Test file paths containing spaces, cancel flows, same-file comparisons, unreadable files and timeouts.",
+    "Test the memory monitor on Linux and Windows while preserving unavailable platform metrics as unknown."
   ]
 }
