@@ -447,38 +447,9 @@ class PytylikiWorkbench(tk.Tk):
             foreground=[("selected", palette["selection_text"])],
         )
         style.configure("TNotebook", background=palette["page"], bordercolor=palette["border"])
-        style.configure(
-            "TNotebook.Tab",
-            background=palette["raised"],
-            foreground=palette["secondary"],
-            padding=(14, 10),
-        )
-        style.map(
-            "TNotebook.Tab",
-            background=[("selected", palette["active"]), ("active", palette["raised"])],
-            foreground=[("selected", palette["label_accent"]), ("active", palette["text"])],
-        )
-        style.configure(
-            "TScrollbar",
-            background=palette["raised"],
-            troughcolor=palette["page"],
-            bordercolor=palette["border"],
-            arrowcolor=palette["text"],
-        )
-        style.configure(
-            "Horizontal.TProgressbar",
-            background=palette["accent"],
-            troughcolor=palette["raised"],
-            thickness=8,
-        )
-        style.configure(
-            "Vertical.TProgressbar",
-            background=palette["accent"],
-            troughcolor=palette["raised"],
-            thickness=8,
-        )
-        style.configure("TSeparator", background=palette["border"])
-        apply_concept_tk(self, style, "voxel")
+        style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(12, 7))
+        style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
+        apply_concept_tk(self, style, "aether")
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=14)
