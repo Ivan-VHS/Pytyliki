@@ -9,7 +9,24 @@ Pytyliki is the low-level systems language track of the Ivan-VHS ecosystem and a
 
 Pytyliki helps developers, system maintainers and technically curious users understand the machine they are working on. Its native C11 core combines processor and memory inventory, repeatable workloads, reliability evidence, source inspection and numerical utilities. Results stay local, bounded and traceable to the conditions under which they were collected.
 
-[First-run guide](docs/ONBOARDING.md) · [Feature matrix](docs/FEATURES.md) · [Build and verify](#build-and-verify) · [Architecture](docs/ARCHITECTURE.md) · [Safety boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation](docs/README.md)
+## Pytyliki Core language evolution
+
+The repository now includes the first bounded, function-first Pytyliki Core source frontend. It checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and limited compile-time data generation.
+
+This is a bootstrap parser/type checker, **not yet a native compiler or runtime**. The existing KREMNIY hardware/layout profile remains separate.
+
+~~~sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --target pytyliki-source-check pytyliki-source-frontend-tests
+ctest --test-dir build --output-on-failure -R 'pytyliki-core-function-'
+./build/pytyliki-source-check examples/function-first/core_primitives.ptl
+~~~
+
+- [Function-first Core v1 specification](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
+- [Function-first source example](examples/function-first/core_primitives.ptl)
+- [Language maturity and feature boundaries](docs/FEATURES.md)
+
+## Desktop application
 
 ## What you can do
 
