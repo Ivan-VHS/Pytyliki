@@ -12,9 +12,9 @@
   --text: #F4F4F0;
   --muted: #A7ABB3;
   --line: rgba(244,244,240,.12);
-  --accent: #FFD600;
+  --accent: #46D6C8;
   --accent-2: #FFF1A3;
-  --yellow: #FFD600;
+  --yellow: #46D6C8;
   --yellow2: #FFF1A3;
   --width: 1200px;
   --radius: 22px;
@@ -50,7 +50,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .brand, .brand-name { color: var(--ink); }
 .brand-mark, .mark {
   color: #08090B;
-  background: linear-gradient(145deg, #FFF1A3 0%, #FFD600 78%);
+  background: linear-gradient(145deg, #FFF1A3 0%, #46D6C8 78%);
   border: 1px solid rgba(255,241,163,.7);
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(255,214,0,.12), inset 0 1px rgba(255,255,255,.6);
