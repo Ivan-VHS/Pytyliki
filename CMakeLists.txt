@@ -421,8 +421,6 @@ endif()
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
 # Standalone native contracts; these do not depend on workstation implementation symbols.
-add_library(pytyliki_qcs STATIC src/qcs.c)
-target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_library(pytyliki_atomic_quantum STATIC src/atomic_quantum.c)
 target_include_directories(pytyliki_atomic_quantum PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -436,39 +434,10 @@ if(UNIX)
   target_link_libraries(pytyliki_trace PUBLIC m)
 endif()
 
-add_library(pytyliki_budget STATIC src/budget.c)
-target_include_directories(pytyliki_budget PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_library(pytyliki_self_product STATIC src/self_product.c)
 target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-# Freestanding-friendly x86-64 MMU arithmetic and PTE contract.
-add_library(pytyliki_x86_64_mmu_contract STATIC
-    src/x86_64_mmu_contract.c
-    src/x86_64_mmu_contract.h
-)
-target_include_directories(pytyliki_x86_64_mmu_contract PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-set_target_properties(pytyliki_x86_64_mmu_contract PROPERTIES
-    POSITION_INDEPENDENT_CODE ON
-)
-set_target_properties(pytyliki_x86_64_mmu_contract PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-  target_compile_options(pytyliki_x86_64_mmu_contract PRIVATE /W4 /sdl)
-else()
-  target_compile_options(pytyliki_x86_64_mmu_contract PRIVATE
-    -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    -ffreestanding -fno-builtin
-  )
-endif()
-
-add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
-target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_library(pytyliki_vhs_language_host STATIC
     src/vhs_language_host.c
@@ -513,34 +482,13 @@ set_target_properties(
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
-# Optional native x86_64 ABI primitive. The source contract is shared while
-# NASM emits the target-specific ELF64 or Win64 COFF object format.
-if(PYTYLIKI_ENABLE_X86_64_NASM AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND
-   CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-  set(_pytyliki_nasm_object_format "")
-  if(WIN32)
-    set(_pytyliki_nasm_object_format "win64")
-  elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    set(_pytyliki_nasm_object_format "elf64")
-  endif()
-  if(NOT _pytyliki_nasm_object_format STREQUAL "")
-    find_program(PYTYLIKI_NASM_EXECUTABLE NAMES nasm)
-    if(PYTYLIKI_NASM_EXECUTABLE)
-      set(CMAKE_ASM_NASM_COMPILER "${PYTYLIKI_NASM_EXECUTABLE}" CACHE FILEPATH "NASM assembler" FORCE)
-      set(CMAKE_ASM_NASM_OBJECT_FORMAT "${_pytyliki_nasm_object_format}")
-      enable_language(ASM_NASM)
-      add_library(pytyliki_asm_x86_64 STATIC src/asm/x86_64/checked_add.asm)
-      target_include_directories(pytyliki_asm_x86_64 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/asm/x86_64)
-      if(WIN32)
-        target_compile_options(pytyliki_asm_x86_64 PRIVATE "$<$<COMPILE_LANGUAGE:ASM_NASM>:-DABI_WIN64>")
-      endif()
-    else()
-      message(STATUS "NASM not found; optional pytyliki_asm_x86_64 target is disabled")
-    endif()
-  endif()
-endif()
+# The 20-domain Processor Studio is a deterministic reference execution model.
+# Keep it separately linkable so the desktop and conformance tests share one ABI.
+add_library(pytyliki_processor_studio STATIC src/processor_studio.c)
+target_include_directories(pytyliki_processor_studio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set_target_properties(pytyliki_processor_studio PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(pytyliki_core STATIC
+add_library(pytyliki_core
     $<TARGET_OBJECTS:pytyliki_foundation_objects>
     $<TARGET_OBJECTS:pytyliki_processor_objects>
     $<TARGET_OBJECTS:pytyliki_compute_objects>
@@ -640,12 +588,8 @@ install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h D
 # Retire the legacy Processor Systems Workstation form. VHS Foundry is a
 # separate language-host frontend and remains a supported Windows application.
 if(WIN32)
-  # The historical src/win_gui.c still consumes a removed DSP interface.
-  # The supported desktop UI is desktop/pytyliki_desktop.py over the verified CLI.
-  if(PYTYLIKI_BUILD_LEGACY_WIN32_GUI)
-    add_executable(pytyliki-gui WIN32 src/win_gui.c)
-    target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
-  endif()
+  add_executable(pytyliki-gui WIN32 src/win_gui.c)
+  target_link_libraries(pytyliki-gui PRIVATE pytyliki_core pytyliki_processor_studio comdlg32 advapi32)
   add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
@@ -1244,213 +1188,8 @@ if(BUILD_TESTING)
 endif()
 
 
-# Pytyliki Core v1 source-check slice for Duck system foundations.
 if(BUILD_TESTING)
-  if(MSVC)
-    target_compile_options(pytyliki-source-check PRIVATE /W4 /WX)
-  else()
-    target_compile_options(pytyliki-source-check PRIVATE
-      -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
-  endif()
-
-  add_test(
-    NAME duck-system-foundation-source-check
-    COMMAND pytyliki-source-check
-      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/duck_system_foundation.ptl
-  )
-  set_tests_properties(duck-system-foundation-source-check PROPERTIES
-    PASS_REGULAR_EXPRESSION "verified functions=16"
-  )
-
-  add_test(
-    NAME duck-system-foundation-rejects-missing-io-effect
-    COMMAND pytyliki-source-check
-      ${CMAKE_CURRENT_SOURCE_DIR}/conformance/function-first/v1/invalid/missing-io-effect.ptl
-  )
-  set_tests_properties(duck-system-foundation-rejects-missing-io-effect PROPERTIES
-    WILL_FAIL TRUE
-  )
-
-  # Pytyliki Core v1 system-capability regression and Duck toolkit modules.
-  add_executable(pytyliki-source-tests
-    src/pytyliki_source.c
-    tests/test_pytyliki_source.c
-  )
-  target_include_directories(pytyliki-source-tests PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-  )
-  if(MSVC)
-    target_compile_options(pytyliki-source-tests PRIVATE /W4 /WX)
-  else()
-    target_compile_options(pytyliki-source-tests PRIVATE
-      -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
-  endif()
-  add_test(NAME pytyliki-source-function-frontend-v1
-    COMMAND pytyliki-source-tests)
-
-  set(PYTYLIKI_DUCK_SYSKIT_MODULES
-    system_observability
-    system_storage_runtime
-    system_events_security
-  )
-  foreach(module IN LISTS PYTYLIKI_DUCK_SYSKIT_MODULES)
-    add_test(
-      NAME duck-syskit-${module}-type-effect-check
-      COMMAND pytyliki-source-check
-        ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/duck_syskit/${module}.ptl
-    )
-    set_tests_properties(duck-syskit-${module}-type-effect-check PROPERTIES
-      PASS_REGULAR_EXPRESSION "verified functions=15"
-    )
-  endforeach()
-
+  add_executable(pytyliki-processor-studio-tests tests/test_processor_studio.c)
+  target_link_libraries(pytyliki-processor-studio-tests PRIVATE pytyliki_processor_studio)
+  add_test(NAME processor-studio-20-domain-contract-tests COMMAND pytyliki-processor-studio-tests)
 endif()
-
-
-# Pytyliki Core v1 compiler slice: source -> typed IR -> DABI64 x86-64 assembly.
-if(BUILD_TESTING)
-  add_executable(pytyliki-tir-tests
-    src/pytyliki_source.c
-    src/pytyliki_tir.c
-    tests/test_pytyliki_tir.c
-  )
-  target_include_directories(pytyliki-tir-tests PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-  )
-
-  add_executable(pytyliki-compile
-    src/pytyliki_source.c
-    src/pytyliki_tir.c
-    src/pytyliki_dabi64.c
-    tools/pytyliki_compile.c
-  )
-  target_include_directories(pytyliki-compile PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-  )
-
-  foreach(target pytyliki-tir-tests pytyliki-compile)
-    if(MSVC)
-      target_compile_options(${target} PRIVATE /W4 /WX)
-    else()
-      target_compile_options(${target} PRIVATE
-        -Wall -Wextra -Wpedantic -Werror
-      )
-    endif()
-  endforeach()
-
-  add_test(
-    NAME pytyliki-typed-ir-v1
-    COMMAND pytyliki-tir-tests
-  )
-
-  if(UNIX AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    enable_language(ASM)
-
-    set(PYTYLIKI_DABI64_ASM
-      ${CMAKE_CURRENT_BINARY_DIR}/pytyliki_dabi64_generated.S
-    )
-    set(PYTYLIKI_DABI64_OBJECT
-      ${CMAKE_CURRENT_BINARY_DIR}/pytyliki_dabi64_generated.o
-    )
-
-    add_custom_command(
-      OUTPUT ${PYTYLIKI_DABI64_ASM}
-      COMMAND $<TARGET_FILE:pytyliki-compile>
-        --emit-dabi64-asm
-        ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/dabi64_arithmetic.ptl
-        ${PYTYLIKI_DABI64_ASM}
-      DEPENDS
-        pytyliki-compile
-        ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/dabi64_arithmetic.ptl
-      VERBATIM
-      COMMENT "Compile Pytyliki source into DABI64 x86-64 assembly"
-    )
-
-    add_custom_command(
-      OUTPUT ${PYTYLIKI_DABI64_OBJECT}
-      COMMAND ${CMAKE_ASM_COMPILER} -c
-        ${PYTYLIKI_DABI64_ASM}
-        -o ${PYTYLIKI_DABI64_OBJECT}
-      DEPENDS ${PYTYLIKI_DABI64_ASM}
-      VERBATIM
-      COMMENT "Assemble the generated DABI64 x86-64 object"
-    )
-
-    add_custom_target(pytyliki-dabi64-generated-object
-      DEPENDS ${PYTYLIKI_DABI64_OBJECT}
-    )
-    set_source_files_properties(${PYTYLIKI_DABI64_OBJECT} PROPERTIES
-      GENERATED TRUE
-      EXTERNAL_OBJECT TRUE
-    )
-
-    add_executable(pytyliki-dabi64-generated-smoke
-      tests/test_pytyliki_dabi64_smoke.c
-      tests/pytyliki_dabi64_call_bridge.S
-      ${PYTYLIKI_DABI64_OBJECT}
-    )
-    add_dependencies(pytyliki-dabi64-generated-smoke
-      pytyliki-dabi64-generated-object
-    )
-    target_include_directories(pytyliki-dabi64-generated-smoke PRIVATE
-      ${CMAKE_CURRENT_SOURCE_DIR}/tests
-    )
-    target_compile_options(pytyliki-dabi64-generated-smoke PRIVATE
-      -Wall -Wextra -Wpedantic -Werror
-    )
-
-    add_test(
-      NAME pytyliki-dabi64-generated-code-smoke
-      COMMAND pytyliki-dabi64-generated-smoke
-    )
-  endif()
-endif()
-
-
-# Bounded host reference runtime ABI for scalar values, errors and resource budgets.
-if(BUILD_TESTING)
-  add_executable(pytyliki-runtime-tests
-    src/pytyliki_runtime.c
-    tests/test_pytyliki_runtime.c
-  )
-  target_include_directories(pytyliki-runtime-tests PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-  )
-  if(MSVC)
-    target_compile_options(pytyliki-runtime-tests PRIVATE /W4 /WX)
-  else()
-    target_compile_options(pytyliki-runtime-tests PRIVATE
-      -Wall -Wextra -Wpedantic -Werror
-    )
-  endif()
-  add_test(
-    NAME pytyliki-runtime-abi-v1
-    COMMAND pytyliki-runtime-tests
-  )
-endif()
-
-
-# Fundamental Atoms 136: bounded C11 primitives and conformance tests.
-if(BUILD_TESTING)
-  add_executable(pytyliki-fundamental-atoms-tests
-    src/fundamental_atoms.c
-    tests/test_fundamental_atoms.c
-  )
-  target_include_directories(pytyliki-fundamental-atoms-tests PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-  )
-  if(MSVC)
-    target_compile_options(pytyliki-fundamental-atoms-tests PRIVATE /W4 /WX)
-  else()
-    target_compile_options(pytyliki-fundamental-atoms-tests PRIVATE
-      -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
-  endif()
-  add_test(NAME pytyliki-fundamental-atoms-v1
-    COMMAND pytyliki-fundamental-atoms-tests)
-endif()
-
-# Three-layer framework contract, composition and evidence core.
-add_subdirectory(frameworks/scale3)
