@@ -99,7 +99,7 @@ def scan_file(
             if not pattern.search(line):
                 continue
             has_visible_identity = bool(VISIBLE_BRAND_CONTEXT.search(line))
-            is_identifier = bool(re.search(re.escape(marker) + r"(?:[A-Z_])", line))
+            is_identifier = bool(re.search(re.escape(marker) + r"(?:[A-Z_0-9-])", line, re.IGNORECASE))
             is_technical_reference = bool(TECHNICAL_REFERENCE.search(line) or is_identifier)
             record = {
                 "path": relative,
