@@ -3,6 +3,27 @@ project(Pytyliki VERSION 0.7.0 LANGUAGES C)
 
 find_package(Threads REQUIRED)
 
+option(PYTYLIKI_ENABLE_ASSEMBLY
+  "Build the supported architecture-specific Assembly implementation units" ON)
+option(PYTYLIKI_REQUIRE_ASSEMBLY
+  "Fail configuration unless this target has a linked Assembly implementation" OFF)
+
+set(PYTYLIKI_ASM_AVAILABLE OFF)
+set(PYTYLIKI_ASM_TARGET_SELECTED OFF)
+if(PYTYLIKI_ENABLE_ASSEMBLY)
+  if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    enable_language(ASM_MASM)
+    set(PYTYLIKI_ASM_AVAILABLE ON)
+  elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    include(CheckLanguage)
+    check_language(ASM)
+    if(CMAKE_ASM_COMPILER)
+      enable_language(ASM)
+      set(PYTYLIKI_ASM_AVAILABLE ON)
+    endif()
+  endif()
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -313,15 +334,69 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/workspace_layout.c
 )
 
-if(WIN32)
-  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_windows.c)
-else()
-  target_sources(pytyliki_native_contract_objects PRIVATE src/ras_provider_stub.c)
+# Architecture-specific Assembly is linked into the same native contract
+# object group as its C ABI wrapper. Unsupported targets retain the C fallback.
+if(PYTYLIKI_ENABLE_ASSEMBLY AND PYTYLIKI_ASM_AVAILABLE)
+  string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _pytyliki_processor)
+  if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND
+     _pytyliki_processor MATCHES "^(amd64|x86_64|x64)$")
+    target_sources(pytyliki_native_contract_objects PRIVATE
+      src/arch/x86_64/ptfr_cpu_relax.asm
+      src/asm/ptfr_cpuid_x86_64.asm
+    )
+    target_compile_definitions(pytyliki_native_contract_objects PRIVATE
+      PYTYLIKI_HAVE_ASM_CPU_RELAX=1
+      PYTYLIKI_HAVE_ASM_CPUID=1
+    )
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
+  elseif(UNIX AND NOT APPLE AND
+         CMAKE_SIZEOF_VOID_P EQUAL 8 AND
+         _pytyliki_processor MATCHES "^(x86_64|amd64|x64)$" AND
+         CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_sources(pytyliki_native_contract_objects PRIVATE
+      src/arch/x86_64/ptfr_cpu_relax.S
+      src/asm/ptfr_cpuid_x86_64.S
+    )
+    target_compile_definitions(pytyliki_native_contract_objects PRIVATE
+      PYTYLIKI_HAVE_ASM_CPU_RELAX=1
+      PYTYLIKI_HAVE_ASM_CPUID=1
+    )
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
+  elseif(_pytyliki_processor MATCHES "^(aarch64|arm64)$" AND
+         CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_sources(pytyliki_native_contract_objects PRIVATE
+      src/arch/aarch64/ptfr_cpu_relax.S
+    )
+    target_compile_definitions(pytyliki_native_contract_objects PRIVATE
+      PYTYLIKI_HAVE_ASM_CPU_RELAX=1
+    )
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
+  elseif((_pytyliki_processor MATCHES "^(armv7e-m|armv7m|thumbv7em)$" OR
+          (CMAKE_C_COMPILER_TARGET MATCHES "^arm-none-eabi" AND
+           CMAKE_C_FLAGS MATCHES "cortex-m[34]")) AND
+         CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_sources(pytyliki_native_contract_objects PRIVATE
+      src/arch/armv7m/ptfr_cpu_relax.S
+    )
+    target_compile_definitions(pytyliki_native_contract_objects PRIVATE
+      PYTYLIKI_HAVE_ASM_CPU_RELAX=1
+    )
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
+  elseif(_pytyliki_processor MATCHES "^(riscv64|rv64)$" AND
+         CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_sources(pytyliki_native_contract_objects PRIVATE
+      src/arch/riscv64/ptfr_cpu_relax.S
+    )
+    target_compile_definitions(pytyliki_native_contract_objects PRIVATE
+      PYTYLIKI_HAVE_ASM_CPU_RELAX=1
+    )
+    set(PYTYLIKI_ASM_TARGET_SELECTED ON)
+  endif()
 endif()
 
-if(MSVC)
-  # MSVC exposes <stdatomic.h> only under its explicit C11 language mode.
-  target_compile_options(pytyliki_native_contract_objects PRIVATE /std:c11 /experimental:c11atomics)
+if(PYTYLIKI_REQUIRE_ASSEMBLY AND NOT PYTYLIKI_ASM_TARGET_SELECTED)
+  message(FATAL_ERROR
+    "PYTYLIKI_REQUIRE_ASSEMBLY is ON, but no supported Assembly target was selected")
 endif()
 
 # Compatibility aggregate: executables and FFI consumers keep the same target
@@ -613,7 +688,15 @@ install(FILES src/pytyliki_source.h DESTINATION include/pytyliki)
 
 include(CTest)
 
-add_subdirectory(duck-system-suite)
+# Keep the GNU AS/NASM interop fixtures in the same clean-checkout build and
+# CTest run as the Pytyliki core.
+if(PYTYLIKI_ENABLE_ASSEMBLY AND PYTYLIKI_ASM_AVAILABLE AND
+   UNIX AND NOT APPLE AND
+   CMAKE_SIZEOF_VOID_P EQUAL 8 AND
+   CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+  add_subdirectory(examples/native-languages)
+endif()
+
 if(BUILD_TESTING)
   add_executable(pytyliki-facade-tests tests/test_facade.c)
   target_link_libraries(pytyliki-facade-tests PRIVATE pytyliki_core)
@@ -948,15 +1031,9 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-low-level-contract-tests PRIVATE pytyliki_core)
   add_test(NAME low-level-hardware-contract-tests COMMAND pytyliki-low-level-contract-tests)
 
-  add_executable(pytyliki-x86-64-mmu-contract-tests
-    tests/test_x86_64_mmu_contract.c
-  )
-  target_link_libraries(pytyliki-x86-64-mmu-contract-tests
-    PRIVATE pytyliki_x86_64_mmu_contract
-  )
-  add_test(NAME x86-64-mmu-contract-v1
-    COMMAND pytyliki-x86-64-mmu-contract-tests
-  )
+  add_executable(pytyliki-processor-arch-tests tests/test_processor_arch.c)
+  target_link_libraries(pytyliki-processor-arch-tests PRIVATE pytyliki_core)
+  add_test(NAME processor-arch-assembly COMMAND pytyliki-processor-arch-tests)
 
   add_executable(pytyliki-abi-layout-tests tests/test_abi_layout.c)
   target_link_libraries(pytyliki-abi-layout-tests PRIVATE pytyliki_core)

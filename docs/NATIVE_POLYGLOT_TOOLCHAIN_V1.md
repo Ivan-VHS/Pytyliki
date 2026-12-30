@@ -1,7 +1,7 @@
 # Native & Polyglot Toolchain v1
 
 **Repository:** `Ivan-VHS/Pytyliki`  
-**Status:** root-integrated native Assembly toolchain; CI verification pending  
+**Status:** root-integrated native Assembly and interoperability layer; CI verification pending  
 **C fixture standard:** C11  
 **Swift package mode:** Swift 6  
 **Primary workstream:** hardware-native-engineering
@@ -10,7 +10,7 @@
 
 The top-level Pytyliki CMake build detects and links the supported target
 Assembly implementation into the native core. The existing host ABI fixtures
-for GNU AS and NASM are included in the root build and CTest run on Linux
+for GNU AS and NASM are also included in the root build and CTest run on Linux
 x86-64. The separate Swift package remains an interoperability fixture; it is
 not a Pytyliki runtime dependency.
 
@@ -83,13 +83,13 @@ System V AMD64 calling convention. The MASM source uses the Windows x64
 calling convention and is built only by an MSVC x64 configuration. The core
 CPUID helper is enabled only on the verified x86-64 host ABIs; other targets
 receive an explicit unsupported result rather than a guessed register mapping.
-A missing CPUID leaf has a distinct status, separate from invalid arguments.
-CI can require a selected Assembly backend so it cannot silently pass by
-building only the portable C fallback. The CPU-relax hint is selected for
-x86-64, AArch64, ARM Thumb-2 or RISC-V64 when a matching assembler target is
-configured. The conformance workflow includes a Windows x64 MSVC/MASM build as
-well as Linux and cross-assembler checks. These source units are compile/link
-tested, not proof of privileged instruction access or physical hardware support.
+An unavailable CPUID leaf has its own status and is not conflated with an
+invalid pointer. CI enables the required-backend configure gate so it cannot
+silently pass by selecting only the portable C fallback.
+The CPU-relax hint is selected for x86-64, AArch64, ARM Thumb-2 or RISC-V64
+when a matching GNU-style assembler target is configured. These source units
+are compile/link tested, not proof of privileged instruction access or
+physical hardware support.
 
 The embedded C fixture is freestanding-compatible and performs no allocation,
 filesystem, network or privileged operation. The Cortex-M4 barrier fixture is
@@ -104,7 +104,8 @@ contracts.
 - Cortex-M4 C and Thumb assembly compile for `arm-none-eabi`.
 - The root Pytyliki build links the selected Assembly objects into the native
   core and verifies the C wrapper/feature report through CTest.
-- AArch64 and RISC-V64 CPU-relax objects cross-assemble.
+- AArch64 and RISC-V64 CPU-relax objects cross-assemble; the selected target
+  does not execute an instruction unsupported by its architecture.
 - Swift 6 builds, imports the C module, links the same C implementation and
   passes the positive and overflow XCTest cases.
 - Unsupported architectures, calling conventions and Swift platforms remain

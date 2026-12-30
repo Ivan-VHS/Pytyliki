@@ -4,8 +4,8 @@ OPTION CASEMAP:NONE
 PUBLIC pl_tr_asm_cpuid_leaf1
 
 ; Windows x64 ABI: RCX=signature*, RDX=initial_apic_id*.
-; CPUID clobbers EAX/EBX/ECX/EDX, so retain output pointers in volatile R8/R9.
-; RBX is nonvolatile in the Windows x64 ABI.
+; CPUID clobbers EAX/EBX/ECX/EDX, so retain both output pointers in volatile
+; registers before executing it. RBX is nonvolatile in the Windows ABI.
 pl_tr_asm_cpuid_leaf1 PROC FRAME
     mov r8, rcx
     mov r9, rdx
