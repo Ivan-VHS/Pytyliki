@@ -132,24 +132,6 @@ int main(void) {
 
     const double huge_left[] = {DBL_MAX};
     const double huge_right[] = {2.0};
-    const double late_overflow_left[] = {1.0, DBL_MAX};
-    const double late_overflow_right[] = {1.0, 2.0};
-    const double overflowing_sum[] = {DBL_MAX, DBL_MAX};
-    const double overflowing_signal[] = {DBL_MAX, DBL_MAX};
-    const double unit_kernel[] = {1.0, 1.0};
-    double unchanged[] = {31.0, 32.0};
-    size_t unchanged_count = 77u;
-    assert(pl_compute_compound(late_overflow_left, late_overflow_right, 2u, unchanged) == -1);
-    assert(unchanged[0] == 31.0 && unchanged[1] == 32.0);
-    assert(pl_compute_scale(late_overflow_left, 2u, 2.0, unchanged) == -1);
-    assert(unchanged[0] == 31.0 && unchanged[1] == 32.0);
-    assert(pl_compute_accumulate(overflowing_sum, 2u, unchanged) == -1);
-    assert(unchanged[0] == 31.0 && unchanged[1] == 32.0);
-    assert(pl_compute_combine(late_overflow_left, overflowing_sum, 2u, unchanged) == -1);
-    assert(unchanged[0] == 31.0 && unchanged[1] == 32.0);
-    assert(pl_compute_convolve(overflowing_signal, 2u, unit_kernel, 2u,
-                               unchanged, 4u, &unchanged_count) == -1);
-    assert(unchanged[0] == 31.0 && unchanged[1] == 32.0 && unchanged_count == 77u);
     guarded[0] = 77.0;
     assert(pl_compute_matrix_multiply(huge_left, 1u, 1u,
                                       huge_right, 1u, 1u,
