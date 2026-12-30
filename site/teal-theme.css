@@ -1,2 +1,19 @@
-:root{color-scheme:dark;--pt-black:#0B1118;--pt-canvas:#0B1118;--pt-surface:#141E28;--pt-raised:#202D39;--pt-dark-cyan:#46D6C8;--pt-cerulean:#75E4DA;--pt-dark-teal:#173E45;--pt-dust-grey:#CADBDD;--pt-panel-deep:#0E1922;--pt-panel-raised:#1B2B36;--pt-line:rgba(70,214,200,.38);--pt-focus:#8CF5EB;--pt-text:#EAF4F5;--pt-muted:#A3B8BC}
-::selection{color:#071A1B;background:#46D6C8}:focus-visible{outline:2px solid #8CF5EB;outline-offset:2px}
+:root {
+  color-scheme: dark;
+  --pt-black: #040404;
+  --pt-dark-cyan: #119da4;
+  --pt-cerulean: #0c7489;
+  --pt-dark-teal: #13505b;
+  --pt-dust-grey: #d7d9ce;
+
+  /* Derived surface tints keep depth without adding brand hues. */
+  --pt-panel-deep: #081c20;
+  --pt-panel-raised: #0d353d;
+  --pt-line: rgba(12, 116, 137, 0.62);
+  --pt-focus: #119da4;
+}
+
+::selection {
+  color: var(--pt-black);
+  background: var(--pt-dark-cyan);
+}
