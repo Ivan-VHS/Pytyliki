@@ -1,7 +1,7 @@
 # Pytyliki Teal Industrial v1
 
-**Scope:** Pytyliki native workstation, Control Center, product site and authored brand/architecture graphics.  
-**Status:** active product theme. The shared IVHS Triad remains unchanged.
+**Scope:** Pytyliki web surfaces and authored brand/architecture graphics.  
+**Status:** web token set retained; its former native Win32 workstation adapter is retired. The shared IVHS Triad remains unchanged.
 
 ## Five-color palette
 
@@ -13,7 +13,7 @@
 | Black | `#040404` | Dark canvas, header and ink on the primary action |
 | Dust Grey | `#d7d9ce` | Main text and the light-theme canvas |
 
-The shared web tokens live in [`../site/teal-theme.css`](../site/teal-theme.css); the native Win32 semantic mapping lives in [`../src/mora_theme.h`](../src/mora_theme.h) and [`../src/ui_theme.h`](../src/ui_theme.h). Machine-readable values are in [`pytyliki-teal-theme-v1.json`](pytyliki-teal-theme-v1.json).
+The shared web tokens live in [`../site/teal-theme.css`](../site/teal-theme.css), and machine-readable web values are in [`pytyliki-teal-theme-v1.json`](pytyliki-teal-theme-v1.json). The former native Win32 mapping was stored in `src/mora_theme.h` and `src/ui_theme.h`; those headers were removed together with the retired Processor Systems Workstation frontend. The supported Tk/ttk Workbench instead uses `design-system/ivhs-color-system-v1.json` through `desktop/native_theme.py`.
 
 ## Composition
 
