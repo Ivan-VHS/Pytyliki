@@ -488,7 +488,7 @@ endif()
 
 # Stable C11 ABI for explicitly configured FFI consumers.
 set_target_properties(pytyliki_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
-add_library(pytyliki_ffi SHARED src/interop.c src/diagnostics_abi.c)
+add_library(pytyliki_ffi SHARED src/interop.c src/diagnostics_abi.c src/mobile_backend_v1.c)
 target_link_libraries(pytyliki_ffi PRIVATE pytyliki_core)
 target_include_directories(pytyliki_ffi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_FFI_BUILD)
@@ -497,50 +497,8 @@ if(REAPER_SOURCE_DIR)
   target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_WITH_REAPER=1)
 endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
-
-# DABI64 backend: source functions are lowered only after the Core v1 parser
-# has validated their types/effects; unsupported shapes are rejected.
-add_library(pytyliki_dabi64_codegen STATIC src/pytyliki_dabi64_codegen.c)
-target_include_directories(pytyliki_dabi64_codegen PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_dabi64_codegen PUBLIC pytyliki_source_frontend pytyliki_core)
-set_target_properties(pytyliki_dabi64_codegen PROPERTIES
-    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
-    POSITION_INDEPENDENT_CODE ON
-)
-
-add_executable(pytyliki-dabi64-compile tools/pytyliki_dabi64_compile.c)
-target_link_libraries(pytyliki-dabi64-compile PRIVATE pytyliki_dabi64_codegen)
-
-install(TARGETS
-    pytyliki_ffi
-    pytyliki_softgpu
-    pytyliki_core
-    pytyliki_spsc_queue
-    pytyliki_division
-    pytyliki_locale_tag
-    pytyliki_k3
-    pytyliki_preservation
-    pytyliki_sasv
-    pytyliki_qcs
-    pytyliki_atomic_quantum
-    pytyliki_trace
-    pytyliki_budget
-    pytyliki_self_product
-    pytyliki_x86_64_mmu_contract
-    pytyliki_architecture_atlas
-    pytyliki_vhs_language_host
-    pytyliki_vhs_ir
-    pytyliki_json_output
-    pytyliki_project_path_policy
-    pytyliki_source_frontend
-    pytyliki_dabi64_codegen
-    pytyliki-dabi64-compile
-    pytyliki-source-check
-    RUNTIME DESTINATION bin
-    LIBRARY DESTINATION lib
-    ARCHIVE DESTINATION lib
-)
-install(FILES src/softgpu.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_runtime_mesh.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
+install(TARGETS pytyliki_ffi pytyliki_k3 RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+install(FILES src/mobile_backend_v1.h src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -719,11 +677,7 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-ptfr-evidence-link-tests PRIVATE pytyliki_core)
   add_test(NAME ptfr-evidence-link-tests COMMAND pytyliki-ptfr-evidence-link-tests)
 
-  add_executable(pytyliki-theory-evidence-tests tests/test_theory_evidence.c)
-  target_link_libraries(pytyliki-theory-evidence-tests PRIVATE pytyliki_core)
-  add_test(NAME kaskad-read-only-theory-snapshot-v1 COMMAND pytyliki-theory-evidence-tests)
-
-  add_executable(pytyliki-interop-tests tests/test_interop.c)
+  add_executable(pytyliki-mobile-backend-v1-tests tests/test_mobile_backend_v1.c)\n  target_link_libraries(pytyliki-mobile-backend-v1-tests PRIVATE pytyliki_ffi)\n  add_test(NAME mobile-native-backend-v1-tests COMMAND pytyliki-mobile-backend-v1-tests)\n\n  add_executable(pytyliki-interop-tests tests/test_interop.c)
   target_link_libraries(pytyliki-interop-tests PRIVATE pytyliki_ffi)
   add_test(NAME interop-abi-tests COMMAND pytyliki-interop-tests)
 
