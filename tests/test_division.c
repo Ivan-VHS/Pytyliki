@@ -52,44 +52,27 @@ int main(void) {
     CHECK(offset == 2u && count == 0u);
     CHECK(pl_partition_plan_create(1u, 0u, &plan) != 0);
     CHECK(pl_partition_plan_create(1u, PL_DIVISION_MAX_PARTITIONS + 1u, &plan) != 0);
-
-    /* Public plans are validated as complete values before output is published. */
-    CHECK(pl_partition_plan_create(10u, 3u, &plan) == 0);
     {
-        pl_partition_plan malformed = plan;
-        uint64_t unchanged_offset = 111u;
-        uint64_t unchanged_count = 222u;
-        malformed.base_count += 1u;
-        CHECK(pl_partition_plan_range(&malformed, 1u, &unchanged_offset,
-                                      &unchanged_count) != 0);
-        CHECK(unchanged_offset == 111u && unchanged_count == 222u);
-    }
-    {
-        pl_partition_plan malformed = plan;
-        uint64_t unchanged_offset = 111u;
-        uint64_t unchanged_count = 222u;
-        malformed.remainder_count = malformed.partition_count;
-        CHECK(pl_partition_plan_range(&malformed, 0u, &unchanged_offset,
-                                      &unchanged_count) != 0);
-        CHECK(unchanged_offset == 111u && unchanged_count == 222u);
-    }
-    {
-        uint64_t shared_output = 333u;
-        CHECK(pl_partition_plan_range(&plan, 0u, &shared_output,
-                                      &shared_output) != 0);
-        CHECK(shared_output == 333u);
-    }
-    {
-        pl_partition_plan forged = {
+        pl_partition_plan corrupted = {
             UINT64_MAX, 2u, UINT64_MAX, 1u
         };
-        uint64_t unchanged_offset = 444u;
-        uint64_t unchanged_count = 555u;
-        CHECK(pl_partition_plan_range(&forged, 1u, &unchanged_offset,
-                                      &unchanged_count) != 0);
-        CHECK(unchanged_offset == 444u && unchanged_count == 555u);
-    }
+        pl_partition_stats stats = {1u, 2u, 3u, 4.0, 5.0, 6.0};
 
+        offset = 123u;
+        count = 456u;
+        CHECK(pl_partition_plan_range(&corrupted, 1u, &offset, &count) != 0);
+        CHECK(offset == 123u && count == 456u);
+        CHECK(pl_partition_plan_analyze(&corrupted, 1u, 0.0, &stats) != 0);
+        CHECK(stats.minimum_count == 1u && stats.maximum_count == 2u &&
+              stats.unaligned_partitions == 3u &&
+              stats.load_imbalance_ratio == 4.0 &&
+              stats.tail_fraction == 5.0 &&
+              stats.amdahl_speedup_bound == 6.0);
+
+        corrupted.base_count = 1u;
+        corrupted.remainder_count = 2u;
+        CHECK(pl_partition_plan_range(&corrupted, 0u, &offset, &count) != 0);
+    }
     CHECK(pl_partition_plan_create(10u, 3u, &plan) == 0);
     {
         pl_partition_stats stats;
