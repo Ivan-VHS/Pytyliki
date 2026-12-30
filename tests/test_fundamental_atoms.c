@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <stdint.h>
+#include <string.h>
 
 int main(void)
 {
@@ -12,6 +13,13 @@ int main(void)
     const uint8_t vlq[] = {0x81u, 0x00u};
 
     assert(PL_FA_ATOM_COUNT == 136u);
+    assert(pl_fa_atom_count() == 136u);
+    assert(strcmp(pl_fa_atom_id(0u), "transistor") == 0);
+    assert(strcmp(pl_fa_atom_id(135u), "futex_word") == 0);
+    assert(pl_fa_atom_id(136u) == NULL);
+    assert(pl_fa_atom_find("futex_word") == 135);
+    assert(pl_fa_atom_find("unknown_atom") == -1);
+    assert(pl_fa_atom_find(NULL) == -1);
     assert(pl_fa_extract_u64(UINT64_C(0x1234), 8u, 8u, &value) == 0);
     assert(value == UINT64_C(0x12));
     assert(pl_fa_rotate_left_u64(UINT64_C(0x81), 1u, 8u, &value) == 0);
