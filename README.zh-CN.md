@@ -4,7 +4,11 @@
 
 **IVAN-VHS / IMPERIAL NOIR & GLASS.** 作品集采用统一的视觉外壳；每个产品自身的用途、技术边界、成熟度与身份仍是首要准则。
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — Pytyliki" width="100%"></p>
+![Pytyliki — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 本项目属于采用统一视觉外壳的工程作品集；Pytyliki 的产品身份、技术边界与实际成熟度仍为首要准则。[作品集品牌规范](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md)。
+
+**基于 C11 的处理器诊断与可重复测量工具集。**
 
 Pytyliki 检查主机处理器能力，并运行有界 CPU、内存和数值工作负载。每项结果都会记录机器信息、运行配置和校验数据。用户可通过原生 CLI 或 Pytyliki Workbench 桌面界面使用这些功能。
 
