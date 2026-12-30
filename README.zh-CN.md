@@ -1,6 +1,9 @@
 # Pytyliki：C11 处理器系统工作台
 
-> 基于原生 C11 的处理器系统工作台，用于只读硬件发现、受限性能测量、源代码诊断和底层系统工具。
+<p align="center"><strong>面向主机检测、限定范围性能测量与嵌入式 C 工作流的原生 C11 工作台。</strong></p>
+<!-- README_LANGUAGE_SWITCHER -->
+<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+<!-- /README_LANGUAGE_SWITCHER -->
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
 

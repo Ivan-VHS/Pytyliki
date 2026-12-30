@@ -1,6 +1,9 @@
 # Pytyliki: інструментарій процесорних систем на C11
 
-> Нативне робоче середовище на C11 для читання характеристик процесора, обмежених апаратних вимірювань, діагностики коду та низькорівневих системних інструментів.
+<p align="center"><strong>Нативна C11-робоча станція для діагностики хоста, обмежених вимірювань та Embedded C.</strong></p>
+<!-- README_LANGUAGE_SWITCHER -->
+<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+<!-- /README_LANGUAGE_SWITCHER -->
 
 [English](README.md) · **Українська** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 

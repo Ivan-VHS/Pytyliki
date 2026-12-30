@@ -1,6 +1,9 @@
 # Pytyliki: C11 Processor Systems Workbench
 
-> **Product experience:** [IVHS Modern Product System 2027](docs/IVHS_MODERN_PRODUCT_SYSTEM_2027.md)
+<p align="center"><strong>Native C11 workstation for host inspection, bounded measurements, and Embedded C workflows.</strong></p>
+<!-- README_LANGUAGE_SWITCHER -->
+<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+<!-- /README_LANGUAGE_SWITCHER -->
 
 Compact navigation by function; all source paths remain unchanged.
 
