@@ -448,7 +448,7 @@
         "No production rollout is enabled by this roadmap."
       ],
       "acceptance": "A deployment workflow is added only with a documented target, rollback path, permissions, and approval gate.",
-      "not_applicable_reason": "Pytyliki is a local processor engineering workstation and read-only diagnostic CLI with no hosted service or production deployment runtime. Portable desktop release distribution is not production deployment or autoscaling."
+      "not_applicable_reason": "This product is a local desktop/CLI tool with no hosted production service. Desktop archive distribution is not production service deployment."
     },
     {
       "id": "15-consolidate-test-matrix",
