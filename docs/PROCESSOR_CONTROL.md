@@ -1,6 +1,6 @@
 # Pytyliki Processor Control Policy
 
-**Status:** Native C11 topology, measurement provenance and operation-admission library; live, reversible current-thread CPU affinity is available on Windows and Linux.  
+**Status:** Reaper CI policy plus native C11 topology, load-planning, evidence and operation-admission library. The supported host-control path includes reversible affinity for the calling thread.  
 **Runtime owner:** Pytyliki C11.  
 **Policy owner:** Reaper.
 
@@ -21,11 +21,18 @@ This subsystem separates read-only processor inventory from explicit, narrowly s
 - `pl_tr_affinity_apply_current` — narrows only the calling thread to one permitted logical processor and stores the previous affinity in a caller-owned lease.
 - `pl_tr_affinity_restore_current` — restores the saved affinity on the same thread and invalidates the lease after success.
 
-The affinity implementation uses Windows processor-group APIs and Linux `pthread_getaffinity_np` / `pthread_setaffinity_np`. Unsupported platforms fail closed. Tests are registered as `processor-control-c11-tests` and `processor-affinity-live-roundtrip`.
+- `pl_processor_control_topology_validate` — unique logical IDs, online count and topology-generation validation;
+- `pl_processor_control_select_worker` — deterministic least-loaded online CPU selection constrained by an affinity mask;
+- `pl_processor_control_partition` — balanced, remainder-preserving task partition;
+- `pl_processor_control_metric_validate` and `pl_processor_control_metrics_comparable` — bounded samples with provider, metric, unit, workload, timestamp and evidence-mode provenance;
+- `pl_processor_control_revision_admit` — monotonic generation, ABI, digest, passing evidence, signature, safe point and rollback checks;
+- `pl_processor_control_operation_admit` — permits bounded inventory/measurement/profile/report operations and explicitly requested current-thread affinity; rejects frequency, voltage, firmware, MSR and driver changes without a qualified backend.
+
+The native test is `tests/test_processor_control.c`, registered in CMake/CTest as `processor-control-c11-tests`.
 
 ## Ownership
 
-- **Pytyliki C11** owns bounded measurement execution, affinity preview/apply/restore, profile import, diagnostics and native ABI behavior.
+- **Pytyliki C11** remains authoritative for CPUID/inventory collection, operating-system state checks, measurements, profile import, folded-stack analysis, flamegraphs, source diagnostics, current-thread affinity preview/apply/restore and native ABI behavior.
 - **Reaper** validates descriptors, evidence, compatibility and lifecycle policy in CI. Its parser is not copied into Pytyliki and its policy engine is not an application runtime dependency.
 - **DAK** owns future kernel-side scheduling, AP startup, interrupt routing, privileged CPU state and native core lifecycle.
 - **The host operating system** retains ownership of the scheduler, process-wide CPU policy and all hardware configuration beyond the scoped affinity request.

@@ -3,7 +3,7 @@
 
 ![Ivan-VHS](assets/ivan-vhs-brand.svg)
 
-**C11 processor diagnostics and repeatable measurement toolkit.**
+**C11 processor control, diagnostics and repeatable measurement toolkit.**
 
 ## What Pytyliki does
 
@@ -63,7 +63,8 @@ The policy requires caller-supplied recent interaction, audio/network, thermal a
 
 | Subsystem | Current responsibility | Boundary |
 |---|---|---|
-| Processor profile | Identity, logical topology, memory and reported ISA capabilities | Read-only host inspection |
+| Processor profile | Identity, logical topology, memory and reported ISA capabilities | Host discovery |
+| Thread affinity | Preview, apply and restore a pinned CPU for the calling thread | Reversible affinity lease; never changes the system-wide CPU set |
 | Measurement suites | Bounded CPU, memory and numerical workloads | Results apply to the recorded host and run |
 | Scoped CPU placement | Explicit per-thread affinity for a bounded benchmark run | OS-permitted CPUs only; previous thread affinity is restored |
 | Result envelope | Versioned pytyliki.report.v1 JSON | Evidence record, not a universal ranking |
@@ -77,16 +78,19 @@ The historical src/win_gui.c source remains excluded from the default build beca
 
 ## Data flow
 
-### Linux
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-
-./build/pytyliki --profile
-./build/pytyliki --suite --repeat 3
-./build/pytyliki --profile --suite --repeat 3 --json
+~~~text
+host processor
+     |
+     v
+processor profile
+     |
+     +----> bounded measurement suites
+                    |
+                    v
+             statistics + checksums
+                    |
+                    v
+             pytyliki.report.v1
 ~~~
 
 ### Windows — MSVC
@@ -108,17 +112,33 @@ A benchmark result belongs to one machine, build, configuration and moment. Temp
 
 The JSON report uses a versioned envelope. It is intended for inspection and explicit integration, not as a claim that one score predicts every real application.
 
-- `--profile --json`: read-only CPU identity, memory and ISA capability report.
+- `--profile --json`: CPU identity, memory and ISA capability report.
 - `--suite --repeat 1..10 --json`: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
 - `--suite --repeat 1..10 --affinity-group N --affinity-cpu N --json`: run the suite on a CPU selected from the current thread's allowed set; the prior affinity is restored before success is reported.
 - `--profile --json` includes `profile.thread_affinity.allowed_processors`; choose only a listed processor.
 - JSON output uses the `pytyliki.report.v1` envelope.
 
-- Hardware inventory and reliability collection are local and read-only.
-- Optional current-thread placement controls require an explicit request and are reversible; they do not disable CPUs globally.
-- Pytyliki does not install or update drivers, change firmware, flash devices or alter voltage/frequency settings.
-- Hardware-facing examples use reference contracts or fake/test backends unless a physical backend is explicitly documented as shipped.
-- Imported profiles and source files are untrusted input. Tools are not silently installed or launched, and core diagnostics do not send automatic telemetry.
+
+## Build options
+
+| Option | Default | Purpose |
+|---|---:|---|
+| BUILD_TESTING | Project default | Configure test targets |
+| PYTYLIKI_ENABLE_SANITIZERS | OFF | Enable ASan and UBSan with GCC or Clang |
+| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional Linux EDAC counter provider |
+| PYTYLIKI_BUILD_LEGACY_WIN32_GUI | OFF | Opt in to the superseded Win32 GUI source; it is not part of the supported workbench |
+| REAPER_SOURCE_DIR | Empty | Explicit local Reaper checkout for the optional PytyRe bridge |
+
+Optional peer integrations are not downloaded automatically. Supply a trusted local source path when enabling one.
+
+## Architecture and documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Feature matrix and implementation boundaries](docs/FEATURES.md)
+- [First build and result interpretation](docs/ONBOARDING.md)
+- [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+- [Documentation index](docs/README.md)
+- [Contributing](CONTRIBUTING.md)
 
 Pytyliki is distributed under [Apache-2.0](LICENSE).
 

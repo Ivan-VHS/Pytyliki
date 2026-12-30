@@ -2,7 +2,7 @@
 
 | Area | Scope | Boundary |
 |---|---|---|
-| CPU | identity, topology, memory, x86 CPUID/XCR0 and ARM NEON/AES/SVE evidence | read-only |
+| CPU | identity, topology, memory, ISA/XCR0 | host discovery plus reversible calling-thread affinity |
 | PTFR | periodic fault correlation, CSV import, bounded recovery plans | task recovery stays within application-owned workers |
 | RAS providers | WHEA-Logger events and Linux EDAC CE/UE counter deltas | event evidence; no inferred worker attribution or automatic remediation |
 | RAS evidence journal | 128-entry bounded ring, deduplication, atomic snapshot checkpoint | caller-selected local file; CRC integrity, no hardware writes |
@@ -15,12 +15,7 @@
 | TRACE Ledger v1 | bounded append-only measurement history, duplicate/conflict checks and latest-pair comparison | caller-owned C11 memory; no polling or persistence |
 | PFL | typed measurement dependencies, atomic generations, explain, watch cursor and readiness layers | bounded C11 core; no parser, polling or concurrent scheduler |
 | Backend Runtime v1 | bounded caller-owned task slots, admission rejection, weighted priority/FIFO, cooperative yield, deadlines, cancellation and bounded shutdown | single-thread cooperative runtime; no parallel worker pool, network listener or implicit host I/O |
-| Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | simulation |
-| Embedded C project management | Versioned project manifest, source editing, add/open project and target-profile import | Local project workspace; board facts remain user-supplied |
-| Processor target descriptors | Open-ended architecture/ABI/word/address-width and memory-region profiles | JSON metadata only; import does not certify an ISA or physical target |
-| Toolchain providers | GCC-compatible compiler setup and imported argv-template compiler/linker providers | External executable required; commands run without a shell |
-| Embedded C build | Translation-unit compile, link artifact, build report, timeout and cancellation | Cross-toolchain correctness remains provider-specific; no device programming |
-| Linker memory analysis | GNU-style map output sections, region pattern accounting, reserved bytes and overflow reporting | Other map dialects remain unknown until a parser/provider is added |
+| Embedded C | MCU profiles, FLASH/SRAM, masked MMIO | bounded executable model; physical register access requires a target adapter |
 | Hardware syntax | C11 structural parser for twenty hardware construct families | syntax-only; no hardware access |
 | SystemArray sigils | metadata-only operator registry | no operator execution |
 | MOS model | N/P MOS switch topology and bounded state resolution | ideal switch model, not an analog solver |
