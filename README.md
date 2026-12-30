@@ -24,6 +24,7 @@ Compact navigation by function; all source paths remain unchanged.
 - Read CPU topology, memory, and reported ISA capabilities.
 - Build and inspect the Duck System Suite: 563 stable user-space program IDs, with native, DAK-delegated, and specified maturity states kept explicit.
 - Run bounded CPU, memory, and numerical measurements with checksums.
+- Provide a SIMD/parallel CPU Software GPU with depth/blend rasterization, plus optional native CUDA Driver API, Vulkan and Direct3D 12/WARP providers.
 - Inspect results as versioned pytyliki.report.v1 JSON.
 - Work with Embedded C projects, targets, builds, and linker memory reports.
 
@@ -75,7 +76,7 @@ ctest --test-dir build --output-on-failure
 
 Optional Rust EDAC and Reaper integration features are controlled by CMake options. They are not required for the standard native build.
 
-## Scope and limitations
+The Pytyliki Core frontend is a bounded bootstrap parser/type checker, not yet a native compiler or runtime. Embedded MMIO/DMA examples are test models; no physical hardware programmer is included. Optional GPU providers require the matching SDK/loader/driver, and each reports its actual device class; the current Vulkan/D3D12 adapters provide device/resource/transfer operations, not yet complete general graphics pipelines. Measurements describe the tested host and run.
 
 Processor discovery and measurements are observational. The control-policy library validates bounded plans and admission rules; it does not reconfigure CPU topology, change affinity on its own or apply privileged host settings. Embedded profiles are reference models, not a physical-device programmer or firmware flasher.
 
