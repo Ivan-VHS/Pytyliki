@@ -1,55 +1,46 @@
-# Pytyliki — System Core
+# Pytyliki — Native Processor Evidence Architecture
 
-**Pytyliki** is a hardware-characterization and performance-evidence laboratory. Its single evidence chain is:
+**Product boundary:** one portable C11 processor-characterization and performance-evidence workbench. Pytyliki does not own audio production, DSP, sample generation, OS privilege policy or driver mutation.
+
+## Canonical evidence path
 
 ```text
-Host Snapshot → Capability Profile → Measurement Plan
-              → Bounded Workload → Evidence Receipt → Comparison
+Host snapshot → capability profile → bounded measurement plan
+             → CPU/system workload → evidence receipt
+             → compatibility check → comparison
 ```
 
-It is not an operating system, general utility warehouse, compiler, audio workstation or privileged device controller.
+The CLI, Windows Workbench and native FFI are adapters over the same C11 core. Discovery, measurement policy, provenance and result semantics belong to the core; presentation and transport adapters do not implement parallel measurement rules.
 
-## Compact measurement model
+## Build and source ownership
 
-| Core part | Responsibility |
-|---|---|
-| **Atlas** | Stable CPU topology, instruction-set, cache and platform facts. |
-| **Probe** | Short-lived, source-attributed observations. |
-| **Gauge** | Bounded CPU, memory and numerical measurement engine. |
-| **Runbook** | Versioned workload, warm-up, repetitions, affinity and stop policy. |
-| **Receipt** | Inputs, tool version, host profile, clock source, validity and results. |
-| **Compare** | Statistical comparison of compatible receipts. |
-| **Workbench / CLI** | Optional views over the same portable C11 measurement core. |
+| Owner | CMake source group / target | Responsibility |
+|---|---|---|
+| **Foundation** | `pytyliki_foundation_objects` | C11 foundations, buffers, low-level contracts and error implementation. |
+| **Processor** | `pytyliki_processor_objects` | Processor discovery, topology, capability profiles and CPU suite. |
+| **Compute** | `pytyliki_compute_objects` | Numeric operations, metric geometry/registry and bounded compute kernels. |
+| **Measurement** | `pytyliki_measurement_objects` | Clock, repetitions, benchmark statistics and measurement control. |
+| **Flow / runtime** | `pytyliki_flow_runtime_objects` | Typed PFL graph, pipeline, policy, transactions, snapshots and workframes. |
+| **Evolution** | `pytyliki_evolution_objects` | Improvement/evolution algorithms, APSIA, syntax, Berry, MTTE, Ironclad and Forge/Trimatrix systems. |
+| **Native contracts** | `pytyliki_native_contract_objects` | ABI layout, evidence, file integrity, hardware-resource contracts, processor control/evidence, topology and platform-specific diagnostic adapters. |
+| **Compatibility aggregate** | `pytyliki_core` | Public aggregate preserving the existing native link contract. |
+| **Native boundary** | `pytyliki_ffi` | Versioned C ABI and stable diagnostics adapter over the core. |
+| **Independent leaves** | `pytyliki_memory`, `pytyliki_division`, `pytyliki_locale_tag`, `pytyliki_qcs`, `pytyliki_atomic_quantum`, `pytyliki_trace`, `pytyliki_budget`, `pytyliki_self_product`, `pytyliki_architecture_atlas`, `pytyliki_softgpu`, `pytyliki_offline_tensor` | Narrow, independently testable native mechanisms with explicit dependencies. |
 
-## Measurement contract
+Each implementation source belongs to exactly one core OBJECT group. The root CMake configuration checks this invariant and fails before generation if a source is registered in more than one group. This prevents the same translation unit from being compiled twice into the aggregate and gives every implementation file one build owner.
 
-A run consumes an immutable host snapshot and explicit measurement plan. Use typed units and checked conversions for Hz, bytes, cycles and durations. Record monotonic clock source, warm-up, sample count, affinity, throttling, background load and rejected samples. Results may be **inconclusive**; missing hardware facts stay unknown, never guessed. Raw observations remain separate from derived statistics. Comparisons reject incompatible workloads instead of producing misleading leaderboards.
+## Runtime and trust boundaries
 
-Keep the tool useful offline and headless. UI and OS adapters are optional and do not own measurement semantics.
+- Processor discovery and evidence collection are observational by default.
+- Bounded measurement requests carry explicit input, memory and execution limits.
+- The reversible affinity lease applies only to the calling benchmark thread and requires an explicit opt-in request.
+- DAK owns kernel privilege and system policy; OPlague owns device/driver evidence and approved lifecycle policy.
+- Reaper owns language/compiler semantics. Pytyliki may expose native mechanisms through a versioned ABI but does not become a second language runtime.
+- **VentuSample is the sole audio-production and DSP owner.** Pytyliki contains no audio render-profile, audio workload-budget, audio-analysis, synthesis or general DSP modules.
+- UI and CLI surfaces submit the same typed requests and render the same structured result/error model.
 
-## Product and ownership
+## Verification
 
-The Workbench combines inventory, controlled probes, benchmark plans, results, receipt review and export. Pytyliki owns processor discovery, benchmark design, measurement integrity, host profiles and performance evidence. **VentuSample owns all audio/DSP**; Reaper owns language/compiler semantics; OPlague owns device/driver lifecycle; DAK owns privileged kernel and hardware access. Exchange versioned artifacts such as `hardware-profile.v1` and `benchmark-run.v1`; validate schema and freshness at each consumer.
+The canonical native checks are configured through the repository root CMake project and CTest. Focused leaf targets link to their owning library; the full workstation build verifies the compatibility aggregate and FFI. Sanitizer builds remain an additional validation mode.
 
-## Verification and invariants
-
-Require bounds, cancellation, validity and repeatability tests; fuzz schema parsing and malformed plans; cross-check statistics against deterministic fixtures.
-
-- Scores stay attached to workload and host evidence.
-- Detection, measurement and interpretation remain separate.
-- Every workload has explicit time and resource bounds.
-- No audio/DSP modules belong in this repository.
-- Hardware access remains diagnostic; no privileged control path.
-
-
-## Modular-monolith realization contract
-
-Pytyliki is one measurement-evidence product with one authoritative C11 measurement core. The named parts in the compact model (Atlas, Probe, Gauge, Runbook, Receipt and Compare) are cohesive modules in that product, not separately deployable products or competing implementations.
-
-- Keep the portable measurement core authoritative; CLI, Workbench and platform-specific probes are adapters over the same measurement contracts.
-- Give each measurement, host-fact and evidence concept one owning module and one canonical schema. Do not duplicate algorithms in a UI, CLI or optional language adapter.
-- Keep privileged or platform-specific observation at explicit adapter boundaries. An adapter may collect facts; it must not silently change the evidence model or invent unavailable hardware facts.
-- Compose the product through the existing top-level CMake graph. Build shared source once, expose cohesive library targets, and keep optional frontends or platform adapters outside the mandatory core.
-- Consolidate only after caller and fixture inventory, behavior-parity tests and evidence-format compatibility are established. Never merge distinct measurement modules into a giant source unit.
-
-A monolithization change is complete only when core tests, adapter contract tests and deterministic receipt comparisons pass, and the same measurement plan produces compatible evidence through every supported frontend.
+A CMake configure pass verifies unique source ownership; a successful compile and test run for the exact PR head is still required before any module is promoted as verified. The OBJECT decomposition does not by itself prove all modules are independent static libraries or that optional Python support tooling has been retired.
