@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Pytyliki",
+    "model": "polyglot",
+    "description": "Language-neutral integration layer; original toolchains remain authoritative."
+  },
+  "discovery": {
+    "exclude_dirs": [],
+    "extensions": {
+      ".rpr": "reaper",
+      ".opl": "opl",
+      ".oplag": "oplag"
+    }
+  },
+  "interoperability": {
+    "contracts": [
+      "versioned-json",
+      "stdin-stdout",
+      "local-ipc",
+      "native-ffi"
+    ],
+    "artifact_root": "build/polyglot"
+  },
+  "runtimes": {},
+  "build": {
+    "targets": {
+      "native": {
+        "steps": [
+          {
+            "id": "configure",
+            "command": [
+              "cmake",
+              "-S",
+              ".",
+              "-B",
+              "build/polyglot",
+              "-DBUILD_TESTING=ON"
+            ]
+          },
+          {
+            "id": "compile",
+            "command": [
+              "cmake",
+              "--build",
+              "build/polyglot",
+              "--parallel"
+            ],
+            "depends_on": [
+              "configure"
+            ]
+          },
+          {
+            "id": "test",
+            "command": [
+              "ctest",
+              "--test-dir",
+              "build/polyglot",
+              "--output-on-failure"
+            ],
+            "depends_on": [
+              "compile"
+            ]
+          },
+          {
+            "id": "python-compile",
+            "command": [
+              "python",
+              "-m",
+              "compileall",
+              "-q",
+              "tools",
+              "scripts",
+              "tests"
+            ]
+          },
+          {
+            "id": "python-manifest-tests",
+            "command": [
+              "python",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_vhs_toolchain_manifest.py",
+              "-v"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "services": []
+}
