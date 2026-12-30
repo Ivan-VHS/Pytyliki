@@ -1,7 +1,9 @@
 # Pytyliki
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — Pytyliki" width="100%"></p>
 
-[Ivan-VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
+![Ivan-VHS](assets/ivan-vhs-brand.svg)
+
+**C11 processor diagnostics and repeatable measurement toolkit.**
 
 ## What Pytyliki does
 
