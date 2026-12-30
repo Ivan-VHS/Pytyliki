@@ -295,19 +295,11 @@ class PytylikiWorkbench(tk.Tk):
     def _apply_ivhs_theme(self) -> None:
         """Apply the shared black / white / signal-yellow shell to every work area."""
         palette = {
-            "page": "#040404",
-            "surface": "#13505B",
-            "raised": "#0D353D",
-            "active": "#081C20",
-            "ink": "#040404",
-            "text": "#D7D9CE",
-            "secondary": "#D7D9CE",
-            "muted": "#AEB7AD",
-            "border": "#0C7489",
-            "accent": "#119DA4",
-            "hover": "#0C7489",
-            "warning": "#F0BE64",
-            "selection": "#13505B",
+            "page": "#E5E3DC", "surface": "#F5F3ED", "raised": "#FFFFFF",
+            "active": "#DAD8D1", "ink": "#0A0A0A", "text": "#0A0A0A",
+            "secondary": "#303030", "muted": "#4A4A4A", "border": "#0A0A0A",
+            "accent": "#2452FF", "hover": "#183FD1", "warning": "#E52337",
+            "selection": "#DCE4FF",
         }
         self._palette = palette
         self.configure(background=palette["page"])
@@ -409,7 +401,7 @@ class PytylikiWorkbench(tk.Tk):
         ).pack(anchor="w", pady=(0, 10))
         self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
         self.output.pack(fill="both", expand=True)
-        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=2, highlightbackground="#4A4A4A", highlightcolor="#F7FF00", takefocus=True)
+        self.output.configure(background="#FFFFFF", foreground="#0A0A0A", insertbackground="#2452FF", selectbackground="#DCE4FF", selectforeground="#0A0A0A", relief="flat", highlightthickness=2, highlightbackground="#0A0A0A", highlightcolor="#2452FF")
         foot = ttk.Frame(root)
         foot.pack(fill="x", pady=(10, 0))
         ttk.Label(foot, text="No voltage / clock / firmware writes · Thread-scoped CPU placement only").pack(side="left")
