@@ -56,8 +56,11 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
 endif()
 
 add_subdirectory(modules/memory)
-add_subdirectory(modules/checked)
-add_subdirectory(modules/kremniy_x86_64)
+add_subdirectory(modules/queue)
+
+if(UNIX)
+  find_package(Threads REQUIRED)
+endif()
 
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -323,7 +326,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_self_product
     pytyliki_architecture_atlas
     pytyliki_memory
-    pytyliki_kremniy_x86_64
+    pytyliki_spsc_queue
     pytyliki_preservation
     pytyliki_project_path_policy
 )
@@ -350,6 +353,7 @@ install(TARGETS
     pytyliki_ffi
     pytyliki_softgpu
     pytyliki_core
+    pytyliki_spsc_queue
     pytyliki_division
     pytyliki_locale_tag
     pytyliki_k3
@@ -371,7 +375,8 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/pytyliki_native_compiler.h src/pytyliki_source.h DESTINATION include/pytyliki)
+install(FILES modules/queue/include/pytyliki/bounded_spsc_queue.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -652,6 +657,19 @@ if(BUILD_TESTING)
   add_executable(pytyliki-memory-tests tests/test_memory.c)
   target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_memory)
   add_test(NAME memory-view-arena-pool-tests COMMAND pytyliki-memory-tests)
+
+  add_executable(pytyliki-spsc-queue-tests tests/test_bounded_spsc_queue.c)
+  target_link_libraries(pytyliki-spsc-queue-tests PRIVATE pytyliki_spsc_queue)
+  add_test(NAME native-bounded-spsc-queue-v1 COMMAND pytyliki-spsc-queue-tests)
+
+  if(UNIX)
+    add_executable(pytyliki-spsc-queue-thread-tests
+      tests/test_bounded_spsc_queue_threads.c)
+    target_link_libraries(pytyliki-spsc-queue-thread-tests
+      PRIVATE pytyliki_spsc_queue Threads::Threads)
+    add_test(NAME native-bounded-spsc-queue-thread-stress
+      COMMAND pytyliki-spsc-queue-thread-tests)
+  endif()
 
   add_executable(pytyliki-k3-tests tests/test_k3.c)
   target_link_libraries(pytyliki-k3-tests PRIVATE pytyliki_k3)
