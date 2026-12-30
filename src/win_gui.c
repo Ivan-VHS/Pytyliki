@@ -9,7 +9,7 @@
 #include <math.h>
 #include "core.h"
 #include "processor.h"
-#include "dsp.h"
+#include "audio_dsp.h"
 #include "metric_geometry.h"
 #include "metric_registry.h"
 #include "embedded.h"

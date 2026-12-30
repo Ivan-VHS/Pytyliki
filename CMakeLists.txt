@@ -195,6 +195,7 @@ pytyliki_add_core_module(pytyliki_foundation_objects
     src/core.c
     src/concat.c
     src/embedded.c
+    src/errors.c
 )
 
 pytyliki_add_core_module(pytyliki_processor_objects
@@ -203,11 +204,14 @@ pytyliki_add_core_module(pytyliki_processor_objects
     src/processor_catalog.c
     src/cpu_suite.c
     src/hw_rules.c
+    src/hw_syntax.c
 )
 target_include_directories(pytyliki_processor_objects PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 pytyliki_add_core_module(pytyliki_compute_objects
     src/compute_ops.c
+    src/abi_layout.c
+    src/system_sigil.c
     src/metric_geometry.c
     src/metric_registry.c
     src/systems_accel.c
@@ -232,6 +236,8 @@ pytyliki_add_core_module(pytyliki_flow_runtime_objects
 
 pytyliki_add_core_module(pytyliki_evolution_objects
     src/improvement.c
+    src/hmga_v3.c
+    src/godra.c
     src/evolution.c
     src/apsia.c
     src/syntax_pie.c

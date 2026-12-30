@@ -30,6 +30,10 @@
 #  define PYTYLIKI_ABI_ALIGN8
 #endif
 
+typedef pl_metric_query_t pytyliki_metric_query_v1;
+typedef pl_metric_operation_t pytyliki_metric_operation_v1;
+typedef pl_metric_search_result_t pytyliki_metric_search_result_v1;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
