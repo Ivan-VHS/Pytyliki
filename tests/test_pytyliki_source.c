@@ -105,48 +105,91 @@ static void expect_failure(const char *source,
     assert(report.message[0] != '\0');
 }
 
-static void test_system_capability_intrinsics(void) {
-    static const char system_source[] =
-        "module duck.syskit.test; target x86_64; "
-        "fn inspect(cap: system_capability, request: bytes, output: mut_bytes) "
-        "-> result_usize effects(process_inspect, memory_read, memory_write) { "
-        "return system.process_inspect(cap, \"fd-watch\", request, output); }";
-    assert(parse(system_source) == PYTYLIKI_SOURCE_OK);
-    assert(module.function_count == 1u);
+static void test_signed_integer_semantics(void) {
+    assert(parse(
+        "module core.signed; target x86_64; "
+        "fn echo_i8(value: i8) -> i8 effects(pure) { return value; } "
+        "fn low() -> i8 effects(pure) { return echo_i8(-128); } "
+        "fn high() -> i8 effects(pure) { return echo_i8(127); }") ==
+        PYTYLIKI_SOURCE_OK);
+    assert(module.functions[1].operations[0].arguments[0].kind ==
+           PYTYLIKI_VALUE_NEGATIVE_INTEGER);
+    assert(module.functions[1].operations[0].arguments[0].integer == 128u);
+    assert(module.functions[1].operations[0].arguments[0].span.byte_length == 4u);
+
+    assert(parse(
+        "module core.signed_widths; target x86_64; "
+        "fn echo_i16(value: i16) -> i16 effects(pure) { return value; } "
+        "fn min_i16() -> i16 effects(pure) { return echo_i16(-32768); } "
+        "fn max_i16() -> i16 effects(pure) { return echo_i16(32767); } "
+        "fn echo_i32(value: i32) -> i32 effects(pure) { return value; } "
+        "fn min_i32() -> i32 effects(pure) { return echo_i32(-2147483648); } "
+        "fn max_i32() -> i32 effects(pure) { return echo_i32(2147483647); }") ==
+        PYTYLIKI_SOURCE_OK);
+
+    assert(parse(
+        "module core.signed64; target x86_64; "
+        "fn minimum() -> result_i64 effects(pure) { "
+        "return checked.add_i64(-9223372036854775808, 0); } "
+        "fn maximum() -> result_i64 effects(pure) { "
+        "return checked.add_i64(9223372036854775807, 0); }") ==
+        PYTYLIKI_SOURCE_OK);
     assert(module.functions[0].operations[0].intrinsic_id ==
-           PYTYLIKI_INTRINSIC_SYSTEM_PROCESS_INSPECT);
-    assert(module.functions[0].effects ==
-           (PYTYLIKI_EFFECT_PROCESS_INSPECT |
-            PYTYLIKI_EFFECT_MEMORY_READ |
-            PYTYLIKI_EFFECT_MEMORY_WRITE));
-    assert(strcmp(pytyliki_source_type_name_v1(
-                      PYTYLIKI_TYPE_SYSTEM_CAPABILITY),
-                  "system_capability") == 0);
+           PYTYLIKI_INTRINSIC_CHECKED_ADD_I64);
+    assert(module.functions[0].operations[0].result_type ==
+           PYTYLIKI_TYPE_RESULT_I64);
 
     expect_failure(
-        "module duck.syskit.bad_effect; target x86_64; "
-        "fn inspect(cap: system_capability, request: bytes, output: mut_bytes) "
-        "-> result_usize effects(memory_read, memory_write) { "
-        "return system.process_inspect(cap, \"fd-watch\", request, output); }",
-        PYTYLIKI_SOURCE_EFFECT_MISSING);
-    expect_failure(
-        "module duck.syskit.bad_cap; target x86_64; "
-        "fn inspect(cap: io_reader, request: bytes, output: mut_bytes) "
-        "-> result_usize effects(process_inspect, memory_read, memory_write) { "
-        "return system.process_inspect(cap, \"fd-watch\", request, output); }",
+        "module bad.signed_low; target x86_64; "
+        "fn echo(value: i8) -> i8 effects(pure) { return value; } "
+        "fn low() -> i8 effects(pure) { return echo(-129); }",
         PYTYLIKI_SOURCE_TYPE_MISMATCH);
     expect_failure(
-        "module duck.syskit.bad_intrinsic; target x86_64; "
-        "fn inspect(cap: system_capability, request: bytes, output: mut_bytes) "
-        "-> result_usize effects(process_inspect, memory_read, memory_write) { "
-        "return system.do_anything(cap, \"fd-watch\", request, output); }",
-        PYTYLIKI_SOURCE_UNKNOWN_INTRINSIC);
+        "module bad.signed_high; target x86_64; "
+        "fn echo(value: i8) -> i8 effects(pure) { return value; } "
+        "fn high() -> i8 effects(pure) { return echo(128); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i16_low; target x86_64; "
+        "fn echo(value: i16) -> i16 effects(pure) { return value; } "
+        "fn low() -> i16 effects(pure) { return echo(-32769); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i16_high; target x86_64; "
+        "fn echo(value: i16) -> i16 effects(pure) { return value; } "
+        "fn high() -> i16 effects(pure) { return echo(32768); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i32_low; target x86_64; "
+        "fn echo(value: i32) -> i32 effects(pure) { return value; } "
+        "fn low() -> i32 effects(pure) { return echo(-2147483649); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i32_high; target x86_64; "
+        "fn echo(value: i32) -> i32 effects(pure) { return value; } "
+        "fn high() -> i32 effects(pure) { return echo(2147483648); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.unsigned_negative; target x86_64; "
+        "fn sum() -> result_u64 effects(pure) { "
+        "return checked.add_u64(-1, 2); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i64_low; target x86_64; "
+        "fn sum() -> result_i64 effects(pure) { "
+        "return checked.add_i64(-9223372036854775809, 0); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
+    expect_failure(
+        "module bad.i64_high; target x86_64; "
+        "fn sum() -> result_i64 effects(pure) { "
+        "return checked.add_i64(9223372036854775808, 0); }",
+        PYTYLIKI_SOURCE_TYPE_MISMATCH);
 }
 
 int main(void) {
     pytyliki_source_status_v1 initial_status;
     test_source_size_bounds();
-    test_system_capability_intrinsics();
+    test_signed_integer_semantics();
     initial_status = parse(valid_source);
     if (initial_status != PYTYLIKI_SOURCE_OK) {
         fprintf(stderr, "valid program rejected: %s at %u:%u: %s\n",

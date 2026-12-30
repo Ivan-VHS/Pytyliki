@@ -2,7 +2,35 @@
 
 > **Product experience:** [IVHS Modern Product System 2027](docs/IVHS_MODERN_PRODUCT_SYSTEM_2027.md)
 
-> **Design system:** [Shared IVHS design system](design-system/README.md) · [Color](design-system/IVHS_COLOR_SYSTEM_V1.md) · [Typography](design-system/TYPOGRAPHY_SYSTEM_V1.md)
+Compact navigation by function; all source paths remain unchanged.
+
+- **Core:** [src/](src/) · [include/](include/) · [adapters/](adapters/) · [native/](native/)
+- **Apps:** [desktop/](desktop/) · [control-center/](control-center/) · [ui/](ui/) · [mobile/](mobile/) · [mini-apps/](mini-apps/)
+- **Contracts:** [contracts/](contracts/) · [schemas/](schemas/) · [data/](data/) · [spec/](spec/) · [language/](language/) · [reaper/](reaper/)
+- **QA + docs:** [tests/](tests/) · [conformance/](conformance/) · [fixtures/](fixtures/) · [examples/](examples/) · [docs/](docs/)
+- **Design + integration:** [assets/](assets/) · [design-system/](design-system/) · [integrations/](integrations/) · [federation/](federation/) · [frameworks/](frameworks/)
+- **Engineering:** [.github/](.github/) · [cmake/](cmake/) · [scripts/](scripts/) · [tools/](tools/) · [.architecture/](.architecture/) · [.vhs/](.vhs/)
+## What Pytyliki does
+
+![PYTYLIKI — visual concept board](docs/uiux/concept-board.svg)
+
+> **Visual concept:** [Open board](docs/uiux/concept-board.svg) · [Refresh specification](docs/uiux/CONCEPT_REFRESH_2026.md) — concept reference, not a live build screenshot.
+
+**Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim). The current desktop shell's seven-page implementation and exact window inventory are documented in [Imperial Noir Workbench redesign](docs/PYTYLIKI_WORKBENCH_IMPERIAL_NOIR_2026.md).
+
+## Pytyliki Core language evolution
+
+The repository includes a bounded, function-first Pytyliki Core source frontend. It checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges, bounded compile-time data generation and (revision 1.1) signed integer literal ranges with checked i64 intrinsic signatures.
+
+The C11 frontend is a bootstrap parser/type/effect checker, **not yet a native compiler or runtime**. It is built as the standalone `pytyliki-source-check` tool and covered by CTest. The existing KREMNIY hardware/layout profile remains separate.
+
+- [Pytyliki Core v1 function-first contract](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
+- [Low-level language design and semantic roadmap](docs/PYTYLIKI_LOW_LEVEL_LANGUAGE_VISION_V1.md)
+- [Signed arithmetic example](examples/function-first/signed_arithmetic.ptl)
+
+[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
+[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
+[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
 
 
 > **Experience system:** [IVHS Design System 2027](https://github.com/Ivan-VHS/Reaper/blob/chore/ivhs-experience-system-2026-12/docs/IVHS_DESIGN_SYSTEM_2027.md) · [Local product profile](docs/IVHS_EXPERIENCE_PROFILE.md)

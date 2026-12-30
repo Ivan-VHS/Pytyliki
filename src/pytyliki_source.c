@@ -178,70 +178,18 @@ static const intrinsic_spec intrinsics[] = {
     {"comptime.repeat_u8", INTRINSIC_COMPTIME_REPEAT_U8,
      {PYTYLIKI_TYPE_U8, PYTYLIKI_TYPE_USIZE},
      2u, PYTYLIKI_TYPE_CONST_BYTES, PYTYLIKI_EFFECT_COMPTIME},
-    {"system.process_inspect", INTRINSIC_SYSTEM_PROCESS_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_PROCESS_INSPECT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.filesystem_inspect", INTRINSIC_SYSTEM_FILESYSTEM_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_FILESYSTEM_READ | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.filesystem_watch", INTRINSIC_SYSTEM_FILESYSTEM_WATCH,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_FILESYSTEM_WATCH | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.network_inspect", INTRINSIC_SYSTEM_NETWORK_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_NETWORK_INSPECT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.memory_inspect", INTRINSIC_SYSTEM_MEMORY_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_MEMORY_INSPECT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.device_inspect", INTRINSIC_SYSTEM_DEVICE_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_DEVICE_INSPECT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.kernel_inspect", INTRINSIC_SYSTEM_KERNEL_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_KERNEL_INSPECT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.scheduler_inspect", INTRINSIC_SYSTEM_SCHEDULER_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_SCHEDULER_INSPECT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.binary_inspect", INTRINSIC_SYSTEM_BINARY_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_BINARY_INSPECT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.security_inspect", INTRINSIC_SYSTEM_SECURITY_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_SECURITY_INSPECT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.clock_read", INTRINSIC_SYSTEM_CLOCK_READ,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_CLOCK_READ | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.mount_inspect", INTRINSIC_SYSTEM_MOUNT_INSPECT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_MOUNT_INSPECT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.plan", INTRINSIC_SYSTEM_PLAN,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_SYSTEM_PLAN | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.simulate", INTRINSIC_SYSTEM_SIMULATE,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_SYSTEM_SIMULATE | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.measure", INTRINSIC_SYSTEM_MEASURE,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_LOCAL_MEASURE | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE},
-    {"system.event_wait", INTRINSIC_SYSTEM_EVENT_WAIT,
-     {PYTYLIKI_TYPE_SYSTEM_CAPABILITY, PYTYLIKI_TYPE_STR, PYTYLIKI_TYPE_BYTES, PYTYLIKI_TYPE_MUT_BYTES},
-     4u, PYTYLIKI_TYPE_RESULT_USIZE,
-     PYTYLIKI_EFFECT_SYSTEM_EVENT | PYTYLIKI_EFFECT_MEMORY_READ | PYTYLIKI_EFFECT_MEMORY_WRITE}
+    {"checked.add_i64", PYTYLIKI_INTRINSIC_CHECKED_ADD_I64,
+     {PYTYLIKI_TYPE_I64, PYTYLIKI_TYPE_I64},
+     2u, PYTYLIKI_TYPE_RESULT_I64, 0u},
+    {"checked.sub_i64", PYTYLIKI_INTRINSIC_CHECKED_SUB_I64,
+     {PYTYLIKI_TYPE_I64, PYTYLIKI_TYPE_I64},
+     2u, PYTYLIKI_TYPE_RESULT_I64, 0u},
+    {"checked.mul_i64", PYTYLIKI_INTRINSIC_CHECKED_MUL_I64,
+     {PYTYLIKI_TYPE_I64, PYTYLIKI_TYPE_I64},
+     2u, PYTYLIKI_TYPE_RESULT_I64, 0u},
+    {"checked.div_i64", PYTYLIKI_INTRINSIC_CHECKED_DIV_I64,
+     {PYTYLIKI_TYPE_I64, PYTYLIKI_TYPE_I64},
+     2u, PYTYLIKI_TYPE_RESULT_I64, 0u}
 };
 
 static int is_alpha(char value) {
@@ -442,7 +390,7 @@ static int lexer_next(parser *state) {
     next.kind = TOKEN_PUNCTUATION;
     next.punctuation = state->source[state->position];
     next.length = 1u;
-    if (strchr("{}(),:;.=", next.punctuation) == NULL) {
+    if (strchr("{}(),:;.=-", next.punctuation) == NULL) {
         state->current = next;
         return parser_fail(state, PYTYLIKI_SOURCE_SYNTAX_ERROR,
                            "unsupported source character");
@@ -559,7 +507,8 @@ static pytyliki_source_type_v1 parse_type_name(const char *name) {
         {"result_u64", PYTYLIKI_TYPE_RESULT_U64},
         {"result_usize", PYTYLIKI_TYPE_RESULT_USIZE},
         {"result_bytes", PYTYLIKI_TYPE_RESULT_BYTES},
-        {"const_bytes", PYTYLIKI_TYPE_CONST_BYTES}
+        {"const_bytes", PYTYLIKI_TYPE_CONST_BYTES},
+        {"result_i64", PYTYLIKI_TYPE_RESULT_I64}
     };
     size_t index;
     for (index = 0u; index < sizeof(types) / sizeof(types[0]); ++index) {
@@ -735,6 +684,26 @@ static int parse_value(parser *state,
     uint32_t variable_type;
     memset(value, 0, sizeof(*value));
     value->span = token_span(&state->current);
+    if (token_is_punctuation(&state->current, '-')) {
+        token sign = state->current;
+        if (!advance(state)) return 0;
+        if (state->current.kind != TOKEN_INTEGER) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_SYNTAX_ERROR,
+                              "negative integer sign must precede an integer literal");
+            return 0;
+        }
+        if (state->current.integer > UINT64_C(0x8000000000000000)) {
+            (void)parser_fail(state, PYTYLIKI_SOURCE_TYPE_MISMATCH,
+                              "negative integer literal is outside the i64 range");
+            return 0;
+        }
+        value->kind = PYTYLIKI_VALUE_NEGATIVE_INTEGER;
+        value->integer = state->current.integer;
+        value->span.byte_offset = (uint32_t)sign.offset;
+        value->span.byte_length =
+            (uint32_t)(state->position - sign.offset);
+        return advance(state);
+    }
     if (state->current.kind == TOKEN_INTEGER) {
         value->kind = PYTYLIKI_VALUE_INTEGER;
         value->integer = state->current.integer;
@@ -1024,21 +993,35 @@ static int find_function(const pytyliki_source_module_v1 *module,
 }
 
 static int integer_fits_type(uint64_t value,
-                             pytyliki_source_type_v1 type) {
+                             pytyliki_source_type_v1 type,
+                             int negative) {
     switch (type) {
-        case PYTYLIKI_TYPE_U8: return value <= UINT8_MAX;
-        case PYTYLIKI_TYPE_U16: return value <= UINT16_MAX;
-        case PYTYLIKI_TYPE_U32: return value <= UINT32_MAX;
+        case PYTYLIKI_TYPE_U8: return !negative && value <= UINT8_MAX;
+        case PYTYLIKI_TYPE_U16: return !negative && value <= UINT16_MAX;
+        case PYTYLIKI_TYPE_U32: return !negative && value <= UINT32_MAX;
         case PYTYLIKI_TYPE_U64:
-        case PYTYLIKI_TYPE_USIZE: return 1;
+        case PYTYLIKI_TYPE_USIZE: return !negative;
+        case PYTYLIKI_TYPE_I8:
+            return negative ? value <= UINT64_C(128) : value <= INT8_MAX;
+        case PYTYLIKI_TYPE_I16:
+            return negative ? value <= UINT64_C(32768) : value <= INT16_MAX;
+        case PYTYLIKI_TYPE_I32:
+            return negative ? value <= UINT64_C(2147483648) : value <= INT32_MAX;
+        case PYTYLIKI_TYPE_I64:
+            return negative ? value <= UINT64_C(0x8000000000000000)
+                            : value <= INT64_MAX;
         default: return 0;
     }
 }
 
 static int value_matches_type(const pytyliki_source_value_v1 *value,
                               pytyliki_source_type_v1 expected) {
-    if (value->kind == PYTYLIKI_VALUE_INTEGER)
-        return integer_fits_type(value->integer, expected);
+    if (value->kind == PYTYLIKI_VALUE_INTEGER ||
+        value->kind == PYTYLIKI_VALUE_NEGATIVE_INTEGER) {
+        return integer_fits_type(
+            value->integer, expected,
+            value->kind == PYTYLIKI_VALUE_NEGATIVE_INTEGER);
+    }
     return value->type == (uint32_t)expected;
 }
 
@@ -1519,7 +1502,7 @@ const char *pytyliki_source_type_name_v1(pytyliki_source_type_v1 type) {
         "i8", "i16", "i32", "i64", "usize", "str", "bytes",
         "mut_bytes", "atomic_u32", "io_reader", "io_writer",
         "telemetry_sink", "memory_order", "result_void", "result_u64",
-        "result_usize", "result_bytes", "const_bytes", "system_capability"
+        "result_usize", "result_bytes", "const_bytes", "result_i64"
     };
     return (unsigned)type < sizeof(names) / sizeof(names[0])
         ? names[(unsigned)type] : "unknown";

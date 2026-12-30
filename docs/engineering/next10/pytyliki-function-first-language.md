@@ -21,8 +21,8 @@ Evolve Pytyliki into a source-function-centered low-level language whose memory,
 
 | # | Stage / outcome | Dependency and acceptance gate | Risk / contingency | Confidence | Status |
 |---:|---|---|---|---|---|
-| 1 | Bounded function-first parser, stable type/effect/intrinsic IDs, compile-time constant descriptors and negative tests | C11 strict-warning compile; test valid/invalid source, bounds, call graph, type/effect rules | Keep scope straight-line and fixed-capacity; defer control flow | High | Implemented locally; verify CI on PR |
-| 2 | Versioned syntax contract, source example, standalone checker CLI, feature matrix and NEXT-10 evidence | CTest CLI example passes; docs accurately separate frontend from compiler | Avoid claims of codegen or runtime support | High | In progress |
+| 1 | Bounded function-first parser, stable type/effect/intrinsic IDs, compile-time constant descriptors, signed literal checks and negative tests | C11 strict-warning compile; test valid/invalid source, signed/unsigned boundaries, call graph, type/effect rules | Keep scope straight-line and fixed-capacity; defer control flow | High | Existing frontend plus Core 1.1 signed semantic additions; branch CI pending |
+| 2 | Versioned syntax contract, source example, standalone checker CLI, feature matrix and NEXT-10 evidence | CTest CLI example passes; docs accurately separate frontend from compiler | Avoid claims of codegen or runtime support | High | CMake wiring and examples committed; branch CI pending |
 | 3 | Versioned runtime value and error ABI for source types/result carriers | API layout tests, ownership/lifetime contracts, exhaustive error tests | Do not commit to struct layout before DABI64 and host ABI review | Medium | Predicted |
 | 4 | Host capability adapters for memory, I/O and telemetry | Read/write capability tests; no ambient authority; failure/short-I/O paths covered | Keep hardware/OS privileged operations out of the frontend | Medium | Predicted |
 | 5 | Execute reference semantics for checked arithmetic, bits, strings and memory intrinsics | Golden vectors, malformed UTF-8, overflow, divide-by-zero, bounds, aliasing | Reuse existing tested C leaf mechanisms only through explicit adapters | Medium | Predicted |
@@ -39,6 +39,14 @@ Evolve Pytyliki into a source-function-centered low-level language whose memory,
 - Tests cover the eight requested language domains, function-call/effect propagation, constant and dynamic atomic-order rejection, decoded string escapes, target-width usize, comptime restrictions, exact 64 KiB input bounds, and negative diagnostics.
 - The 16-function example verifies 21 operations through the CLI without executing source functions.
 - Full repository CMake/CTest and CI are not locally verified by the GitHub connector; obtain those results from the PR Actions run before merging.
+
+## Current branch delta — 2026-12-25
+
+- Appended the `result_i64` type, signed checked-arithmetic intrinsic IDs and negative-literal AST kind without renumbering existing IDs or changing public structure layout.
+- Added unary-minus literal parsing and exact signed-width checks for i8/i16/i32/i64. Negative values are rejected for unsigned arguments.
+- Added source signatures for `checked.add_i64`, `checked.sub_i64`, `checked.mul_i64` and `checked.div_i64`. This is semantic signature support only; no source execution or machine-code lowering is implemented.
+- Connected the already-existing parser, CLI and unit test source files to the root CMake build; added CTest smoke tests for the original and signed examples.
+- Added the language vision document and explicit maturity entry. GitHub Actions results are pending and must be checked before promoting the change.
 
 ## Reforecast trigger
 
