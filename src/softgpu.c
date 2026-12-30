@@ -1,5 +1,4 @@
 #include "softgpu.h"
-#include "softgpu_cpu.h"
 
 #include <inttypes.h>
 #include <limits.h>
@@ -27,24 +26,6 @@ static int pl_sg_add_size(size_t left, size_t right, size_t *result) {
     }
     *result = left + right;
     return 1;
-}
-
-static int pl_sg_ranges_overlap(const void *left, size_t left_bytes,
-                                    const void *right, size_t right_bytes) {
-    const uintptr_t left_begin = (uintptr_t)left;
-    const uintptr_t right_begin = (uintptr_t)right;
-    uintptr_t left_end;
-    uintptr_t right_end;
-    if (left == NULL || right == NULL || left_bytes == 0u || right_bytes == 0u) {
-        return 0;
-    }
-    if (left_begin > UINTPTR_MAX - left_bytes ||
-        right_begin > UINTPTR_MAX - right_bytes) {
-        return 1;
-    }
-    left_end = left_begin + left_bytes;
-    right_end = right_begin + right_bytes;
-    return left_begin < right_end && right_begin < left_end;
 }
 
 static int pl_sg_budget_allows(const pl_sg_context *context, size_t bytes) {
@@ -142,54 +123,12 @@ pl_sg_status pl_sg_write_report(FILE *output, const pl_sg_context *context) {
     return PL_SG_OK;
 }
 
-typedef struct {
-    float *destination;
-    const float *left;
-    const float *right;
-} pl_sg_vector_job;
-
-static void pl_sg_vector_range(size_t begin, size_t end, void *opaque) {
-    pl_sg_vector_job *job = (pl_sg_vector_job *)opaque;
-    pl_sg_simd_vector_add_f32(job->destination + begin,
-                              job->left + begin,
-                              job->right + begin,
-                              end - begin);
-}
-
-typedef struct {
-    float *destination;
-    const float *left;
-    const float *right;
-    size_t inner;
-    size_t columns;
-} pl_sg_matrix_job;
-
-static void pl_sg_matrix_rows(size_t begin, size_t end, void *opaque) {
-    pl_sg_matrix_job *job = (pl_sg_matrix_job *)opaque;
-    size_t row;
-    for (row = begin; row < end; ++row) {
-        size_t column;
-        for (column = 0u; column < job->columns; ++column) {
-            float sum = 0.0f;
-            size_t k;
-            for (k = 0u; k < job->inner; ++k) {
-                sum += job->left[row * job->inner + k] *
-                       job->right[k * job->columns + column];
-            }
-            job->destination[row * job->columns + column] = sum;
-        }
-    }
-}
-
-pl_sg_status pl_sg_vector_add_f32_ex(pl_sg_context *context,
-                                     float *destination,
-                                     const float *left, const float *right,
-                                     size_t element_count,
-                                     uint32_t worker_limit) {
+pl_sg_status pl_sg_vector_add_f32(pl_sg_context *context, float *destination,
+                                  const float *left, const float *right,
+                                  size_t element_count) {
     size_t one_buffer_bytes;
     size_t total_bytes;
-    pl_sg_vector_job job;
-    pl_sg_status status;
+    size_t i;
     if (!pl_sg_context_valid(context) || destination == NULL ||
         left == NULL || right == NULL || element_count == 0u) {
         return PL_SG_ERR_ARGUMENT;
@@ -199,48 +138,23 @@ pl_sg_status pl_sg_vector_add_f32_ex(pl_sg_context *context,
         !pl_sg_mul_size(one_buffer_bytes, 3u, &total_bytes)) {
         return PL_SG_ERR_CAPACITY;
     }
-    if (destination != left &&
-        pl_sg_ranges_overlap(destination, one_buffer_bytes, left, one_buffer_bytes)) {
-        return PL_SG_ERR_ARGUMENT;
-    }
-    if (destination != right &&
-        pl_sg_ranges_overlap(destination, one_buffer_bytes, right, one_buffer_bytes)) {
-        return PL_SG_ERR_ARGUMENT;
-    }
-    if (pl_sg_ranges_overlap(destination, output_bytes, left, left_bytes) ||
-        pl_sg_ranges_overlap(destination, output_bytes, right, right_bytes)) {
-        return PL_SG_ERR_ARGUMENT;
-    }
     if (!pl_sg_budget_allows(context, total_bytes)) {
         return PL_SG_ERR_BUDGET;
     }
-    job.destination = destination;
-    job.left = left;
-    job.right = right;
-    status = pl_sg_parallel_for(element_count, 4096u, worker_limit,
-                                pl_sg_vector_range, &job, NULL);
-    if (status != PL_SG_OK) {
-        return status;
+    for (i = 0u; i < element_count; ++i) {
+        destination[i] = left[i] + right[i];
     }
     pl_sg_account(context, (uint64_t)element_count,
                   (uint64_t)one_buffer_bytes * 3u);
     return PL_SG_OK;
 }
 
-pl_sg_status pl_sg_vector_add_f32(pl_sg_context *context, float *destination,
-                                  const float *left, const float *right,
-                                  size_t element_count) {
-    return pl_sg_vector_add_f32_ex(context, destination, left, right,
-                                   element_count, 1u);
-}
-
-pl_sg_status pl_sg_matrix_multiply_f32_ex(pl_sg_context *context,
-                                          float *destination,
-                                          const float *left,
-                                          const float *right,
-                                          size_t rows, size_t inner,
-                                          size_t columns,
-                                          uint32_t worker_limit) {
+pl_sg_status pl_sg_matrix_multiply_f32(pl_sg_context *context,
+                                       float *destination,
+                                       const float *left,
+                                       const float *right,
+                                       size_t rows, size_t inner,
+                                       size_t columns) {
     size_t left_count;
     size_t right_count;
     size_t output_count;
@@ -249,8 +163,9 @@ pl_sg_status pl_sg_matrix_multiply_f32_ex(pl_sg_context *context,
     size_t output_bytes;
     size_t total_bytes;
     size_t operations;
-    pl_sg_matrix_job job;
-    pl_sg_status status;
+    size_t row;
+    size_t column;
+    size_t k;
     if (!pl_sg_context_valid(context) || destination == NULL ||
         left == NULL || right == NULL || rows == 0u || inner == 0u ||
         columns == 0u || destination == left || destination == right) {
@@ -277,28 +192,17 @@ pl_sg_status pl_sg_matrix_multiply_f32_ex(pl_sg_context *context,
     if (!pl_sg_budget_allows(context, total_bytes)) {
         return PL_SG_ERR_BUDGET;
     }
-    job.destination = destination;
-    job.left = left;
-    job.right = right;
-    job.inner = inner;
-    job.columns = columns;
-    status = pl_sg_parallel_for(rows, 1u, worker_limit,
-                                pl_sg_matrix_rows, &job, NULL);
-    if (status != PL_SG_OK) {
-        return status;
+    for (row = 0u; row < rows; ++row) {
+        for (column = 0u; column < columns; ++column) {
+            float sum = 0.0f;
+            for (k = 0u; k < inner; ++k) {
+                sum += left[row * inner + k] * right[k * columns + column];
+            }
+            destination[row * columns + column] = sum;
+        }
     }
     pl_sg_account(context, (uint64_t)operations, (uint64_t)total_bytes);
     return PL_SG_OK;
-}
-
-pl_sg_status pl_sg_matrix_multiply_f32(pl_sg_context *context,
-                                       float *destination,
-                                       const float *left,
-                                       const float *right,
-                                       size_t rows, size_t inner,
-                                       size_t columns) {
-    return pl_sg_matrix_multiply_f32_ex(context, destination, left, right,
-                                        rows, inner, columns, 1u);
 }
 
 pl_sg_status pl_sg_surface_validate(const pl_sg_surface_rgba8 *surface) {
@@ -456,9 +360,6 @@ const char *pl_sg_status_name(pl_sg_status status) {
         case PL_SG_ERR_OVERFLOW: return "overflow";
         case PL_SG_ERR_BUDGET: return "budget";
         case PL_SG_ERR_IO: return "io";
-        case PL_SG_ERR_THREAD: return "thread";
-        case PL_SG_ERR_UNSUPPORTED: return "unsupported";
-        case PL_SG_ERR_DEVICE: return "device";
         default: return "unknown";
     }
 }
