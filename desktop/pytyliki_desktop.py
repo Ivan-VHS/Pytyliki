@@ -78,6 +78,37 @@ def _capability_catalog_path() -> Path | None:
     return next((path for path in candidates if path.is_file()), None)
 
 
+def _load_capability_catalog() -> dict[str, object]:
+    """Load the canonical capability registry; the catalogue is never executable code."""
+    path = _capability_catalog_path()
+    if path is None:
+        raise RuntimeError("catalogs/workbench-capabilities.v1.json is missing from this build")
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Cannot load the capability catalogue: {exc}") from exc
+    if not isinstance(payload, dict) or payload.get("schema") != "pytyliki.integrated-workbench-capabilities.v1":
+        raise RuntimeError("Unsupported capability catalogue schema.")
+    suites = payload.get("suites")
+    capabilities = payload.get("capabilities")
+    if not isinstance(suites, list) or not isinstance(capabilities, list):
+        raise RuntimeError("The capability catalogue is missing suites or capabilities.")
+    suite_ids = {item.get("id") for item in suites if isinstance(item, dict)}
+    capability_ids = [item.get("id") for item in capabilities if isinstance(item, dict)]
+    if len(suite_ids) != len(suites) or len(capability_ids) != len(capabilities):
+        raise RuntimeError("The capability catalogue contains malformed records.")
+    if len(capability_ids) != len(set(capability_ids)):
+        raise RuntimeError("The capability catalogue contains duplicate capability IDs.")
+    for item in capabilities:
+        if item.get("suite") not in suite_ids:
+            raise RuntimeError(f"Capability {item.get('id')} references an unknown suite.")
+        if type(item.get("enabled")) is not bool:
+            raise RuntimeError(f"Capability {item.get('id')} has no explicit enabled state.")
+        if not isinstance(item.get("maturity"), str):
+            raise RuntimeError(f"Capability {item.get('id')} has no maturity state.")
+    return payload
+
+
 def format_report_summary(payload: object | None) -> str:
     """Render a compact, evidence-conscious summary from a report envelope."""
     if not isinstance(payload, dict):
@@ -246,6 +277,15 @@ class PytylikiWorkbench(tk.Tk):
         self._project_manifest: dict | None = None
         self._source_path: Path | None = None
         self._build_report: dict | None = None
+        self._capability_catalog_error: str | None = None
+        try:
+            self._capability_catalog = _load_capability_catalog()
+        except RuntimeError as exc:
+            self._capability_catalog = {"suites": [], "capabilities": []}
+            self._capability_catalog_error = str(exc)
+        self._capability_by_id = {
+            item["id"]: item for item in self._capability_catalog["capabilities"]
+        }
         self._build_ui()
         self._build_menu()
         self.bind_all("<Control-k>", self._command_palette_shortcut, add="+")
@@ -400,10 +440,13 @@ class PytylikiWorkbench(tk.Tk):
         build_tab = ttk.Frame(self.tabs)
         memory_tab = ttk.Frame(self.tabs)
         host_tab = ttk.Frame(self.tabs)
+        capability_tab = ttk.Frame(self.tabs)
+        self.host_tab = host_tab
         self.tabs.add(source_tab, text="Embedded C source")
         self.tabs.add(build_tab, text="Build & diagnostics")
-        self.tabs.add(memory_tab, text="Memory analysis")
+        self.tabs.add(memory_tab, text="Build memory")
         self.tabs.add(host_tab, text="Host processor")
+        self.tabs.add(capability_tab, text="Capability Registry")
 
         source_header = ttk.Frame(source_tab)
         source_header.pack(fill="x", pady=(4, 8))
@@ -442,6 +485,8 @@ class PytylikiWorkbench(tk.Tk):
         self.host_output.pack(fill="both", expand=True)
         self.host_output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", relief="flat")
 
+        self._build_capability_registry(capability_tab)
+
         ttk.Label(right, text="LIVE STATE / SCHEMA / LOG", font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(0, 8))
         self.live_state = ScrolledText(right, wrap="word", font=("Cascadia Mono", 9), width=30, height=24, undo=False)
         self.live_state.pack(fill="both", expand=True)
@@ -457,6 +502,283 @@ class PytylikiWorkbench(tk.Tk):
         ttk.Label(footer, text="C11 core · C11/C17 project modes via selected toolchain · target profiles are data, not code").pack(side="left")
         ttk.Button(footer, text="Clear host output", command=self.clear_host_output).pack(side="right")
         self._refresh_project_state()
+
+    def _build_capability_registry(self, parent: ttk.Frame) -> None:
+        parent.columnconfigure(0, weight=3)
+        parent.columnconfigure(1, weight=4)
+        parent.rowconfigure(1, weight=1)
+
+        header = ttk.Frame(parent)
+        header.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(4, 10))
+        ttk.Label(header, text="CANONICAL CAPABILITY INDEX",
+                  font=("Segoe UI Semibold", 10)).pack(side="left")
+        summary = self._capability_catalog.get("summary", {})
+        available = sum(1 for item in self._capability_catalog["capabilities"] if item.get("enabled"))
+        total = len(self._capability_catalog["capabilities"])
+        self.capability_summary = tk.StringVar(
+            value=f"{available} enabled / {total} registered · planned items are visible but not executable"
+        )
+        ttk.Label(header, textvariable=self.capability_summary,
+                  foreground=self._palette["accent"]).pack(side="right")
+
+        browser = ttk.Frame(parent, padding=10)
+        browser.grid(row=1, column=0, sticky="nsew", padx=(0, 8))
+        browser.columnconfigure(0, weight=1)
+        browser.rowconfigure(2, weight=1)
+
+        filters = ttk.Frame(browser)
+        filters.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+        self.capability_query = tk.StringVar()
+        search = ttk.Entry(filters, textvariable=self.capability_query)
+        search.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        search.insert(0, "")
+        search.bind("<KeyRelease>", lambda _event: self._render_capability_tree())
+        self.capability_filter = tk.StringVar(value="All")
+        filter_box = ttk.Combobox(
+            filters, textvariable=self.capability_filter, state="readonly",
+            values=("All", "Enabled", "Planned"), width=12,
+        )
+        filter_box.pack(side="right")
+        filter_box.bind("<<ComboboxSelected>>", lambda _event: self._render_capability_tree())
+
+        self.capability_tree = ttk.Treeview(
+            browser, columns=("suite", "state", "owner"),
+            show="tree headings", selectmode="browse",
+        )
+        self.capability_tree.heading("#0", text="CAPABILITY")
+        self.capability_tree.heading("suite", text="SUITE")
+        self.capability_tree.heading("state", text="STATE")
+        self.capability_tree.heading("owner", text="OWNER")
+        self.capability_tree.column("#0", width=210, minwidth=150)
+        self.capability_tree.column("suite", width=125, minwidth=95)
+        self.capability_tree.column("state", width=96, minwidth=80, stretch=False)
+        self.capability_tree.column("owner", width=96, minwidth=72, stretch=False)
+        self.capability_tree.grid(row=2, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(browser, orient="vertical", command=self.capability_tree.yview)
+        scroll.grid(row=2, column=1, sticky="ns")
+        self.capability_tree.configure(yscrollcommand=scroll.set)
+        self.capability_tree.tag_configure("enabled", foreground="#A7E4C0")
+        self.capability_tree.tag_configure("planned", foreground="#E5C079")
+        self.capability_tree.bind("<<TreeviewSelect>>", self._show_capability_details)
+
+        details = ttk.Frame(parent, padding=12)
+        details.grid(row=1, column=1, sticky="nsew", padx=(8, 0))
+        details.columnconfigure(0, weight=1)
+        details.rowconfigure(1, weight=1)
+        ttk.Label(details, text="CAPABILITY DETAILS",
+                  font=("Segoe UI Semibold", 10)).grid(row=0, column=0, sticky="w", pady=(0, 8))
+        self.capability_details = ScrolledText(
+            details, wrap="word", font=("Cascadia Mono", 9), undo=False,
+            background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600",
+            relief="flat",
+        )
+        self.capability_details.grid(row=1, column=0, sticky="nsew")
+        self.capability_details.configure(state="disabled")
+        action_row = ttk.Frame(details)
+        action_row.grid(row=2, column=0, sticky="ew", pady=(10, 0))
+        self.capability_run_button = ttk.Button(
+            action_row, text="Run supported action",
+            command=self._run_selected_capability,
+            style="Accent.TButton",
+        )
+        self.capability_run_button.pack(side="left")
+        self.capability_run_button.configure(state="disabled")
+        ttk.Label(
+            action_row,
+            text="Only evidence-backed, registered routes can run.",
+            foreground=self._palette["muted"],
+        ).pack(side="left", padx=(10, 0))
+
+        if self._capability_catalog_error:
+            self._set_capability_details(
+                "CAPABILITY CATALOGUE UNAVAILABLE\n\n" + self._capability_catalog_error
+            )
+        else:
+            self._render_capability_tree()
+            self._set_capability_details(
+                "Select a capability to inspect its maturity, owning service, evidence and UI route.\n\n"
+                "Planned capabilities are listed for traceability but have no executable action."
+            )
+
+    def _capability_suite(self, suite_id: str) -> dict:
+        for suite in self._capability_catalog.get("suites", []):
+            if suite.get("id") == suite_id:
+                return suite
+        return {}
+
+    @staticmethod
+    def _capability_action_kind(capability_id: str) -> str | None:
+        if capability_id == "file-content-comparison":
+            return "file-compare"
+        if capability_id in {
+            "file-format-inspector", "empty-file-review",
+            "line-ending-review", "encoding-marker-review",
+        }:
+            return "file-inspect"
+        if capability_id in {
+            "swap-pressure-monitor", "memory-pressure-summary", "host-health-monitor",
+        }:
+            return "memory-monitor"
+        return None
+
+    def _render_capability_tree(self) -> None:
+        if not hasattr(self, "capability_tree"):
+            return
+        query = self.capability_query.get().strip().casefold()
+        mode = self.capability_filter.get()
+        for item_id in self.capability_tree.get_children():
+            self.capability_tree.delete(item_id)
+        for capability in self._capability_catalog.get("capabilities", []):
+            enabled = capability.get("enabled") is True
+            if mode == "Enabled" and not enabled:
+                continue
+            if mode == "Planned" and enabled:
+                continue
+            suite = self._capability_suite(capability.get("suite", ""))
+            searchable = " ".join((
+                capability.get("id", ""), capability.get("name", ""),
+                suite.get("name", ""), capability.get("surface", ""),
+                capability.get("owner", ""),
+            )).casefold()
+            if query and query not in searchable:
+                continue
+            self.capability_tree.insert(
+                "", "end", iid=capability["id"],
+                text=capability["name"],
+                values=(
+                    suite.get("name", capability.get("suite", "unknown")),
+                    capability.get("maturity", "unknown"),
+                    "available" if enabled else "planned",
+                ),
+                tags=("enabled" if enabled else "planned",),
+            )
+        self.capability_summary.set(
+            f"{sum(1 for item in self._capability_catalog.get('capabilities', []) if item.get('enabled'))} enabled / "
+            f"{len(self._capability_catalog.get('capabilities', []))} registered · "
+            f"{len(self.capability_tree.get_children())} shown"
+        )
+
+    def _show_capability_details(self, _event: object = None) -> None:
+        selection = self.capability_tree.selection()
+        if not selection:
+            self.capability_run_button.configure(state="disabled")
+            return
+        capability = self._capability_by_id.get(selection[0])
+        if capability is None:
+            self.capability_run_button.configure(state="disabled")
+            return
+        suite = self._capability_suite(capability.get("suite", ""))
+        action_kind = self._capability_action_kind(capability["id"])
+        route_ready = capability.get("enabled") is True and action_kind is not None
+        evidence = capability.get("evidence", [])
+        lines = [
+            capability.get("name", capability["id"]),
+            "",
+            f"ID: {capability['id']}",
+            f"Suite: {suite.get('name', capability.get('suite', 'unknown'))}",
+            f"Owner: {capability.get('owner', suite.get('owner', 'unknown'))}",
+            f"Surface: {capability.get('surface', suite.get('surface', 'not assigned'))}",
+            f"Maturity: {capability.get('maturity', 'unknown')}",
+            f"Implementation: {capability.get('implementation_status', 'unknown')}",
+            f"Enabled in catalogue: {'yes' if capability.get('enabled') is True else 'no'}",
+            f"Effect policy: {capability.get('effect_policy', 'not declared')}",
+            f"Executable UI route: {'yes' if route_ready else 'no'}",
+            "",
+            "SUITE",
+            suite.get("summary", "No suite description is available."),
+            "",
+            "IMPLEMENTATION EVIDENCE",
+        ]
+        lines.extend(f"• {path}" for path in evidence) if evidence else lines.append("No implementation evidence is attached.")
+        if not capability.get("enabled"):
+            lines.extend(("", "STATE", "Planned only · execution is disabled."))
+        elif not route_ready:
+            lines.extend(("", "STATE", "Implementation evidence exists, but no user-action adapter is registered in this UI."))
+        else:
+            lines.extend(("", "STATE", "Available · the action button calls the existing native CLI or read-only telemetry service."))
+        self._set_capability_details("\n".join(lines))
+        self.capability_run_button.configure(state="normal" if route_ready else "disabled")
+
+    def _set_capability_details(self, value: str) -> None:
+        if not hasattr(self, "capability_details"):
+            return
+        self.capability_details.configure(state="normal")
+        self.capability_details.delete("1.0", "end")
+        self.capability_details.insert("1.0", value)
+        self.capability_details.configure(state="disabled")
+
+    def _run_selected_capability(self) -> None:
+        selection = self.capability_tree.selection()
+        if not selection:
+            return
+        capability = self._capability_by_id.get(selection[0])
+        if capability is None or capability.get("enabled") is not True:
+            return
+        action_kind = self._capability_action_kind(capability["id"])
+        if action_kind == "file-inspect":
+            path = filedialog.askopenfilename(
+                title=f"Inspect file · {capability['name']}",
+                parent=self,
+            )
+            if not path:
+                return
+            if not self._cli:
+                messagebox.showerror("Native CLI unavailable", "Build the Pytyliki CMake workbench target first.", parent=self)
+                return
+            self._run_host(
+                capability["name"],
+                ["--files", "inspect", "--path", path],
+                60,
+            )
+        elif action_kind == "file-compare":
+            left = filedialog.askopenfilename(title="Select first file for comparison", parent=self)
+            if not left:
+                return
+            right = filedialog.askopenfilename(title="Select second file for comparison", parent=self)
+            if not right:
+                return
+            if not self._cli:
+                messagebox.showerror("Native CLI unavailable", "Build the Pytyliki CMake workbench target first.", parent=self)
+                return
+            self._run_host(
+                capability["name"],
+                ["--files", "compare", "--left", left, "--right", right, "--max-rows", "64"],
+                60,
+            )
+        elif action_kind == "memory-monitor":
+            script = Path(__file__).resolve().parents[1] / "tools" / "memory_insights.py"
+            if not script.is_file():
+                messagebox.showerror("Memory monitor unavailable", str(script), parent=self)
+                return
+            self._run_external(
+                capability["name"],
+                [sys.executable, str(script), "--interval", "0.5", "--count", "2", "--format", "table"],
+                15,
+            )
+        else:
+            return
+        self.tabs.select(self.host_tab)
+
+    def _run_external(self, label: str, command: list[str], timeout: int) -> None:
+        if self._busy:
+            return
+        self._busy = True
+        self.status.set(f"Running {label.lower()}…")
+        self._append_host("\n$ " + " ".join(command[1:]) + "\n")
+
+        def worker() -> None:
+            try:
+                completed = subprocess.run(
+                    command, capture_output=True, text=True,
+                    encoding="utf-8", errors="replace", timeout=timeout, check=False, shell=False,
+                )
+                self._results.put((label, completed.returncode, completed.stdout, completed.stderr))
+            except subprocess.TimeoutExpired:
+                self._results.put((label, 124, "", f"Command exceeded the {timeout}s time limit."))
+            except OSError as exc:
+                self._results.put((label, 127, "", f"Could not start capability: {exc}"))
+
+        threading.Thread(target=worker, name="pytyliki-capability", daemon=True).start()
 
     @staticmethod
     def _toolbar_button(parent: ttk.Frame, label: str, command, style: str | None = None) -> ttk.Button:
@@ -890,25 +1212,7 @@ class PytylikiWorkbench(tk.Tk):
         if not self._cli:
             messagebox.showerror("Pytyliki CLI unavailable", "Build the native CMake workbench target to enable host inspection.")
             return
-
-        self._busy = True
-        self.status.set(f"Running {label.lower()}…")
-        self._append_host(f"\n$ pytyliki {' '.join(args)}\n")
-
-        def worker() -> None:
-            try:
-                completed = subprocess.run(
-                    [self._cli, *args],
-                    capture_output=True, text=True, encoding="utf-8",
-                    errors="replace", timeout=timeout, check=False, shell=False,
-                )
-                self._results.put((label, completed.returncode, completed.stdout, completed.stderr))
-            except subprocess.TimeoutExpired:
-                self._results.put((label, 124, "", f"Command exceeded the {timeout}s time limit."))
-            except OSError as exc:
-                self._results.put((label, 127, "", f"Could not start native CLI: {exc}"))
-
-        threading.Thread(target=worker, name="pytyliki-host-cli", daemon=True).start()
+        self._run_external(label, [self._cli, *args], timeout)
 
     def _poll_results(self) -> None:
         try:
