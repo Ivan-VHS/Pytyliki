@@ -260,8 +260,22 @@ class PytylikiWorkbench(tk.Tk):
             self.status.set("CLI НЕ НАЙДЕН · просмотр доступен, запуск отключён")
 
     def _apply_ivhs_theme(self) -> None:
-        """Apply the native IVHS shell tokens without recolouring diagnostic data."""
-        palette = palette_for(str(self._ui_preferences.get("theme", "dark")))
+        """Apply the shared technical shell without flattening product semantics."""
+        palette = {
+            "page": "#08090A",
+            "surface": "#121416",
+            "raised": "#1B1E22",
+            "active": "#25292E",
+            "ink": "#08090A",
+            "text": "#F4F6F8",
+            "secondary": "#D9DCE0",
+            "muted": "#A8ACB2",
+            "border": "#34383D",
+            "accent": "#FFD600",
+            "hover": "#FFE36B",
+            "warning": "#D7B04A",
+            "selection": "#3B351F",
+        }
         self._palette = palette
         self.configure(background=palette["page"])
         self.option_add("*Font", ("Segoe UI", self._font_size))
