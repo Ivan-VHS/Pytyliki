@@ -3,7 +3,7 @@
   "project": {
     "id": "pytyliki",
     "name": "Pytyliki",
-    "scope": "Read-only processor discovery, bounded measurements, source diagnostics, memory utilities and local systems evidence."
+    "scope": "Read-only processor discovery, bounded measurements, source diagnostics, memory and native compute. Audio production modules are maintained in VentuSample."
   },
   "entries": [
     {
@@ -97,11 +97,11 @@
         "coverage": "Многогранность",
         "defect": "Дефекты"
       },
-      "target": "Bounded processor evidence ingestion and cross-dimensional native review",
-      "acceptance": "Review functional behavior, security, resource use, accessibility, compatibility and documentation as one change set.",
+      "target": "Native compute pipeline and numeric processing",
+      "acceptance": "Review numerical correctness, bounded memory use, interface contracts, compatibility and regression evidence as one change set.",
       "evidence": [
-        "src/processor_topology.c",
-        "tests/test_processor_topology.c"
+        "src/compute_ops.c",
+        "tests/test_compute_ops.c"
       ]
     },
     {
@@ -237,11 +237,11 @@
         "coverage": "Безграничность",
         "defect": "Неисправности"
       },
-      "target": "CI failures, native diagnostic regression and bounded recovery",
+      "target": "CI failures, compute regression and bounded recovery",
       "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time.",
       "evidence": [
         ".github/workflows/ci.yml",
-        "tests/test_processor_topology.c"
+        "tests/test_compute_ops.c"
       ]
     },
     {
