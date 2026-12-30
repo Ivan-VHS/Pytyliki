@@ -10,6 +10,11 @@ extern "C" {
 
 #define PL_FA_ATOM_COUNT 136u
 
+/* Zero-based ordinal lookup. find returns -1 when the ID is unknown. */
+size_t pl_fa_atom_count(void);
+const char *pl_fa_atom_id(size_t index);
+int pl_fa_atom_find(const char *atom_id);
+
 /* Return 0 on success, -1 for invalid ranges, malformed text or truncated VLQ. */
 int pl_fa_mask_u64(unsigned offset, unsigned width, uint64_t *mask);
 int pl_fa_extract_u64(uint64_t value, unsigned offset, unsigned width,
