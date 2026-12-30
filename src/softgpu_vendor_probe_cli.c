@@ -1,0 +1,61 @@
+#include <stdio.h>
+#include <stdint.h>
+
+#if defined(PYTYLIKI_HAVE_CUDA_DRIVER)
+#include "softgpu_cuda_driver.h"
+#endif
+#if defined(PYTYLIKI_HAVE_HIP_DRIVER)
+#include "softgpu_hip_driver.h"
+#endif
+
+int main(void) {
+    uint32_t cuda_compiled = 0u, cuda_available = 0u;
+    uint32_t hip_compiled = 0u, hip_available = 0u;
+    uint64_t cuda_memory = 0u, hip_memory = 0u;
+    char cuda_name[256] = "";
+    char hip_name[256] = "";
+    char hip_arch[64] = "";
+
+#if defined(PYTYLIKI_HAVE_CUDA_DRIVER)
+    {
+        pl_sg_cuda_driver *driver = NULL;
+        pl_sg_cuda_device_info info;
+        cuda_compiled = 1u;
+        if (pl_sg_cuda_driver_open(0u, &driver, &info) == PL_SG_OK) {
+            cuda_available = 1u;
+            cuda_memory = info.total_device_memory_bytes;
+            (void)snprintf(cuda_name, sizeof(cuda_name), "%s", info.name);
+            pl_sg_cuda_driver_close(driver);
+        }
+    }
+#endif
+#if defined(PYTYLIKI_HAVE_HIP_DRIVER)
+    {
+        pl_sg_hip_driver *driver = NULL;
+        pl_sg_hip_device_info info;
+        hip_compiled = 1u;
+        if (pl_sg_hip_driver_open(0u, &driver, &info) == PL_SG_OK) {
+            hip_available = 1u;
+            hip_memory = info.total_device_memory_bytes;
+            (void)snprintf(hip_name, sizeof(hip_name), "%s", info.name);
+            (void)snprintf(hip_arch, sizeof(hip_arch), "%s", info.architecture);
+            pl_sg_hip_driver_close(driver);
+        }
+    }
+#endif
+
+    (void)printf("{\n");
+    (void)printf("  \"schema\": \"pytyliki.vendor-gpu-inventory.v1\",\n");
+    (void)printf("  \"nvidia_cuda_compiled\": %s,\n", cuda_compiled ? "true" : "false");
+    (void)printf("  \"nvidia_cuda_available\": %s,\n", cuda_available ? "true" : "false");
+    (void)printf("  \"nvidia_cuda_device_name\": \"%s\",\n", cuda_name);
+    (void)printf("  \"nvidia_cuda_memory_bytes\": %llu,\n", (unsigned long long)cuda_memory);
+    (void)printf("  \"amd_hip_compiled\": %s,\n", hip_compiled ? "true" : "false");
+    (void)printf("  \"amd_hip_available\": %s,\n", hip_available ? "true" : "false");
+    (void)printf("  \"amd_hip_device_name\": \"%s\",\n", hip_name);
+    (void)printf("  \"amd_hip_architecture\": \"%s\",\n", hip_arch);
+    (void)printf("  \"amd_hip_memory_bytes\": %llu,\n", (unsigned long long)hip_memory);
+    (void)printf("  \"controls_performed\": false\n");
+    (void)printf("}\n");
+    return 0;
+}
