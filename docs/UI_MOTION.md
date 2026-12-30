@@ -1,44 +1,21 @@
-# Pytyliki Win32 UI motion contract — 2026
+# Pytyliki motion policy — supported Tk/ttk Workbench
 
-The Win32 workstation adopts the shared Motion Design 2026 accessibility profile without changing C11 processor, FFI, benchmark, PCM or DSP execution paths.
+## Current implementation status
 
-## Modes
+The supported desktop frontend is `desktop/pytyliki_desktop.py`, using Tk/ttk. The current Workbench does not expose Normal / Expressive / Reduced / Eco motion settings and does not depend on animated transitions for navigation or task completion. Do not document or recreate the retired Win32 registry preferences, owner-drawn animation controls or startup glide.
 
-- **Normal** uses the restrained 140 ms native startup blend.
-- **Expressive** uses a 240 ms native vertical glide (approximately 1.35x the standard transition token); Normal keeps the 140 ms startup blend.
-- **Reduced Motion** disables the startup transition and takes precedence over Expressive.
-- **Eco / Low-CPU Visuals** disables the startup transition and nonessential visual work.
+## Default rule
 
-The motion selector and Eco preference are persisted under `Software\Ivan-VHS\Pytyliki\UI`. The legacy `ReduceMotion` registry value is still read and written for backwards compatibility. `UI_REDUCED_MOTION` and the Windows client-area animation preference override application settings.
+Prefer immediate state changes and native control feedback. Motion is optional feedback, never a carrier of essential information, status or task affordances. No perpetual animation, flashing, parallax, particles, blur overlays or decorative transitions over logs, measurements and source content.
 
-## Visual and interaction rules
+## Requirements for any future motion change
 
-Native owner-drawn buttons already provide restrained hover/pressed feedback. Focus rectangles and hit targets remain unchanged. Blue `#0039A6` / navy `#0B1F3A` communicate navigation and calm state; red `#D52B1E` / `#B51A10` is reserved for critical, mutation and safety feedback. CSS backdrop blur, animated rainbow mesh, pointer parallax and large-area flashing are not fabricated in Win32.
+1. Respect the operating-system reduced-motion preference where the toolkit exposes it.
+2. Provide a no-motion path and test it in the running application.
+3. Keep motion short, local to the changed control and non-blocking for keyboard or pointer input.
+4. Cancel pending callbacks when their owning widget is destroyed.
+5. Never run animation callbacks inside processor benchmarks, C11 workers, FFI or data-processing paths.
+6. Include reduced-motion and normal-motion screenshots or recordings in the UI review evidence.
+7. Update the UI quality policy only through a reviewed PR; do not add decorative motion as an unreviewed global default.
 
-All visual transitions remain separate from processor workers, FFI, benchmarks and audio/DSP operations. BPM sync is unavailable because this workstation has no project transport or master-tempo source.
-
-
-## Anatidae / Pond Motion translation
-
-The shared profile maps the dak's short paddle response to one bounded Win32 startup glide. It does not add a perpetual parallax loop, particles, blur or animated backgrounds to the processor workbench. The target paddle response is `cubic-bezier(0.22, 1.18, 0.36, 1)`; the symmetric water curve `cubic-bezier(0.37, 0, 0.63, 1)` is reserved for optional showcase artwork. Reduce Motion, Eco and the Windows client-area animation preference continue to suppress the startup transition entirely.
-
-See the [shared Anatidae motion constitution](MOTION_CONSTITUTION_V2026.md).
-
-## Shared 2026 contract
-
-The shared semantic and accessibility contract is documented in [UI_UX_2026_CONVERGENCE.md](UI_UX_2026_CONVERGENCE.md). Win32-specific motion remains deliberately restrained; no animation is added to precision or processor paths.
-
-
-## Motion Constitution v2026 mapping
-
-The shared token, accessibility and documentation source is [Motion Constitution v2026](MOTION_CONSTITUTION_V2026.md). This native contract remains the authority for what this application actually ships.
-
-- Canonical easing names: `--ease-spring` (bounded paddle response) and `--ease-snappy` (predictable state transitions); native curves are mapped in this document.
-- Canonical scale envelope: `--motion-scale` = 0.4×–2.2× and spring stiffness multiplier 0.7–1.4. These are shared design tokens; they are not exposed as user controls unless the application UI and runtime explicitly implement them.
-- Reduced Motion: OS preference and `UI_REDUCED_MOTION` take precedence; spatial/ambient motion is removed, state changes remain immediate, and only essential feedback may retain a fade of up to 80 ms.
-- Theme/layout parity: light/dark themes, keyboard focus and high-DPI layouts remain required. 2×2 overview and focus-scene are showcase layout targets, not a claim that this native product already provides those views.
-- Telemetry graphics: SVG/Canvas/native-paint charts must bind to sourced model values, show units and an accessible textual equivalent, and expose stale/error/unknown states. Demo data must be labelled.
-
-### Product-specific maturity
-
-Pytyliki currently has native Win32 Motion Settings, persisted Normal/Expressive/Reduced/Eco preferences, OS/registry overrides and a restrained startup transition. Its processor discovery and benchmark data may be graphed only when the actual measured value and timestamp are available. CPU V/F writes, live thermal control, and overclocking curves are not part of the current product. No animation enters C11 processing, benchmarks, FFI or DSP.
+The UI quality floor and evidence requirements are defined in [UI_NON_REGRESSION_POLICY_V1.md](UI_NON_REGRESSION_POLICY_V1.md).
