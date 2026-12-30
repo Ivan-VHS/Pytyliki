@@ -90,6 +90,14 @@ def apply_sovereign_ttk(
     theme.configure("Sovereign.Surface.TFrame", background=surface, relief="solid", borderwidth=1)
     theme.configure("Sovereign.Raised.TFrame", background=raised, relief="solid", borderwidth=1)
     theme.configure("Sovereign.Floating.TFrame", background=floating, relief="ridge", borderwidth=1)
+    theme.configure("Sovereign.Glass.TFrame", background=surface, relief="solid",
+                    borderwidth=1, padding=(14, 12))
+    theme.configure("Sovereign.Inset.TFrame", background=pick("editor_bg", "input", fallback=canvas),
+                    relief="sunken", borderwidth=1, padding=(10, 8))
+    theme.configure("Sovereign.Section.TLabelframe", background=surface,
+                    bordercolor=line, relief="solid", borderwidth=1, padding=(12, 10))
+    theme.configure("Sovereign.Section.TLabelframe.Label", background=surface,
+                    foreground=accent, font=("Segoe UI Semibold", 9))
 
     theme.configure("TLabel", background=canvas, foreground=text)
     theme.configure("Panel.TLabel", background=surface, foreground=text)
@@ -110,6 +118,11 @@ def apply_sovereign_ttk(
     theme.map("TButton",
               background=[("disabled", surface), ("pressed", floating), ("active", floating)],
               foreground=[("disabled", muted), ("pressed", text), ("active", text)])
+    theme.configure("Sovereign.Toolbar.TButton", background=raised, foreground=text,
+                    bordercolor=line, padding=(12, pad_y), focusthickness=2, focuscolor=accent)
+    theme.map("Sovereign.Toolbar.TButton",
+              background=[("pressed", floating), ("active", floating)],
+              foreground=[("disabled", muted)])
     theme.configure("Accent.TButton", background=accent, foreground=pick("accent_ink", "on_blue", fallback="#10151B"),
                     bordercolor=accent, lightcolor=accent, darkcolor=accent,
                     font=("Segoe UI Semibold", 10), padding=(16, pad_y))
@@ -141,7 +154,7 @@ def apply_sovereign_ttk(
     theme.configure("Treeview", background=surface, fieldbackground=surface,
                     foreground=text, bordercolor=line, rowheight=row_height)
     theme.configure("Treeview.Heading", background=raised, foreground=muted,
-                    relief="flat", padding=(10, pad_y), font=("Segoe UI Semibold", 9))
+                    relief="flat", padding=(11, pad_y), font=("Segoe UI Semibold", 9))
     theme.map("Treeview", background=[("selected", floating)],
               foreground=[("selected", text)])
 
