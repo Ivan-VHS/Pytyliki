@@ -176,10 +176,10 @@
       "target": "pytyliki_measurement_objects",
       "kind": "OBJECT",
       "sources": [
-        "src/benchmark_stats.c",
-        "src/benchmark_regression.c"
+        "src/measurement_engine.c"
       ],
-      "depends_on": []
+      "depends_on": [],
+      "role": "Measurement engine and bounded measurement orchestration; implementation ownership follows the current CMake object target."
     },
     {
       "id": "flow-runtime-group",
