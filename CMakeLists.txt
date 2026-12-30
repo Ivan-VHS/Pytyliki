@@ -35,7 +35,6 @@ endif()
 option(PYTYLIKI_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(PYTYLIKI_ENABLE_RUST_EDAC "Build the optional read-only Linux EDAC adapter with Rust" OFF)
 option(PYTYLIKI_BUILD_LEGACY_WIN32_GUI "Build the superseded Win32 GUI source (not part of the verified workstation)" OFF)
-option(PYTYLIKI_ENABLE_X86_64_NASM "Build the optional x86_64 NASM ABI primitive when NASM is installed" ON)
 
 if(MSVC)
   add_compile_options(
@@ -547,6 +546,12 @@ install(FILES src/silicon_runtime.h src/silicon_atomic.h src/portable_atomic.h D
 # Retire the legacy Processor Systems Workstation form. VHS Foundry is a
 # separate language-host frontend and remains a supported Windows application.
 if(WIN32)
+  # The historical src/win_gui.c still consumes a removed DSP interface.
+  # The supported desktop UI is desktop/pytyliki_desktop.py over the verified CLI.
+  if(PYTYLIKI_BUILD_LEGACY_WIN32_GUI)
+    add_executable(pytyliki-gui WIN32 src/win_gui.c)
+    target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
+  endif()
   add_executable(vhs-foundry WIN32 src/vhs_foundry_win32.c)
   target_link_libraries(vhs-foundry PRIVATE pytyliki_vhs_language_host comctl32 comdlg32 userenv advapi32)
   target_compile_definitions(vhs-foundry PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
@@ -678,6 +683,16 @@ if(BUILD_TESTING)
   add_executable(pytyliki-processor-evidence-tests tests/test_processor_evidence.c)
   target_link_libraries(pytyliki-processor-evidence-tests PRIVATE pytyliki_core)
   add_test(NAME processor-platform-evidence-tests COMMAND pytyliki-processor-evidence-tests)
+
+  add_executable(pytyliki-processor-control-tests tests/test_processor_control.c)
+  target_include_directories(pytyliki-processor-control-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  target_link_libraries(pytyliki-processor-control-tests PRIVATE pytyliki_core)
+  set_target_properties(pytyliki-processor-control-tests PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+  )
+  add_test(NAME processor-control-plan-v1-tests COMMAND pytyliki-processor-control-tests)
 
   add_executable(pytyliki-sasv-tests tests/test_sasv_evaluator.c)
   target_link_libraries(pytyliki-sasv-tests PRIVATE pytyliki_sasv)
