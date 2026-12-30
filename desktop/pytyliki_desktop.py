@@ -287,8 +287,7 @@ class PytylikiWorkbench(tk.Tk):
             item["id"]: item for item in self._capability_catalog["capabilities"]
         }
         self._build_ui()
-        self._build_menu()
-        self.bind_all("<Control-k>", self._command_palette_shortcut, add="+")
+        self._apply_theme()
         self.after(100, self._poll_results)
 
         if not self._cli:
@@ -373,7 +372,20 @@ class PytylikiWorkbench(tk.Tk):
 
         heading = ttk.Frame(root)
         heading.pack(fill="x")
-        ttk.Label(heading, text="PYTYLIKI", font=("Segoe UI Semibold", 20)).pack(side="left")
+        ttk.Label(heading, text="PYTYLIKI", font=("Segoe UI Semibold", 19)).pack(side="left")
+        ttk.Label(heading, text="PROCESSOR DIAGNOSTICS / MEASUREMENT", font=("Segoe UI", 9)).pack(
+            side="left", padx=(14, 0), pady=(8, 0)
+        )
+        actions = ttk.Frame(root)
+        actions.pack(fill="x", pady=(16, 12))
+        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Primary.TButton")
+        self.profile_button.pack(side="left")
+        self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite)
+        self.suite_button.pack(side="left", padx=8)
+        self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
+        self.save_button.pack(side="left", padx=8)
+        self.status = tk.StringVar(value="Ready · local read-only session")
+        ttk.Label(actions, textvariable=self.status).pack(side="right")
         ttk.Label(
             heading,
             text="PROCESSOR ENGINEERING / EMBEDDED C WORKBENCH",
@@ -382,29 +394,59 @@ class PytylikiWorkbench(tk.Tk):
         self.status = tk.StringVar(value="Ready · local engineering workspace")
         ttk.Label(heading, textvariable=self.status).pack(side="right")
 
-        toolbar = ttk.Frame(root)
-        toolbar.pack(fill="x", pady=(14, 10))
-        self._toolbar_button(toolbar, "New project", self.create_project, "Accent.TButton")
-        self._toolbar_button(toolbar, "Open project", self.open_project)
-        self._toolbar_button(toolbar, "Import target profile", self.import_target)
-        self._toolbar_button(toolbar, "Configure toolchain", self.configure_toolchain)
-        self._toolbar_button(toolbar, "Import provider", self.import_provider)
-        self._toolbar_button(toolbar, "Set linker script", self.select_linker_script)
-        ttk.Label(toolbar, text="C mode").pack(side="left", padx=(4, 4))
-        self.standard_var = tk.StringVar(value="c11")
-        self.standard_box = ttk.Combobox(
-            toolbar, textvariable=self.standard_var,
-            values=("c11", "c17", "gnu11", "gnu17", "none"),
-            state="readonly", width=7,
+    def _apply_theme(self) -> None:
+        """Apply the shared MORA black / yellow / white palette to the Tk shell."""
+        colors = {
+            "black_1": "#050507",
+            "black_2": "#101116",
+            "black_3": "#1E2028",
+            "yellow_1": "#FFD600",
+            "yellow_2": "#FFF07A",
+            "yellow_3": "#B88600",
+            "white_1": "#FFFFFF",
+            "white_2": "#F2F3F5",
+            "white_3": "#A1A6B3",
+        }
+        self.configure(background=colors["black_1"])
+        style = ttk.Style(self)
+        try:
+            style.theme_use("clam")
+        except tk.TclError:
+            pass
+        style.configure(".", background=colors["black_1"], foreground=colors["white_2"],
+                        font=("Segoe UI", 10))
+        style.configure("TFrame", background=colors["black_1"])
+        style.configure("TLabel", background=colors["black_1"], foreground=colors["white_2"])
+        style.configure("TButton", background=colors["black_2"], foreground=colors["white_2"],
+                        bordercolor=colors["black_3"], padding=(12, 8), focusthickness=2,
+                        focuscolor=colors["yellow_1"])
+        style.map("TButton",
+                  background=[("disabled", colors["black_3"]), ("pressed", colors["yellow_3"]),
+                              ("active", colors["black_3"])],
+                  foreground=[("disabled", colors["white_3"]), ("pressed", colors["black_1"]),
+                              ("active", colors["white_1"])])
+        style.configure("Primary.TButton", background=colors["yellow_1"],
+                        foreground=colors["black_1"], bordercolor=colors["yellow_1"],
+                        padding=(14, 8), font=("Segoe UI Semibold", 10))
+        style.map("Primary.TButton",
+                  background=[("disabled", colors["black_3"]), ("pressed", colors["yellow_3"]),
+                              ("active", colors["yellow_2"])],
+                  foreground=[("disabled", colors["white_3"]), ("!disabled", colors["black_1"])])
+        style.configure("TEntry", fieldbackground=colors["black_2"],
+                        foreground=colors["white_1"], bordercolor=colors["black_3"])
+        style.configure("TLabelFrame", background=colors["black_1"],
+                        foreground=colors["white_1"], bordercolor=colors["black_3"])
+        self.output.configure(
+            background=colors["black_2"], foreground=colors["white_2"],
+            insertbackground=colors["white_1"], selectbackground=colors["yellow_3"],
+            selectforeground=colors["black_1"], highlightbackground=colors["black_3"],
+            highlightcolor=colors["yellow_1"], highlightthickness=1,
         )
-        self.standard_box.pack(side="left", padx=(0, 8))
-        self.standard_box.bind("<<ComboboxSelected>>", self.change_language_standard)
-        self.build_button = self._toolbar_button(toolbar, "Build project", self.start_build, "Accent.TButton")
-        self.cancel_button = self._toolbar_button(toolbar, "Cancel build", self.cancel_build)
-        self.cancel_button.configure(state="disabled")
-        self._toolbar_button(toolbar, "Inspect host CPU", self.inspect_profile)
-        self._toolbar_button(toolbar, "Run CPU suite", self.run_suite)
-        self._toolbar_button(toolbar, "Save host report", self.save_report)
+
+    def _append(self, value: str) -> None:
+        self.output.configure(state="normal")
+        self.output.insert("end", value)
+        self.output.see("end")
 
         self.project_context = tk.StringVar(value="No Embedded C project open")
         ttk.Label(root, textvariable=self.project_context, foreground=self._palette["accent"]).pack(

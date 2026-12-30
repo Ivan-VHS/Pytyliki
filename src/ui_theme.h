@@ -1,30 +1,31 @@
 #ifndef PYTYLIKI_UI_THEME_H
 #define PYTYLIKI_UI_THEME_H
 
-/* Declarative Win32 aliases. Include after windows.h so RGB is available. */
-#define PL_UI_WINDOW_BG       RGB(5,5,5)
-#define PL_UI_HEADER_BG       RGB(7,7,7)
-#define PL_UI_PANEL_BG        RGB(17,19,21)
-#define PL_UI_ELEVATED_BG     RGB(26,28,32)
-#define PL_UI_PRIMARY         RGB(255,215,0)
-#define PL_UI_PRIMARY_HOVER   RGB(255,227,106)
-#define PL_UI_PRIMARY_DOWN    RGB(242,197,0)
-#define PL_UI_ON_PRIMARY      RGB(7,7,7)
-#define PL_UI_DANGER          RGB(180,35,50)
-#define PL_UI_DANGER_HOVER    RGB(145,24,39)
-#define PL_UI_DANGER_DOWN     RGB(130,20,34)
-#define PL_UI_BORDER          RGB(52,55,61)
-#define PL_UI_TEXT            RGB(245,245,245)
-#define PL_UI_SECONDARY_TEXT  RGB(216,218,223)
-#define PL_UI_MUTED_TEXT      RGB(151,155,164)
-#define PL_UI_DISABLED_BG     RGB(26,28,32)
-#define PL_UI_DISABLED_TEXT   RGB(151,155,164)
-#define PL_UI_FOCUS           RGB(255,227,106)
-#define PL_UI_SUCCESS         RGB(34,197,94)
-#define PL_UI_WARNING         RGB(255,215,0)
-#define PL_UI_ERROR           RGB(239,68,68)
-#define PL_UI_INFO            RGB(96,165,250)
-#define PL_UI_MIN_TARGET_PX   44
-#define PL_UI_FOCUS_WIDTH_PX  2
+/* MORA Cyber Gold semantic tokens for native Win32 workstation surfaces.
+ * Keep measurement-specific telemetry colors in their domain adapter. */
+#define PL_UI_WINDOW_BG RGB(5,5,7)
+#define PL_UI_PANEL_BG RGB(16,17,22)
+#define PL_UI_HEADER_BG RGB(30,32,40)
+#define PL_UI_PRIMARY RGB(255,214,0)
+#define PL_UI_PRIMARY_HOVER RGB(255,240,122)
+#define PL_UI_PRIMARY_DOWN RGB(184,134,0)
+#define PL_UI_DANGER RGB(196,58,69)
+#define PL_UI_DANGER_HOVER RGB(214,76,87)
+#define PL_UI_DANGER_DOWN RGB(150,38,48)
+#define PL_UI_BORDER RGB(30,32,40)
+#define PL_UI_TEXT RGB(255,255,255)
+#define PL_UI_MUTED_TEXT RGB(161,166,179)
+#define PL_UI_DISABLED_BG RGB(30,32,40)
+#define PL_UI_DISABLED_TEXT RGB(161,166,179)
+#define PL_UI_FOCUS RGB(255,214,0)
+#define PL_UI_BLACK_1 RGB(5,5,7)
+#define PL_UI_BLACK_2 RGB(16,17,22)
+#define PL_UI_BLACK_3 RGB(30,32,40)
+#define PL_UI_YELLOW_1 RGB(255,214,0)
+#define PL_UI_YELLOW_2 RGB(255,240,122)
+#define PL_UI_YELLOW_3 RGB(184,134,0)
+#define PL_UI_WHITE_1 RGB(255,255,255)
+#define PL_UI_WHITE_2 RGB(242,243,245)
+#define PL_UI_WHITE_3 RGB(161,166,179)
 
 #endif
