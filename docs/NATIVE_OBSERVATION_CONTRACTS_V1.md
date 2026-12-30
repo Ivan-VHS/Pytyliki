@@ -13,7 +13,7 @@ It does not define what a measurement means for a patient, preservation subject 
 ## Frame invariants
 
 Each frame has:
-- a stable frame identifier and UTC capture time;
+- a stable frame identifier and UTC capture time in strict `YYYY-MM-DDTHH:MM:SSZ` form; the Gregorian calendar date and hour/minute/second ranges are validated, including leap-year rules;
 - a declared clock domain, synchronization state and time uncertainty;
 - an adapter/device identity and explicit `read_only` mode;
 - one or more named quantities with numeric value, UCUM unit, quality state and uncertainty;
