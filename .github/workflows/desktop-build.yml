@@ -62,6 +62,14 @@ jobs:
         run: |
           python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "control-center/catalog.json;control-center" desktop/pytyliki_desktop.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller packaging failed." }
+      - name: Sign Windows executables for tagged releases
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERT_BASE64: ${{ secrets.WINDOWS_SIGNING_CERT_BASE64 }}
+          WINDOWS_SIGNING_CERT_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERT_PASSWORD }}
+          WINDOWS_SIGNING_TIMESTAMP_URL: ${{ vars.WINDOWS_SIGNING_TIMESTAMP_URL }}
+        run: ./.github/scripts/sign_windows_artifacts.ps1 -Paths @("dist/Pytyliki-Workbench.exe", "build/Release/pytyliki-workbench-cli.exe")
       - name: Verify frozen desktop package
         shell: pwsh
         run: |
