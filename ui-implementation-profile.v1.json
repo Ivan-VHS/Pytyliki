@@ -1,0 +1,69 @@
+{
+  "schema": "ivhs.ui-implementation-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "product": "Pytyliki Processor Engineering Workbench",
+  "status": "existing-native-ui",
+  "primary_surface": "desktop/pytyliki_desktop.py",
+  "renderer": {
+    "framework": "Tk/ttk native desktop",
+    "language": "Python shell + C11 core",
+    "platform": "Windows desktop; portable CLI/native core",
+    "maturity": "implemented"
+  },
+  "supporting_stack": [
+    "C11",
+    "CMake",
+    "Python",
+    "Tk/ttk",
+    "Per-monitor-V2 DPI on Windows",
+    "semantic native_theme.py palette validation"
+  ],
+  "shared_contracts": [
+    "Ivan-VHS/Reaper:docs/UI_ECOSYSTEM_REWORK_V1.md",
+    "Ivan-VHS/Reaper:schemas/ivhs-ui-implementation-profile.v1.schema.json",
+    "hardware-profile.v1 evidence contracts"
+  ],
+  "reuse_from": [
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "contract": "UI command/capability policy and typed integration contracts",
+      "mode": "policy"
+    },
+    {
+      "repository": "Ivan-VHS/DAK",
+      "contract": "Duck native platform and capability integration",
+      "mode": "host-capability"
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "contract": "read-only device identity and driver evidence",
+      "mode": "versioned-data"
+    }
+  ],
+  "owned_surfaces": [
+    "host inventory",
+    "CPU topology",
+    "bounded measurements",
+    "runbook editor",
+    "evidence receipt",
+    "compatible comparison"
+  ],
+  "guardrails": [
+    "Keep measurement semantics in the native core, not in widgets.",
+    "Never invent CPU frequency, cache, ISA, topology or benchmark values.",
+    "Keep unknown and inconclusive states distinct.",
+    "Keep offline/headless workflows available."
+  ],
+  "next_steps": [
+    "Rework the current Tk/ttk shell around a three-region Workbench layout without replacing its renderer.",
+    "Add responsive table/detail split, runbook preview and immutable receipt viewer.",
+    "Keep charting optional and tied to source-attributed measurements."
+  ],
+  "validation": [
+    "Run palette_contrast_issues for dark and paper palettes.",
+    "Run existing Pytyliki desktop and core tests.",
+    "Smoke-test 100%, 150% and 200% Windows display scaling.",
+    "Verify empty, inconclusive, error and cancelled measurement states."
+  ]
+}
