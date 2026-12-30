@@ -32,7 +32,8 @@ Pytyliki helps developers, system maintainers and technically curious users unde
 | Embedded and hardware models | Typed contracts, estimates and fake/test backends | No physical MMIO/DMA backend, firmware programmer or driver installer is shipped |
 | Kaskad K3 calculator | Canonical formatting and checked signed arithmetic | The native calculator is bounded to signed int64; it is not arbitrary precision |
 
-A capability is considered delivered only for the scope backed by source and relevant verification. The [feature matrix](docs/FEATURES.md) distinguishes implemented, partial, simulated and planned work.
+Processor discovery does not change registers, clock settings, voltage, affinity, scheduling, firmware or devices. Embedded MMIO and DMA examples are test models; they do not access physical hardware.
+The legacy `pytyliki --review-processor FILE` inspection path now reads at most 1 MiB and ignores markers inside C comments and string/character literals. This remains an advisory lexical heuristic; it is not a parser, type checker, security proof or build gate. The supported Workbench release path remains the focused native CLI adapter above.
 
 ## Build and verify
 
