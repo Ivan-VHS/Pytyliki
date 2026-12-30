@@ -8,6 +8,31 @@
 #include "softgpu_hip_driver.h"
 #endif
 
+static void print_json_string(const char *value) {
+    const unsigned char *cursor = (const unsigned char *)(value != NULL ? value : "");
+    (void)putchar('"');
+    while (*cursor != 0u) {
+        const unsigned char character = *cursor++;
+        switch (character) {
+            case '"': (void)fputs("\\\"", stdout); break;
+            case '\\': (void)fputs("\\\\", stdout); break;
+            case '\b': (void)fputs("\\b", stdout); break;
+            case '\f': (void)fputs("\\f", stdout); break;
+            case '\n': (void)fputs("\\n", stdout); break;
+            case '\r': (void)fputs("\\r", stdout); break;
+            case '\t': (void)fputs("\\t", stdout); break;
+            default:
+                if (character < 0x20u) {
+                    (void)printf("\\u%04x", (unsigned int)character);
+                } else {
+                    (void)putchar((int)character);
+                }
+                break;
+        }
+    }
+    (void)putchar('"');
+}
+
 int main(void) {
     uint32_t cuda_compiled = 0u, cuda_available = 0u;
     uint32_t hip_compiled = 0u, hip_available = 0u;
