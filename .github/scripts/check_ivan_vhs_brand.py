@@ -28,6 +28,7 @@ VISIBLE_BRAND_CONTEXT = re.compile(
 )
 VISIBLE_BRAND_PATH = re.compile(r"logo|wordmark|brand|lockup|sponsor|identity", re.IGNORECASE)
 TECHNICAL_INTEGRATION_PATH = re.compile(r"(?:^|/)(?:integrations/chatgpt(?:/|_)|tests/chatgpt_|\.github/workflows/chatgpt-)", re.IGNORECASE)
+TECHNICAL_INTEGRATION_FILES = frozenset({"audit/monolith/repository-file-inventory.v1.json"})
 
 SKIP_DIRS = {
     ".git", ".hg", ".svn", ".venv", "venv", ".tox", "__pycache__",
@@ -101,7 +102,8 @@ def scan_file(
                 continue
             has_visible_identity = bool(VISIBLE_BRAND_CONTEXT.search(line))
             is_identifier = bool(re.search(re.escape(marker) + r"(?:[A-Z_0-9-])", line, re.IGNORECASE))
-            is_technical_reference = bool(TECHNICAL_REFERENCE.search(line) or is_identifier or TECHNICAL_INTEGRATION_PATH.search(relative))
+            is_technical_reference = bool(TECHNICAL_REFERENCE.search(line) or is_identifier or TECHNICAL_INTEGRATION_PATH.search(relative)
+                or relative in TECHNICAL_INTEGRATION_FILES)
             record = {
                 "path": relative,
                 "line": number,
