@@ -1,76 +1,42 @@
-# Pytyliki x86-64 assembly release gate
+# Pytyliki x86-64 ASM gate
 
-This gate verifies a freestanding x86-64 PIE assembly probe in two isolated
-build directories, checks ELF hardening/CET metadata, compares the executable
-byte-for-byte, and produces a SHA-256 manifest. Release tags additionally
-require an armored GPG detached signature pinned to a configured fingerprint.
+This is a focused Linux ELF hardening and reproducibility gate for the existing
+NASM example at `examples/native-languages/assembly/x86_64/add_nasm.asm`.
+`src/kernel_add.asm` includes that canonical source instead of maintaining a
+second implementation. The small `_start` program is a dedicated ELF smoke
+entry, not a kernel or a new Pytyliki runtime.
 
-The `.ptl` target contract is validated by the existing KREMNIY frontend. The
-current Pytyliki `.ptl` frontend is a bounded structural/contract validator; it
-does not generate the assembly object code. The `.S` files are assembled by the
-host toolchain and contain no libc or dynamic-loader dependency.
+## What is checked
 
-## Local run
+- `endbr64` is emitted at `_start` and at the exported NASM function entry.
+- ELF `NT_GNU_PROPERTY_TYPE_0` declares `GNU_PROPERTY_X86_FEATURE_1_AND` with
+  both IBT (`0x1`) and SHSTK (`0x2`) bits.
+- The linked output is ELF64 x86-64 PIE (`ET_DYN`), has `PT_GNU_PROPERTY`, a
+  non-executable `GNU_STACK`, `GNU_RELRO`, immediate binding, no RWX `LOAD`
+  segment and no `TEXTREL`.
+- GNU ld emits a content-derived SHA-1 build-id. A second clean build is
+  compared against the first build with SHA-256 artifact hashes.
+- The C differential runner calls the NASM function through a function pointer
+  and checks ordinary and wrapping `uint64_t` additions.
 
-From the repository root:
+## Reproducibility boundary
 
-```sh
-bash asm-gate/tests/test_scripts.sh
+The workflow fixes `SOURCE_DATE_EPOCH`, `LC_ALL`, and `TZ`, then builds twice in
+separate output directories with the same runner toolchain. This demonstrates
+same-toolchain reproducibility; it does not claim byte identity across
+arbitrary compiler, linker, NASM, libc, or operating-system versions. The
+build-id identifies the linked artifact; it is not a signature or proof of a
+source commit by itself.
 
-root="$PWD"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-export LC_ALL=C TZ=UTC SOURCE_DATE_EPOCH=1735689600
-umask 022
+The CI verifies CET metadata and executes the smoke binaries, but it does not
+claim that the runner has hardware CET enabled. Actual IBT/SHSTK enforcement
+still depends on CPU support and OS/loader enablement. A hardware-specific
+runtime test must be run separately on a platform that exposes those features.
 
-build_pass() {
-  out="$1"
-  mkdir -p "$out"
-  cc -m64 -c -fno-pie -fno-ident -fno-common -g0 \
-    -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -ffile-prefix-map="$root"=. "$root/asm-gate/src/entry_linux.S" \
-    -o "$out/entry_linux.o"
-  cc -m64 -c -fno-pie -fno-ident -fno-common -g0 \
-    -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -ffile-prefix-map="$root"=. "$root/asm-gate/src/kernel_add.S" \
-    -o "$out/kernel_add.o"
-  ld -m elf_x86_64 -pie --no-dynamic-linker --entry=_start \
-    --build-id=sha1 -z noexecstack -z relro -z now -z ibt -z shstk -z text \
-    --gc-sections --fatal-warnings \
-    "$out/entry_linux.o" "$out/kernel_add.o" -o "$out/smoke_elf"
-  "$root/asm-gate/scripts/verify_elf.sh" "$out/smoke_elf"
-  "$out/smoke_elf"
-}
+## Hash manifest paths
 
-build_pass "$work/pass1"
-build_pass "$work/pass2"
-"$root/asm-gate/scripts/verify_repro.sh" \
-  "$work/pass1/smoke_elf" "$work/pass2/smoke_elf"
-mkdir -p "$work/dist"
-cp "$work/pass1/smoke_elf" "$work/dist/smoke_elf"
-"$root/asm-gate/scripts/verify_hashes.sh" generate \
-  "$work/dist/SHA256SUMS" "$work/dist/smoke_elf"
-"$root/asm-gate/scripts/verify_hashes.sh" check "$work/dist/SHA256SUMS"
-```
-
-For a signed release, import the trusted key, then run:
-
-```sh
-GPG_KEY_ID=<release-key-fingerprint> \
-  asm-gate/scripts/sign_manifest.sh sign dist/SHA256SUMS dist/SHA256SUMS.asc
-EXPECTED_FPR=<trusted-primary-fingerprint> \
-  asm-gate/scripts/sign_manifest.sh verify dist/SHA256SUMS dist/SHA256SUMS.asc
-```
-
-## CI secret contract
-
-Release-tag runs require these repository/environment secrets:
-
-- `RELEASE_GPG_PRIVATE_KEY_B64` — base64-encoded armored or binary private key.
-- `RELEASE_GPG_KEY_ID` — signing key fingerprint or key ID.
-- `RELEASE_GPG_PASSPHRASE` — passphrase; may be empty for an unprotected CI key.
-- `RELEASE_GPG_FPR` — trusted primary-key fingerprint pinned by the verification gate.
-
-Pull requests and non-tag pushes do not need signing secrets. They still build
-both passes independently, compare the executable bytes and verify the hash
-manifest. No unsigned artifact is accepted as a signed release.
+`verify_hashes.sh` accepts repository-root-relative artifact paths, removes
+leading `./`, rejects absolute paths and `..` traversal, and sorts entries by
+path. Filenames containing spaces are supported; filenames containing newlines
+are intentionally rejected because they cannot be represented unambiguously in
+the line-oriented manifest.

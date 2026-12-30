@@ -1,66 +1,115 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usage() {
-  echo 'usage: verify_hashes.sh generate <manifest> <file>... | check <manifest>' >&2
+MODE="${1:?usage: verify_hashes.sh <generate|check> <manifest-path> <artifacts...>}"
+MANIFEST_INPUT="${2:?missing manifest path}"
+shift 2
+
+[[ "$#" -gt 0 ]] || {
+    echo "FAIL: at least one artifact is required" >&2
+    exit 1
 }
 
-MODE="${1:-}"
-MANIFEST="${2:-}"
-if [[ -z "$MODE" || -z "$MANIFEST" ]]; then usage; exit 2; fi
-command -v sha256sum >/dev/null 2>&1 || { echo 'FAIL: sha256sum not found' >&2; exit 2; }
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+cd "$REPO_ROOT"
 
-manifest_parent="$(dirname -- "$MANIFEST")"
-manifest_name="$(basename -- "$MANIFEST")"
-[[ -d "$manifest_parent" ]] || { printf 'FAIL: manifest directory not found: %s\n' "$manifest_parent" >&2; exit 1; }
-manifest_dir="$(cd "$manifest_parent" && pwd -P)"
+fail() {
+    printf 'FAIL: %s\n' "$1" >&2
+    exit 1
+}
+
+normalize_repo_path() {
+    local path="$1"
+    local segment
+    local -a segments
+
+    [[ -n "$path" ]] || fail "empty path is not allowed"
+    [[ "$path" != /* ]] || fail "paths must be relative to the repository root: $path"
+    [[ "$path" != *$'\n'* ]] || fail "newlines in paths are not supported: $path"
+
+    while [[ "$path" == ./* ]]; do
+        path="${path#./}"
+    done
+
+    IFS='/' read -r -a segments <<<"$path"
+    for segment in "${segments[@]}"; do
+        [[ -n "$segment" && "$segment" != "." && "$segment" != ".." ]] \
+            || fail "path is not normalized or escapes the repository: $path"
+    done
+
+    printf '%s\n' "$path"
+}
+
+MANIFEST="$(normalize_repo_path "$MANIFEST_INPUT")"
+
+if command -v sha256sum >/dev/null 2>&1; then
+    HASH_CMD=(sha256sum)
+elif command -v shasum >/dev/null 2>&1; then
+    HASH_CMD=(shasum -a 256)
+else
+    fail "no sha256sum or shasum found"
+fi
+
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf -- "$tmp_dir"' EXIT
+raw_manifest="$tmp_dir/raw"
+actual_manifest="$tmp_dir/actual"
+expected_manifest="$tmp_dir/expected"
+: >"$raw_manifest"
+
+declare -a seen_paths=()
+for artifact_input in "$@"; do
+    artifact="$(normalize_repo_path "$artifact_input")"
+    [[ "$artifact" != "$MANIFEST" ]] || fail "manifest cannot also be an input artifact: $artifact"
+    for previous_path in "${seen_paths[@]}"; do
+        [[ "$previous_path" != "$artifact" ]] || fail "duplicate artifact path: $artifact"
+    done
+    seen_paths+=("$artifact")
+
+    [[ -f "$artifact" && ! -L "$artifact" ]] || fail "missing or symlinked artifact: $artifact"
+    artifact_parent="$(cd -- "$(dirname -- "$artifact")" && pwd -P)" \
+        || fail "artifact directory does not exist: $artifact"
+    case "$artifact_parent/" in
+        "$REPO_ROOT/"*) ;;
+        *) fail "artifact resolves outside the repository: $artifact" ;;
+    esac
+    hash_output="$("${HASH_CMD[@]}" <"$artifact")" || fail "could not hash artifact: $artifact"
+    digest="${hash_output%% *}"
+    [[ "$digest" =~ ^[[:xdigit:]]{64}$ ]] || fail "unexpected SHA-256 output for: $artifact"
+    printf '%s  %s\n' "$digest" "$artifact" >>"$raw_manifest"
+done
+
+LC_ALL=C sort -k2 "$raw_manifest" >"$actual_manifest"
 
 case "$MODE" in
-  generate)
-    shift 2
-    (($# > 0)) || { usage; exit 2; }
-    names=()
-    seen='|'
-    for input in "$@"; do
-      [[ -f "$input" ]] || { printf 'FAIL: artifact not found: %s\n' "$input" >&2; exit 1; }
-      input_parent="$(cd "$(dirname -- "$input")" && pwd -P)"
-      [[ "$input_parent" == "$manifest_dir" ]] || {
-        printf 'FAIL: artifact must be alongside manifest: %s\n' "$input" >&2
-        exit 1
-      }
-      name="$(basename -- "$input")"
-      case "$name" in
-        [A-Za-z0-9_]* ) ;;
-        * ) printf 'FAIL: artifact name must start with an alphanumeric or underscore: %s\n' "$name" >&2; exit 1 ;;
-      esac
-      case "$name" in
-        *[!A-Za-z0-9._-]*) printf 'FAIL: unsupported artifact name: %s\n' "$name" >&2; exit 1 ;;
-      esac
-      [[ "$seen" != *"|$name|"* ]] || { printf 'FAIL: duplicate artifact: %s\n' "$name" >&2; exit 1; }
-      seen+="$name|"
-      names+=("$name")
-    done
-    tmp_manifest="$(mktemp "$manifest_dir/.${manifest_name}.tmp.XXXXXX")"
-    trap 'rm -f -- "$tmp_manifest"' EXIT
-    (cd "$manifest_dir" && LC_ALL=C sha256sum -- "${names[@]}") > "$tmp_manifest"
-    mv -f -- "$tmp_manifest" "$manifest_dir/$manifest_name"
-    trap - EXIT
-    printf 'GENERATED: %s (%s files)\n' "$MANIFEST" "${#names[@]}"
-    ;;
-  check)
-    [[ -f "$MANIFEST" ]] || { printf 'FAIL: manifest not found: %s\n' "$MANIFEST" >&2; exit 1; }
-    [[ -s "$MANIFEST" ]] || { printf 'FAIL: manifest is empty: %s\n' "$MANIFEST" >&2; exit 1; }
-    while IFS= read -r line || [[ -n "$line" ]]; do
-      [[ "$line" =~ ^[[:xdigit:]]{64}\ \ ([A-Za-z0-9._-]+)$ ]] || {
-        printf 'FAIL: malformed or unsafe manifest entry: %s\n' "$line" >&2
-        exit 1
-      }
-      [[ -f "$manifest_dir/${BASH_REMATCH[1]}" ]] || {
-        printf 'FAIL: manifest artifact is missing or outside its directory: %s\n' "${BASH_REMATCH[1]}" >&2
-        exit 1
-      }
-    done < "$MANIFEST"
-    (cd "$manifest_dir" && sha256sum --check --strict "$manifest_name")
-    ;;
-  *) usage; exit 2 ;;
+    generate)
+        mkdir -p -- "$(dirname -- "$MANIFEST")"
+        manifest_parent="$(cd -- "$(dirname -- "$MANIFEST")" && pwd -P)" \
+            || fail "manifest directory cannot be created: $MANIFEST"
+        case "$manifest_parent/" in
+            "$REPO_ROOT/"*) ;;
+            *) fail "manifest resolves outside the repository: $MANIFEST" ;;
+        esac
+        [[ ! -L "$MANIFEST" ]] || fail "manifest must not be a symlink: $MANIFEST"
+        cp -- "$actual_manifest" "$MANIFEST"
+        printf 'GENERATED: %s (%s entries)\n' "$MANIFEST" "$(wc -l <"$MANIFEST" | tr -d ' ')"
+        ;;
+    check)
+        [[ -f "$MANIFEST" && ! -L "$MANIFEST" ]] || fail "manifest not found or symlinked: $MANIFEST"
+        manifest_parent="$(cd -- "$(dirname -- "$MANIFEST")" && pwd -P)" \
+            || fail "manifest directory does not exist: $MANIFEST"
+        case "$manifest_parent/" in
+            "$REPO_ROOT/"*) ;;
+            *) fail "manifest resolves outside the repository: $MANIFEST" ;;
+        esac
+        LC_ALL=C sort -k2 "$MANIFEST" >"$expected_manifest"
+        if diff -u "$expected_manifest" "$actual_manifest"; then
+            printf 'PASS: artifact SHA-256 hashes match %s\n' "$MANIFEST"
+        else
+            fail "artifact hash mismatch against $MANIFEST"
+        fi
+        ;;
+    *)
+        fail "unknown mode '$MODE' (use generate or check)"
+        ;;
 esac

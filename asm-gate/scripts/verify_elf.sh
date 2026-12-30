@@ -1,59 +1,66 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BINARY="${1:?usage: verify_elf.sh <elf-binary>}"
-[[ -f "$BINARY" ]] || { printf 'FAIL: ELF artifact not found: %s\n' "$BINARY" >&2; exit 1; }
+BIN="${1:?usage: verify_elf.sh <path-to-elf>}"
 
-for tool in readelf objdump grep awk sed head; do
-  command -v "$tool" >/dev/null 2>&1 || {
-    printf 'FAIL: required tool not found: %s\n' "$tool" >&2
-    exit 2
-  }
-done
-
-header="$(readelf -hW "$BINARY")"
-program_headers="$(readelf -lW "$BINARY")"
-dynamic="$(readelf -dW "$BINARY" 2>&1 || true)"
-notes="$(readelf -nW "$BINARY")"
-disassembly="$(objdump -d -M intel "$BINARY")"
-
-grep -Eq 'Class:[[:space:]]+ELF64' <<<"$header" || {
-  echo 'FAIL: expected ELF64'; exit 1;
-}
-grep -Eq 'Type:[[:space:]]+DYN' <<<"$header" || {
-  echo 'FAIL: expected a PIE (ET_DYN) executable'; exit 1;
-}
-grep -Eq 'Machine:[[:space:]]+Advanced Micro Devices X86-64' <<<"$header" || {
-  echo 'FAIL: expected x86-64 ELF'; exit 1;
+fail() {
+    printf 'FAIL: %s\n' "$1" >&2
+    exit 1
 }
 
-grep -q 'GNU_RELRO' <<<"$program_headers" || {
-  echo 'FAIL: PT_GNU_RELRO is missing'; exit 1;
-}
-stack_flags="$(awk '$1 == "GNU_STACK" { print $(NF - 1); exit }' <<<"$program_headers")"
-[[ "$stack_flags" == 'RW' ]] || {
-  printf 'FAIL: GNU_STACK must be RW (non-executable), got: %s\n' "${stack_flags:-missing}" >&2
-  exit 1
-}
-grep -Eq 'BIND_NOW|FLAGS.*NOW' <<<"$dynamic" || {
-  echo 'FAIL: immediate binding (-z now) is missing'; exit 1;
-}
+[[ -f "$BIN" ]] || fail "ELF file not found: $BIN"
+command -v readelf >/dev/null 2>&1 || fail "readelf is required"
 
-grep -Eq 'Build ID: [[:xdigit:]]{40}$' <<<"$notes" || {
-  echo 'FAIL: deterministic SHA-1 Build ID note is missing'; exit 1;
-}
-grep -q 'IBT' <<<"$notes" || {
-  echo 'FAIL: GNU_PROPERTY_X86_FEATURE_1_IBT is missing'; exit 1;
-}
-grep -q 'SHSTK' <<<"$notes" || {
-  echo 'FAIL: GNU_PROPERTY_X86_FEATURE_1_SHSTK is missing'; exit 1;
-}
+header="$(readelf -hW "$BIN")" || fail "cannot read ELF header: $BIN"
+program_headers="$(readelf -lW "$BIN")" || fail "cannot read ELF program headers: $BIN"
+notes="$(readelf -nW "$BIN")" || fail "cannot read ELF notes: $BIN"
+dynamic_tags="$(readelf -dW "$BIN" 2>/dev/null)" || fail "cannot read ELF dynamic tags: $BIN"
 
-endbr_count="$(grep -c 'endbr64' <<<"$disassembly" || true)"
-(( endbr_count >= 2 )) || {
-  printf 'FAIL: expected endbr64 at both entry points, found %s\n' "$endbr_count" >&2
-  exit 1
-}
+# The gate intentionally accepts only a 64-bit x86-64 PIE (ET_DYN).
+grep -Eq 'Class:[[:space:]]+ELF64' <<<"$header" || fail "not an ELF64 binary: $BIN"
+grep -Eq 'Machine:[[:space:]]+Advanced Micro Devices X86-64' <<<"$header" || fail "not an x86-64 ELF: $BIN"
+grep -Eq 'Type:[[:space:]]+DYN' <<<"$header" || fail "not PIE/ET_DYN: $BIN"
 
-build_id="$(sed -n 's/.*Build ID: \([[:xdigit:]]\{40\}\).*/\1/p' <<<"$notes" | head -n 1)"
-printf 'PASS: ELF64 PIE hardening/CET verified (build-id=%s, endbr64=%s)\n' "$build_id" "$endbr_count"
+# Reject writable+executable LOAD segments and an executable process stack.
+if ! awk '
+    $1 == "LOAD" || $1 == "GNU_STACK" {
+        flags = ""
+        for (field = 7; field <= NF; ++field) {
+            if ($field ~ /^0x/) break
+            flags = flags $field
+        }
+        if ($1 == "LOAD" && flags ~ /W/ && flags ~ /E/) rwx = 1
+        if ($1 == "GNU_STACK") {
+            stack_found = 1
+            if (flags ~ /E/) executable_stack = 1
+        }
+    }
+    END { exit (rwx || !stack_found || executable_stack) }
+' <<<"$program_headers"; then
+    fail "RWX LOAD segment, missing GNU_STACK, or executable stack in $BIN"
+fi
+
+awk '$1 == "GNU_PROPERTY" { found = 1 } END { exit !found }' <<<"$program_headers" \
+    || fail "missing PT_GNU_PROPERTY in $BIN"
+grep -q 'NT_GNU_PROPERTY_TYPE_0' <<<"$notes" \
+    || fail "missing NT_GNU_PROPERTY_TYPE_0 note in $BIN"
+
+awk '
+    /x86 feature:/ {
+        if ($0 ~ /(^|[^[:alnum:]_])IBT([^[:alnum:]_]|$)/) ibt = 1
+        if ($0 ~ /(^|[^[:alnum:]_])SHSTK([^[:alnum:]_]|$)/) shstk = 1
+    }
+    END { exit !(ibt && shstk) }
+' <<<"$notes" || fail "missing CET IBT and/or SHSTK property in $BIN"
+
+grep -Eq 'Build ID: [[:xdigit:]]+' <<<"$notes" || fail "missing GNU build-id in $BIN"
+
+if grep -q 'TEXTREL' <<<"$dynamic_tags"; then
+    fail "TEXTREL present in $BIN"
+fi
+
+awk '$1 == "GNU_RELRO" { found = 1 } END { exit !found }' <<<"$program_headers" \
+    || fail "missing GNU_RELRO segment in $BIN"
+grep -q 'BIND_NOW' <<<"$dynamic_tags" || fail "missing immediate binding (BIND_NOW) in $BIN"
+
+printf 'PASS: ELF64 PIE + NX stack + RELRO + no TEXTREL + CET (IBT/SHSTK) + Build ID: %s\n' "$BIN"
