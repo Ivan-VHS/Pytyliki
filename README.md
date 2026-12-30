@@ -218,4 +218,16 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing the C ABI, measurement b
 
 ## Native C11 + Swift reports
 
-The optional [`native-swift`](native-swift/README.md) Swift 6 package calls the existing C11 benchmark-statistics implementation through a narrow ABI bridge. It provides validated summaries without starting benchmark workloads or probing hardware. Run `swift test --package-path native-swift`.
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+
+## Federated toolchain
+
+Pytyliki publishes its native C11 verification stages in .vhs/toolchain.json. From a local Reaper checkout, run the unified matrix with:
+
+~~~sh
+python tools/federated_toolchain.py --project pytyliki
+~~~
+
+The component contract keeps Pytyliki's own documentation, architecture, CMake and CTest gates. See [VHS Federated Toolchain](docs/VHS_FEDERATED_TOOLCHAIN.md).
