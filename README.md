@@ -1,5 +1,8 @@
 # Pytyliki: C11 Processor Systems Workbench
 
+> **Shared style canon:** [Ivan-VHS / Infernal Systems](IVAN_VHS_STYLE_MANIFESTO.md) · [AI context](SYSTEM_CONTEXT.prompt)
+
+
 > A native C11 workstation for read-only processor discovery, bounded hardware measurements, source diagnostics and typed low-level systems tooling.
 
 **English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
