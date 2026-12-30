@@ -1,47 +1,46 @@
-# Architecture
+# Pytyliki — Native Processor Evidence Architecture
 
-## Engineering entry points
+**Product boundary:** one portable C11 processor-characterization and performance-evidence workbench. Pytyliki does not own audio production, DSP, sample generation, OS privilege policy or driver mutation.
 
-- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md)
-- [Architecture Decision Records](adr/README.md)
-- [Mathematical traceability](../math/README.md)
-- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md)
+## Canonical evidence path
 
+```text
+Host snapshot → capability profile → bounded measurement plan
+             → CPU/system workload → evidence receipt
+             → compatibility check → comparison
+```
 
-## Native build boundaries
+The CLI, Windows Workbench and native FFI are adapters over the same C11 core. Discovery, measurement policy, provenance and result semantics belong to the core; presentation and transport adapters do not implement parallel measurement rules.
 
-| CMake target | Responsibility | Dependency direction |
+## Build and source ownership
+
+| Owner | CMake source group / target | Responsibility |
 |---|---|---|
-| `pytyliki_division` | Checked Euclidean division and balanced partitioning | Static leaf; no dependency on workstation core |
-| `pytyliki_locale_tag` | Bounded locale-tag validation and canonical casing | Static leaf; no dependency on workstation core |
-| `pytyliki_hope_you_rise` | Reaper/HopeYouRise native validation boundary for render scene, pipeline lifecycle, asset chunks and stream batches | Standalone C11 static leaf; no GPU or OS authority |
-| `pytyliki_qcs` | Bounded QCS parser and AST construction | Static leaf; CLI consumes its API |
-| `pytyliki_duck_system_suite` | Stable Duck system-program registry and bounded native inspection CLI | Static library backed by `pytyliki_preservation`; DAK is the caller-side capability broker |
-| `pytyliki_atomic_quantum` | Bounded state-vector numerical engine | Static leaf; declares its own UNIX math dependency |
-| `pytyliki_trace` | Measurement records and cadence analysis | Static leaf; declares its own UNIX math dependency |
-| `pytyliki_budget` | Deterministic budget plans | Static leaf |
-| `pytyliki_self_product` | Bounded matrix self-composition | Static leaf |
-| `pytyliki_architecture_atlas` | Read-only architecture profile catalogue | Static leaf
-| `pytyliki_flow_runtime_objects` | PFL dependencies, compiler pipeline, transactions, snapshots, workframes and cooperative backend task runtime | OBJECT target aggregated by `pytyliki_core`; bounded local execution only |\n| `pytyliki_core` | Processor discovery, bounded tests, metrics, systems contracts and flow/runtime APIs | Publicly aggregates the two leaf contracts for compatibility |
-| `pytyliki_audio_dsp` | Standalone offline audio-analysis and genre kernels | Independent of core and FFI |
-| `pytyliki_ffi` | Versioned native ABI and diagnostics adapter | Depends on core |
-| CLI / Win32 GUI | Arguments, interaction and reports | Clients of public core interfaces |
+| **Foundation** | `pytyliki_foundation_objects` | C11 foundations, buffers, low-level contracts and error implementation. |
+| **Processor** | `pytyliki_processor_objects` | Processor discovery, topology, capability profiles and CPU suite. |
+| **Compute** | `pytyliki_compute_objects` | Numeric operations, metric geometry/registry and bounded compute kernels. |
+| **Measurement** | `pytyliki_measurement_objects` | Clock, repetitions, benchmark statistics and measurement control. |
+| **Flow / runtime** | `pytyliki_flow_runtime_objects` | Typed PFL graph, pipeline, policy, transactions, snapshots and workframes. |
+| **Evolution** | `pytyliki_evolution_objects` | Improvement/evolution algorithms, APSIA, syntax, Berry, MTTE, Ironclad and Forge/Trimatrix systems. |
+| **Native contracts** | `pytyliki_native_contract_objects` | ABI layout, evidence, file integrity, hardware-resource contracts, processor control/evidence, topology and platform-specific diagnostic adapters. |
+| **Compatibility aggregate** | `pytyliki_core` | Public aggregate preserving the existing native link contract. |
+| **Native boundary** | `pytyliki_ffi` | Versioned C ABI and stable diagnostics adapter over the core. |
+| **Independent leaves** | `pytyliki_memory`, `pytyliki_division`, `pytyliki_locale_tag`, `pytyliki_qcs`, `pytyliki_atomic_quantum`, `pytyliki_trace`, `pytyliki_budget`, `pytyliki_self_product`, `pytyliki_architecture_atlas`, `pytyliki_softgpu`, `pytyliki_offline_tensor` | Narrow, independently testable native mechanisms with explicit dependencies. |
 
-The workstation preserves explicit safety boundaries between read-only discovery, bounded native computation, policy evaluation and user-facing presentation. The only opt-in host-control path is a reversible affinity lease for the calling benchmark thread; discovery never applies it implicitly.
+Each implementation source belongs to exactly one core OBJECT group. The root CMake configuration checks this invariant and fails before generation if a source is registered in more than one group. This prevents the same translation unit from being compiled twice into the aggregate and gives every implementation file one build owner.
 
-## Functional layers
+## Runtime and trust boundaries
 
-| Layer | Responsibility |
-|---|---|
-| Safety layer | Read-only defaults, checked arithmetic and capability boundaries |
-| TRACE | Context-bound measurement records, cadence analysis and deterministic comparison |
-| PFL dependency core | Bounded typed measurement graph, provenance and pure derivation |
-| Workframe planner | Bounded C11 node plans, caller-owned buffers and deterministic replica reconciliation |
-| Backend Runtime | Fixed-capacity local task admission, cooperative stepping, weighted priority, deadline and shutdown lifecycle |
-| Tests | Unit, regression, ABI, offline-analysis and platform checks |
+- Processor discovery and evidence collection are observational by default.
+- Bounded measurement requests carry explicit input, memory and execution limits.
+- The reversible affinity lease applies only to the calling benchmark thread and requires an explicit opt-in request.
+- DAK owns kernel privilege and system policy; OPlague owns device/driver evidence and approved lifecycle policy.
+- Reaper owns language/compiler semantics. Pytyliki may expose native mechanisms through a versioned ABI but does not become a second language runtime.
+- **VentuSample is the sole audio-production and DSP owner.** Pytyliki contains no audio render-profile, audio workload-budget, audio-analysis, synthesis or general DSP modules.
+- UI and CLI surfaces submit the same typed requests and render the same structured result/error model.
 
-Flow: input → validation → bounded module → structured result → optional export. PFL consumes validated TRACE records and caller-supplied constants; its pure dependency evaluation does not poll hardware. Processor discovery and source inspection remain read-only. GUI is Windows-only; portable core availability depends on platform APIs.
+## Verification
 
-Backend Runtime v1 is single-thread-confined and cooperative: task callbacks define their own yield points, and the runtime makes no thread-safety or preemption claim.\n\nSafety boundaries are enforced at each public entry point: caller-owned buffers have explicit capacities, numeric operations report overflow, hardware inspection stays read-only, and no leaf module receives implicit device-write or process-launch authority.
+The canonical native checks are configured through the repository root CMake project and CTest. Focused leaf targets link to their owning library; the full workstation build verifies the compatibility aggregate and FFI. Sanitizer builds remain an additional validation mode.
 
-The core now compiles through six responsibility OBJECT targets: foundations, processor, compute, measurement, flow/runtime and evolution. `pytyliki_core` remains the compatibility aggregate, while division, locale-tag and offline audio DSP remain separately linkable leaf libraries. These OBJECT targets establish compilation ownership; converting them into independent static archives still requires symbol/include graph evidence and module-local tests. See [Source Decomposition v1](SOURCE_DECOMPOSITION_V1.md).
+A CMake configure pass verifies unique source ownership; a successful compile and test run for the exact PR head is still required before any module is promoted as verified. The OBJECT decomposition does not by itself prove all modules are independent static libraries or that optional Python support tooling has been retired.
