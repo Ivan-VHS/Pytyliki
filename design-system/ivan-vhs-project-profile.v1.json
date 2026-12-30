@@ -15,10 +15,10 @@
     "Optional Reaper contracts"
   ],
   "visual_contract": {
-    "structure_dark": "#0D1318",
-    "editorial_light": "#F7F8F5",
+    "structure_dark": "#0B1118",
+    "editorial_light": "#F3F6F7",
     "signal_yellow": "#FFE600",
-    "product_accent": "#4B8790",
+    "product_accent": "#46D6C8",
     "material": [
       "layered surfaces",
       "glass edge highlights",
@@ -50,7 +50,12 @@
         260,
         380
       ]
-    }
+    },
+    "rules": [
+      "Use the product's existing product-palette.v2.json as the canonical source for accent and surfaces.",
+      "Use signal yellow only for the shared Ivan-VHS focus/action semantic where the product system allows it.",
+      "Never repaint diagnostic, waveform, measurement or evidence data as brand chrome."
+    ]
   },
   "product_focus": [
     "Read-only hardware discovery",
