@@ -1,0 +1,68 @@
+{
+  "schema": "vhs.polyglot-project.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "languages": [
+    {
+      "id": "c11",
+      "role": "Native processor diagnostics, ABI layouts, bounded memory and hardware contracts",
+      "maturity": "partial",
+      "extensions": [
+        ".c",
+        ".h"
+      ],
+      "execution": "native-c-toolchain"
+    },
+    {
+      "id": "python",
+      "role": "Desktop workbench, automation and repository verification tooling",
+      "maturity": "partial",
+      "extensions": [
+        ".py"
+      ],
+      "execution": "host-process"
+    },
+    {
+      "id": "ptl",
+      "role": "Kremniy/PTL bounded hardware and memory-layout contract syntax",
+      "maturity": "partial",
+      "extensions": [
+        ".ptl"
+      ],
+      "execution": "inspect-and-validate-only"
+    },
+    {
+      "id": "reaper",
+      "role": "Explicit cross-repository compute contract fixtures",
+      "maturity": "adapter",
+      "extensions": [
+        ".rpr"
+      ],
+      "execution": "reaper-owned-runtime"
+    }
+  ],
+  "interop": [
+    {
+      "id": "ivhs-polyglot-abi-v1",
+      "status": "implemented",
+      "purpose": "C ABI boundary for native modules; not a universal compiler",
+      "authority": "Trusted host and module build pipeline"
+    },
+    {
+      "id": "reaper-compute-contract",
+      "status": "contracted",
+      "purpose": "Versioned Reaper integration fixtures and compute-contract boundary",
+      "authority": "Reaper language owner"
+    }
+  ],
+  "runtime": {
+    "execution": "on-demand",
+    "max_parallel_tasks": 8,
+    "auto_install_toolchains": false,
+    "always_on_processes": false,
+    "shell": false,
+    "unknown_toolchain": "blocked",
+    "source_container": "vhs.loom.v1"
+  },
+  "tasks": []
+}
