@@ -63,8 +63,8 @@ static void test_json_envelope_and_unknown_values(void) {
     snapshot.isa_os_known = PL_TOPOLOGY_ISA_AVX | PL_TOPOLOGY_ISA_AVX2;
     snapshot.isa_hardware_present = PL_TOPOLOGY_ISA_AVX | PL_TOPOLOGY_ISA_AVX2;
     snapshot.isa_os_usable = 0u;
-#if defined(_WIN32)
-    assert(tmpfile_s(&stream) == 0);
+#if defined(_MSC_VER)
+    if (tmpfile_s(&stream) != 0) stream = NULL;
 #else
     stream = tmpfile();
 #endif
