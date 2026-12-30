@@ -53,3 +53,48 @@ Pytyliki is one measurement-evidence product with one authoritative C11 measurem
 - Consolidate only after caller and fixture inventory, behavior-parity tests and evidence-format compatibility are established. Never merge distinct measurement modules into a giant source unit.
 
 A monolithization change is complete only when core tests, adapter contract tests and deterministic receipt comparisons pass, and the same measurement plan produces compatible evidence through every supported frontend.
+
+
+## Implementation map and verification evidence
+
+**Document status:** architecture reference for the native C11 measurement product. The table links representative implementation and test entry points; it is not a blanket maturity claim for every subsystem.
+
+| Concern | Implementation | Test or validation source |
+|---|---|---|
+| ABI layout and host-facing structure checks | [src/abi_layout.c](src/abi_layout.c), [src/abi_layout.h](src/abi_layout.h) | [tests/test_abi_layout.c](tests/test_abi_layout.c) |
+| Power and platform observations | [src/aether_power.c](src/aether_power.c) | [tests/test_aether_power.c](tests/test_aether_power.c) |
+| Checked arithmetic used by low-level paths | [modules/checked](modules/checked/) | [tests/asm/x86_64/test_checked_add.c](tests/asm/x86_64/test_checked_add.c) |
+| Native build and test composition | [CMakeLists.txt](CMakeLists.txt) | [tests/README.md](tests/README.md) |
+
+The normal native build entry point is:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+The linked paths were checked in the repository tree on 2026-12-30. This documentation change did not execute the test suite; path existence is not a passing test result. Use CI evidence for the exact commit and platform when making a release claim.
+
+## Operational limits and failure handling
+
+- **Unknown host facts:** preserve them as unknown. Do not replace missing topology, cache, ISA or sensor data with inferred values.
+- **Invalid or overflowing input:** reject checked conversions and out-of-range workload parameters before starting a measurement.
+- **Incompatible comparisons:** do not compare receipts whose workload, units, host profile or measurement configuration differ materially.
+- **Interrupted or contaminated runs:** retain the reason and mark the result inconclusive or invalid rather than presenting it as a completed benchmark.
+- **Authority boundary:** an observation, a validated control plan and a host configuration change are three different operations. Pytyliki's measurement path does not itself apply privileged CPU, affinity or device settings.
+
+The following flow describes the intended evidence path; an arrow into the rejection branch means the run must stop before a result is published.
+
+```mermaid
+flowchart TD
+    A[Host snapshot] --> B[Validate capabilities and bounds]
+    B -->|valid| C[Run bounded workload]
+    B -->|unknown or invalid| X[Reject or mark inconclusive]
+    C --> D[Create evidence receipt]
+    D --> E[Check comparability]
+    E -->|compatible| F[Compare measurements]
+    E -->|incompatible| X
+```
+
+For implementation changes, update the source, the closest focused test and the receipt/measurement documentation together. Keep platform-specific observations and optional adapters outside the portable measurement contract.
