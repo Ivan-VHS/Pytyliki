@@ -93,3 +93,8 @@ The **Repository Atlas** GitHub Actions workflow publishes both reports as a dow
 ## Visual help and quick reference
 
 Open the [Visual Help Atlas](VISUAL_HELP_ATLAS.md) for a compact project overview, the relevant visual reference or screenshot, a workflow diagram, first steps, and troubleshooting links.
+
+
+## Growth and search visibility
+
+See the [project growth, SEO, reputation, CRM and ROI playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md) and the [Google Sheets workbook script](growth/google_sheets_dashboard.gs).
