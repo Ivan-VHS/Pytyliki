@@ -51,6 +51,30 @@ value = integer | string | boolean | memory_order | identifier ;
 
 All declarations and calls use ASCII identifiers and ordinary keyboard punctuation. Comments begin with #. String literals decode the supported escapes for quote, backslash, newline, carriage return and tab. A function has exactly one final return; the current subset has no branches, loops, closures, function values, overloads, imports, mutable local assignments, or inferred return types. Function bodies are straight-line and are checked before any downstream consumer may lower them.
 
+## Bounded buffer arithmetic example
+
+The generic memory layer may need to compute a byte count before it allocates or
+maps caller-owned storage. Keep that arithmetic checked and separate from audio
+semantics:
+
+~~~pytyliki
+module memory.checked_buffer;
+target x86_64;
+
+fn checked_buffer_bytes(element_count: u64, element_width: u64)
+    -> result_u64 effects(pure) {
+    return checked.mul_u64(element_count, element_width);
+}
+~~~
+
+The source is preserved at
+[examples/function-first/checked_buffer_bytes.ptl](../examples/function-first/checked_buffer_bytes.ptl).
+It uses the documented checked.mul_u64 intrinsic and reports overflow through
+result_u64; it does not allocate, perform I/O, execute a DSP kernel or grant
+hardware access. The current function-first frontend is a bounded bootstrap
+parser/type checker, not an executable native backend. This example is source
+evidence only until that frontend has a runnable conformance path.
+
 ## 3. Types and effects
 
 The current source type registry is fixed and versioned:
