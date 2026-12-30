@@ -47,6 +47,8 @@ This is a **partial C11 bootstrap slice**, not a complete or self-hosted compile
 > **Shared experience system:** [IVHS Modern Editorial 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_MODERN_EDITORIAL_2027.md).
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — Pytyliki" width="100%"></p>
 
+**Ivan-VHS brand standard:** use the shared `assets/ivan-vhs-brand.svg` lockup and keep the repository's first-party identity consistent with this standard.
+
 **English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 ## What it does
