@@ -81,51 +81,11 @@ Optional Rust EDAC and Reaper integration features are controlled by CMake optio
 
 The Pytyliki Core frontend is a bounded bootstrap parser/type checker, not yet a native compiler or runtime. Embedded MMIO/DMA examples are test models; no physical hardware programmer is included. Optional GPU providers require the matching SDK/loader/driver, and each reports its actual device class; the current Vulkan/D3D12 adapters provide device/resource/transfer operations, not yet complete general graphics pipelines. Measurements describe the tested host and run.
 
-Processor discovery and measurements are observational. The control-policy library validates bounded plans and admission rules; it does not reconfigure CPU topology, change affinity on its own or apply privileged host settings. Embedded profiles are reference models, not a physical-device programmer or firmware flasher.
+**Explore:** [Architecture](docs/ARCHITECTURE.md) · [Feature boundaries](docs/FEATURES.md) · [Workbench guide](docs/EMBEDDED_WORKBENCH_V1.md) · [Releases](https://github.com/Ivan-VHS/Pytyliki/releases) · [License](LICENSE)
+## Repository Atlas
 
-## Documentation
+A generated map of the product surfaces, module roots, architecture registries, entry points, tests and CI delivery paths.
 
-- [Getting started](GETTING_STARTED.md)
-- [Project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
-- [Architecture](ARCHITECTURE.md)
+Run `python tools/repository_atlas.py` to create `ATLAS.html` (interactive dashboard) and `ATLAS.md` (GitHub-renderable map). Run `python tools/repository_atlas.py --check` to validate discovered architecture JSON files.
 
-## Contributing and license
-
-Optional peer integrations are not downloaded automatically. Supply a trusted local source path when enabling one.
-
-## Architecture and documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Processor Engineering Workbench v1](docs/PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor-target, Embedded C, toolchain, binary and hardware-provider direction.
-- [Embedded C Workbench v1](docs/EMBEDDED_WORKBENCH_V1.md) — current project, target-import, toolchain/build and linker-memory workflow.
-- [Feature matrix and implementation boundaries](docs/FEATURES.md)
-- [Host hardware qualification v1](docs/HARDWARE_QUALIFICATION_V1.md) — active CPU and host-memory verification with explicit side-effect limits.
-- [First build and result interpretation](docs/ONBOARDING.md)
-- [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
-- [Documentation index](docs/README.md)
-- [Contributing](CONTRIBUTING.md)
-
-Pytyliki is distributed under [Apache-2.0](LICENSE).
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing the C ABI, measurement behavior or benchmark contracts. Pytyliki is distributed under [Apache-2.0](LICENSE).
-
-
-## Native C11 + Swift reports
-
-- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
-- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
-
-
-## Federated toolchain
-
-Pytyliki publishes its native C11 verification stages in .vhs/toolchain.json. From a local Reaper checkout, run the unified matrix with:
-
-~~~sh
-python tools/federated_toolchain.py --project pytyliki
-~~~
-
-The component contract keeps Pytyliki's own documentation, architecture, CMake and CTest gates. See [VHS Federated Toolchain](docs/VHS_FEDERATED_TOOLCHAIN.md).
-
-## Polyglot Native
-
-Optional native interop module: [ABI, build instructions and project-specific boundaries](modules/polyglot-native/README.md) · [C ABI header](modules/polyglot-native/include/ivhs_polyglot.h) · [smoke test](modules/polyglot-native/tests/polyglot_smoke.c).
+The **Repository Atlas** GitHub Actions workflow publishes both reports as a downloadable artifact on pushes to `main`; it can also be started manually from Actions.
