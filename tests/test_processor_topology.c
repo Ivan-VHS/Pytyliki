@@ -7,13 +7,17 @@
 #include <stdio.h>
 #include <string.h>
 
-static FILE *open_temporary_stream(void) {
-#if defined(_MSC_VER)
-    FILE *stream = NULL;
-    return tmpfile_s(&stream) == 0 ? stream : NULL;
-#else
-    return tmpfile();
-#endif
+
+static void test_arm_capability_scan_is_bounded(void) {
+    pl_processor_arm_capabilities capabilities;
+    assert(pl_processor_arm_scan(&capabilities) == 0);
+    assert(capabilities.neon_known <= 1u);
+    assert(capabilities.neon <= 1u);
+    assert(capabilities.arm_aes_known <= 1u);
+    assert(capabilities.arm_aes <= 1u);
+    assert(capabilities.sve_known <= 1u);
+    assert(capabilities.sve <= 1u);
+    assert(pl_processor_arm_scan(NULL) != 0);
 }
 
 static void test_collector_is_read_only_and_bounded(void) {
