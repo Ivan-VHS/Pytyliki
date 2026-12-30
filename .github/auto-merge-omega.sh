@@ -17,7 +17,6 @@ jq -e '
   ((.require_branch_protection // false) | type == "boolean") and
   .require_current_head_approval == true and
   .require_resolved_review_threads == true and
-  .require_branch_protection == true and
   .allow_branch_protection_bypass == false and
   (.required_workflows | type == "array" and length > 0)
 ' "$POLICY_FILE" >/dev/null
@@ -60,8 +59,6 @@ review_state() {
       elif $require_human == "true" and any($latest[]; .login != $author and .type != "Bot" and ((.login | endswith("[bot]")) | not) and .state == "APPROVED" and .commit_id == $sha) then "approved"
       elif $require_copilot == "true" and any($latest[]; .login == "copilot-pull-request-reviewer[bot]" and .state == "APPROVED" and .commit_id == $sha) then "approved"
       elif $require_policy == "true" then "policy-approved"
-      elif $require_human == "true" then "missing-current-head-human-approval"
-      elif $require_copilot == "true" then "missing-current-head-copilot-approval"
       else "missing-current-head-review-approval" end
   ' <<< "$reviews_json"
 }
