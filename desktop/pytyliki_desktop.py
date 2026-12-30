@@ -348,7 +348,7 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TLabel", background=palette["surface"], foreground=palette["text"])
         style.configure("TLabelFrame", background=palette["surface"], foreground=palette["accent"], bordercolor=palette["border"])
         style.configure("TLabelFrame.Label", background=palette["surface"], foreground=palette["accent"])
-        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(14, 10), focusthickness=2, focuscolor=palette["accent"], relief="flat")
+        style.configure("TButton", background=palette["raised"], foreground=palette["text"], bordercolor=palette["border"], padding=(12, 10), focusthickness=2, focuscolor=palette["accent"])
         style.map("TButton", background=[("disabled", palette["active"]), ("pressed", palette["hover"]), ("active", palette["active"])], foreground=[("disabled", palette["muted"]), ("active", palette["accent"])])
         style.configure("Accent.TButton", background=palette["accent"], foreground=palette["ink"], bordercolor=palette["accent"], font=("Segoe UI Semibold", 10), padding=(16, 10), focusthickness=2, focuscolor=palette["text"])
         style.map("Accent.TButton", background=[("pressed", palette["hover"]), ("active", palette["hover"])], foreground=[("disabled", palette["muted"])])
@@ -378,70 +378,39 @@ class PytylikiWorkbench(tk.Tk):
         )
         actions = ttk.Frame(root)
         actions.pack(fill="x", pady=(16, 12))
-        self.profile_button = ttk.Button(actions, text="Inspect processor", command=self.inspect_profile, style="Primary.TButton")
+        self.profile_button = ttk.Button(actions, text="Inspect processor · F5", command=self.inspect_profile, style="Accent.TButton", takefocus=True)
         self.profile_button.pack(side="left")
-        self.suite_button = ttk.Button(actions, text="Run measurement suite", command=self.run_suite)
+        self.suite_button = ttk.Button(actions, text="Run measurement suite · Ctrl+F5", command=self.run_suite, style="Accent.TButton", takefocus=True)
         self.suite_button.pack(side="left", padx=8)
-        self.save_button = ttk.Button(actions, text="Save JSON report…", command=self.save_report, state="disabled")
+        self.save_button = ttk.Button(actions, text="Save JSON report · Ctrl+S", command=self.save_report, state="disabled", takefocus=True)
         self.save_button.pack(side="left", padx=8)
         self.status = tk.StringVar(value="Ready · local read-only session")
         ttk.Label(actions, textvariable=self.status).pack(side="right")
         ttk.Label(
-            heading,
-            text="PROCESSOR ENGINEERING / EMBEDDED C WORKBENCH",
-            font=("Segoe UI", 9),
-        ).pack(side="left", padx=(14, 0), pady=(8, 0))
-        self.status = tk.StringVar(value="Ready · local engineering workspace")
-        ttk.Label(heading, textvariable=self.status).pack(side="right")
+            root,
+            text="Read-only host inspection. Measurements are evidence for this machine and run, not a universal ranking.",
+            wraplength=1000,
+        ).pack(anchor="w", pady=(0, 10))
+        self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
+        self.output.pack(fill="both", expand=True)
+        self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=2, highlightbackground="#4A4A4A", highlightcolor="#F7FF00", takefocus=True)
+        foot = ttk.Frame(root)
+        foot.pack(fill="x", pady=(10, 0))
+        ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
+        self.clear_button = ttk.Button(foot, text="Clear output · Ctrl+L", command=self.clear_output, takefocus=True)
+        self.clear_button.pack(side="right")
 
-    def _apply_theme(self) -> None:
-        """Apply the shared MORA black / yellow / white palette to the Tk shell."""
-        colors = {
-            "black_1": "#050507",
-            "black_2": "#101116",
-            "black_3": "#1E2028",
-            "yellow_1": "#FFD600",
-            "yellow_2": "#FFF07A",
-            "yellow_3": "#B88600",
-            "white_1": "#FFFFFF",
-            "white_2": "#F2F3F5",
-            "white_3": "#A1A6B3",
-        }
-        self.configure(background=colors["black_1"])
-        style = ttk.Style(self)
-        try:
-            style.theme_use("clam")
-        except tk.TclError:
-            pass
-        style.configure(".", background=colors["black_1"], foreground=colors["white_2"],
-                        font=("Segoe UI", 10))
-        style.configure("TFrame", background=colors["black_1"])
-        style.configure("TLabel", background=colors["black_1"], foreground=colors["white_2"])
-        style.configure("TButton", background=colors["black_2"], foreground=colors["white_2"],
-                        bordercolor=colors["black_3"], padding=(12, 8), focusthickness=2,
-                        focuscolor=colors["yellow_1"])
-        style.map("TButton",
-                  background=[("disabled", colors["black_3"]), ("pressed", colors["yellow_3"]),
-                              ("active", colors["black_3"])],
-                  foreground=[("disabled", colors["white_3"]), ("pressed", colors["black_1"]),
-                              ("active", colors["white_1"])])
-        style.configure("Primary.TButton", background=colors["yellow_1"],
-                        foreground=colors["black_1"], bordercolor=colors["yellow_1"],
-                        padding=(14, 8), font=("Segoe UI Semibold", 10))
-        style.map("Primary.TButton",
-                  background=[("disabled", colors["black_3"]), ("pressed", colors["yellow_3"]),
-                              ("active", colors["yellow_2"])],
-                  foreground=[("disabled", colors["white_3"]), ("!disabled", colors["black_1"])])
-        style.configure("TEntry", fieldbackground=colors["black_2"],
-                        foreground=colors["white_1"], bordercolor=colors["black_3"])
-        style.configure("TLabelFrame", background=colors["black_1"],
-                        foreground=colors["white_1"], bordercolor=colors["black_3"])
-        self.output.configure(
-            background=colors["black_2"], foreground=colors["white_2"],
-            insertbackground=colors["white_1"], selectbackground=colors["yellow_3"],
-            selectforeground=colors["black_1"], highlightbackground=colors["black_3"],
-            highlightcolor=colors["yellow_1"], highlightthickness=1,
-        )
+        self.bind_all("<F5>", lambda event: self._run_shortcut(event, self.inspect_profile), add="+")
+        self.bind_all("<Control-F5>", lambda event: self._run_shortcut(event, self.run_suite), add="+")
+        self.bind_all("<Control-s>", lambda event: self._run_shortcut(event, self.save_report), add="+")
+        self.bind_all("<Control-l>", lambda event: self._run_shortcut(event, self.clear_output), add="+")
+        self.profile_button.focus_set()
+
+    def _run_shortcut(self, _event: tk.Event, action: object) -> str:
+        """Dispatch a window-level shortcut without leaking its key to child controls."""
+        if callable(action):
+            action()
+        return "break"
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
