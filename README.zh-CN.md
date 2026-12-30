@@ -1,9 +1,10 @@
 # Pytyliki：C11 处理器系统工作台
 
-<p align="center"><strong>面向主机检测、限定范围性能测量与嵌入式 C 工作流的原生 C11 工作台。</strong></p>
-<!-- README_LANGUAGE_SWITCHER -->
-<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
-<!-- /README_LANGUAGE_SWITCHER -->
+![Pytyliki — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 作品集采用统一的视觉外壳；每个产品自身的用途、技术边界、成熟度与身份仍是首要准则。
+
+**基于 C11 的处理器诊断与可重复测量工具集。**
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
 

@@ -1,9 +1,10 @@
 # Pytyliki: інструментарій процесорних систем на C11
 
-<p align="center"><strong>Нативна C11-робоча станція для діагностики хоста, обмежених вимірювань та Embedded C.</strong></p>
-<!-- README_LANGUAGE_SWITCHER -->
-<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
-<!-- /README_LANGUAGE_SWITCHER -->
+![Pytyliki — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** Проєкти портфеля мають спільну візуальну оболонку; призначення, технічні межі, зрілість і власна ідентичність кожного продукту залишаються визначальними.
+
+**Набір засобів діагностики процесора та відтворюваних вимірювань на C11.**
 
 [English](README.md) · **Українська** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
