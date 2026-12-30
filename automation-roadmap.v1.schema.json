@@ -218,7 +218,7 @@
           },
           "not_applicable_reason": {
             "type": "string",
-            "minLength": 20
+            "minLength": 40
           }
         },
         "allOf": [

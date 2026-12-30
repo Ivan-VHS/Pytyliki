@@ -97,12 +97,11 @@
         "coverage": "Многогранность",
         "defect": "Дефекты"
       },
-      "target": "Generic compute operations and the audio DSP migration boundary",
-      "acceptance": "Review the native compute path and the documented ownership migration together; keep audio processing out of Pytyliki and verify compute correctness, resource bounds and evidence links.",
+      "target": "Processor profiling, feature discovery and bounded performance analysis",
+      "acceptance": "Review processor profiling, feature detection, resource bounds, platform compatibility and documentation as one change set.",
       "evidence": [
-        "docs/PYTYLIKI_DSP_MIGRATION.md",
-        "src/compute_ops.c",
-        "tests/test_compute_ops.c"
+        "src/processor.c",
+        "tests/test_cpu_suite.c"
       ]
     },
     {
@@ -239,12 +238,11 @@
         "coverage": "Безграничность",
         "defect": "Неисправности"
       },
-      "target": "Native compute limits and bounded failure recovery",
-      "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time; verify deterministic compute rejection and memory-boundary regression tests.",
+      "target": "CI failures, processor regression and bounded recovery",
+      "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time; preserve deterministic processor regression tests.",
       "evidence": [
-        "src/compute_ops.c",
-        "tests/test_compute_ops.c",
-        "tests/test_memory.c"
+        ".github/workflows/ci.yml",
+        "tests/test_cpu_suite.c"
       ]
     },
     {
