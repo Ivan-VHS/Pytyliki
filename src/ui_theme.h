@@ -1,27 +1,30 @@
 #ifndef PYTYLIKI_UI_THEME_H
 #define PYTYLIKI_UI_THEME_H
-/* Ion Teal native Win32 presentation tokens. Hardware measurements remain domain-owned. */
-#define PL_UI_WINDOW_BG RGB(11,17,24)
-#define PL_UI_PANEL_BG RGB(20,30,40)
-#define PL_UI_HEADER_BG RGB(16,25,34)
-#define PL_UI_PRIMARY RGB(70,214,200)
-#define PL_UI_PRIMARY_HOVER RGB(117,228,218)
-#define PL_UI_PRIMARY_DOWN RGB(35,164,154)
-#define PL_UI_DANGER RGB(225,115,106)
-#define PL_UI_DANGER_HOVER RGB(241,145,137)
-#define PL_UI_DANGER_DOWN RGB(161,61,56)
-#define PL_UI_BORDER RGB(59,82,96)
-#define PL_UI_TEXT RGB(234,244,245)
-#define PL_UI_MUTED_TEXT RGB(163,184,188)
-#define PL_UI_DISABLED_BG RGB(43,59,73)
-#define PL_UI_DISABLED_TEXT RGB(128,148,154)
-#define PL_UI_FOCUS RGB(140,245,235)
-#define PL_UI_TELEMETRY RGB(115,200,226)
-#define PL_UI_SELECTION RGB(23,62,69)
-#define PL_UI_BEVEL_LIGHT RGB(67,102,111)
-#define PL_UI_BEVEL_DARK RGB(0,0,0)
-#define PL_UI_MINIMUM_TARGET_PX 44
-#define PL_UI_FOCUS_RING_WIDTH_PX 2
-#define PL_UI_BEVEL_TOP RGB(255,255,255)
-#define PL_UI_BEVEL_BOTTOM RGB(0,0,0)
+
+/* Declarative Win32 aliases. Include after windows.h so RGB is available. */
+#define PL_UI_WINDOW_BG       RGB(5,5,5)
+#define PL_UI_HEADER_BG       RGB(7,7,7)
+#define PL_UI_PANEL_BG        RGB(17,19,21)
+#define PL_UI_ELEVATED_BG     RGB(26,28,32)
+#define PL_UI_PRIMARY         RGB(255,215,0)
+#define PL_UI_PRIMARY_HOVER   RGB(255,227,106)
+#define PL_UI_PRIMARY_DOWN    RGB(242,197,0)
+#define PL_UI_ON_PRIMARY      RGB(7,7,7)
+#define PL_UI_DANGER          RGB(180,35,50)
+#define PL_UI_DANGER_HOVER    RGB(145,24,39)
+#define PL_UI_DANGER_DOWN     RGB(130,20,34)
+#define PL_UI_BORDER          RGB(52,55,61)
+#define PL_UI_TEXT            RGB(245,245,245)
+#define PL_UI_SECONDARY_TEXT  RGB(216,218,223)
+#define PL_UI_MUTED_TEXT      RGB(151,155,164)
+#define PL_UI_DISABLED_BG     RGB(26,28,32)
+#define PL_UI_DISABLED_TEXT   RGB(151,155,164)
+#define PL_UI_FOCUS           RGB(255,227,106)
+#define PL_UI_SUCCESS         RGB(34,197,94)
+#define PL_UI_WARNING         RGB(255,215,0)
+#define PL_UI_ERROR           RGB(239,68,68)
+#define PL_UI_INFO            RGB(96,165,250)
+#define PL_UI_MIN_TARGET_PX   44
+#define PL_UI_FOCUS_WIDTH_PX  2
+
 #endif
