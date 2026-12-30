@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.asm,**/*.c,**/*.css,**/*.h,**/*.html,**/*.js,**/*.mjs,**/*.py,**/*.rpr,**/*.rs,**/*.s,**/*.sh,**/*.swift,**/*.ts,**/*.qss"
+applyTo: "**/*.asm,**/*.c,**/*.cpp,**/*.cs,**/*.css,**/*.h,**/*.hpp,**/*.html,**/*.js,**/*.mjs,**/*.py,**/*.rpr,**/*.rs,**/*.s,**/*.sh,**/*.swift,**/*.ts,**/*.qss"
 ---
 
 # Polyglot engineering instructions — 2026
@@ -26,6 +26,18 @@ These rules apply to every source file matched above. Read the root `AGENTS.md`,
 **Canonical owner:** Pytyliki native core.
 
 Check size arithmetic, signedness, bounds, alignment and ABI ownership. Add malformed-input and boundary tests; retain ASan/UBSan evidence.
+
+### C++ interoperability (.cpp, .hpp)
+
+**Canonical owner:** Existing C++ ABI bridges, polyglot interfaces and native-language conformance surfaces; not a second general-purpose runtime.
+
+Keep C++ changes within established ABI/FFI boundaries and their owning integration. Preserve C ABI layout, ownership, calling convention and error mapping. Add a C++ compile/ABI regression test when changing a public header; do not migrate canonical system or policy behavior out of Reaper/Pytyliki.
+
+### C# interoperability (.cs)
+
+**Canonical owner:** Existing .NET contract adapters and polyglot conformance surfaces; not a second general-purpose runtime.
+
+Keep C# changes scoped to explicit versioned contracts, interop examples and their tests. Preserve serialized shapes and cross-language numeric/error semantics. Do not create a parallel policy engine or treat a smoke-test adapter as a production runtime.
 
 ### Python (.py)
 

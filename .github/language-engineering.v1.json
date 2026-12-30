@@ -137,6 +137,33 @@
         "boundary",
         "deterministic_replay"
       ]
+    },
+    {
+      "name": "C++ interoperability",
+      "extensions": [
+        "cpp",
+        "hpp"
+      ],
+      "owner": "Existing C++ ABI bridges, polyglot interfaces and native-language conformance surfaces; not a second canonical runtime",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "C# interoperability",
+      "extensions": [
+        "cs"
+      ],
+      "owner": "Existing .NET contract adapters and polyglot conformance surfaces; not a second canonical runtime",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
     }
   ]
 }
