@@ -331,8 +331,8 @@ PYTYLIKI_FFI_API int32_t pytyliki_v1_native_dma_transition(
 PYTYLIKI_FFI_API int32_t pytyliki_v1_native_dma_cpu_access_validate(
     const pl_dma_resource *resource, uint64_t expected_generation);
 
-/* Search is bounded by query.limit and caller-owned result_capacity. */
-/* Search is bounded by query.limit and caller-owned result_capacity. */
+/* Search is bounded by query.limit and caller-owned result_capacity.
+ * The output array contains pointers to immutable registry-owned descriptors. */
 
 /* Optional reciprocal PytyRe bridge to Reaper's native C17 ABI.
  * A default build reports BACKEND_UNAVAILABLE; no runtime search is attempted.

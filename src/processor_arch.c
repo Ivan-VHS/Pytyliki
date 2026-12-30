@@ -1,6 +1,10 @@
 #include "processor_arch.h"
 
-#include "portable_atomic.h"
+#if defined(_MSC_VER)
+#  include <intrin.h>
+#else
+#  include <stdatomic.h>
+#endif
 #include <stddef.h>
 
 #if defined(PYTYLIKI_HAVE_ASM_CPUID)
@@ -31,7 +35,11 @@ void pl_tr_arch_cpu_relax(void) {
     pl_tr_cpu_relax();
 #else
     /* Compiler-only barrier: no hardware pause is claimed on unsupported targets. */
-    pl_atomic_signal_fence(PL_ATOMIC_ORDER_SEQ_CST);
+#  if defined(_MSC_VER)
+    _ReadWriteBarrier();
+#  else
+    atomic_signal_fence(memory_order_seq_cst);
+#  endif
 #endif
 }
 

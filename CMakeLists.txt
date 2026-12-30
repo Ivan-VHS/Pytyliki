@@ -721,7 +721,7 @@ if(BUILD_TESTING)
   add_test(NAME mathematical-research-kernels COMMAND pytyliki-research-math-tests)
 
   add_executable(pytyliki-budget-tests tests/test_budget.c)
-  target_link_libraries(pytyliki-budget-tests PRIVATE pytyliki_budget)
+  target_link_libraries(pytyliki-budget-tests PRIVATE pytyliki_budget pytyliki_json_output)
   add_test(NAME budget-planner-tests COMMAND pytyliki-budget-tests)
   add_test(NAME budget-planner-cli-smoke COMMAND pytyliki --budget --budget-scenario coffee)
   set_tests_properties(budget-planner-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "460 грн")
