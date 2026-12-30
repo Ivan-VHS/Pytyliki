@@ -1,6 +1,6 @@
 #include "file_integrity.h"
 #include "processor.h"
-#include "file_integrity.h"
+#include "project_path_policy.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -410,11 +410,10 @@ static void print_usage(void)
 {
     puts("Pytyliki Workbench native diagnostic CLI\n"
          "Usage:\n"
-         "  pytyliki-workbench-cli --profile --json\n"
-         "  pytyliki-workbench-cli --suite --repeat 1..10 --json\n"
-         "  pytyliki-workbench-cli --files compare --left PATH --right PATH [--max-rows N]\n"
-         "  pytyliki-workbench-cli --files inspect --path PATH\n"
-         "  pytyliki-workbench-cli --help\n"
+         "  pytyliki --profile --json\n"
+         "  pytyliki --suite --repeat 1..10 --json\n"
+         "  pytyliki --validate-path <repository-relative-path>\n"
+         "  pytyliki --help\n"
          "\n"
          "File inspection and comparison are read-only. Processor profiles are read-only;\n"
          "the measurement suite uses bounded local CPU and memory workloads.");
@@ -430,8 +429,8 @@ int main(int argc, char **argv)
     int shell_layout_requested = 0;
     uint32_t viewport_width = WORKBENCH_DEFAULT_WIDTH;
     int json_requested = 0;
-    int affinity_group_set = 0;
-    int affinity_cpu_set = 0;
+    int path_validation_requested = 0;
+    const char *path_to_validate = NULL;
     int index;
 
     (void)setlocale(LC_NUMERIC, "C");
@@ -493,12 +492,24 @@ int main(int argc, char **argv)
         }
     }
 
-    if (shell_layout_requested) {
-        if (profile_requested || suite_requested || json_requested) {
-            fputs("--shell-layout cannot be combined with profile, suite or --json\n", stderr);
+    if (path_validation_requested != 0) {
+        pl_project_path_status path_status;
+
+        if (path_validation_requested != 1 || profile_requested ||
+            suite_requested || json_requested || repeat != WORKBENCH_DEFAULT_REPEAT) {
+            fputs("--validate-path must be used on its own with exactly one path\n", stderr);
             return 2;
         }
-        return print_shell_layout_json(viewport_width);
+
+        path_status = pl_project_path_validate(path_to_validate);
+        if (path_status != PL_PROJECT_PATH_VALID) {
+            fprintf(stderr, "repository-relative path rejected: %s\n",
+                    pl_project_path_status_name(path_status));
+            return 1;
+        }
+
+        puts("safe");
+        return 0;
     }
 
     if (profile_requested == suite_requested) {
