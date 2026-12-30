@@ -75,12 +75,8 @@ jobs:
           Copy-Item build/Release/pytyliki-workbench-cli.exe dist/package/bin/
           Copy-Item README.md dist/package/
           Copy-Item LICENSE dist/package/
-          Compress-Archive -Path dist/package/* -DestinationPath Pytyliki-Workbench-windows-x64.zip -Force
-      - name: Attest Windows workbench package
-        uses: actions/attest@v4
-        with:
-          subject-path: Pytyliki-Workbench-windows-x64.zip
-      - uses: actions/upload-artifact@v4
+          Compress-Archive -Path dist/package/* -DestinationPath Pytyliki-windows-x64.zip -Force
+      - uses: actions/upload-artifact@v7
         with:
           name: Pytyliki-Workbench-windows-x64
           path: Pytyliki-Workbench-windows-x64.zip
