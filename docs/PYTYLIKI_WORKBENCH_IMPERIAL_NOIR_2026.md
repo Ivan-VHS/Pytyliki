@@ -47,11 +47,11 @@ The desktop app remains read-only with respect to firmware, voltage, clock setti
 
 ## Visual and interaction system
 
-- **Palette:** Obsidian Ink `#050505`, Carbon Signal `#141414`, Asphalt Core `#1F1F1F`, Pure Chalk `#FFFFFF`, Sandstone Cream `#F5EED6`, Solar Punch `#FFE600`.
-- **Geometry:** 4 px base rhythm with 8 / 12 / 16 / 24 px layout steps; clear rectangular cards and separators.
+- **Palette:** Obsidian `#050505`, Carbon `#101010`, Graphite `#181818`, Active Graphite `#242424`, Chalk `#F7F7F5`, Ash `#D7D7D2`, Iron `#343434`, Signal Yellow `#FFE600`.
+- **Geometry:** 4 px base rhythm with 8 / 12 / 16 / 24 / 32 px layout steps; 9 px control corners, 13 px cards and 16 px dialogs; clear rectangular cards and separators.
 - **Typography:** Segoe UI for native controls and Cascadia Mono for IDs, commands, technical labels and measured values. These are local Windows-friendly faces; no network fonts or bundled font binaries are required.
 - **Hierarchy:** one primary work surface, persistent left navigation, contextual page title, two global task actions and a clear session status footer.
-- **Status:** state is conveyed by text and layout as well as colour. Missing CLI, missing report, successful completion and process failure remain distinct.
+- **Status:** state is conveyed by text and layout as well as colour. Missing CLI, missing report, successful completion and process failure remain distinct. The shared ttk component baseline is applied before the product-specific styles so dialogs and work areas inherit the same tokens.
 - **Input:** keyboard shortcuts remain available for open, save, copy, select all, profile refresh and measurement launch.
 
 ## Verification performed
