@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
-          ref: 18b8842ba64c38d5d6dc529ddf3ca9b9a297a76f
+          ref: 9fdf3a90e997076964f5804f6fe5c5dcc58f8bab
           path: _deps/Reaper
       - uses: actions/setup-python@v7
         with:
@@ -84,3 +84,15 @@ jobs:
           test -s build/processor-kernel-report.json
           grep -Fq 'pytyliki.processor-kernel-report.v1' build/processor-kernel-report.json
           grep -Fq 'all_passed' build/processor-kernel-report.json
+
+      - name: Check and execute Reaper memory arena migration slice
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check automation/reaper/memory_arena.rpr
+          python -m reaper --check automation/reaper/memory_arena_tests.rpr
+          python -m reaper automation/reaper/memory_arena_tests.rpr | tee memory-arena-treewalk.txt
+          grep -qx "PYTYLIKI_MEMORY_ARENA_V1:PASS" memory-arena-treewalk.txt
+          python -m reaper --engine vm automation/reaper/memory_arena_tests.rpr | tee memory-arena-vm.txt
+          grep -qx "PYTYLIKI_MEMORY_ARENA_V1:PASS" memory-arena-vm.txt
