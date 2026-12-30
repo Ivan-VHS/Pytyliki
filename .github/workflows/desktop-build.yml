@@ -25,7 +25,11 @@ jobs:
   build-windows:
     name: Windows x64 Pytyliki Workbench
     runs-on: windows-2022
-    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,14 +77,110 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist/package/bin | Out-Null
           Copy-Item dist/Pytyliki-Workbench.exe dist/package/
           Copy-Item build/Release/pytyliki-workbench-cli.exe dist/package/bin/
-          Copy-Item README.md dist/package/README.md
-          Copy-Item LICENSE dist/package/LICENSE
-          python scripts/ivhs_release.py package --source-dir dist/package --output-dir dist/release-assets --product-id pytyliki-workbench --name "Pytyliki Workbench" --version "$env:GITHUB_REF_NAME" --platform windows-x64 --repository Ivan-VHS/Pytyliki --source-ref "$env:GITHUB_REF" --commit "$env:GITHUB_SHA" --entrypoint Pytyliki-Workbench.exe
-          if ($LASTEXITCODE -ne 0) { throw "IVHS application packaging failed." }
+          Copy-Item README.md dist/package/
+          Copy-Item LICENSE dist/package/
+          Compress-Archive -Path dist/package/* -DestinationPath Pytyliki-Workbench-windows-x64.zip -Force
+      - name: Attest Windows workbench package
+        uses: actions/attest@v4
+        with:
+          subject-path: Pytyliki-Workbench-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: ivhs-pytyliki-workbench-windows-x64
-          path: dist/release-assets/ivhs-pytyliki-workbench-windows-x64.zip
+          name: Pytyliki-Workbench-windows-x64
+          path: Pytyliki-Workbench-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 90
+  build-linux:
+    name: Linux x86_64 Pytyliki Workbench
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Tk and native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb python3-tk cmake ninja-build
+          python -m pip install --upgrade pyinstaller
+      - name: Configure and test C11 workbench
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+      - name: Package desktop workbench with native CLI
+        run: python -m PyInstaller --noconfirm --clean --onefile --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" desktop/pytyliki_desktop.py
+      - name: Verify frozen package and native CLI
+        run: xvfb-run -a ./dist/Pytyliki-Workbench --smoke-test
+      - name: Prepare portable Linux distribution
+        run: |
+          mkdir -p package/bin
+          cp dist/Pytyliki-Workbench build/pytyliki-workbench-cli README.md LICENSE package/
+          cp build/pytyliki-workbench-cli package/bin/
+          tar -czf Pytyliki-Workbench-linux-x86_64.tar.gz -C package .
+      - name: Attest Linux workbench package
+        uses: actions/attest@v4
+        with:
+          subject-path: Pytyliki-Workbench-linux-x86_64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pytyliki-Workbench-linux-x86_64
+          path: Pytyliki-Workbench-linux-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 90
+
+  build-macos:
+    name: macOS arm64 Pytyliki Workbench
+    runs-on: macos-15
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Configure and test C11 workbench
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+      - name: Install desktop packager
+        run: python -m pip install --upgrade pyinstaller
+      - name: Package macOS workbench with native CLI
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --target-architecture arm64 --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" desktop/pytyliki_desktop.py
+      - name: Verify frozen macOS package and native CLI
+        run: dist/Pytyliki-Workbench.app/Contents/MacOS/Pytyliki-Workbench --smoke-test
+      - name: Smoke test native app launch
+        run: |
+          open -n dist/Pytyliki-Workbench.app
+          sleep 8
+          pgrep -f Pytyliki-Workbench >/dev/null
+          pkill -f Pytyliki-Workbench || true
+      - name: Prepare macOS distribution archive
+        run: |
+          mkdir -p package/bin
+          cp build/pytyliki-workbench-cli package/bin/
+          cp README.md LICENSE package/
+          ditto -c -k --sequesterRsrc --keepParent dist/Pytyliki-Workbench.app package/Pytyliki-Workbench.app
+          ditto -c -k --sequesterRsrc package Pytyliki-Workbench-macos-arm64.zip
+      - name: Attest macOS workbench package
+        uses: actions/attest@v4
+        with:
+          subject-path: Pytyliki-Workbench-macos-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pytyliki-Workbench-macos-arm64
+          path: Pytyliki-Workbench-macos-arm64.zip
           if-no-files-found: error
           retention-days: 90
 
@@ -168,9 +268,8 @@ jobs:
 
   publish-release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [build-windows, build-unix]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    needs: [build-windows, build-linux, build-macos]
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
@@ -182,7 +281,15 @@ jobs:
           python-version: "3.12"
       - uses: actions/download-artifact@v4
         with:
-          name: ivhs-pytyliki-workbench-windows-x64
+          name: Pytyliki-Workbench-windows-x64
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pytyliki-Workbench-linux-x86_64
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pytyliki-Workbench-macos-arm64
           path: release-assets
       - name: Create IVHS release index and checksums
         shell: bash
