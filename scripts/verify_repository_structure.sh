@@ -40,9 +40,7 @@ fi
 
 case "$repo" in
   Pytyliki)
-    # Public headers remain beside the C11 sources and are installed from there
-    # by CMake. A root-level include/ directory is intentionally not required.
-    for path in src cmake fixtures; do require_dir "$path"; done
+    for path in src cmake fixtures modules; do require_dir "$path"; done
     for path in CMakeLists.txt project-contract.json; do require_file "$path"; done
     ;;
   Reaper)
