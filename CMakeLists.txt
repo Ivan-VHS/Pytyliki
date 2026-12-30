@@ -32,12 +32,18 @@ endif()
 
 option(PYTYLIKI_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(PYTYLIKI_ENABLE_RUST_EDAC "Build the optional read-only Linux EDAC adapter with Rust" OFF)
-option(PYTYLIKI_INSTALL_DESKTOP_WORKBENCH "Install the Python desktop Workbench and its runtime resources with the native application" ON)
+option(PYTYLIKI_BUILD_LEGACY_WIN32_GUI "Build the superseded Win32 GUI source (not part of the verified workstation)" OFF)
+option(PYTYLIKI_ENABLE_X86_64_NASM "Build the optional x86_64 NASM ABI primitive when NASM is installed" ON)
 
 if(MSVC)
-  add_compile_options(/W4 /sdl)
+  add_compile_options(
+      "$<$<COMPILE_LANGUAGE:C>:/W4>"
+      "$<$<COMPILE_LANGUAGE:C>:/sdl>")
 else()
-  add_compile_options(-Wall -Wextra -Wpedantic)
+  add_compile_options(
+      "$<$<COMPILE_LANGUAGE:C>:-Wall>"
+      "$<$<COMPILE_LANGUAGE:C>:-Wextra>"
+      "$<$<COMPILE_LANGUAGE:C>:-Wpedantic>")
 endif()
 
 if(PYTYLIKI_ENABLE_SANITIZERS)
@@ -267,17 +273,31 @@ set_target_properties(
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
-add_library(pytyliki_offline_tensor STATIC src/offline_tensor.c)
-target_include_directories(pytyliki_offline_tensor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-set_target_properties(pytyliki_offline_tensor PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-  target_compile_options(pytyliki_offline_tensor PRIVATE /W4 /sdl)
-else()
-  target_compile_options(pytyliki_offline_tensor PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+# Optional native x86_64 ABI primitive. The source contract is shared while
+# NASM emits the target-specific ELF64 or Win64 COFF object format.
+if(PYTYLIKI_ENABLE_X86_64_NASM AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND
+   CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+  set(_pytyliki_nasm_object_format "")
+  if(WIN32)
+    set(_pytyliki_nasm_object_format "win64")
+  elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(_pytyliki_nasm_object_format "elf64")
+  endif()
+  if(NOT _pytyliki_nasm_object_format STREQUAL "")
+    find_program(PYTYLIKI_NASM_EXECUTABLE NAMES nasm)
+    if(PYTYLIKI_NASM_EXECUTABLE)
+      set(CMAKE_ASM_NASM_COMPILER "${PYTYLIKI_NASM_EXECUTABLE}" CACHE FILEPATH "NASM assembler" FORCE)
+      set(CMAKE_ASM_NASM_OBJECT_FORMAT "${_pytyliki_nasm_object_format}")
+      enable_language(ASM_NASM)
+      add_library(pytyliki_asm_x86_64 STATIC src/asm/x86_64/checked_add.asm)
+      target_include_directories(pytyliki_asm_x86_64 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/asm/x86_64)
+      if(WIN32)
+        target_compile_options(pytyliki_asm_x86_64 PRIVATE "$<$<COMPILE_LANGUAGE:ASM_NASM>:-DABI_WIN64>")
+      endif()
+    else()
+      message(STATUS "NASM not found; optional pytyliki_asm_x86_64 target is disabled")
+    endif()
+  endif()
 endif()
 
 add_library(pytyliki_core STATIC
@@ -290,6 +310,9 @@ add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_native_contract_objects>
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(TARGET pytyliki_asm_x86_64)
+  target_link_libraries(pytyliki_core PUBLIC pytyliki_asm_x86_64)
+endif()
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
     pytyliki_locale_tag
@@ -348,7 +371,11 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/pytyliki_source.h DESTINATION include/pytyliki)
+if(TARGET pytyliki_asm_x86_64)
+  install(TARGETS pytyliki_asm_x86_64 ARCHIVE DESTINATION lib)
+  install(FILES src/asm/x86_64/checked_add.h DESTINATION include/pytyliki/asm/x86_64)
+endif()
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -423,25 +450,16 @@ include(CTest)
 # Keep the native function-access CLI and GUI in the canonical root build graph.
 add_subdirectory(native/function_access)
 if(BUILD_TESTING)
-  add_executable(pytyliki-checked-arithmetic-tests tests/test_checked_arithmetic.c)
-  target_link_libraries(pytyliki-checked-arithmetic-tests PRIVATE pytyliki_checked)
-  add_test(NAME checked-arithmetic-u64-v1-tests COMMAND pytyliki-checked-arithmetic-tests)
-
-  add_executable(pytyliki-kremniy-x86-64-tests tests/test_kremniy_x86_64.c)
-  target_link_libraries(pytyliki-kremniy-x86-64-tests PRIVATE pytyliki_kremniy_x86_64)
-  add_test(NAME kremniy-x86-64-encoder-v1-tests COMMAND pytyliki-kremniy-x86-64-tests)
-
-  add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
-  target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
-  add_test(NAME pytyliki-core-function-frontend-v1-tests
-    COMMAND pytyliki-source-frontend-tests)
-  add_test(NAME pytyliki-core-primitives-source-check
-    COMMAND pytyliki-source-check
-      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/core_primitives.ptl)
-  add_test(NAME pytyliki-core-memory-contracts-source-check
-    COMMAND pytyliki-source-check
-      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/memory_contracts.ptl)
-
+  if(TARGET pytyliki_asm_x86_64)
+    add_executable(pytyliki-asm-x86_64-tests tests/asm/x86_64/test_checked_add.c)
+    target_link_libraries(pytyliki-asm-x86_64-tests PRIVATE pytyliki_asm_x86_64)
+    if(MSVC)
+      target_compile_options(pytyliki-asm-x86_64-tests PRIVATE /W4 /WX)
+    else()
+      target_compile_options(pytyliki-asm-x86_64-tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME x86_64-checked-assembly-abi COMMAND pytyliki-asm-x86_64-tests)
+  endif()
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)

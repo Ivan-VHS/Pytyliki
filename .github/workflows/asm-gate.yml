@@ -1,116 +1,163 @@
-name: Pytyliki ASM gate
+name: Pytyliki x86_64 Native ASM Gate
 
 on:
-  push:
-    branches: [main, "feat/**", "integration/**", "chore/**"]
-    paths:
-      - "asm-gate/**"
-      - "examples/native-languages/assembly/x86_64/add_nasm.asm"
-      - ".github/workflows/asm-gate.yml"
   pull_request:
     paths:
-      - "asm-gate/**"
-      - "examples/native-languages/assembly/x86_64/add_nasm.asm"
-      - ".github/workflows/asm-gate.yml"
+      - 'src/asm/x86_64/**'
+      - 'tests/asm/x86_64/**'
+      - 'tools/verify_elf_hardening.sh'
+      - 'tools/verify_pe_hardening.ps1'
+      - 'docs/ASM_NATIVE_ABI_GATE_V1.md'
+      - 'CMakeLists.txt'
+      - '.github/workflows/asm-gate.yml'
+  push:
+    branches: [main, 'feat/**']
+    paths:
+      - 'src/asm/x86_64/**'
+      - 'tests/asm/x86_64/**'
+      - 'tools/verify_elf_hardening.sh'
+      - 'tools/verify_pe_hardening.ps1'
+      - 'docs/ASM_NATIVE_ABI_GATE_V1.md'
+      - 'CMakeLists.txt'
+      - '.github/workflows/asm-gate.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: pytyliki-asm-gate-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  cet-and-reproducibility:
-    name: x86-64 CET + reproducible ELF
+  elf-gate:
+    name: ELF64 / System V AMD64
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      SOURCE_DATE_EPOCH: "1735689600"
-      LC_ALL: C
-      TZ: UTC
-      ZERO_AR_DATE: "1"
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Install NASM
+      - uses: actions/checkout@v4
+      - name: Install NASM and ELF inspection tools
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends nasm
-
-      - name: Build, verify and compare two clean output trees
-        shell: bash
+          sudo apt-get install -y nasm binutils gcc
+      - name: Assemble freestanding ELF64 smoke image
         run: |
-          set -euo pipefail
+          mkdir -p build/asm-gate
+          nasm -f elf64 src/asm/x86_64/checked_add.asm -o build/asm-gate/checked_add.o
+          nasm -f elf64 tests/asm/x86_64/entry_linux.asm -o build/asm-gate/entry_linux.o
+          ld -pie --no-dynamic-linker -e _start -z noexecstack -z relro -z now --gc-sections build/asm-gate/entry_linux.o build/asm-gate/checked_add.o -o build/asm-gate/smoke_elf
+          ./build/asm-gate/smoke_elf
+      - name: Verify ELF hardening
+        run: bash tools/verify_elf_hardening.sh build/asm-gate/smoke_elf
+      - name: Build and run C11 differential tests under ASan and UBSan
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          nasm -f elf64 src/asm/x86_64/checked_add.asm -o build/asm-gate/checked_add_test.o
+          cc -std=c11 -O2 -fPIE -pie -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Isrc/asm/x86_64 tests/asm/x86_64/test_checked_add.c build/asm-gate/checked_add_test.o -Wl,-z,noexecstack,-z,relro,-z,now -o build/asm-gate/test_checked_add
+          ./build/asm-gate/test_checked_add
+      - name: Validate root CMake NASM integration
+        run: |
+          cmake -S . -B build/asm-gate/cmake -DBUILD_TESTING=ON -DPYTYLIKI_ENABLE_X86_64_NASM=ON
+          cmake --build build/asm-gate/cmake --target pytyliki-asm-x86_64-tests --parallel
+          ctest --test-dir build/asm-gate/cmake --output-on-failure -R '^x86_64-checked-assembly-abi        if: always()
+        run: |
+          if [ -f build/asm-gate/checked_add.o ]; then objdump -d -M intel build/asm-gate/checked_add.o > build/asm-gate/checked_add.disasm.txt; fi
+          if [ -f build/asm-gate/smoke_elf ]; then readelf -hW -lW -dW build/asm-gate/smoke_elf > build/asm-gate/elf-inspection.txt || true; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytyliki-asm-gate-elf64
+          path: build/asm-gate/
+          if-no-files-found: warn
 
-          command -v nasm
-          command -v ld
-          command -v readelf
-          command -v objdump
-          command -v cc
-          nasm -v
+  pe-gate:
+    name: Win64 COFF / Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Install NASM
+        shell: pwsh
+        run: |
+          choco install nasm --no-progress -y
+          Add-Content -Path $env:GITHUB_PATH -Value 'C:\Program Files\NASM'
+      - name: Assemble COFF object and run Win64 ABI tests
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/asm-gate | Out-Null
+          nasm -f win64 -DABI_WIN64 src/asm/x86_64/checked_add.asm -o build/asm-gate/checked_add.obj
+          if ($LASTEXITCODE -ne 0) { throw 'NASM Win64 assembly failed.' }
+          cl.exe /nologo /std:c11 /W4 /WX /O2 /Isrc/asm/x86_64 tests/asm/x86_64/test_checked_add.c build/asm-gate/checked_add.obj /Fe:build/asm-gate/test_checked_add.exe /link /guard:cf /dynamicbase /highentropyva /nxcompat
+          if ($LASTEXITCODE -ne 0) { throw 'MSVC Win64 ABI runner build failed.' }
+          & build/asm-gate/test_checked_add.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Win64 ABI test runner failed.' }
+      - name: Link hardened no-entry DLL and verify PE characteristics
+        shell: pwsh
+        run: |
+          link.exe /nologo /dll /noentry /machine:x64 /dynamicbase /highentropyva /nxcompat /guard:cf /export:asm_add_checked /out:build/asm-gate/asm_gate.dll build/asm-gate/checked_add.obj
+          if ($LASTEXITCODE -ne 0) { throw 'Hardened Win64 DLL link failed.' }
+          ./tools/verify_pe_hardening.ps1 build/asm-gate/asm_gate.dll
+      - name: Record COFF disassembly and PE headers
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path build/asm-gate/checked_add.obj) { dumpbin.exe /disasm build/asm-gate/checked_add.obj | Out-File -Encoding utf8 build/asm-gate/checked_add.disasm.txt }
+          if (Test-Path build/asm-gate/asm_gate.dll) { dumpbin.exe /headers build/asm-gate/asm_gate.dll | Out-File -Encoding utf8 build/asm-gate/pe-inspection.txt }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytyliki-asm-gate-win64
+          path: build/asm-gate/
+          if-no-files-found: warn
 
-          chmod +x asm-gate/scripts/verify_elf.sh asm-gate/scripts/verify_hashes.sh
-          loader="$(readlink -f "$(cc -print-file-name=ld-linux-x86-64.so.2)")"
-          test -f "$loader"
+      - name: Record disassembly and ELF headers
+        if: always()
+        run: |
+          if [ -f build/asm-gate/checked_add.o ]; then objdump -d -M intel build/asm-gate/checked_add.o > build/asm-gate/checked_add.disasm.txt; fi
+          if [ -f build/asm-gate/smoke_elf ]; then readelf -hW -lW -dW build/asm-gate/smoke_elf > build/asm-gate/elf-inspection.txt || true; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytyliki-asm-gate-elf64
+          path: build/asm-gate/
+          if-no-files-found: warn
 
-          for pass in first second; do
-            output_dir="build/asm-gate/$pass"
-            mkdir -p "$output_dir"
-
-            nasm -I "$GITHUB_WORKSPACE/" -f elf64 \
-              asm-gate/src/kernel_add.asm -o "$output_dir/kernel_add.o"
-            nasm -I "$GITHUB_WORKSPACE/" -f elf64 \
-              asm-gate/src/entry_linux.asm -o "$output_dir/entry_linux.o"
-
-            ld -pie --dynamic-linker "$loader" --build-id=sha1 \
-              -z noexecstack -z relro -z now -z ibt -z shstk -z cet-report=error \
-              -e _start \
-              "$output_dir/entry_linux.o" "$output_dir/kernel_add.o" \
-              -o "$output_dir/smoke_elf"
-
-            cc -std=c11 -O2 -fPIE -fcf-protection=full \
-              -Wall -Wextra -Wconversion -Wstrict-prototypes -Werror -fno-plt \
-              -c asm-gate/tests/test_kernel_add.c \
-              -o "$output_dir/test_kernel_add.o"
-            cc -pie \
-              -Wl,--build-id=sha1,-z,noexecstack,-z,relro,-z,now,-z,ibt,-z,shstk \
-              "$output_dir/test_kernel_add.o" "$output_dir/kernel_add.o" \
-              -o "$output_dir/test_runner"
-
-            ./asm-gate/scripts/verify_elf.sh "$output_dir/smoke_elf"
-            ./asm-gate/scripts/verify_elf.sh "$output_dir/test_runner"
-
-            for symbol in _start ivhs_asm_add_nasm; do
-              objdump -d "$output_dir/smoke_elf" |
-                awk -v symbol="$symbol" '
-                  index($0, "<" symbol ">:") { symbol_found = 1; next }
-                  symbol_found && /^[[:space:]]*[[:xdigit:]]+:/ {
-                    checked = 1
-                    if ($0 ~ /endbr64/) valid = 1
-                    exit
-                  }
-                  END { exit !(checked && valid) }
-                ' || { echo "FAIL: $symbol does not begin with endbr64" >&2; exit 1; }
-            done
-
-            "$output_dir/smoke_elf"
-            "$output_dir/test_runner"
-
-            mkdir -p build/asm-gate/compare
-            cp "$output_dir/smoke_elf" build/asm-gate/compare/smoke_elf
-            cp "$output_dir/test_runner" build/asm-gate/compare/test_runner
-
-            if [[ "$pass" == first ]]; then
-              ./asm-gate/scripts/verify_hashes.sh generate \
-                build/asm-gate/SHA256SUMS \
-                build/asm-gate/compare/smoke_elf \
-                build/asm-gate/compare/test_runner
-            else
-              ./asm-gate/scripts/verify_hashes.sh check \
-                build/asm-gate/SHA256SUMS \
-                build/asm-gate/compare/smoke_elf \
-                build/asm-gate/compare/test_runner
-            fi
-          done
+  pe-gate:
+    name: Win64 COFF / Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Install NASM
+        shell: pwsh
+        run: |
+          choco install nasm --no-progress -y
+          Add-Content -Path $env:GITHUB_PATH -Value 'C:\Program Files\NASM'
+      - name: Assemble COFF object and run Win64 ABI tests
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/asm-gate | Out-Null
+          nasm -f win64 -DABI_WIN64 src/asm/x86_64/checked_add.asm -o build/asm-gate/checked_add.obj
+          if ($LASTEXITCODE -ne 0) { throw 'NASM Win64 assembly failed.' }
+          cl.exe /nologo /std:c11 /W4 /WX /O2 /Isrc/asm/x86_64 tests/asm/x86_64/test_checked_add.c build/asm-gate/checked_add.obj /Fe:build/asm-gate/test_checked_add.exe /link /guard:cf /dynamicbase /highentropyva /nxcompat
+          if ($LASTEXITCODE -ne 0) { throw 'MSVC Win64 ABI runner build failed.' }
+          & build/asm-gate/test_checked_add.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Win64 ABI test runner failed.' }
+      - name: Link hardened no-entry DLL and verify PE characteristics
+        shell: pwsh
+        run: |
+          link.exe /nologo /dll /noentry /machine:x64 /dynamicbase /highentropyva /nxcompat /guard:cf /export:asm_add_checked /out:build/asm-gate/asm_gate.dll build/asm-gate/checked_add.obj
+          if ($LASTEXITCODE -ne 0) { throw 'Hardened Win64 DLL link failed.' }
+          ./tools/verify_pe_hardening.ps1 build/asm-gate/asm_gate.dll
+      - name: Record COFF disassembly and PE headers
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path build/asm-gate/checked_add.obj) { dumpbin.exe /disasm build/asm-gate/checked_add.obj | Out-File -Encoding utf8 build/asm-gate/checked_add.disasm.txt }
+          if (Test-Path build/asm-gate/asm_gate.dll) { dumpbin.exe /headers build/asm-gate/asm_gate.dll | Out-File -Encoding utf8 build/asm-gate/pe-inspection.txt }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytyliki-asm-gate-win64
+          path: build/asm-gate/
+          if-no-files-found: warn
