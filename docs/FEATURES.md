@@ -18,8 +18,7 @@
 | Host hardware qualification | Live CPU profile, active CPU/matrix workload, process-heap write/readback verification, optional leased current-thread affinity | writes only private heap memory; affinity is restored; no physical-device, MMIO, DMA, firmware or MSR writes |
 | Native Pytyliki compiler | bounded pure-scalar x86_64 backend; SysV/Win64, raw/ELF64/COFF64, optional IBT | experimental / partial; one basic block, spill-only frame, no calls, CFG lowering, emitted relocations, unwind metadata or self-hosting |
 | Source review | static diagnostics | no compile/run/rewrite |
-| Pytyliki Core function-first v1 | bounded function parser, source signatures, fixed types, intrinsic registry, effect/type checking and bounded comptime constants | C11 bootstrap checker only; no interpreter, native codegen, linker or execution |
-| DSP | PCM16 WAV, filter, compression, saturation | local buffers |
+| Audio/DSP | not shipped | exclusively owned by VentuSample; no audio runtime or analysis library is built here |
 | Memory | typed views, checked slices, arenas, pools | fixed limits |
 | Metrics/TRACE | norms, distances, provenance, variance | context-checked |
 | TRACE Ledger v1 | bounded append-only measurement history, duplicate/conflict checks and latest-pair comparison | caller-owned C11 memory; no polling or persistence |
