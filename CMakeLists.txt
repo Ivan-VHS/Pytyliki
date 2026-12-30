@@ -576,12 +576,7 @@ add_executable(pytyliki-k3 src/k3_cli.c)
 target_link_libraries(pytyliki-k3 PRIVATE pytyliki_k3)
 install(TARGETS pytyliki-k3 RUNTIME DESTINATION bin)
 
-# The bounded Pytyliki Core source frontend is a standalone language tool.
-add_library(pytyliki_source_frontend STATIC src/pytyliki_source.c src/pytyliki_source.h)
-target_include_directories(pytyliki_source_frontend PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-add_executable(pytyliki-source-check tools/pytyliki_source_check.c)
-target_link_libraries(pytyliki-source-check PRIVATE pytyliki_source_frontend)
-install(TARGETS pytyliki-source-check RUNTIME DESTINATION bin)
+# The language frontend and source-check executable are declared once above.
 install(FILES src/pytyliki_source.h DESTINATION include/pytyliki)
 
 include(CTest)
@@ -1118,13 +1113,6 @@ endif()
 
 # Pytyliki Core v1 source-check slice for Duck system foundations.
 if(BUILD_TESTING)
-  add_executable(pytyliki-source-check
-    src/pytyliki_source.c
-    tools/pytyliki_source_check.c
-  )
-  target_include_directories(pytyliki-source-check PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-  )
   if(MSVC)
     target_compile_options(pytyliki-source-check PRIVATE /W4 /WX)
   else()
