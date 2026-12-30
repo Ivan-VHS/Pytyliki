@@ -1,0 +1,50 @@
+{
+  "schema": "reaper.ecosystem.integration.v1",
+  "version": "1.0.0",
+  "updated_at": "2026-12-30",
+  "toolchain": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "ecosystem/Reaper",
+    "pinned_commit": "feb5293fcedcd3c987ce2ec32b7ffb8259902f6e",
+    "source_extension": ".rpr",
+    "flow_operator": "::",
+    "minimum_python": "3.10",
+    "install": "python -m pip install --no-deps -e ecosystem/Reaper",
+    "check": "python -m reaper --check ecosystem/Reaper/tests/repository_fabric_v1.rpr",
+    "conformance": "python -m reaper ecosystem/Reaper/tests/repository_fabric_v1.rpr"
+  },
+  "integration_model": "canonical-reaper-source-with-versioned-domain-adapters",
+  "project": {
+    "id": "pytyliki",
+    "role": "C11 processor diagnostics, bounded workloads and repeatable measurement",
+    "namespaces": [
+      "std.hardware",
+      "std.native"
+    ],
+    "adapter_state": "partial",
+    "native_boundaries": [
+      "C11 processor discovery and measurement primitives",
+      "versioned native ABI for checked vector operations"
+    ],
+    "reaper_targets": [
+      "policy evaluation",
+      "bounded inventory and measurement record validation",
+      "orchestration and reporting"
+    ],
+    "constraints": [
+      "hardware observations stay read-only unless a separate target capability is granted",
+      "MMIO, DMA, voltage, frequency and device mutation are not implied by a processor profile",
+      "preserve native ABI layouts and numerical behavior"
+    ]
+  },
+  "migration": {
+    "target": "repository-owned executable application, CLI, GUI, tests, validators and automation logic authored in Reaper .rpr",
+    "method": "vertical slices with golden and malformed-input fixtures, differential checks, ABI preservation and clean-build evidence",
+    "legacy_retirement": "blocked until all evidence gates pass",
+    "third_party": "retain third-party code and licenses; do not copy or rewrite it"
+  },
+  "effects": {
+    "default": "pure",
+    "host_access": "explicit versioned adapter and capability grant"
+  }
+}
