@@ -3,7 +3,8 @@
 > **Product experience:** [IVHS Modern Product System 2027](docs/IVHS_MODERN_PRODUCT_SYSTEM_2027.md)
 
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
-> **Portfolio design standard:** [Ivan-VHS Portfolio Brand Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md) — shared presentation, typography, accessible interaction and product-specific palette ownership.
+
+> **Portfolio design:** [IVHS Modern 2027 — shared visual and interaction standard](https://github.com/Ivan-VHS/Reaper/blob/0c7c6a599862b29cdb51e11000d745babe6e38b3/docs/IVHS_PORTFOLIO_DESIGN_SYSTEM_2027.md). Product-specific identity and domain semantics remain authoritative.
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — Pytyliki" width="100%"></p>
 
 **English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
