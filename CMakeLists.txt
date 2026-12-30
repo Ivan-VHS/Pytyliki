@@ -56,6 +56,7 @@ endif()
 option(PYTYLIKI_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(PYTYLIKI_ENABLE_RUST_EDAC "Build the optional read-only Linux EDAC adapter with Rust" OFF)
 option(PYTYLIKI_BUILD_LEGACY_WIN32_GUI "Build the superseded Win32 GUI source (not part of the verified workstation)" OFF)
+option(PYTYLIKI_INSTALL_DESKTOP_WORKBENCH "Install the Python desktop Workbench and its runtime resources with the native application" ON)
 
 if(MSVC)
   add_compile_options(
@@ -389,12 +390,36 @@ install(TARGETS pytyliki-source-check RUNTIME DESTINATION bin)
 
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core pytyliki_json_output)
+install(TARGETS pytyliki RUNTIME DESTINATION bin)
 target_sources(pytyliki PRIVATE src/division_cli.c)
 # Focused desktop adapter: keeps the native workbench independent from
 # historical CLI commands whose module contracts are being reconciled.
 add_executable(pytyliki-workbench-cli src/workbench_cli.c)
 target_link_libraries(pytyliki-workbench-cli PRIVATE pytyliki_core pytyliki_project_path_policy)
 install(TARGETS pytyliki-workbench-cli RUNTIME DESTINATION bin)
+
+# One installed workstation: the desktop shell, its native workbench CLI,
+# capability catalog and visual resources live under the same install prefix.
+if(PYTYLIKI_INSTALL_DESKTOP_WORKBENCH)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    install(FILES
+      desktop/pytyliki_desktop.py
+      desktop/control_center.py
+      desktop/native_theme.py
+      DESTINATION share/pytyliki/desktop
+    )
+    install(DIRECTORY assets/ DESTINATION share/pytyliki/assets)
+    install(DIRECTORY catalogs/ DESTINATION share/pytyliki/catalogs)
+    if(WIN32)
+      install(FILES scripts/pytyliki-studio.cmd DESTINATION bin)
+    elseif(UNIX)
+      install(PROGRAMS scripts/pytyliki-studio DESTINATION bin)
+    endif()
+  else()
+    message(STATUS "Pytyliki desktop Workbench packaging skipped: Python 3 interpreter not found")
+  endif()
+endif()
 add_executable(pytyliki-apsia src/apsia_cli.c)
 target_link_libraries(pytyliki-apsia PRIVATE pytyliki_core)
 add_executable(pytyliki-metrics src/metric_cli.c)
