@@ -22,5 +22,11 @@ jobs:
           python-version: "3.11"
       - name: Validate declared language surfaces and evidence
         run: python verify_language_portfolio.py --check
+      - name: Parse and type/effect-check the Pytyliki Core fixtures
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Isrc src/pytyliki_source.c tools/pytyliki_source_check.c -o "$RUNNER_TEMP/pytyliki-source-check"
+          "$RUNNER_TEMP/pytyliki-source-check" examples/function-first/core_primitives.ptl
+          "$RUNNER_TEMP/pytyliki-source-check" examples/function-first/ventu_audio_capacity.ptl
       - name: Test the evidence validator
         run: python verify_language_portfolio.py --self-test
