@@ -51,4 +51,41 @@ Processor discovery and measurements are observational. The control-policy libra
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensing terms are in [LICENSE](LICENSE).
+Optional peer integrations are not downloaded automatically. Supply a trusted local source path when enabling one.
+
+## Architecture and documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Processor Engineering Workbench v1](docs/PROCESSOR_ENGINEERING_WORKBENCH_V1.md) — proposed open-ended processor-target, Embedded C, toolchain, binary and hardware-provider direction.
+- [Embedded C Workbench v1](docs/EMBEDDED_WORKBENCH_V1.md) — current project, target-import, toolchain/build and linker-memory workflow.
+- [Feature matrix and implementation boundaries](docs/FEATURES.md)
+- [Host hardware qualification v1](docs/HARDWARE_QUALIFICATION_V1.md) — active CPU and host-memory verification with explicit side-effect limits.
+- [First build and result interpretation](docs/ONBOARDING.md)
+- [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+- [Documentation index](docs/README.md)
+- [Contributing](CONTRIBUTING.md)
+
+Pytyliki is distributed under [Apache-2.0](LICENSE).
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing the C ABI, measurement behavior or benchmark contracts. Pytyliki is distributed under [Apache-2.0](LICENSE).
+
+
+## Native C11 + Swift reports
+
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+
+## Federated toolchain
+
+Pytyliki publishes its native C11 verification stages in .vhs/toolchain.json. From a local Reaper checkout, run the unified matrix with:
+
+~~~sh
+python tools/federated_toolchain.py --project pytyliki
+~~~
+
+The component contract keeps Pytyliki's own documentation, architecture, CMake and CTest gates. See [VHS Federated Toolchain](docs/VHS_FEDERATED_TOOLCHAIN.md).
+
+## Polyglot Native
+
+Optional native interop module: [ABI, build instructions and project-specific boundaries](modules/polyglot-native/README.md) · [C ABI header](modules/polyglot-native/include/ivhs_polyglot.h) · [smoke test](modules/polyglot-native/tests/polyglot_smoke.c).
