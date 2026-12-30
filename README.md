@@ -100,4 +100,37 @@ Open the [Visual Help Atlas](VISUAL_HELP_ATLAS.md) for a compact project overvie
 
 ## Growth and search visibility
 
-See the [project growth, SEO, reputation, CRM and ROI playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md) and the [Google Sheets workbook script](growth/google_sheets_dashboard.gs).
+| Option | Default | Purpose |
+|---|---:|---|
+| BUILD_TESTING | Project default | Configure test targets |
+| PYTYLIKI_ENABLE_SANITIZERS | OFF | Enable ASan and UBSan with GCC or Clang |
+| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional read-only Linux EDAC adapter |
+| PYTYLIKI_BUILD_LEGACY_WIN32_GUI | OFF | Opt in to the superseded Win32 GUI source; it is not part of the supported workbench |
+| REAPER_SOURCE_DIR | Empty | Explicit local Reaper checkout for the optional PytyRe bridge |
+
+Optional peer integrations are not downloaded automatically. Supply a trusted local source path when enabling one.
+
+## Architecture and documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Feature matrix and implementation boundaries](docs/FEATURES.md)
+- [First build and result interpretation](docs/ONBOARDING.md)
+- [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
+- [Documentation index](docs/README.md)
+- [Contributing](CONTRIBUTING.md)
+
+Pytyliki is distributed under [Apache-2.0](LICENSE).
+
+## Shared visual system
+
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+
+
+## New contributor resources
+
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## Human Agency
+
+[Human Agency implementation and verification](docs/HUMAN_AGENCY_V1.md)
