@@ -154,14 +154,11 @@ pytyliki_add_core_module(pytyliki_evolution_objects
 
 pytyliki_add_core_module(pytyliki_native_contract_objects
     src/abi_layout.c
-    src/errors.c
     src/evidence_record.c
     src/file_integrity.c
-    src/godra.c
     src/hardware_resource.c
     src/hardware_resources.c
     src/hardware_syntax.c
-    src/hmga_v3.c
     src/kremniy_elf64.c
     src/kremniy_frontend.c
     src/kremniy_x86_64.c
@@ -270,6 +267,32 @@ if(MSVC)
 else()
   target_compile_options(pytyliki_offline_tensor PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
 endif()
+
+# Core object groups own each implementation source exactly once. A source file
+# appearing in two groups would be compiled twice into the aggregate library and
+# could create duplicate symbols or split ownership. Fail during configure.
+set(_pytyliki_core_object_groups
+    pytyliki_foundation_objects
+    pytyliki_processor_objects
+    pytyliki_compute_objects
+    pytyliki_measurement_objects
+    pytyliki_flow_runtime_objects
+    pytyliki_evolution_objects
+    pytyliki_native_contract_objects
+)
+set(_pytyliki_seen_core_sources "")
+foreach(_group IN LISTS _pytyliki_core_object_groups)
+  get_target_property(_group_sources ${_group} SOURCES)
+  foreach(_source IN LISTS _group_sources)
+    get_filename_component(_source_real "${_source}" REALPATH BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+    list(FIND _pytyliki_seen_core_sources "${_source_real}" _source_index)
+    if(NOT _source_index EQUAL -1)
+      message(FATAL_ERROR
+        "Pytyliki core source has multiple owners: ${_source_real} (duplicate in ${_group})")
+    endif()
+    list(APPEND _pytyliki_seen_core_sources "${_source_real}")
+  endforeach()
+endforeach()
 
 add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_foundation_objects>
