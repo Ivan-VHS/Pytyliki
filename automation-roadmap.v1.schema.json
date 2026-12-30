@@ -229,14 +229,10 @@
                   "const": "not_applicable"
                 }
               },
-              "required": [
-                "status"
-              ]
+              "required": ["status"]
             },
             "then": {
-              "required": [
-                "not_applicable_reason"
-              ]
+              "required": ["not_applicable_reason"]
             }
           }
         ]
