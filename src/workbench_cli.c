@@ -1,7 +1,6 @@
 #include "file_integrity.h"
 #include "processor.h"
-#include "processor_affinity.h"
-#include "processor_control.h"
+#include "workspace_layout.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -132,8 +131,30 @@ static int print_profile_json(void)
     return ferror(stdout) ? 1 : 0;
 }
 
-static int run_suite(unsigned repeat, int affinity_requested,
-                     uint32_t affinity_group, uint32_t affinity_cpu)
+static int print_shell_layout_json(uint32_t viewport_width)
+{
+    pl_workspace_layout layout;
+    if (pl_workspace_layout_compute(viewport_width, &layout) != 0) {
+        fprintf(stderr, "viewport width must be at least 520 pixels: %u\n",
+                (unsigned)viewport_width);
+        return 2;
+    }
+
+    printf("{\"schema\":\"pytyliki.workspace-layout.v1\","
+           "\"viewport_width\":%u,"
+           "\"navigation\":{\"visible\":",
+           (unsigned)viewport_width);
+    print_bool(layout.navigation_visible);
+    printf(",\"width\":%u},\"workspace\":{\"width\":%u},"
+           "\"inspector\":{\"visible\":",
+           (unsigned)layout.navigation_width,
+           (unsigned)layout.workspace_width);
+    print_bool(layout.inspector_visible);
+    printf(",\"width\":%u}}\n", (unsigned)layout.inspector_width);
+    return ferror(stdout) ? 1 : 0;
+}
+
+static int run_suite(unsigned repeat)
 {
     pl_suite_result results[WORKBENCH_MAX_REPEAT];
     pl_suite_result warmup;
@@ -391,11 +412,12 @@ static void print_usage(void)
          "Usage:\n"
          "  pytyliki --profile --json\n"
          "  pytyliki --suite --repeat 1..10 --json\n"
-         "  pytyliki --suite --repeat 1..10 --affinity-group N --affinity-cpu N --json\n"
+         "  pytyliki --shell-layout --width 520..16384\n"
          "  pytyliki --help\n"
          "\n"
-         "Affinity is opt-in, applies only to the calling benchmark thread, and is restored\n"
-         "after the bounded suite. Frequency, voltage, firmware and device settings are untouched.");
+         "Shell layout reports panel geometry only. Processor profile is read-only.\n"
+         "The suite runs bounded local CPU,\n"
+         "memory and matrix workloads; it does not change firmware or devices.");
 }
 
 int main(int argc, char **argv)
@@ -439,7 +461,6 @@ int main(int argc, char **argv)
                 return 2;
             }
             viewport_width = (uint32_t)parsed;
-            width_requested = 1;
         } else if (strcmp(argv[index], "--json") == 0) {
             json_requested = 1;
         } else if (strcmp(argv[index], "--repeat") == 0 && index + 1 < argc) {
@@ -472,44 +493,14 @@ int main(int argc, char **argv)
         }
     }
 
-    if (path_validation_requested != 0) {
-        pl_project_path_status path_status;
-
-        if (path_validation_requested != 1 || profile_requested ||
-            suite_requested || shell_layout_requested || width_requested ||
-            json_requested || affinity_group_set || affinity_cpu_set ||
-            repeat != WORKBENCH_DEFAULT_REPEAT) {
-            fputs("--validate-path must be used on its own with exactly one path\n", stderr);
-            return 2;
-        }
-
-        path_status = pl_project_path_validate(path_to_validate);
-        if (path_status != PL_PROJECT_PATH_VALID) {
-            fprintf(stderr, "repository-relative path rejected: %s\n",
-                    pl_project_path_status_name(path_status));
-            return 1;
-        }
-
-        puts("safe");
-        return 0;
-    }
-
     if (shell_layout_requested) {
-        if (profile_requested || suite_requested || affinity_group_set ||
-            affinity_cpu_set || path_validation_requested) {
-            return print_error_json("PYT-E0107", "arguments",
-                                    "--shell-layout cannot be combined with profiling, benchmark, affinity or path validation");
-        }
-        if (!json_requested) {
-            return print_error_json("PYT-E0107", "arguments",
-                                    "--shell-layout requires --json");
+        if (profile_requested || suite_requested || json_requested) {
+            fputs("--shell-layout cannot be combined with profile, suite or --json\n", stderr);
+            return 2;
         }
         return print_shell_layout_json(viewport_width);
     }
-    if (width_requested) {
-        return print_error_json("PYT-E0107", "arguments",
-                                "--width is only valid with --shell-layout");
-    }
+
     if (profile_requested == suite_requested) {
         return print_error_json("PYT-E0107", "arguments", "select exactly one of --profile or --suite");
     }

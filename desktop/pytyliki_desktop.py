@@ -72,168 +72,85 @@ def find_cli() -> str | None:
     return shutil.which("pytyliki-workbench-cli")
 
 
-def _capability_catalog_path() -> Path | None:
-    candidates: list[Path] = []
-    bundle_root = getattr(sys, "_MEIPASS", None)
-    if bundle_root:
-        candidates.append(Path(bundle_root) / "catalogs" / "workbench-capabilities.v1.json")
-    source_root = Path(__file__).resolve().parents[1]
-    candidates.append(source_root / "catalogs" / "workbench-capabilities.v1.json")
-    return next((path for path in candidates if path.is_file()), None)
+def _fallback_workspace_layout(viewport_width: int) -> dict[str, object]:
+    """Keep the desktop usable when an older or missing CLI has no layout command."""
+    if viewport_width >= 1000:
+        navigation = {"visible": True, "width": 224}
+        inspector = {"visible": True, "width": 256}
+    elif viewport_width >= 708:
+        navigation = {"visible": True, "width": 188}
+        inspector = {"visible": False, "width": 0}
+    elif viewport_width >= 520:
+        navigation = {"visible": False, "width": 0}
+        inspector = {"visible": False, "width": 0}
+    else:
+        raise ValueError("Workspace viewport must be at least 520 pixels.")
+    return {
+        "schema": "pytyliki.workspace-layout.v1",
+        "viewport_width": viewport_width,
+        "navigation": navigation,
+        "workspace": {
+            "width": viewport_width - int(navigation["width"]) - int(inspector["width"])
+        },
+        "inspector": inspector,
+    }
 
 
-def _load_capability_catalog() -> dict[str, object]:
-    """Load the canonical capability registry; the catalogue is never executable code."""
-    path = _capability_catalog_path()
-    if path is None:
-        raise RuntimeError("catalogs/workbench-capabilities.v1.json is missing from this build")
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Cannot load the capability catalogue: {exc}") from exc
-    if not isinstance(payload, dict) or payload.get("schema") != "pytyliki.integrated-workbench-capabilities.v1":
-        raise RuntimeError("Unsupported capability catalogue schema.")
-    suites = payload.get("suites")
-    capabilities = payload.get("capabilities")
-    if not isinstance(suites, list) or not isinstance(capabilities, list):
-        raise RuntimeError("The capability catalogue is missing suites or capabilities.")
-    suite_ids = {item.get("id") for item in suites if isinstance(item, dict)}
-    capability_ids = [item.get("id") for item in capabilities if isinstance(item, dict)]
-    if len(suite_ids) != len(suites) or len(capability_ids) != len(capabilities):
-        raise RuntimeError("The capability catalogue contains malformed records.")
-    if len(capability_ids) != len(set(capability_ids)):
-        raise RuntimeError("The capability catalogue contains duplicate capability IDs.")
-    for item in capabilities:
-        if item.get("suite") not in suite_ids:
-            raise RuntimeError(f"Capability {item.get('id')} references an unknown suite.")
-        if type(item.get("enabled")) is not bool:
-            raise RuntimeError(f"Capability {item.get('id')} has no explicit enabled state.")
-        if not isinstance(item.get("maturity"), str):
-            raise RuntimeError(f"Capability {item.get('id')} has no maturity state.")
+def validate_workspace_layout(payload: object, viewport_width: int) -> dict[str, object]:
+    """Validate the native C11 planner response before it affects widget layout."""
+    if not isinstance(payload, dict) or payload.get("schema") != "pytyliki.workspace-layout.v1":
+        raise ValueError("Unsupported native workspace layout schema.")
+    if payload.get("viewport_width") != viewport_width:
+        raise ValueError("Native workspace layout returned a different viewport width.")
+
+    for panel_name in ("navigation", "inspector"):
+        panel = payload.get(panel_name)
+        if not isinstance(panel, dict):
+            raise ValueError(f"Missing workspace panel: {panel_name}.")
+        visible = panel.get("visible")
+        width = panel.get("width")
+        if type(visible) is not bool or not isinstance(width, int) or isinstance(width, bool):
+            raise ValueError(f"Invalid geometry for workspace panel: {panel_name}.")
+        if width < 0 or (not visible and width != 0) or (visible and width == 0):
+            raise ValueError(f"Inconsistent visibility and width for {panel_name}.")
+
+    workspace = payload.get("workspace")
+    if not isinstance(workspace, dict):
+        raise ValueError("Missing central workspace geometry.")
+    workspace_width = workspace.get("width")
+    if not isinstance(workspace_width, int) or isinstance(workspace_width, bool) or workspace_width < 520:
+        raise ValueError("Central workspace must remain at least 520 pixels wide.")
+    used_width = (
+        int(payload["navigation"]["width"])
+        + workspace_width
+        + int(payload["inspector"]["width"])
+    )
+    if used_width > viewport_width:
+        raise ValueError("Native panel geometry exceeds the viewport.")
     return payload
 
 
-def format_report_summary(payload: object | None) -> str:
-    """Render a compact, evidence-conscious summary from a report envelope."""
-    if not isinstance(payload, dict):
-        return (
-            "This file is not a structured pytyliki.report.v1 JSON record.\n"
-            "The original content remains available in the Raw report tab."
-        )
-
-    def value_text(value: object) -> str:
-        if isinstance(value, bool):
-            return "yes" if value else "no"
-        if value is None:
-            return "not reported"
-        if isinstance(value, dict):
-            return f"{len(value)} fields"
-        if isinstance(value, list):
-            return f"{len(value)} items"
-        return str(value)
-
-    lines = [
-        "PYTYLIKI  /  EVIDENCE SUMMARY",
-        "",
-        f"Schema: {value_text(payload.get('schema'))}",
-        f"Report status: {value_text(payload.get('ok', 'not supplied'))}",
-    ]
-    for section_name, title in (("profile", "HOST PROFILE"), ("suite", "MEASUREMENT SUITE")):
-        section = payload.get(section_name)
-        if not isinstance(section, dict):
-            continue
-        lines.extend(("", title))
-        preferred = (
-            ("architecture", "Architecture"),
-            ("measured_runs", "Measured runs"),
-            ("integrity_ok", "Integrity checks"),
-        )
-        used: set[str] = set()
-        for key, label in preferred:
-            if key in section:
-                lines.append(f"{label}: {value_text(section[key])}")
-                used.add(key)
-        for key in sorted(section):
-            if key in used:
-                continue
-            item = section[key]
-            if isinstance(item, (str, int, float, bool)) or item is None:
-                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
-            elif isinstance(item, (dict, list)):
-                lines.append(f"{key.replace('_', ' ').title()}: {value_text(item)}")
-    if len(lines) == 4:
-        lines.extend(("", "No profile or suite section was present in this JSON record."))
-    lines.extend(
-        (
-            "",
-            "INTERPRETATION",
-            "Facts and measurements belong to this host, build and run.",
-            "Compare only compatible workloads and preserve the original receipt.",
-            "The report is diagnostic evidence, not a universal hardware ranking.",
-        )
-    )
-    return "\n".join(lines)
-
-
-_UI_PREFERENCES_VERSION = 1
-MIN_REPEAT = 1
-DEFAULT_REPEAT = 3
-MAX_REPEAT = 10
-
-
-def _ui_preferences_path() -> Path:
-    if os.name == "nt":
-        root = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
-    else:
-        root = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    return root / "Ivan-VHS" / "Pytyliki" / "ui-preferences.json"
-
-
-def _load_ui_preferences() -> dict[str, object]:
-    defaults: dict[str, object] = {"version": _UI_PREFERENCES_VERSION, "theme": "dark", "font_size": 10, "repeat_count": DEFAULT_REPEAT}
+def load_workspace_layout(cli: str | None, viewport_width: int = 1280) -> dict[str, object]:
+    """Ask the native C11 workbench CLI for panel geometry, with a safe UI fallback."""
+    fallback = _fallback_workspace_layout(viewport_width)
+    if not cli:
+        return fallback
     try:
-        data = json.loads(_ui_preferences_path().read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or data.get("version") != _UI_PREFERENCES_VERSION:
-            return defaults
-        theme = data.get("theme")
-        font_size = data.get("font_size")
-        repeat_count = data.get("repeat_count")
-        if theme in {"dark", "paper", "studio"}:
-            defaults["theme"] = theme
-        if isinstance(font_size, int) and not isinstance(font_size, bool) and 9 <= font_size <= 16:
-            defaults["font_size"] = font_size
-        if isinstance(repeat_count, int) and not isinstance(repeat_count, bool) and MIN_REPEAT <= repeat_count <= MAX_REPEAT:
-            defaults["repeat_count"] = repeat_count
-    except (OSError, json.JSONDecodeError, TypeError, ValueError):
-        pass
-    return defaults
-
-
-def _save_ui_preferences(preferences: dict[str, object]) -> bool:
-    path = _ui_preferences_path()
-    temporary: Path | None = None
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", prefix=".pytyliki-ui-", suffix=".tmp",
-            dir=path.parent, delete=False,
-        ) as stream:
-            temporary = Path(stream.name)
-            json.dump(preferences, stream, ensure_ascii=False, indent=2, sort_keys=True)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        temporary = None
-        return True
-    except OSError:
-        return False
-    finally:
-        if temporary is not None:
-            try:
-                temporary.unlink(missing_ok=True)
-            except OSError:
-                pass
+        completed = subprocess.run(
+            [cli, "--shell-layout", "--width", str(viewport_width)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=4,
+            check=False,
+            shell=False,
+        )
+        if completed.returncode != 0:
+            return fallback
+        return validate_workspace_layout(json.loads(completed.stdout), viewport_width)
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError, TypeError, ValueError):
+        return fallback
 
 
 class PytylikiWorkbench(tk.Tk):
@@ -242,30 +159,10 @@ class PytylikiWorkbench(tk.Tk):
     def __init__(self) -> None:
         _set_windows_dpi_awareness()
         super().__init__()
-        self.title("Pytyliki Processor Engineering Workbench")
-        screen_width = self.winfo_screenwidth()
-        screen_height = self.winfo_screenheight()
-        target_width = min(
-            1600,
-            int(screen_width * 0.94),
-            int(screen_height * 0.90 * 16 / 9),
-        )
-        target_width = max(800, target_width)
-        target_height = round(target_width * 9 / 16)
-        minimum_width = min(960, target_width)
-        minimum_height = round(minimum_width * 9 / 16)
-        left = max(0, (screen_width - target_width) // 2)
-        top = max(0, (screen_height - target_height) // 2)
-        self.geometry(f"{target_width}x{target_height}+{left}+{top}")
-        self.minsize(minimum_width, minimum_height)
-        try:
-            self.aspect(16, 9, 16, 9)
-        except tk.TclError:
-            # Keep the 16:9 launch geometry when the window manager lacks aspect hints.
-            pass
-        self._ui_preferences = _load_ui_preferences()
-        self.repeat_count = int(self._ui_preferences.get("repeat_count", DEFAULT_REPEAT))
-        self._font_size = int(self._ui_preferences.get("font_size", 10))
+        self.title("Pytyliki Workbench")
+        self.geometry("1280x820")
+        self.minsize(820, 560)
+        _fit_window_16_9(self)
         self._apply_ivhs_theme()
         self._cli = find_cli()
         self._shell_layout = load_workspace_layout(self._cli, 1280)
@@ -349,59 +246,171 @@ class PytylikiWorkbench(tk.Tk):
         style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["ink"])])
 
     def _build_ui(self) -> None:
-        root = ttk.Frame(self, padding=14)
+        root = ttk.Frame(self, padding=16)
         root.pack(fill="both", expand=True)
 
         heading = ttk.Frame(root)
         heading.pack(fill="x")
-        ttk.Label(heading, text="PYTYLIKI", font=("Segoe UI Semibold", 19)).pack(side="left")
-        ttk.Label(heading, text="PROCESSOR DIAGNOSTICS / MEASUREMENT", font=("Segoe UI", 9)).pack(
-            side="left", padx=(14, 0), pady=(8, 0)
+        ttk.Label(heading, text="PYTYLIKI", font=("Segoe UI Semibold", 20)).pack(side="left")
+        ttk.Label(heading, text="PROCESSOR SYSTEMS / NATIVE WORKBENCH", font=("Segoe UI", 9)).pack(
+            side="left", padx=(14, 0), pady=(9, 0)
         )
-        actions = ttk.Frame(root)
-        actions.pack(fill="x", pady=(16, 12))
-        self.profile_button = ttk.Button(actions, text="Inspect processor · F5", command=self.inspect_profile, style="Accent.TButton", takefocus=True)
-        self.profile_button.pack(side="left")
-        self.suite_button = ttk.Button(actions, text="Run measurement suite · Ctrl+F5", command=self.run_suite, style="Accent.TButton", takefocus=True)
-        self.suite_button.pack(side="left", padx=8)
-        self.save_button = ttk.Button(actions, text="Save JSON report · Ctrl+S", command=self.save_report, state="disabled", takefocus=True)
-        self.save_button.pack(side="left", padx=8)
-        self.status = tk.StringVar(value="Ready · local scoped-control session")
-        ttk.Label(actions, textvariable=self.status).pack(side="right")
+        self.status = tk.StringVar(value="Ready · local read-only session")
+        ttk.Label(heading, textvariable=self.status).pack(side="right", pady=(8, 0))
 
-        affinity_panel = ttk.LabelFrame(root, text="Scoped CPU control", padding=10)
-        affinity_panel.pack(fill="x", pady=(0, 10))
-        self.affinity_check = ttk.Checkbutton(
-            affinity_panel,
-            text="Pin benchmark thread to one allowed logical CPU",
-            variable=self._pin_affinity,
-            command=self._update_affinity_controls,
-            state="disabled",
+        actions = ttk.Frame(root)
+        actions.pack(fill="x", pady=(12, 10))
+        self.profile_button = ttk.Button(
+            actions, text="Inspect processor", command=self.inspect_profile, style="Accent.TButton"
         )
-        self.affinity_check.pack(side="left")
-        self.affinity_combo = ttk.Combobox(
-            affinity_panel,
-            textvariable=self._affinity_choice,
-            state="disabled",
-            width=22,
+        self.profile_button.pack(side="left")
+        self.suite_button = ttk.Button(
+            actions, text="Run measurement suite", command=self.run_suite, style="Accent.TButton"
         )
-        self.affinity_combo.pack(side="left", padx=(12, 10))
-        self.affinity_hint = tk.StringVar(
-            value="Inspect processor to discover the CPUs allowed by the operating system."
+        self.suite_button.pack(side="left", padx=8)
+        self.save_button = ttk.Button(
+            actions, text="Save JSON report…", command=self.save_report, state="disabled"
         )
-        ttk.Label(affinity_panel, textvariable=self.affinity_hint).pack(side="left", fill="x", expand=True)
+        self.save_button.pack(side="left", padx=8)
+
+        shell = ttk.Panedwindow(root, orient="horizontal")
+        shell.pack(fill="both", expand=True, pady=(0, 10))
+        self._shell_panes = shell
+        self._shell_navigation = None
+        self._shell_inspector = None
+        self._shell_navigation_visible = False
+        self._shell_inspector_visible = False
+
+        navigation = ttk.Frame(shell, width=int(self._shell_layout["navigation"]["width"]))
+        if self._shell_layout["navigation"]["visible"]:
+            shell.add(navigation, weight=1)
+            self._shell_navigation_visible = True
+        self._shell_navigation = navigation
+        ttk.Label(navigation, text="NAVIGATION", font=("Segoe UI Semibold", 9)).pack(
+            anchor="w", padx=8, pady=(8, 6)
+        )
+        ttk.Button(navigation, text="Processor profile", command=self.inspect_profile).pack(
+            fill="x", padx=6, pady=3
+        )
+        ttk.Button(navigation, text="Measurement suite", command=self.run_suite).pack(
+            fill="x", padx=6, pady=3
+        )
+        ttk.Button(navigation, text="Open report…", command=self.open_report).pack(
+            fill="x", padx=6, pady=3
+        )
+        ttk.Button(navigation, text="Measurement settings…", command=self.configure_measurements).pack(
+            fill="x", padx=6, pady=3
+        )
+        ttk.Separator(navigation).pack(fill="x", padx=6, pady=(12, 5))
         ttk.Label(
-            root,
-            text="Inspection is read-only. CPU pinning is optional, affects only the benchmark thread, and is restored after the run.",
-            wraplength=1000,
-        ).pack(anchor="w", pady=(0, 10))
-        self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
+            navigation,
+            text="READ-ONLY\nCPU · MEMORY · ISA\nBOUNDED WORKLOADS",
+            justify="left",
+        ).pack(anchor="w", padx=8, pady=5)
+
+        workspace = ttk.Frame(shell)
+        shell.add(workspace, weight=5)
+        ttk.Label(
+            workspace,
+            text="Host inspection is read-only. Measurements describe this machine and this run.",
+            wraplength=760,
+        ).pack(anchor="w", pady=(5, 9))
+        self.output = ScrolledText(workspace, wrap="word", font=("Cascadia Mono", 10), undo=False)
         self.output.pack(fill="both", expand=True)
-        self.output.configure(background="#FFFFFF", foreground="#0A0A0A", insertbackground="#2452FF", selectbackground="#DCE4FF", selectforeground="#0A0A0A", relief="flat", highlightthickness=2, highlightbackground="#0A0A0A", highlightcolor="#2452FF")
+        self.output.configure(
+            background="#0A0A0A",
+            foreground="#FFFFFF",
+            insertbackground="#FFE600",
+            selectbackground="#CCA000",
+            selectforeground="#0A0A0A",
+            relief="flat",
+            highlightthickness=1,
+            highlightbackground="#4A4A4A",
+            highlightcolor="#F7FF00",
+        )
+
+        self.inspector_cli = tk.StringVar(value="Available" if self._cli else "Not found")
+        self.inspector_mode = tk.StringVar(value="Local · read-only")
+        self.inspector_repeat = tk.StringVar(value=str(self.repeat_count))
+        self.inspector_operation = tk.StringVar(value=self._last_operation)
+        self.inspector_report = tk.StringVar(value=self._last_report)
+        inspector = ttk.Frame(shell, width=int(self._shell_layout["inspector"]["width"]))
+        if self._shell_layout["inspector"]["visible"]:
+            shell.add(inspector, weight=1)
+            self._shell_inspector_visible = True
+        self._shell_inspector = inspector
+        if self._shell_layout["inspector"]["visible"]:
+            ttk.Label(inspector, text="INSPECTOR", font=("Segoe UI Semibold", 9)).pack(
+                anchor="w", padx=8, pady=(8, 6)
+            )
+            inspector_body = ttk.Frame(inspector, padding=(10, 4))
+            inspector_body.pack(fill="both", expand=True)
+            for label, variable in (
+                ("NATIVE CLI", self.inspector_cli),
+                ("EXECUTION POLICY", self.inspector_mode),
+                ("REPEAT COUNT", self.inspector_repeat),
+                ("LAST OPERATION", self.inspector_operation),
+                ("REPORT", self.inspector_report),
+            ):
+                ttk.Label(inspector_body, text=label, foreground="#FFE600").pack(
+                    anchor="w", pady=(10, 2)
+                )
+                ttk.Label(inspector_body, textvariable=variable, wraplength=220, justify="left").pack(
+                    anchor="w", fill="x"
+                )
+            ttk.Separator(inspector_body).pack(fill="x", pady=14)
+            ttk.Label(
+                inspector_body,
+                text="No firmware tuning\nNo driver changes\nNo clock or voltage writes",
+                wraplength=220,
+                justify="left",
+            ).pack(anchor="w")
+
         foot = ttk.Frame(root)
-        foot.pack(fill="x", pady=(10, 0))
-        ttk.Label(foot, text="No voltage / clock / firmware writes · Thread-scoped CPU placement only").pack(side="left")
+        foot.pack(fill="x")
+        ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
         ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
+        shell.bind("<Configure>", self._on_shell_resize, add="+")
+
+    def _on_shell_resize(self, event: tk.Event) -> None:
+        """Collapse the inspector first, then navigation, while preserving the work area."""
+        if event.widget is not self._shell_panes:
+            return
+        width = int(getattr(event, "width", 0))
+        try:
+            layout = _fallback_workspace_layout(width)
+        except ValueError:
+            return
+
+        show_navigation = bool(layout["navigation"]["visible"])
+        show_inspector = bool(layout["inspector"]["visible"])
+        shell = self._shell_panes
+        self._shell_navigation.configure(width=int(layout["navigation"]["width"]))
+        self._shell_inspector.configure(width=int(layout["inspector"]["width"]))
+
+        if self._shell_navigation_visible and not show_navigation:
+            shell.forget(self._shell_navigation)
+            self._shell_navigation_visible = False
+        elif show_navigation and not self._shell_navigation_visible:
+            shell.insert(0, self._shell_navigation, weight=1)
+            self._shell_navigation_visible = True
+
+        if self._shell_inspector_visible and not show_inspector:
+            shell.forget(self._shell_inspector)
+            self._shell_inspector_visible = False
+        elif show_inspector and not self._shell_inspector_visible:
+            shell.add(self._shell_inspector, weight=1)
+            self._shell_inspector_visible = True
+
+        self._shell_layout = layout
+
+    def _refresh_inspector(self) -> None:
+        if not hasattr(self, "inspector_cli"):
+            return
+        self.inspector_cli.set("Available" if self._cli else "Not found")
+        self.inspector_repeat.set(str(self.repeat_count))
+        self.inspector_operation.set(self._last_operation)
+        self.inspector_report.set(self._last_report)
 
     def _update_affinity_controls(self) -> None:
         has_targets = bool(self._affinity_options)
@@ -415,25 +424,113 @@ class PytylikiWorkbench(tk.Tk):
         else:
             self.affinity_hint.set("Choose only from the current thread's OS-permitted CPU set.")
 
-    def _set_affinity_choices(self, profile: object) -> None:
-        self._affinity_options.clear()
-        if isinstance(profile, dict):
-            info = profile.get("thread_affinity", {})
-            if isinstance(info, dict) and info.get("supported") is True:
-                group = info.get("current_group")
-                processors = info.get("allowed_processors", [])
-                if isinstance(group, int) and not isinstance(group, bool) and isinstance(processors, list):
-                    for processor in processors:
-                        if isinstance(processor, int) and not isinstance(processor, bool) and processor >= 0:
-                            self._affinity_options[f"Group {group} · CPU {processor}"] = (group, processor)
-        choices = list(self._affinity_options)
-        self.affinity_combo.configure(values=choices)
-        if choices:
-            self._affinity_choice.set(choices[0])
-        else:
-            self._affinity_choice.set("")
-            self._pin_affinity.set(False)
-        self._update_affinity_controls()
+        file_menu = tk.Menu(menu, tearoff=False)
+        file_menu.add_command(label="Открыть отчёт…", command=self.open_report, accelerator="Ctrl+O")
+        file_menu.add_command(label="Сохранить отчёт JSON…", command=self.save_report, accelerator="Ctrl+Shift+S")
+        file_menu.add_separator()
+        file_menu.add_command(label="Выход", command=self.destroy)
+        menu.add_cascade(label="Файл", menu=file_menu)
+
+        edit_menu = tk.Menu(menu, tearoff=False)
+        edit_menu.add_command(
+            label="Копировать выделенное",
+            command=lambda: self.output.event_generate("<<Copy>>"),
+            accelerator="Ctrl+C",
+        )
+        edit_menu.add_command(
+            label="Выделить всё",
+            command=lambda: self.output.tag_add("sel", "1.0", "end-1c"),
+            accelerator="Ctrl+A",
+        )
+        menu.add_cascade(label="Изменить", menu=edit_menu)
+
+        view_menu = tk.Menu(menu, tearoff=False)
+        view_menu.add_command(label="Перейти к последним результатам", command=self._show_latest_output)
+        view_menu.add_command(label="Фокус на журнале", command=self.output.focus_set)
+        menu.add_cascade(label="Вид и навигация", menu=view_menu)
+
+        process_menu = tk.Menu(menu, tearoff=False)
+        process_menu.add_command(
+            label="Запустить серию измерений",
+            command=self.run_suite,
+        )
+        menu.add_cascade(label="Процесс и выполнение", menu=process_menu)
+
+        diagnostics_menu = tk.Menu(menu, tearoff=False)
+        diagnostics_menu.add_command(
+            label="Снять профиль процессора",
+            command=self.inspect_profile,
+        )
+        diagnostics_menu.add_command(label="Очистить журнал", command=self.clear_output)
+        menu.add_cascade(label="Диагностика и анализ", menu=diagnostics_menu)
+
+        object_menu = tk.Menu(menu, tearoff=False)
+        object_menu.add_command(
+            label="Количество повторов измерения…",
+            command=self.configure_measurements,
+        )
+        menu.add_cascade(label="Параметры объекта", menu=object_menu)
+
+        help_menu = tk.Menu(menu, tearoff=False)
+        help_menu.add_command(
+            label="О Pytyliki Workbench",
+            command=lambda: messagebox.showinfo(
+                "Pytyliki Workbench",
+                "Локальная диагностика процессора и ограниченные измерения. "
+                "Приложение работает только на чтение: прошивка, напряжения, "
+                "частоты, привязка потоков и устройства не изменяются.",
+                parent=self,
+            ),
+        )
+        menu.add_cascade(label="Справка и система", menu=help_menu)
+
+        self.configure(menu=menu)
+
+    def _show_latest_output(self) -> None:
+        self.output.see("end")
+        self.output.focus_set()
+
+    def configure_measurements(self) -> None:
+        value = simpledialog.askinteger(
+            "Параметры измерений",
+            "Количество повторов для каждого замера (1–20):",
+            parent=self,
+            initialvalue=self.repeat_count,
+            minvalue=1,
+            maxvalue=20,
+        )
+        if value is None:
+            return
+        self.repeat_count = value
+        self.status.set(f"Measurement repetitions: {self.repeat_count}")
+        self._refresh_inspector()
+
+    def open_report(self) -> None:
+        source = filedialog.askopenfilename(
+            title="Open a Pytyliki report",
+            filetypes=(("JSON and text reports", "*.json *.txt *.log"), ("All files", "*.*")),
+        )
+        if not source:
+            return
+        try:
+            raw = Path(source).read_text(encoding="utf-8")
+        except OSError as exc:
+            messagebox.showerror("Cannot open report", str(exc), parent=self)
+            return
+        try:
+            self._last_json = json.loads(raw)
+            rendered = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
+            self.save_button.configure(state="normal")
+        except json.JSONDecodeError:
+            self._last_json = None
+            rendered = raw
+            self.save_button.configure(state="disabled")
+        self.output.delete("1.0", "end")
+        self.output.insert("1.0", rendered)
+        self.status.set(f"Opened {Path(source).name}")
+        self._last_report = Path(source).name
+        self._last_operation = "Report opened"
+        self._refresh_inspector()
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
@@ -457,6 +554,8 @@ class PytylikiWorkbench(tk.Tk):
         self.save_button.configure(state="disabled")
         self._update_affinity_controls()
         self.status.set(f"Running {label.lower()}…")
+        self._last_operation = f"Running {label}"
+        self._refresh_inspector()
         self._append(f"\n$ pytyliki {' '.join(args)}\n")
 
         def worker() -> None:
@@ -558,6 +657,7 @@ class PytylikiWorkbench(tk.Tk):
                 self.suite_button.configure(state="normal")
                 self._update_affinity_controls()
                 self.status.set(f"{label}: {'complete' if code == 0 else f'exit {code}'}")
+                self._last_operation = f"{label}: {'complete' if code == 0 else f'exit {code}'}"
                 if stdout:
                     try:
                         self._last_json = json.loads(stdout)
@@ -576,7 +676,10 @@ class PytylikiWorkbench(tk.Tk):
                         rendered = stdout
                     self._append_host(rendered + ("" if rendered.endswith("\n") else "\n"))
                 if stderr:
-                    self._append_host("\n[stderr]\n" + stderr + ("" if stderr.endswith("\n") else "\n"))
+                    self._append("\n[stderr]\n" + stderr + ("" if stderr.endswith("\n") else "\n"))
+                if self._last_json is not None:
+                    self._last_report = "JSON report available"
+                self._refresh_inspector()
                 if code != 0:
                     messagebox.showwarning("Host operation did not complete", f"{label} exited with code {code}. See Host processor tab.")
         except queue.Empty:
@@ -655,107 +758,10 @@ class PytylikiWorkbench(tk.Tk):
         except OSError as exc:
             messagebox.showerror("Не удалось сохранить отчёт", str(exc), parent=self)
             return
-        self._set_status(f"ОТЧЁТ СОХРАНЁН · {Path(target).name}")
-
-    def copy_report(self) -> None:
-        if self._last_json is None:
-            messagebox.showinfo("Нет JSON отчёта", "Корректный JSON-отчёт ещё не загружен.", parent=self)
-            return
-        value = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
-        self.clipboard_clear()
-        self.clipboard_append(value)
-        self._set_status("JSON ОТЧЁТ СКОПИРОВАН")
-
-    def copy_selection(self) -> None:
-        widget = self.focus_get()
-        if widget is not None:
-            try:
-                widget.event_generate("<<Copy>>")
-            except tk.TclError:
-                pass
-
-    def select_all(self) -> None:
-        widget = self.focus_get()
-        if isinstance(widget, (tk.Text, ScrolledText)):
-            widget.tag_add("sel", "1.0", "end-1c")
-            widget.mark_set("insert", "1.0")
-            widget.see("insert")
-        elif isinstance(widget, (tk.Entry, ttk.Entry, ttk.Spinbox)):
-            widget.select_range(0, "end")
-            widget.icursor("end")
-
-    def _show_latest_output(self) -> None:
-        self._navigate("console")
-        if self.output is not None:
-            self.output.see("end")
-            self.output.focus_set()
-
-    def _rediscover_cli(self) -> None:
-        self._cli = find_cli()
-        if self._cli:
-            self._set_status(f"NATIVE CLI CONNECTED · {Path(self._cli).name}")
-        else:
-            self._set_status("NATIVE CLI NOT FOUND")
-        self._render_page()
-        self._sync_run_buttons()
-
-    def _show_about(self) -> None:
-        messagebox.showinfo(
-            "О Pytyliki Workbench",
-            "Pytyliki Workbench — локальная диагностика процессора и ограниченные измерения.\n\n"
-            "Поддерживаемые действия: read-only processor profile и bounded measurement suite.\n\n"
-            "Приложение не изменяет прошивку, напряжение, частоты, affinity, драйверы или устройства.\n"
-            "Измерения описывают только конкретную машину и конкретный запуск.",
-            parent=self,
-        )
-
-    def _smoke_commands(self) -> int:
-        commands = (
-            ("processor profile", ["--profile", "--json"]),
-            ("bounded measurement suite", ["--suite", "--repeat", "3", "--json"]),
-        )
-        for label, arguments in commands:
-            try:
-                completed = subprocess.run(
-                    [self._cli, *arguments], capture_output=True,
-                    text=True, encoding="utf-8", errors="replace",
-                    timeout=120, check=False, shell=False,
-                )
-            except (OSError, subprocess.TimeoutExpired) as exc:
-                print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label}: {exc}", file=sys.stderr)
-                return 1
-            if completed.returncode != 0:
-                print(
-                    f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} exited {completed.returncode}: "
-                    f"{completed.stderr[-2000:]}",
-                    file=sys.stderr,
-                )
-                return 1
-            try:
-                report = json.loads(completed.stdout)
-            except json.JSONDecodeError as exc:
-                print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned invalid JSON: {exc}", file=sys.stderr)
-                return 1
-            if report.get("schema") != "pytyliki.report.v1":
-                print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned an unknown report schema", file=sys.stderr)
-                return 1
-            if label == "processor profile" and not report.get("profile", {}).get("architecture"):
-                print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: processor architecture is missing", file=sys.stderr)
-                return 1
-            if label == "bounded measurement suite":
-                suite = report.get("suite", {})
-                if suite.get("measured_runs") != 3 or suite.get("integrity_ok") is not True:
-                    print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
-                    return 1
-        print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")
-        return 0
-
-
-def re_slug(value: str) -> str:
-    slug = "".join(ch.lower() if ch.isalnum() else "-" for ch in value).strip("-")
-    while "--" in slug:
-        slug = slug.replace("--", "-")
-    return slug[:64] or "embedded-project"
+        self.status.set(f"Saved {Path(target).name}")
+        self._last_report = Path(target).name
+        self._last_operation = "Report saved"
+        self._refresh_inspector()
 
 
 def run_package_smoke_test() -> int:
