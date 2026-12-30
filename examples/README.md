@@ -2,7 +2,7 @@
 
 These examples exercise the public C interfaces directly. They are compiled as part of the normal CMake test build and executed by CTest on the same platforms as the core test suite.
 
-> Review: 2026-12-02 · These are bounded C11 API examples, not a separate application or a physical hardware driver sample. The audio example analyzes an in-memory float buffer; it does not decode WAV/PCM files.
+> Review: 2026-12-02 · These are bounded C11 API examples, not a separate application or a physical hardware driver sample. Audio generation and DSP examples belong to VentuSample; Pytyliki keeps its processor-diagnostics and native-tooling scope.
 
 ## Examples
 
@@ -12,7 +12,6 @@ These examples exercise the public C interfaces directly. They are compiled as p
 | [02_memory_arena.c](02_memory_arena.c) | Caller-owned arena, aligned allocation, marks, rewind and statistics | Uses a bounded stack buffer; does not own external memory |
 | [03_metric_geometry.c](03_metric_geometry.c) | Dot product, norm, distance and orthogonality | Deterministic numerical inputs |
 | [04_benchmark_stats.c](04_benchmark_stats.c) | Median, nearest-rank percentile and robust timing statistics | Analyzes supplied samples; does not start a benchmark |
-| [05_audio_analysis.c](05_audio_analysis.c) | Versioned stereo float-buffer analysis | Uses an in-memory synthetic buffer; it is not a WAV/PCM file decoder |
 
 ## Build and run
 

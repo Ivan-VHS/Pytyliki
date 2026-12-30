@@ -94,22 +94,17 @@ Small tools belong in the existing `tools/` or `scripts/` areas. Each tool must 
 The following workflows are the current project-owned checks. Their presence is structurally verified; their latest run result must be checked in GitHub Actions for the branch or commit being accepted.
 
 ### Verification
-- [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
-- [`.github/workflows/repository-quality.yml`](../.github/workflows/repository-quality.yml)
-- [`.github/workflows/repository-structure.yml`](../.github/workflows/repository-structure.yml)
-- [`.github/workflows/completeness-check.yml`](../.github/workflows/completeness-check.yml)
-- [`.github/workflows/workflow-static-analysis.yml`](../.github/workflows/workflow-static-analysis.yml)
-- [`.github/workflows/codeql.yml`](../.github/workflows/codeql.yml)
-- [`.github/workflows/quality-repeatability-native.yml`](../.github/workflows/quality-repeatability-native.yml)
+- [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) — canonical native build, test and contract gate.
+- [`.github/workflows/codeql.yml`](../.github/workflows/codeql.yml) — source and dependency security analysis.
+- [`.github/workflows/design-review.yml`](../.github/workflows/design-review.yml) — design-system and interface consistency review.
 
 ### Publication and releases
-- [`.github/workflows/desktop-build.yml`](../.github/workflows/desktop-build.yml)
-- [`.github/workflows/publish-delivery.yml`](../.github/workflows/publish-delivery.yml)
+No desktop publication or deployment workflow is currently enabled. Packaging and delivery remain planned work and must not be treated as shipped automation.
 
 ### Governance and merge control
-- [`.github/workflows/merge-conveyor.yml`](../.github/workflows/merge-conveyor.yml)
-- [`.github/workflows/independent-review-gate.yml`](../.github/workflows/independent-review-gate.yml)
-- [`.github/workflows/verified-auto-merge.yml`](../.github/workflows/verified-auto-merge.yml)
+- [`.github/workflows/repository-governance.yml`](../.github/workflows/repository-governance.yml) — repository policy and change-safety checks.
+
+Write-capable auto-merge workflows are intentionally not enabled; protected-branch rules and required CI checks remain authoritative.
 
 ## Acceptance procedure
 

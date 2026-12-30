@@ -331,6 +331,6 @@ The Omega-Null profile must not reinterpret existing C11 low-level APIs or claim
 
 - [Machine-readable profile](../omega-null/omega-null.v0.json)
 - [JSON Schema](../schemas/omega-null.v0.schema.json)
-- [IRON CORE parent contract](../IRON_CORE.md)
+- [IRON CORE parent contract](IRON_CORE.md)
 
 Omega-Null's ambition is to push the boundary of what Pytyliki can model, inspect and verify. Its credibility comes from explicit physical semantics and reproducible evidence—not from claiming that a programming language can suspend the laws of nature.
