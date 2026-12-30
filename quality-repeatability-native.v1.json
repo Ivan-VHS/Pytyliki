@@ -5,8 +5,8 @@
     "name": "Pytyliki",
     "runtime": "C11",
     "native_surfaces": [
-      "C11 processor core",
-      "native compute operations",
+      "C11 processor and evidence core",
+      "processor inspection and topology",
       "embedded and platform boundaries"
     ]
   },
@@ -125,16 +125,20 @@
           }
         },
         {
-          "id": "native-compute",
+          "id": "processor-systems-contract",
           "status": "implemented",
-          "requirement": "Generic numerical and array-composition operations remain in the native C11 path; offline audio DSP is owned by VentuSample under the documented migration boundary.",
-          "verification": "The compute-operations regression test exercises bounded scalar, vector, convolution, factorization and statistics behavior.",
+          "requirement": "Processor inspection, bounded placement, and native workstation interfaces remain explicit and auditable.",
+          "verification": "Processor IDE, topology, and evidence tests cover the native systems boundary.",
           "evidence": {
             "implementation": [
-              "src/compute_ops.c"
+              "src/processor.c",
+              "src/processor_ide.c",
+              "src/processor_topology.c"
             ],
             "verification": [
-              "tests/test_compute_ops.c"
+              "tests/test_processor_ide.c",
+              "tests/test_processor_topology.c",
+              "tests/test_processor_evidence.c"
             ]
           }
         },

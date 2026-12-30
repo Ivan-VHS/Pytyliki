@@ -51,7 +51,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: false
       - name: Validate Processor IDE contract
         run: python tools/validate_processor_ide.py
       - name: Run Processor IDE contract tests

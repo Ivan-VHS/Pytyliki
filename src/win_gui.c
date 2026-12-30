@@ -9,7 +9,6 @@
 #include <math.h>
 #include "core.h"
 #include "processor.h"
-#include "dsp.h"
 #include "metric_geometry.h"
 #include "metric_registry.h"
 #include "embedded.h"
@@ -23,25 +22,21 @@
 #define ID_PROFILE 1001
 #define ID_SUITE 1002
 #define ID_REVIEW 1003
-#define ID_LOAD_WAV 1004
-#define ID_TONE 1005
-#define ID_LOWPASS 1006
-#define ID_COMPRESS 1007
-#define ID_SATURATE 1008
-#define ID_MEASURE 1009
-#define ID_EXPORT 1010
-#define ID_GAIN 1011
 #define ID_CLEAR 1012
 #define ID_SAVE_REPORT 1013
 #define ID_METRIC_LAB 1014
 #define ID_EMBEDDED 1015
 #define ID_THEME 1016
 #define ID_MOTION 1017
-#define ID_CUTOFF 1101
-#define ID_THRESHOLD 1102
-#define ID_RATIO 1103
-#define ID_DRIVE 1104
-#define ID_GAIN_VALUE 1105
+#define ID_QUICK_BENCH 1020
+#define ID_COPY_LOG 1021
+#define ID_SAVE_LOG 1022
+#define ID_ZOOM_IN 1023
+#define ID_ZOOM_OUT 1024
+#define ID_ZOOM_RESET 1025
+#define ID_PROCESS_CONTEXT 1026
+#define ID_ABOUT 1027
+#define ID_EXPORT_CSV 1028
 #define ID_MOTION_REDUCE 1301
 #define ID_MOTION_ECO 1302
 #define ID_MOTION_SYNC 1303
@@ -74,7 +69,7 @@ static HWND g_motion_mode_combo = NULL;
 static HWND g_motion_eco_check = NULL;
 static HWND g_motion_expressive_check = NULL;
 
-static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_PAGE : MORA_LIGHT_PAGE; }
+static COLORREF page_color(void) { return g_dark_mode ? MORA_IMPERIAL_TONIC : MORA_LIGHT_PAGE; }
 static COLORREF header_color(void) { return g_dark_mode ? MORA_IMPERIAL_HEADER : MORA_LIGHT_HEADER; }
 static COLORREF contrast_safe_text(COLORREF proposed, COLORREF background) {
     if (pl_ui_text_contrast_meets(
@@ -96,14 +91,14 @@ static COLORREF text_color(void) {
 }
 static COLORREF input_color(void) { return g_dark_mode ? MORA_IMPERIAL_SURFACE : MORA_LIGHT_SURFACE; }
 static COLORREF log_color(void) { return g_dark_mode ? MORA_IMPERIAL_LOG : MORA_LIGHT_LOG; }
-static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND : MORA_LIGHT_BRAND; }
+static COLORREF blue_color(void) { return g_dark_mode ? MORA_IMPERIAL_DOMINANT : MORA_LIGHT_BRAND; }
 static COLORREF blue_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_BRAND_HOVER : MORA_LIGHT_BRAND_HOVER; }
-static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(170,69,65); }
-static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : RGB(142,53,50); }
+static COLORREF red_color(void) { return g_dark_mode ? MORA_IMPERIAL_ERROR : MORA_LIGHT_ERROR; }
+static COLORREF red_hover_color(void) { return g_dark_mode ? MORA_IMPERIAL_SIGNAL : MORA_LIGHT_SIGNAL; }
 static COLORREF border_color(void) { return g_dark_mode ? MORA_IMPERIAL_BORDER : MORA_LIGHT_BORDER; }
 static COLORREF button_ink(int primary, int danger) {
     if (primary) return g_dark_mode ? MORA_IMPERIAL_ON_BRAND : MORA_LIGHT_ON_BRAND;
-    if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_ERROR : RGB(255,255,255);
+    if (danger) return g_dark_mode ? MORA_IMPERIAL_ON_SIGNAL : MORA_LIGHT_ON_SIGNAL;
     return g_dark_mode ? MORA_IMPERIAL_SECONDARY : blue_color();
 }
 static int primary_button(UINT id) {
@@ -188,7 +183,6 @@ static void rebuild_brushes(void) {
     g_input_brush = CreateSolidBrush(input_color());
     g_log_brush = CreateSolidBrush(log_color());
 }
-static pl_audio_buffer g_audio = {0};
 
 static void log_format(const char *fmt, ...);
 static void apply_font(HWND control);
@@ -251,11 +245,11 @@ static LRESULT CALLBACK motion_dialog_proc(HWND dialog, UINT message, WPARAM wpa
         g_motion_expressive_check = CreateWindowExA(0, "BUTTON", "Expressive Motion - stronger native spring-like presentation",
             WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 22, 94, 430, 28,
             dialog, (HMENU)(INT_PTR)ID_MOTION_EXPRESSIVE, GetModuleHandleA(NULL), NULL);
-        HWND sync = CreateWindowExA(0, "BUTTON", "Sync to Transport / BPM (unavailable: no audio transport)",
+        HWND sync = CreateWindowExA(0, "BUTTON", "Sync to external clock (not connected)",
             WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 22, 132, 430, 44,
             dialog, (HMENU)(INT_PTR)ID_MOTION_SYNC, GetModuleHandleA(NULL), NULL);
         HWND note = CreateWindowExA(0, "STATIC",
-            "Normal: balanced motion. Expressive: longer window entrance. Reduced Motion: no spatial transition. BPM sync is unavailable in this workstation.",
+            "Normal: balanced motion. Expressive: longer window entrance. Reduced Motion: no spatial transition. External clock synchronization is not connected in this workstation.",
             WS_CHILD | WS_VISIBLE | SS_LEFT, 22, 184, 430, 46, dialog, NULL, GetModuleHandleA(NULL), NULL);
         HWND save = CreateWindowExA(0, "BUTTON", "Save", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
             270, 242, 82, (int)pl_ui_preferred_target_px(), dialog, (HMENU)(INT_PTR)ID_MOTION_SAVE, GetModuleHandleA(NULL), NULL);
@@ -340,20 +334,6 @@ static void log_format(const char *fmt, ...) {
     va_end(args); log_text(buffer);
 }
 static void apply_font(HWND control) { if (g_font) SendMessageA(control, WM_SETFONT, (WPARAM)g_font, TRUE); }
-static HWND add_label(HWND parent, const char *label, int id) {
-    HWND h=CreateWindowExA(0,"STATIC",label,WS_CHILD|WS_VISIBLE|SS_LEFT,0,0,10,10,parent,(HMENU)(INT_PTR)id,GetModuleHandleA(NULL),NULL);
-    apply_font(h); return h;
-}
-static HWND add_edit(HWND parent, const char *value, int id) {
-    HWND h=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT",value,WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL|ES_LEFT,0,0,10,10,parent,(HMENU)(INT_PTR)id,GetModuleHandleA(NULL),NULL);
-    apply_font(h); return h;
-}
-static double read_parameter(int id, double fallback) {
-    char text[64], *end=NULL; GetWindowTextA(GetDlgItem(g_main,id),text,(int)sizeof(text));
-    double value=strtod(text,&end);
-    if (!text[0] || !end || *end || value!=value) return fallback;
-    return value;
-}
 static HWND add_button(HWND parent, const char *label, int id) {
     HWND h=CreateWindowExA(0,"BUTTON",label,WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,0,0,10,10,parent,(HMENU)(INT_PTR)id,GetModuleHandleA(NULL),NULL);
     apply_font(h); return h;
@@ -376,12 +356,21 @@ static void run_suite(void) {
          r.integer_ms,r.memory_ms,r.memory_mib,r.passes,r.matrix_ms,(unsigned long long)r.checksum,r.integrity_ok?"PASS":"CHECK");
     log_text("Scores are local comparative measurements, not processor certification. Close other high-load applications for more repeatable runs.\r\n");
 }
-static int choose_file(char *path,size_t cap,int save) {
-    OPENFILENAMEA ofn; memset(&ofn,0,sizeof(ofn)); path[0]='\0';
-    ofn.lStructSize=sizeof(ofn); ofn.hwndOwner=GetActiveWindow(); ofn.lpstrFile=path; ofn.nMaxFile=(DWORD)cap;
-    ofn.lpstrFilter="DSP test vectors (*.wav)\0*.wav\0C/C++/Rust source (*.c;*.h;*.cpp;*.rs)\0*.c;*.h;*.cpp;*.rs\0All files (*.*)\0*.*\0";
-    ofn.nFilterIndex=save?1:3; ofn.lpstrDefExt=save?"wav":NULL; ofn.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|(save?(OFN_OVERWRITEPROMPT|OFN_EXPLORER):(OFN_FILEMUSTEXIST|OFN_EXPLORER));
-    return save?GetSaveFileNameA(&ofn):GetOpenFileNameA(&ofn);
+static int choose_file(char *path, size_t capacity) {
+    OPENFILENAMEA dialog;
+    memset(&dialog, 0, sizeof(dialog));
+    path[0] = '\0';
+    dialog.lStructSize = sizeof(dialog);
+    dialog.hwndOwner = g_main;
+    dialog.lpstrFile = path;
+    dialog.nMaxFile = (DWORD)capacity;
+    dialog.lpstrFilter =
+        "C/C++/Rust source (*.c;*.h;*.cpp;*.rs)\0*.c;*.h;*.cpp;*.rs\0"
+        "All files (*.*)\0*.*\0";
+    dialog.nFilterIndex = 1;
+    dialog.Flags = OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR |
+                   OFN_FILEMUSTEXIST | OFN_EXPLORER;
+    return GetOpenFileNameA(&dialog);
 }
 static int choose_report(char *path,size_t cap) {
     OPENFILENAMEA ofn; memset(&ofn,0,sizeof(ofn)); path[0]='\0';
@@ -398,47 +387,206 @@ static void save_report(void) {
     }
     log_format("[REPORT] Saved CPU snapshot and bounded benchmark JSON: %s\r\n",path);
 }
+static void set_log_font_size(int requested_size) {
+    if (!g_log) return;
+    if (requested_size < 9) requested_size = 9;
+    if (requested_size > 24) requested_size = 24;
+    if (requested_size == g_log_font_size && g_log_font) return;
+
+    HFONT next_font = CreateFontA(
+        -requested_size, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, FIXED_PITCH | FF_MODERN, "Consolas");
+    if (!next_font) {
+        log_text("[VIEW] Could not allocate the requested log font.\r\n");
+        return;
+    }
+
+    HFONT previous_font = g_log_font;
+    g_log_font = next_font;
+    g_log_font_size = requested_size;
+    SendMessageA(g_log, WM_SETFONT, (WPARAM)g_log_font, TRUE);
+    if (previous_font) DeleteObject(previous_font);
+}
+
+static void run_quick_benchmark(void) {
+    pl_suite_result result;
+    const int status = pl_processor_benchmark_suite(UINT64_C(3000000), 4, 2, &result);
+    if (status != 0) {
+        log_format("[QUICK BENCHMARK] Processor suite failed (%d).\r\n", status);
+        return;
+    }
+    log_format(
+        "\r\n[QUICK BENCHMARK] integer %.2f ms | memory %.2f ms (%u MiB x %u passes) | matrix %.2f ms\r\nchecksum=%llu | integrity=%s\r\n",
+        result.integer_ms, result.memory_ms, result.memory_mib, result.passes,
+        result.matrix_ms, (unsigned long long)result.checksum,
+        result.integrity_ok ? "PASS" : "CHECK");
+}
+
+static void copy_session_log(void) {
+    if (!g_log) return;
+    const int length = GetWindowTextLengthA(g_log);
+    if (length < 0 || length > 4 * 1024 * 1024) {
+        log_text("[CLIPBOARD] Session log exceeds the 4 MiB copy limit.\r\n");
+        return;
+    }
+
+    HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, (SIZE_T)length + 1u);
+    if (!memory) {
+        log_text("[CLIPBOARD] Could not allocate clipboard memory.\r\n");
+        return;
+    }
+    char *buffer = (char *)GlobalLock(memory);
+    if (!buffer) {
+        GlobalFree(memory);
+        log_text("[CLIPBOARD] Could not lock clipboard memory.\r\n");
+        return;
+    }
+    GetWindowTextA(g_log, buffer, length + 1);
+    GlobalUnlock(memory);
+
+    if (!OpenClipboard(g_main)) {
+        GlobalFree(memory);
+        log_text("[CLIPBOARD] Windows clipboard is currently unavailable.\r\n");
+        return;
+    }
+    EmptyClipboard();
+    if (!SetClipboardData(CF_TEXT, memory)) {
+        CloseClipboard();
+        GlobalFree(memory);
+        log_text("[CLIPBOARD] Windows rejected the session log.\r\n");
+        return;
+    }
+    CloseClipboard();
+    log_text("[CLIPBOARD] Session log copied as plain text.\r\n");
+}
+
+static void save_session_log(void) {
+    char path[MAX_PATH] = {0};
+    OPENFILENAMEA dialog;
+    memset(&dialog, 0, sizeof(dialog));
+    dialog.lStructSize = sizeof(dialog);
+    dialog.hwndOwner = g_main;
+    dialog.lpstrFile = path;
+    dialog.nMaxFile = (DWORD)sizeof(path);
+    dialog.lpstrFilter = "Text session log (*.txt)\0*.txt\0All files (*.*)\0*.*\0";
+    dialog.nFilterIndex = 1;
+    dialog.lpstrDefExt = "txt";
+    dialog.Flags = OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT | OFN_EXPLORER;
+    if (!GetSaveFileNameA(&dialog)) return;
+
+    const int length = GetWindowTextLengthA(g_log);
+    if (length < 0 || length > 4 * 1024 * 1024) {
+        log_text("[LOG EXPORT] Session log exceeds the 4 MiB export limit.\r\n");
+        return;
+    }
+    char *buffer = (char *)malloc((size_t)length + 1u);
+    if (!buffer) {
+        log_text("[LOG EXPORT] Could not allocate the session buffer.\r\n");
+        return;
+    }
+    const int copied = GetWindowTextA(g_log, buffer, length + 1);
+    FILE *output = fopen(path, "wb");
+    if (!output) {
+        log_format("[LOG EXPORT] Could not open output file: %s\r\n", path);
+        free(buffer);
+        return;
+    }
+    const size_t written = fwrite(buffer, 1u, (size_t)copied, output);
+    const int close_status = fclose(output);
+    free(buffer);
+    if (written != (size_t)copied || close_status != 0) {
+        log_format("[LOG EXPORT] Incomplete write: %s\r\n", path);
+        return;
+    }
+    log_format("[LOG EXPORT] Saved session log: %s\r\n", path);
+}
+
+static void show_process_context(void) {
+    char image_path[MAX_PATH] = {0};
+    char working_directory[MAX_PATH] = {0};
+    const DWORD image_length = GetModuleFileNameA(NULL, image_path, (DWORD)sizeof(image_path));
+    const DWORD directory_length = GetCurrentDirectoryA((DWORD)sizeof(working_directory), working_directory);
+    if (image_length == 0u || image_length >= sizeof(image_path) ||
+        directory_length == 0u || directory_length >= sizeof(working_directory)) {
+        log_text("[PROCESS CONTEXT] Windows did not return a complete process path.\r\n");
+        return;
+    }
+    log_format(
+        "\r\n[PROCESS CONTEXT] PID %lu\r\nExecutable: %s\r\nWorking directory: %s\r\n",
+        (unsigned long)GetCurrentProcessId(), image_path, working_directory);
+}
+
+static void show_workstation_about(void) {
+    MessageBoxA(
+        g_main,
+        "Pytyliki Processor Systems Workstation\n"
+        "Local-first native diagnostics, bounded benchmarks and source review.\n"
+        "No firmware, clock, driver or system configuration is modified.",
+        "About Pytyliki",
+        MB_OK | MB_ICONINFORMATION);
+}
+
+static void export_csv_profile(void) {
+    char path[MAX_PATH] = {0};
+    OPENFILENAMEA dialog;
+    memset(&dialog, 0, sizeof(dialog));
+    dialog.lStructSize = sizeof(dialog);
+    dialog.hwndOwner = g_main;
+    dialog.lpstrFile = path;
+    dialog.nMaxFile = (DWORD)sizeof(path);
+    dialog.lpstrFilter = "CSV processor profile (*.csv)\0*.csv\0All files (*.*)\0*.*\0";
+    dialog.nFilterIndex = 1;
+    dialog.lpstrDefExt = "csv";
+    dialog.Flags = OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT | OFN_EXPLORER;
+    if (!GetSaveFileNameA(&dialog)) return;
+
+    pl_processor_snapshot profile;
+    if (pl_processor_scan(&profile) != 0) {
+        log_text("[CSV EXPORT] Processor scan failed; no file was written.\r\n");
+        return;
+    }
+    FILE *output = fopen(path, "wb");
+    if (!output) {
+        log_format("[CSV EXPORT] Could not open output file: %s\r\n", path);
+        return;
+    }
+
+    const int written = fprintf(
+        output,
+        "field,value\r\n"
+        "architecture,\"%s\"\r\n"
+        "model,\"%s\"\r\n"
+        "vendor,\"%s\"\r\n"
+        "logical_threads,%u\r\n"
+        "physical_memory_mib,%llu\r\n"
+        "available_memory_mib,%llu\r\n"
+        "sse2,%u\r\n"
+        "sse4_2,%u\r\n"
+        "avx_usable,%u\r\n"
+        "avx2_usable,%u\r\n"
+        "avx512f_usable,%u\r\n",
+        profile.architecture, profile.base.model, profile.base.vendor,
+        profile.base.logical_cpus,
+        (unsigned long long)profile.physical_memory_mib,
+        (unsigned long long)profile.available_memory_mib,
+        profile.sse2, profile.sse42, profile.avx, profile.avx2, profile.avx512f);
+    const int close_status = fclose(output);
+    if (written < 0 || close_status != 0) {
+        log_format("[CSV EXPORT] Could not complete the report: %s\r\n", path);
+        return;
+    }
+    log_format("[CSV EXPORT] Saved processor profile: %s\r\n", path);
+}
+
 static void review_source(void) {
-    char path[1024]; if(!choose_file(path,sizeof(path),0)) return;
+    char path[1024]; if(!choose_file(path, sizeof(path))) return;
     pl_analysis a={0}; char details[8192]={0};
     if(pl_analyze_file(path,&a,details,sizeof(details))!=0) { log_format("[PROCESSOR CODE REVIEW] Could not read: %s\r\n",path); return; }
     log_format("\r\n[PROCESSOR CODE REVIEW] %s\r\nFiles: %u | review flags: %u | read errors: %u\r\n%s",
          path,a.files_scanned,a.findings,a.read_errors,details[0]?details:"No heuristic flags found.\r\n");
     log_text("Flags are review prompts, not vulnerability verdicts. Source files are never executed or modified.\r\n");
 }
-static void load_wav(void) {
-    char path[1024]; if(!choose_file(path,sizeof(path),0)) return;
-    int rc=pl_audio_load_wav(path,&g_audio);
-    if(rc!=0) { log_format("[DSP VECTOR IMPORT] WAV load failed (%d). Expected PCM 16-bit mono/stereo WAV, 8–192 kHz, bounded file size.\r\n",rc); return; }
-    log_format("\r\n[DSP TEST-VECTOR IMPORT] %s | %u Hz | %u channel(s) | %lu frames\r\n",path,g_audio.sample_rate,g_audio.channels,(unsigned long)g_audio.frames);
-    pl_audio_stats s; if(pl_audio_measure(&g_audio,&s)==0) log_format("Peak %.4f | RMS %.4f | crest %.2f dB | clipped samples %lu\r\n",s.peak,s.rms,s.crest_db,(unsigned long)s.clipped_samples);
-}
-static void generate_tone(void) {
-    int rc=pl_audio_generate_tone(&g_audio,48000,2,440.0,3.0);
-    if(rc!=0) { log_format("[DSP VECTOR GENERATOR] Tone generation failed (%d).\r\n",rc); return; }
-    log_text("\r\n[DSP VECTOR GENERATOR] Created 440 Hz stereo test tone, 48 kHz, 3 seconds, -3.1 dBFS peak.\r\n");
-}
-static void audio_effect(int id) {
-    if(!g_audio.samples) { log_text("[DSP] Load a DSP test vector or generate a test vector first.\r\n"); return; }
-    int rc=0; const char *name="";
-    if(id==ID_LOWPASS) { double cutoff=read_parameter(ID_CUTOFF,5000.0); rc=pl_audio_apply_lowpass(&g_audio,cutoff); log_format("[DSP PROCESS] One-pole low-pass %.1f Hz: %s\r\n",cutoff,rc==0?"applied":"invalid parameter"); return; }
-    else if(id==ID_COMPRESS) { double threshold=read_parameter(ID_THRESHOLD,-12.0), ratio=read_parameter(ID_RATIO,4.0); rc=pl_audio_apply_compressor(&g_audio,threshold,ratio); log_format("[DSP PROCESS] Compressor %.1f dB / %.2f:1: %s\r\n",threshold,ratio,rc==0?"applied":"invalid parameter"); return; }
-    else if(id==ID_SATURATE) { double drive=read_parameter(ID_DRIVE,1.8); rc=pl_audio_apply_saturation(&g_audio,drive); log_format("[DSP PROCESS] Soft saturation %.2fx: %s\r\n",drive,rc==0?"applied":"invalid parameter"); return; }
-    else if(id==ID_GAIN) { double gain=read_parameter(ID_GAIN_VALUE,-3.0); rc=pl_audio_apply_gain(&g_audio,gain); log_format("[DSP PROCESS] Gain %.1f dB: %s\r\n",gain,rc==0?"applied":"invalid parameter"); return; }
-    if(rc==0) log_format("[DSP PROCESS] Applied %s.\r\n",name); else log_format("[DSP PROCESS] %s rejected the current buffer.\r\n",name);
-}
-static void measure_audio(void) {
-    pl_audio_stats s; if(pl_audio_measure(&g_audio,&s)!=0) { log_text("[DSP METER] No valid audio buffer.\r\n"); return; }
-    log_format("\r\n[DSP METER] Peak %.5f | RMS %.5f | DC %.6f | crest %.2f dB | clipped %lu\r\n",
-         s.peak,s.rms,s.dc,s.crest_db,(unsigned long)s.clipped_samples);
-}
-static void export_wav(void) {
-    if(!g_audio.samples) { log_text("[DSP VECTOR EXPORT] No audio buffer to export.\r\n"); return; }
-    char path[1024]; if(!choose_file(path,sizeof(path),1)) return;
-    if(pl_audio_write_wav(path,&g_audio)==0) log_format("[DSP VECTOR EXPORT] Wrote PCM16 WAV: %s\r\n",path);
-    else log_format("[DSP VECTOR EXPORT] Write failed: %s\r\n",path);
-}
-
 static void show_embedded_profiles(void) {
     size_t i;
     log_text("\r\n[EMBEDDED C] Native MCU profile catalogue\r\n");
@@ -456,30 +604,60 @@ static void show_embedded_profiles(void) {
     log_text("Profile catalogue is advisory. Verify exact MCU memory, startup and pin mapping before flashing.\r\n");
 }
 static void layout(HWND w) {
-    RECT r; GetClientRect(w,&r);
-    int width=r.right-r.left, height=r.bottom-r.top;
-    int margin=width<900?16:22, gap=8, button_height=44, y=98;
-    int top_ids[]={ID_PROFILE,ID_SUITE,ID_REVIEW,ID_METRIC_LAB,ID_EMBEDDED,ID_THEME,ID_MOTION};
-    int top_columns=width>=1480?7:4;
-    int top_rows=(7+top_columns-1)/top_columns;
-    int top_width=(width-2*margin-(top_columns-1)*gap)/top_columns;
-    for(int i=0;i<7;i++) {
-        int row=i/top_columns, column=i%top_columns;
-        MoveWindow(GetDlgItem(w,top_ids[i]),margin+column*(top_width+gap),y+row*(button_height+gap),top_width,button_height,TRUE);
-    }
-    y+=top_rows*(button_height+gap)+8;
+    RECT r;
+    GetClientRect(w, &r);
+    const int width = r.right - r.left;
+    const int height = r.bottom - r.top;
+    const int margin = width < 900 ? 16 : 22;
+    const int gap = 8;
+    int y = 98;
 
-    int audio_ids[]={ID_LOAD_WAV,ID_TONE,ID_LOWPASS,ID_COMPRESS,ID_SATURATE,ID_GAIN,ID_MEASURE,ID_EXPORT};
-    for(int i=0;i<8;i++) { int row=i/4, c=i%4; MoveWindow(GetDlgItem(w,audio_ids[i]),margin+c*(audio_col+gap),y+row*(bh+gap),audio_col,bh,TRUE); }
-    y+=2*(bh+gap)+5;
-    int labels[]={1201,1202,1203,1204,1205}; int edits[]={ID_CUTOFF,ID_THRESHOLD,ID_RATIO,ID_DRIVE,ID_GAIN_VALUE};
-    int group=(width-2*margin-260)/5;
-    for(int i=0;i<5;i++) { int x=margin+i*group; MoveWindow(GetDlgItem(w,labels[i]),x,y,group-8,18,TRUE); MoveWindow(GetDlgItem(w,edits[i]),x,y+19,group-8,26,TRUE); }
-    MoveWindow(GetDlgItem(w,ID_SAVE_REPORT),width-margin-250,y+8,118,30,TRUE);
-    MoveWindow(GetDlgItem(w,ID_CLEAR),width-margin-122,y+8,100,30,TRUE);
-    y+=54;
-    MoveWindow(g_log,margin,y,width-2*margin,r.bottom-y-margin,TRUE);
+    const int top_ids[] = {
+        ID_PROFILE, ID_SUITE, ID_REVIEW, ID_METRIC_LAB,
+        ID_EMBEDDED, ID_THEME, ID_MOTION
+    };
+    const int top_columns = width >= 1480 ? 7 : 4;
+    const int top_rows = (7 + top_columns - 1) / top_columns;
+    const int top_width = (width - 2 * margin - (top_columns - 1) * gap) / top_columns;
+    const int top_height = 42;
+    for (int i = 0; i < 7; ++i) {
+        const int row = i / top_columns;
+        const int column = i % top_columns;
+        MoveWindow(GetDlgItem(w, top_ids[i]),
+                   margin + column * (top_width + gap),
+                   y + row * (top_height + gap),
+                   top_width, top_height, TRUE);
+    }
+    y += top_rows * (top_height + gap) + 8;
+
+    const int action_ids[] = {
+        ID_QUICK_BENCH, ID_COPY_LOG, ID_SAVE_LOG,
+        ID_ZOOM_IN, ID_ZOOM_OUT, ID_ZOOM_RESET,
+        ID_PROCESS_CONTEXT, ID_ABOUT, ID_EXPORT_CSV
+    };
+    const int action_columns = 3;
+    const int action_width = (width - 2 * margin - (action_columns - 1) * gap) / action_columns;
+    const int action_height = 36;
+    for (int i = 0; i < 9; ++i) {
+        const int row = i / action_columns;
+        const int column = i % action_columns;
+        MoveWindow(GetDlgItem(w, action_ids[i]),
+                   margin + column * (action_width + gap),
+                   y + row * (action_height + gap),
+                   action_width, action_height, TRUE);
+    }
+    y += 3 * (action_height + gap) + 4;
+
+    const int footer_width = (width - 2 * margin - gap) / 2;
+    MoveWindow(GetDlgItem(w, ID_SAVE_REPORT), margin, y, footer_width, 34, TRUE);
+    MoveWindow(GetDlgItem(w, ID_CLEAR), margin + footer_width + gap, y, footer_width, 34, TRUE);
+    y += 42;
+
+    int log_height = height - y - margin;
+    if (log_height < 64) log_height = 64;
+    MoveWindow(g_log, margin, y, width - 2 * margin, log_height, TRUE);
 }
+
 static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     switch(m) {
     case WM_CREATE: {
@@ -487,8 +665,11 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         g_font=CreateFontA(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH|FF_DONTCARE,"Segoe UI");
         rebuild_brushes();
         add_button(w,"CPU CAPABILITY SCAN",ID_PROFILE); add_button(w,"RUN PROCESSOR SUITE",ID_SUITE); add_button(w,"REVIEW SOURCE FILE",ID_REVIEW); add_button(w,"METRIC LAB",ID_METRIC_LAB); add_button(w,"EMBEDDED C",ID_EMBEDDED); add_button(w,"LIGHT THEME",ID_THEME); add_button(w,"MOTION SETTINGS",ID_MOTION);
+        add_button(w,"QUICK CPU BENCHMARK",ID_QUICK_BENCH); add_button(w,"COPY SESSION LOG",ID_COPY_LOG); add_button(w,"SAVE SESSION LOG",ID_SAVE_LOG);
+        add_button(w,"ZOOM IN",ID_ZOOM_IN); add_button(w,"ZOOM OUT",ID_ZOOM_OUT); add_button(w,"RESET ZOOM",ID_ZOOM_RESET);
+        add_button(w,"PROCESS CONTEXT",ID_PROCESS_CONTEXT); add_button(w,"ABOUT WORKSTATION",ID_ABOUT); add_button(w,"EXPORT CSV PROFILE",ID_EXPORT_CSV);
         add_button(w,"SAVE JSON REPORT",ID_SAVE_REPORT); add_button(w,"CLEAR LOG",ID_CLEAR);
-        g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nCPU operations are read-only and bounded. DSP actions process a local in-memory audio buffer.\r\n",
+        g_log=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","Pytyliki desktop workstation initialized.\r\nDeveloper: Ivan-VHS\r\nHardware operations are read-only and bounded. Source inspection never executes or modifies the selected file.\r\n",
             WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY|ES_NOHIDESEL,0,0,10,10,w,NULL,GetModuleHandleA(NULL),NULL);
         g_log_font=CreateFontA(-14,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,FIXED_PITCH|FF_MODERN,"Consolas");
         if (g_log_font) SendMessageA(g_log,WM_SETFONT,(WPARAM)g_log_font,TRUE); else apply_font(g_log);
@@ -507,7 +688,7 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
     case WM_CTLCOLOREDIT: {
         HDC dc=(HDC)p; HWND control=(HWND)l;
         if (control==g_log) {
-            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_SECONDARY : RGB(229,237,247));
+            SetTextColor(dc,g_dark_mode ? MORA_IMPERIAL_MEDIANT : MORA_LIGHT_SECONDARY);
             SetBkColor(dc,log_color()); return (LRESULT)g_log_brush;
         }
         SetTextColor(dc,text_color()); SetBkColor(dc,input_color());
@@ -528,24 +709,13 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             int danger=(id==ID_CLEAR), primary=primary_button(id);
             COLORREF fill=danger?((selected||hot)?red_hover_color():red_color()):
                 primary?((selected||hot)?blue_hover_color():blue_color()):
-                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:RGB(217,232,255)):input_color());
+                (selected||hot?(g_dark_mode?MORA_IMPERIAL_SELECTION:MORA_LIGHT_SELECTION):input_color());
             COLORREF ink=button_ink(primary,danger);
             HBRUSH brush=CreateSolidBrush(fill);
             HPEN pen=CreatePen(PS_SOLID,1,danger?red_color():primary?blue_color():border_color());
             HGDIOBJ old_brush=SelectObject(item->hDC,brush), old_pen=SelectObject(item->hDC,pen);
             RECT rc=item->rcItem;
             RoundRect(item->hDC,rc.left+1,rc.top+1,rc.right-1,rc.bottom-1,16,16);
-            /* Raised XP-like bevel; pressed state reverses the edge luminance. */
-            HPEN edge_top=CreatePen(PS_SOLID,1,selected?MORA_IMPERIAL_BORDER:MORA_IMPERIAL_SECONDARY);
-            HPEN edge_bottom=CreatePen(PS_SOLID,1,selected?MORA_IMPERIAL_SECONDARY:MORA_IMPERIAL_BORDER);
-            HGDIOBJ previous_pen=SelectObject(item->hDC,edge_top);
-            MoveToEx(item->hDC,rc.left+6,rc.top+2,NULL);
-            LineTo(item->hDC,rc.right-7,rc.top+2);
-            SelectObject(item->hDC,edge_bottom);
-            MoveToEx(item->hDC,rc.left+6,rc.bottom-3,NULL);
-            LineTo(item->hDC,rc.right-7,rc.bottom-3);
-            SelectObject(item->hDC,previous_pen);
-            DeleteObject(edge_top); DeleteObject(edge_bottom);
             SetBkMode(item->hDC,TRANSPARENT); SetTextColor(item->hDC,ink);
             char label[256]={0}; GetWindowTextA(item->hwndItem,label,(int)sizeof(label));
             InflateRect(&rc,-7,-3);
@@ -582,17 +752,21 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
             case ID_HOTKEY_ZOOM_IN: set_log_font_size(g_log_font_size+1); return 0;
             case ID_HOTKEY_ZOOM_OUT: set_log_font_size(g_log_font_size-1); return 0;
             case ID_HOTKEY_ZOOM_RESET: set_log_font_size(14); return 0;
+            case ID_QUICK_BENCH: run_quick_benchmark(); break;
+            case ID_COPY_LOG: copy_session_log(); break;
+            case ID_SAVE_LOG: save_session_log(); break;
+            case ID_ZOOM_IN: set_log_font_size(g_log_font_size + 1); break;
+            case ID_ZOOM_OUT: set_log_font_size(g_log_font_size - 1); break;
+            case ID_ZOOM_RESET: set_log_font_size(14); break;
+            case ID_PROCESS_CONTEXT: show_process_context(); break;
+            case ID_ABOUT: show_workstation_about(); break;
+            case ID_EXPORT_CSV: export_csv_profile(); break;
             case ID_PROFILE: show_profile(); break;
             case ID_SUITE: run_suite(); break;
             case ID_REVIEW: review_source(); break;
             case ID_METRIC_LAB: show_metric_lab(); break;
             case ID_EMBEDDED: show_embedded_profiles(); break;
             case ID_MOTION: show_motion_settings(); break;
-            case ID_LOAD_WAV: load_wav(); break;
-            case ID_TONE: generate_tone(); break;
-            case ID_LOWPASS: case ID_COMPRESS: case ID_SATURATE: case ID_GAIN: audio_effect(LOWORD(p)); break;
-            case ID_MEASURE: measure_audio(); break;
-            case ID_EXPORT: export_wav(); break;
             case ID_SAVE_REPORT: save_report(); break;
             case ID_CLEAR: SetWindowTextA(g_log,"Session log cleared.\r\n"); break;
             case ID_THEME:
@@ -605,7 +779,6 @@ static LRESULT CALLBACK wndproc(HWND w,UINT m,WPARAM p,LPARAM l) {
         }
         return 0;
     case WM_DESTROY:
-        pl_audio_free(&g_audio);
         if (g_font) DeleteObject(g_font);
         if (g_log_font) DeleteObject(g_log_font);
         if (g_page_brush) DeleteObject(g_page_brush);

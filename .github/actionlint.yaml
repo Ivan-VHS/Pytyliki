@@ -1,3 +1,4 @@
+# actionlint: runner labels declared by this repository's self-hosted build fleet.
 self-hosted-runner:
   labels:
     - e2k
