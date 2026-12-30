@@ -1,7 +1,7 @@
 # Pytyliki native language and systems-toolchain contract v1
 
 **Workstream:** RPR-PYT-MIGRATION-2026 · **Slice:** MIG-03  
-**Status:** target contract; the complete Pytyliki compiler/runtime and native toolchain are not yet qualified.  
+**Status:** target contract; an experimental one-block x86_64 compiler bootstrap now exists, but the complete Pytyliki compiler/runtime and native toolchain are not yet qualified.  
 **Owner:** Ivan-VHS/Pytyliki
 
 ## 1. Purpose
@@ -25,6 +25,8 @@ Pytyliki owns:
 Reaper owns application workflows, musical intent, pack recipes, manifests, policy, device/driver evidence interpretation, OS service policy and orchestration.
 
 Pytyliki must not absorb Reaper policy or product UI. Reaper must not reproduce Pytyliki kernels or reach hardware through an undocumented path.
+
+The current executable milestone is documented in [PYTYLIKI_NATIVE_COMPILER_V1.md](PYTYLIKI_NATIVE_COMPILER_V1.md). It is intentionally a restricted C11 bootstrap and does not satisfy the full compiler requirements below.
 
 ## 3. Target language and compiler requirements
 

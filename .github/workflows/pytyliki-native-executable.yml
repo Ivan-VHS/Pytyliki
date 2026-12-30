@@ -1,0 +1,67 @@
+name: Pytyliki native compiler executable
+
+on:
+  pull_request:
+    paths:
+      - "src/pytyliki_source.*"
+      - "src/pytyliki_native_compiler.*"
+      - "src/pytyliki_native_executable.c"
+      - "src/pytyliki_native_compile_cli.c"
+      - "tests/test_pytyliki_source.c"
+      - "tests/test_pytyliki_native_compiler.c"
+      - "tests/test_pytyliki_200_requirement_traceability.py"
+      - "docs/PYTYLIKI_200_REQUIREMENTS_TRACEABILITY_V1.md"
+      - "examples/native-compiler/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/pytyliki-native-executable.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pytyliki-native-executable-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compiler:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC release
+            cc: gcc
+            cflags: ""
+          - name: Clang release
+            cc: clang
+            cflags: ""
+          - name: GCC ASan + UBSan
+            cc: gcc
+            cflags: "-fsanitize=address,undefined -fno-omit-frame-pointer"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure native compiler tests
+        run: >
+          cmake -S . -B build/native-compiler
+          -DBUILD_TESTING=ON
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=${{ matrix.cc }}
+          -DCMAKE_C_FLAGS="${{ matrix.cflags }}"
+
+      - name: Build source frontend, native compiler, CLI and tests
+        run: >
+          cmake --build build/native-compiler --parallel 2
+          --target pytyliki-native-compile pytyliki-native-compiler-tests
+
+      - name: Execute compiler and generated ELF regressions
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: >
+          ctest --test-dir build/native-compiler
+          --output-on-failure
+          -R "pytyliki-native-compiler-v1|native-compiler-cli|pytyliki-200-requirement-traceability-v1"

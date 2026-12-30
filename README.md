@@ -20,19 +20,9 @@ Compact navigation by function; all source paths remain unchanged.
 
 ## Pytyliki Core language evolution
 
-The repository includes a bounded, function-first Pytyliki Core source frontend and a deterministic typed SSA IR lowerer. The frontend checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and bounded compile-time data generation. The IR stage preserves verified types and effects in stable output.
+The repository includes a bounded, function-first Pytyliki Core frontend and an experimental native compiler bootstrap. The frontend checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and limited compile-time data generation. The compiler currently lowers one pure scalar function to x86_64 and can emit raw code, ELF64/SysV or COFF64/Win64 objects without LLVM.
 
-The source parser and IR lowerer are still C11 bootstrap components; this is **not yet a native machine-code compiler or runtime**. ABI lowering, instruction selection, object emission, relocations and linking remain separate qualification stages. The existing KREMNIY hardware/layout profile remains separate.
-
-Build and check the language slice:
-
-```sh
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --target pytyliki-source --parallel
-ctest --test-dir build --output-on-failure -R 'pytyliki-core-(function-frontend|ssa-ir)-v1-tests'
-./build/pytyliki-source check examples/function-first/checked_arithmetic.ptl
-./build/pytyliki-source ir examples/function-first/checked_arithmetic.ptl
-```
+This is a **partial C11 bootstrap slice**, not a complete or self-hosted compiler/runtime: general CFG, calls, linear-scan allocation, emitted relocation sections, unwind metadata and the checked-result ABI are not implemented yet. See the [native compiler v1 boundary](docs/PYTYLIKI_NATIVE_COMPILER_V1.md). The existing KREMNIY hardware/layout profile remains separate.
 
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
@@ -60,7 +50,8 @@ ctest --test-dir build --output-on-failure -R 'pytyliki-core-(function-frontend|
 - [Function-first Core v1 specification](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
 - [Native compiler integration v1](docs/PYTYLIKI_NATIVE_COMPILER_INTEGRATION_V1.md)
 - [Function-first source example](examples/function-first/core_primitives.ptl)
-- [Checked arithmetic example](examples/function-first/checked_arithmetic.ptl)
+- [Native compiler v1 and CLI](docs/PYTYLIKI_NATIVE_COMPILER_V1.md)
+- [Native compiler examples](examples/native-compiler/)
 - [Language maturity and feature boundaries](docs/FEATURES.md)
 
 The native core uses C11 and CMake. Python 3 is used for supporting tools; Reaper integrations are explicit and optional. The project targets Windows and Linux, with the desktop workbench focused on Windows.
