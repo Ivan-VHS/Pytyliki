@@ -80,23 +80,10 @@ This section translates the owner's durable engineering preferences into reposit
 - Keep user data and existing repository changes safe; review the full diff and verify the resulting branch/PR/CI state before reporting.
 - A task is complete only when its stated acceptance criteria pass or the remaining blocker is precisely documented with evidence, impact and a concrete next step.
 
-- Specify ownership, widths, alignment, capacity, errors and versioning for every public native ABI boundary.
-- Validate ISA support separately from OS-enabled execution state. Never execute unsupported hardware instructions as part of discovery.
-- Use checked bounds, explicit numerical/overflow semantics, deterministic reference vectors and reproducible benchmark evidence.
-- Never perform a host effect implicitly; require explicit capabilities and recovery plans for write, erase, firmware and protection operations.
-- Treat the current C11/Python compatibility code as migration scaffolding until a Pytyliki replacement passes ABI and behavior parity.
+### Ecosystem coherence
 
-## Portfolio alignment v1
+The ecosystem roadmap (DAK, Pytyliki, Kaskad, OPlague/Oplag, Reaper and Ventu/VentuSample) is a strategic direction, not proof that every proposed subsystem or product name is already implemented. Follow the checked-in federation, language profile, ADRs and repository-specific ownership as the current source of truth. Cross-repository changes require explicit versioned contracts, compatibility evidence and coordinated tests; do not force a migration merely to make repositories look uniform.
 
-This repository participates in the Ivan-VHS portfolio under the [Reaper Ecosystem Repository Integration v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/ECOSYSTEM_REPOSITORY_INTEGRATION_V1.md) and the [machine-readable repository registry](https://github.com/Ivan-VHS/Reaper/blob/main/.architecture/ecosystem-repository-registry.v1.json).
+### Required completion note
 
-Apply the shared [Ivan-VHS Code Style v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_CODE_STYLE.md) together with this repository's existing language, domain, ABI, security and documentation standards. Local rules may refine the baseline but must not weaken it.
-
-Preserve native languages, product ownership, public APIs, ABIs, serialized formats, deterministic behavior, resource limits and existing safety boundaries. Reaper source files, a binding manifest or a layout-only CI gate are not proof of runtime integration; use the repository's recorded maturity and promote it only with executed adapter-level evidence. Keep changes focused: no mass renaming, blanket formatting or third-language runtime/tooling introduced solely for uniformity.
-
-## Ivan-VHS portfolio identity (mandatory)
-
-- Use the exact canonical spelling **Ivan-VHS** for first-party author, maintainer and portfolio identity.
-- Keep the shared brand lockup in `assets/ivan-vhs-brand.svg`; do not introduce alternate spellings or third-party product marks into the visible first-party lockup.
-- Preserve third-party copyright, licensing, trademark and authorship notices when documenting or integrating external tools and services.
-- Treat workflow names, API identifiers, source-code symbols and interoperability references as technical identifiers, not as visible portfolio branding.
+Report: outcome and design choice; changed files/repositories; exact checks and results; contract/integration effects; Git/PR/CI/release state; remaining risks or external blockers. Keep it concise, factual and evidence-linked.
