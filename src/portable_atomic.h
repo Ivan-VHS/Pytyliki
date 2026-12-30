@@ -123,6 +123,10 @@ static inline void pl_atomic_thread_fence(pl_atomic_memory_order order) {
     (void)order;
     MemoryBarrier();
 }
+static inline void pl_atomic_signal_fence(pl_atomic_memory_order order) {
+    (void)order;
+    _ReadWriteBarrier();
+}
 
 #else
 #include <stdatomic.h>
@@ -197,6 +201,9 @@ static inline void pl_atomic_size_store(pl_atomic_size *value, size_t desired,
 }
 static inline void pl_atomic_thread_fence(pl_atomic_memory_order order) {
     atomic_thread_fence(pl_atomic_native_order(order));
+}
+static inline void pl_atomic_signal_fence(pl_atomic_memory_order order) {
+    atomic_signal_fence(pl_atomic_native_order(order));
 }
 #endif
 

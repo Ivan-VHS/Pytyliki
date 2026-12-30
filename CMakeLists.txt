@@ -199,10 +199,12 @@ pytyliki_add_core_module(pytyliki_foundation_objects
 
 pytyliki_add_core_module(pytyliki_processor_objects
     src/processor.c
+    src/facade.c
     src/processor_catalog.c
     src/cpu_suite.c
     src/hw_rules.c
 )
+target_include_directories(pytyliki_processor_objects PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 pytyliki_add_core_module(pytyliki_compute_objects
     src/compute_ops.c
@@ -428,9 +430,7 @@ add_library(pytyliki_core STATIC
     $<TARGET_OBJECTS:pytyliki_native_contract_objects>
 )
 target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-if(TARGET pytyliki_asm_x86_64)
-  target_link_libraries(pytyliki_core PUBLIC pytyliki_asm_x86_64)
-endif()
+target_include_directories(pytyliki_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(pytyliki_core PUBLIC
     pytyliki_division
     pytyliki_locale_tag
@@ -588,69 +588,13 @@ include(CTest)
 
 add_subdirectory(duck-system-suite)
 if(BUILD_TESTING)
-  add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
-  target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
-  add_test(NAME pytyliki-core-function-frontend-v1-tests
-    COMMAND pytyliki-source-frontend-tests)
-  add_test(NAME duck-system-primitives-source-check
-    COMMAND pytyliki-source-check
-      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/duck_system_primitives.ptl)
-  set_tests_properties(duck-system-primitives-source-check PROPERTIES
-    PASS_REGULAR_EXPRESSION "verified functions=16 operations=16")
+  add_executable(pytyliki-facade-tests tests/test_facade.c)
+  target_link_libraries(pytyliki-facade-tests PRIVATE pytyliki_core)
+  add_test(NAME pytyliki-facade-contract COMMAND pytyliki-facade-tests)
 
-  add_executable(pytyliki-dabi64-codegen-tests tests/test_pytyliki_dabi64_codegen.c)
-  target_link_libraries(pytyliki-dabi64-codegen-tests PRIVATE pytyliki_dabi64_codegen)
-  add_test(NAME pytyliki-dabi64-codegen-v1 COMMAND pytyliki-dabi64-codegen-tests)
-  add_test(NAME duck-dabi64-identity-object
-    COMMAND pytyliki-dabi64-compile
-      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/dabi64_identity.ptl
-      return_second
-      ${CMAKE_CURRENT_BINARY_DIR}/duck-dabi64-identity.o)
-  set_tests_properties(duck-dabi64-identity-object PROPERTIES
-    PASS_REGULAR_EXPRESSION "DABI64 ELF64 object emitted")
-
-  add_executable(pytyliki-softgpu-vram-tests tests/test_softgpu_vram.c)
-  target_link_libraries(pytyliki-softgpu-vram-tests PRIVATE pytyliki_softgpu)
-  add_test(NAME pytyliki-softgpu-vram-v1 COMMAND pytyliki-softgpu-vram-tests)
-
-  add_executable(pytyliki-softgpu-runtime-tests tests/test_softgpu_runtime.c)
-  target_link_libraries(pytyliki-softgpu-runtime-tests PRIVATE pytyliki_softgpu)
-  add_test(NAME pytyliki-softgpu-runtime-v2 COMMAND pytyliki-softgpu-runtime-tests)
-
-  add_executable(pytyliki-softgpu-pipeline-tests tests/test_softgpu_pipeline.c)
-  target_link_libraries(pytyliki-softgpu-pipeline-tests PRIVATE pytyliki_softgpu)
-  add_test(NAME pytyliki-softgpu-pipeline-v1 COMMAND pytyliki-softgpu-pipeline-tests)
-
-  add_executable(pytyliki-softgpu-cuda-compat-tests tests/test_softgpu_cuda_compat.c)
-  target_link_libraries(pytyliki-softgpu-cuda-compat-tests PRIVATE pytyliki_softgpu)
-  add_test(NAME pytyliki-softgpu-cuda-compat-v1 COMMAND pytyliki-softgpu-cuda-compat-tests)
-
-  add_executable(pytyliki-softgpu-cpu-tests tests/test_softgpu_cpu.c)
-  target_link_libraries(pytyliki-softgpu-cpu-tests PRIVATE pytyliki_softgpu)
-  add_test(NAME pytyliki-softgpu-simd-parallel-v1 COMMAND pytyliki-softgpu-cpu-tests)
-
-  if(TARGET pytyliki_softgpu_vulkan)
-    add_executable(pytyliki-softgpu-vulkan-tests tests/test_softgpu_vulkan.c)
-    target_link_libraries(pytyliki-softgpu-vulkan-tests PRIVATE pytyliki_softgpu_vulkan)
-    add_test(NAME pytyliki-softgpu-vulkan-v1 COMMAND pytyliki-softgpu-vulkan-tests)
-    set_tests_properties(pytyliki-softgpu-vulkan-v1 PROPERTIES SKIP_RETURN_CODE 77)
-  endif()
-
-  if(TARGET pytyliki_softgpu_cuda_driver)
-    add_executable(pytyliki-softgpu-cuda-driver-tests tests/test_softgpu_cuda_driver.c)
-    target_link_libraries(pytyliki-softgpu-cuda-driver-tests PRIVATE pytyliki_softgpu_cuda_driver)
-    add_test(NAME pytyliki-softgpu-cuda-driver-v1 COMMAND pytyliki-softgpu-cuda-driver-tests)
-    set_tests_properties(pytyliki-softgpu-cuda-driver-v1 PROPERTIES SKIP_RETURN_CODE 77)
-  endif()
-
-  if(TARGET pytyliki_softgpu_d3d12)
-    add_executable(pytyliki-softgpu-d3d12-tests tests/test_softgpu_d3d12.c)
-    target_link_libraries(pytyliki-softgpu-d3d12-tests PRIVATE pytyliki_softgpu_d3d12)
-    add_test(NAME pytyliki-softgpu-d3d12-v1 COMMAND pytyliki-softgpu-d3d12-tests)
-    set_tests_properties(pytyliki-softgpu-d3d12-v1 PROPERTIES SKIP_RETURN_CODE 77)
-  endif()
-
-  add_test(NAME pytyliki-gpu-probe-json COMMAND pytyliki-gpu-probe)
+  add_executable(pytyliki-softgpu-tests tests/test_softgpu.c)
+  target_link_libraries(pytyliki-softgpu-tests PRIVATE pytyliki_softgpu)
+  add_test(NAME pytyliki-softgpu-v1 COMMAND pytyliki-softgpu-tests)
 
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)

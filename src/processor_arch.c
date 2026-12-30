@@ -31,7 +31,7 @@ void pl_tr_arch_cpu_relax(void) {
     pl_tr_cpu_relax();
 #else
     /* Compiler-only barrier: no hardware pause is claimed on unsupported targets. */
-    pl_atomic_thread_fence(PL_ATOMIC_ORDER_SEQ_CST);
+    pl_atomic_signal_fence(PL_ATOMIC_ORDER_SEQ_CST);
 #endif
 }
 
