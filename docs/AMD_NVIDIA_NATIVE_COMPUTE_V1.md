@@ -11,6 +11,10 @@ CUDA and HIP libraries are never linked into the freestanding Duck kernel.
 The kernel receives only validated requests through its trusted host adapter.
 A Reaper route is not an authorization token.
 
+## Stable native status codes
+
+The shared C11 status enum includes `PL_SG_ERR_DEVICE` and `PL_SG_ERR_UNSUPPORTED`, used by both optional CUDA and HIP providers. This keeps provider failures distinguishable from caller argument errors, capacity failures and memory-budget exhaustion.
+
 ## Provider coverage
 
 | Vendor/API | Native object | Current adapter boundary |

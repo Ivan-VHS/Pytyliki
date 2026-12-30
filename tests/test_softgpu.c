@@ -85,6 +85,8 @@ static void test_validation_and_budget(void) {
     assert(pl_sg_init(NULL, 1u) == PL_SG_ERR_ARGUMENT);
     assert(pl_sg_query_device(NULL, NULL) == PL_SG_ERR_ARGUMENT);
     assert(pl_sg_status_name(PL_SG_ERR_IO)[0] == 'i');
+    assert(strcmp(pl_sg_status_name(PL_SG_ERR_DEVICE), "device") == 0);
+    assert(strcmp(pl_sg_status_name(PL_SG_ERR_UNSUPPORTED), "unsupported") == 0);
 }
 
 int main(void) {
