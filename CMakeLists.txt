@@ -242,7 +242,7 @@ add_library(pytyliki_project_path_policy STATIC
 )
 target_include_directories(pytyliki_project_path_policy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-# Audio DSP belongs to VentuSample; this workbench has no audio target.
+
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
@@ -430,6 +430,20 @@ if(BUILD_TESTING)
   add_executable(pytyliki-locale-tag-tests tests/test_locale_tag.c)
   target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
+
+  add_executable(pytyliki-hope-you-rise-tests
+    src/hope_you_rise_native.c
+    tests/test_hope_you_rise_native.c
+  )
+  target_include_directories(pytyliki-hope-you-rise-tests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+  )
+  if(UNIX)
+    target_link_libraries(pytyliki-hope-you-rise-tests PRIVATE m)
+  endif()
+  add_test(NAME hope-you-rise-native-contract-v1-tests
+    COMMAND pytyliki-hope-you-rise-tests
+  )
 
 
   find_package(Python3 QUIET COMPONENTS Interpreter)

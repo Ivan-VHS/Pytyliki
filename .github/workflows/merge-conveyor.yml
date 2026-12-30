@@ -13,7 +13,7 @@ on:
       - "Repository completeness contract"
       - "CodeQL Security Analysis"
       - "Beelzebul security gate"
-      - "Fast Feedback Quality Gate"
+      - "Repository quality"
       - "Secret history scan"
       - "Orchestration Contract"
     types: [completed]
