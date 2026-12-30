@@ -1495,6 +1495,7 @@ const char *pl_vlf_status_name(pl_vlf_status status) {
         case PL_VLF_PROCESS_TIMEOUT: return "process_timeout";
         case PL_VLF_IO_ERROR: return "io_error";
         case PL_VLF_IR_REJECTED: return "ir_rejected";
+        case PL_VLF_BATCH_NOT_STARTED: return "batch_not_started";
         default: return "unknown_status";
     }
 }

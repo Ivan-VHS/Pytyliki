@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(Pytyliki VERSION 0.7.0 LANGUAGES C)
 
+find_package(Threads REQUIRED)
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -346,8 +348,14 @@ endif()
 add_library(pytyliki_architecture_atlas STATIC src/architecture_atlas.c)
 target_include_directories(pytyliki_architecture_atlas PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-add_library(pytyliki_vhs_language_host STATIC src/vhs_language_host.c src/vhs_language_host.h)
+add_library(pytyliki_vhs_language_host STATIC
+    src/vhs_language_host.c
+    src/vhs_language_host.h
+    src/vhs_runtime_mesh.c
+    src/vhs_runtime_mesh.h
+)
 target_include_directories(pytyliki_vhs_language_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(pytyliki_vhs_language_host PUBLIC Threads::Threads)
 if(WIN32)
     target_link_libraries(pytyliki_vhs_language_host PUBLIC userenv advapi32)
 endif()
@@ -500,7 +508,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/softgpu.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/x86_64_mmu_contract.h DESTINATION include/pytyliki)
+install(FILES src/softgpu.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_runtime_mesh.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -657,6 +665,10 @@ if(BUILD_TESTING)
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
   add_test(NAME vhs-language-host-v1-tests COMMAND pytyliki-vhs-language-host-tests)
+
+  add_executable(pytyliki-vhs-runtime-mesh-tests tests/test_vhs_runtime_mesh.c)
+  target_link_libraries(pytyliki-vhs-runtime-mesh-tests PRIVATE pytyliki_vhs_language_host)
+  add_test(NAME vhs-runtime-mesh-v1-tests COMMAND pytyliki-vhs-runtime-mesh-tests)
 
   add_executable(pytyliki-vhs-ir-tests tests/test_vhs_ir_verify.c)
   target_link_libraries(pytyliki-vhs-ir-tests PRIVATE pytyliki_vhs_ir)
