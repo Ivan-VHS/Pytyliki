@@ -20,7 +20,7 @@ on:
   push:
     branches-ignore: [main]
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7 */6 * * *"
   workflow_dispatch:
 
 permissions:
