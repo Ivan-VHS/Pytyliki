@@ -41,7 +41,7 @@ Pytyliki's visual reference uses semantic **Pond Noir**, **Golden Reed** and **A
 
 ### Motion and effects
 
-README graphics are static. Native motion rules are defined in [UI_MOTION.md](UI_MOTION.md) and the [Anatidae motion constitution](ANATIDAE_MOTION_CONSTITUTION.md). Motion is functional feedback, not environmental decoration. Respect system reduced-motion settings, `UI_REDUCED_MOTION`, Eco mode and the actual native UI implementation. Do not claim 60/120 FPS, zero jitter or measured performance without a reproducible benchmark.
+README graphics are static. Native motion rules are defined in [UI_MOTION.md](UI_MOTION.md) and the [Motion Constitution v2026](MOTION_CONSTITUTION_V2026.md). Motion is functional feedback, not environmental decoration. Respect system reduced-motion settings, `UI_REDUCED_MOTION`, Eco mode and the actual native UI implementation. Do not claim 60/120 FPS, zero jitter or measured performance without a reproducible benchmark.
 
 ## Diagram and documentation toolchain
 
