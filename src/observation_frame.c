@@ -31,16 +31,56 @@ static int sha256_valid(const char *value) {
     return 1;
 }
 
+static unsigned decimal_value(const char *value, size_t start, size_t count) {
+    size_t offset;
+    unsigned result = 0u;
+    for (offset = 0u; offset < count; ++offset) {
+        result = result * 10u + (unsigned)(value[start + offset] - '0');
+    }
+    return result;
+}
+
+static int leap_year(unsigned year) {
+    return year % 4u == 0u && (year % 100u != 0u || year % 400u == 0u);
+}
+
+static unsigned days_in_month(unsigned year, unsigned month) {
+    static const unsigned days[12] = {
+        31u, 28u, 31u, 30u, 31u, 30u,
+        31u, 31u, 30u, 31u, 30u, 31u
+    };
+    if (month == 0u || month > 12u) return 0u;
+    if (month == 2u && leap_year(year)) return 29u;
+    return days[month - 1u];
+}
+
 static int utc_timestamp_valid(const char *value, size_t capacity) {
     size_t index;
-    if (bounded_length(value, capacity) != 20u || value[4] != '-' ||
-        value[7] != '-' || value[10] != 'T' || value[13] != ':' ||
-        value[16] != ':' || value[19] != 'Z') return 0;
+    unsigned year;
+    unsigned month;
+    unsigned day;
+    unsigned hour;
+    unsigned minute;
+    unsigned second;
+
+    if (value == NULL || bounded_length(value, capacity) != 20u ||
+        value[4] != '-' || value[7] != '-' || value[10] != 'T' ||
+        value[13] != ':' || value[16] != ':' || value[19] != 'Z') return 0;
     for (index = 0u; index < 19u; ++index) {
         if (index == 4u || index == 7u || index == 10u ||
             index == 13u || index == 16u) continue;
         if (value[index] < '0' || value[index] > '9') return 0;
     }
+
+    year = decimal_value(value, 0u, 4u);
+    month = decimal_value(value, 5u, 2u);
+    day = decimal_value(value, 8u, 2u);
+    hour = decimal_value(value, 11u, 2u);
+    minute = decimal_value(value, 14u, 2u);
+    second = decimal_value(value, 17u, 2u);
+
+    if (year == 0u || day == 0u || day > days_in_month(year, month)) return 0;
+    if (hour > 23u || minute > 59u || second > 59u) return 0;
     return 1;
 }
 
