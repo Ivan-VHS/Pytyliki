@@ -100,8 +100,8 @@
       "target": "Native compute pipeline and numeric processing",
       "acceptance": "Review numerical correctness, bounded memory use, interface contracts, compatibility and regression evidence as one change set.",
       "evidence": [
-        "src/compute_ops.c",
-        "tests/test_compute_ops.c"
+        "src/audio_dsp.c",
+        "tests/test_audio_dsp.c"
       ]
     },
     {
@@ -241,7 +241,7 @@
       "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time.",
       "evidence": [
         ".github/workflows/ci.yml",
-        "tests/test_compute_ops.c"
+        "tests/test_audio_dsp.c"
       ]
     },
     {
