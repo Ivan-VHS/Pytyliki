@@ -36,3 +36,27 @@ yet parse source text, resolve labels, emit relocation records, support all
 addressing modes, SIMD/FPU instruction sets or all privilege extensions.
 Source-level assembly semantics remain outside the Pytyliki native mechanism
 boundary.
+
+
+## v1.1 — bounded address and relative-control-flow forms
+
+The native encoder additionally supports:
+
+| Form | Instruction record | Encoding contract |
+|---|---|---|
+| Register load | `MOV_REG_MEM_BASE_DISP32` | `destination = data register`, `source = base register`, `immediate = signed disp32` |
+| Register store | `MOV_MEM_BASE_DISP32_REG` | Same register fields; stores the data register to the addressed memory operand |
+| Address calculation | `LEA_REG_BASE_DISP32` | Same base-plus-displacement fields |
+| RIP-relative load | `MOV_REG_RIP_DISP32` | `destination = data register`, `source = 0`, signed disp32 from the end of the instruction |
+| RIP-relative address | `LEA_REG_RIP_DISP32` | Same RIP-relative displacement rule |
+| Direct control flow | `JMP_REL32`, `CALL_REL32`, `JZ_REL32`, `JNZ_REL32` | Signed rel32 from the end of the encoded instruction |
+
+Base addressing uses ModR/M with a deterministic disp32 and emits SIB when the base is RSP/R12. RBP/R13 are encoded with the explicit disp32 form. REX.W/R/B bits are derived from the selected 64-bit data and base registers. Displacements outside the signed 32-bit range are rejected with `KREMNIY_X86_64_IMMEDIATE_RANGE`.
+
+The instruction record layout and existing opcode values are unchanged. Encoding remains fixed-capacity, allocation-free and transactional: a rejected instruction does not modify the caller's output record. The bytes are returned as data and are never executed by the encoder.
+
+### Roadmap evidence boundary
+
+This increment supplies a tested portion of the uploaded machine-code roadmap: instruction-byte encoding, REX/ModR/M/SIB construction, base-plus-displacement addressing, RIP-relative addressing, rel32 control flow, explicit range rejection and deterministic regression vectors.
+
+It does **not** implement an assembly text parser, label resolution, relocation records, a complete linker, SIMD/FPU encodings, PE/COFF output, executable loading, ABI/unwind validation, runtime instruction dispatch, hardware execution, signing or production-release attestation. The existing ELF64 writer remains a separate bounded ET_REL emitter that accepts caller-supplied bytes; this encoder increment does not silently connect or expand its relocation semantics.

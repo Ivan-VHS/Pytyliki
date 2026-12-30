@@ -38,12 +38,25 @@ typedef enum {
     KREMNIY_X86_64_ADD_REG_IMM32,
     KREMNIY_X86_64_SUB_REG_IMM32,
     KREMNIY_X86_64_JMP_REG,
-    KREMNIY_X86_64_CALL_REG
+    KREMNIY_X86_64_CALL_REG,
+    KREMNIY_X86_64_MOV_REG_MEM_BASE_DISP32,
+    KREMNIY_X86_64_MOV_MEM_BASE_DISP32_REG,
+    KREMNIY_X86_64_LEA_REG_BASE_DISP32,
+    KREMNIY_X86_64_MOV_REG_RIP_DISP32,
+    KREMNIY_X86_64_LEA_REG_RIP_DISP32,
+    KREMNIY_X86_64_JMP_REL32,
+    KREMNIY_X86_64_CALL_REL32,
+    KREMNIY_X86_64_JZ_REL32,
+    KREMNIY_X86_64_JNZ_REL32
 } kremniy_x86_64_opcode;
 
 /* Register numbers use the architectural encoding: RAX=0 through R15=15.
    For register-to-register instructions, destination is the r/m operand and
-   source is the reg operand. Unused fields must be zero for fixed instructions. */
+   source is the reg operand. For base-memory instructions, destination is the
+   data register (load destination or store source), source is the base register,
+   and immediate is a signed disp32. For RIP-relative and direct-branch forms,
+   immediate is the signed displacement from the end of the encoded instruction.
+   Unused fields must be zero. The record layout remains unchanged. */
 typedef struct {
     kremniy_x86_64_opcode opcode;
     uint8_t destination;
