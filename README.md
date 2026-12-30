@@ -75,7 +75,7 @@ The policy requires caller-supplied recent interaction, audio/network, thermal a
 
 Processor discovery remains read-only. The separate host qualification command can temporarily change affinity for its calling thread only when explicitly requested with `--pin-cpu`; it restores the previous affinity before returning. Neither path changes registers, clock settings, voltage, firmware or device state. Embedded MMIO and DMA examples remain test models and do not access physical hardware.
 
-The historical src/win_gui.c source remains excluded from the default build. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
+The obsolete, unbuilt Win32 audio workbench has been removed after audio ownership moved to VentuSample. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
 
 ## Data flow
 

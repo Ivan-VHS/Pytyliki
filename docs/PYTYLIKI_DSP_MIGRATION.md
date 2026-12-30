@@ -23,27 +23,4 @@ Pytyliki must not reintroduce audio buffers, WAV processing, DSP, loudness measu
 
 Changes to the migrated algorithms and their tests are made in VentuSample. Pytyliki may maintain this ownership record and versioned cross-repository metadata where required, but must not maintain a duplicate implementation.
 
-- **Ownership:** VentuSample owns audio generation and offline DSP; Pytyliki owns processor/system discovery, measured evidence and generic compute/metrics.
-- **Execution:** migrated audio code remains offline and buffer-based. This migration does not create real-time audio callbacks, device access, plugin hosting or network processing.
-- **Interface:** cross-project reuse is through explicit versioned interfaces and manifests. Do not link private source directories or silently copy the same C implementation into both repositories.
-- **Build:** VentuSample compiles the imported module as C11 alongside its C++20 engine; its native tests run in VentuSample CTest.
-- **Diagnostics:** audio-specific VNT error IDs and pack-manifest audit are owned and documented in VentuSample.
-
-## Verification and source of truth
-
-The implementation, build graph, tests and detailed migration record are maintained in:
-
-- [VentuSample DSP migration contract](https://github.com/Ivan-VHS/VentuSample/blob/main/docs/PYTYLIKI_DSP_MIGRATION.md)
-- [VentuSample source compatibility module](https://github.com/Ivan-VHS/VentuSample/tree/main/src/compat/pytyliki-dsp)
-- [Pytyliki feature matrix](FEATURES.md)
-- [Pytyliki federation contract](../federation/octa-pyramid.v1.json)
-
-A passing evidence-path check verifies that the ownership record is present; it does not independently certify audio fidelity or real-time behavior. DSP correctness remains governed by VentuSample's CTest and numerical regression evidence.
-
-## Maintenance rule
-
-Changes to the migrated audio implementation are made in VentuSample only. Pytyliki may update this boundary record and the federation contract when a public interface or ownership decision changes, but must not reintroduce a second implementation.
-
-## Audio-analysis ABI ownership update
-
-The additional bounded PCM analysis, genre-envelope comparator and EBU R128 C11 implementation (`audio_dsp`, `audio_genre`, `audio_loudness`) and their test vectors have also been transferred to `VentuSample/src/native_dsp/compat/pytyliki/`. The canonical engine equivalents remain in VentuSample's native analysis modules. Pytyliki no longer builds, tests, installs or advertises these audio modules; the compatibility ABI is maintained by VentuSample while consumers migrate.
+The migration is offline and buffer-based. It does not imply a real-time audio driver, audio-device access or a plugin host.
