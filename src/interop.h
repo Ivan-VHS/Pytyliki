@@ -331,12 +331,7 @@ PYTYLIKI_FFI_API int32_t pytyliki_v1_native_dma_transition(
 PYTYLIKI_FFI_API int32_t pytyliki_v1_native_dma_cpu_access_validate(
     const pl_dma_resource *resource, uint64_t expected_generation);
 
-/* The v1 API is an in-process C ABI. Input pointers are borrowed for the
- * duration of the call; returned descriptor text is immutable registry storage. */
-typedef pl_metric_query_t pytyliki_metric_query_v1;
-typedef pl_metric_operation_t pytyliki_metric_operation_v1;
-typedef pl_metric_search_result_t pytyliki_metric_search_result_v1;
-
+/* Search is bounded by query.limit and caller-owned result_capacity. */
 /* Search is bounded by query.limit and caller-owned result_capacity. */
 
 /* Optional reciprocal PytyRe bridge to Reaper's native C17 ABI.

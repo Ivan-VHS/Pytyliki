@@ -305,11 +305,11 @@ int pl_silicon_rpr32_step(pl_silicon_runtime *runtime,
         case 0x14u: program->registers[rd] |= (uint32_t)immediate; break;
         case 0x15u: break;
         case 0x16u:
-            status = pl_silicon_mmio_read(runtime, bank, mmio->name,
+            status = pl_silicon_runtime_mmio_read(runtime, bank, mmio->name,
                                           &program->registers[rd]);
             break;
         case 0x17u:
-            status = pl_silicon_mmio_write(runtime, bank, mmio->name,
+            status = pl_silicon_runtime_mmio_write(runtime, bank, mmio->name,
                                            program->registers[rs]);
             break;
         default: status = PL_SILICON_EVERIFY; break;
