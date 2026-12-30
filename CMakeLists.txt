@@ -461,8 +461,7 @@ install(FILES src/pytyliki_source.h DESTINATION include/pytyliki)
 
 include(CTest)
 
-# Keep the native function-access CLI and GUI in the canonical root build graph.
-add_subdirectory(native/function_access)
+add_subdirectory(duck-system-suite)
 if(BUILD_TESTING)
   add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
   target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)

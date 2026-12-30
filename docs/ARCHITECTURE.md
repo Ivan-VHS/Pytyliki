@@ -16,6 +16,7 @@
 | `pytyliki_locale_tag` | Bounded locale-tag validation and canonical casing | Static leaf; no dependency on workstation core |
 | `pytyliki_hope_you_rise` | Reaper/HopeYouRise native validation boundary for render scene, pipeline lifecycle, asset chunks and stream batches | Standalone C11 static leaf; no GPU or OS authority |
 | `pytyliki_qcs` | Bounded QCS parser and AST construction | Static leaf; CLI consumes its API |
+| `pytyliki_duck_system_suite` | Stable Duck system-program registry and bounded native inspection CLI | Static library backed by `pytyliki_preservation`; DAK is the caller-side capability broker |
 | `pytyliki_atomic_quantum` | Bounded state-vector numerical engine | Static leaf; declares its own UNIX math dependency |
 | `pytyliki_trace` | Measurement records and cadence analysis | Static leaf; declares its own UNIX math dependency |
 | `pytyliki_budget` | Deterministic budget plans | Static leaf |

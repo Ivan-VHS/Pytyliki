@@ -21,7 +21,11 @@ Compact navigation by function; all source paths remain unchanged.
 
 **Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim). The current desktop shell's seven-page implementation and exact window inventory are documented in [Imperial Noir Workbench redesign](docs/PYTYLIKI_WORKBENCH_IMPERIAL_NOIR_2026.md).
 
-## Pytyliki Core language evolution
+- Read CPU topology, memory, and reported ISA capabilities.
+- Build and inspect the Duck System Suite: 563 stable user-space program IDs, with native, DAK-delegated, and specified maturity states kept explicit.
+- Run bounded CPU, memory, and numerical measurements with checksums.
+- Inspect results as versioned pytyliki.report.v1 JSON.
+- Work with Embedded C projects, targets, builds, and linker memory reports.
 
 The repository includes a bounded, function-first Pytyliki Core frontend and an experimental native compiler bootstrap. The frontend checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and limited compile-time data generation. The compiler currently lowers one pure scalar function to x86_64 and can emit raw code, ELF64/SysV or COFF64/Win64 objects without LLVM.
 
