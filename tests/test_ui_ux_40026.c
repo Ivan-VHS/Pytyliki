@@ -24,5 +24,36 @@ int main(void) {
     assert(pl_ui_clamp_font_size(5) == 10);
     assert(pl_ui_clamp_font_size(50) == 20);
     assert(isfinite(pl_ui_contrast_ratio_rgb(0,0,0,0,0,0)));
+#ifdef _WIN32
+    /* Audio-derived roles stay tied to the Imperial Noir semantic palette. */
+    assert(MORA_IMPERIAL_TONIC == MORA_IMPERIAL_PAGE);
+    assert(MORA_IMPERIAL_MEDIANT == MORA_IMPERIAL_SECONDARY);
+    assert(MORA_IMPERIAL_DOMINANT == MORA_IMPERIAL_BRAND);
+    assert(MORA_IMPERIAL_ON_DOMINANT == MORA_IMPERIAL_ON_BRAND);
+    /* Theme owner must define contrast-safe Warm Atelier roles for win_gui.c. */
+    assert(MORA_IMPERIAL_PAGE != MORA_LIGHT_PAGE);
+    assert(MORA_IMPERIAL_HEADER != MORA_LIGHT_HEADER);
+    assert(MORA_IMPERIAL_SURFACE != MORA_LIGHT_SURFACE);
+    assert(MORA_IMPERIAL_BRAND != MORA_LIGHT_BRAND);
+    assert(MORA_IMPERIAL_ERROR != MORA_LIGHT_ERROR);
+    assert(MORA_IMPERIAL_BRAND == RGB(255,184,0));
+    assert(MORA_IMPERIAL_GLASS == RGB(33,34,37));
+    assert(MORA_IMPERIAL_GLASS_ELEVATED == RGB(47,48,51));
+    assert(MORA_IMPERIAL_BORDER != MORA_LIGHT_BORDER);
+    assert(pl_ui_contrast_ratio_rgb(
+        GetRValue(MORA_IMPERIAL_TEXT), GetGValue(MORA_IMPERIAL_TEXT), GetBValue(MORA_IMPERIAL_TEXT),
+        GetRValue(MORA_IMPERIAL_SURFACE), GetGValue(MORA_IMPERIAL_SURFACE), GetBValue(MORA_IMPERIAL_SURFACE)
+    ) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(
+        GetRValue(MORA_IMPERIAL_ON_BRAND), GetGValue(MORA_IMPERIAL_ON_BRAND), GetBValue(MORA_IMPERIAL_ON_BRAND),
+        GetRValue(MORA_IMPERIAL_BRAND), GetGValue(MORA_IMPERIAL_BRAND), GetBValue(MORA_IMPERIAL_BRAND)
+    ) >= 4.5);
+    assert(pl_ui_contrast_ratio_rgb(
+        GetRValue(MORA_LIGHT_MUTED), GetGValue(MORA_LIGHT_MUTED), GetBValue(MORA_LIGHT_MUTED),
+        GetRValue(MORA_LIGHT_SURFACE), GetGValue(MORA_LIGHT_SURFACE), GetBValue(MORA_LIGHT_SURFACE)
+    ) >= 4.5);
+    assert(MORA_AMBER_PAGE == MORA_IMPERIAL_PAGE);
+    assert(MORA_DARK_BRAND == MORA_IMPERIAL_BRAND);
+#endif
     return 0;
 }
