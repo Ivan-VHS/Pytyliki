@@ -1,44 +1,37 @@
 # Pytyliki — Processor Evidence Workbench
 
-**Document type:** Product Core contract v1  
-**Status:** Architecture target and consolidation guide; not a claim that every listed flow is already implemented or hardware-qualified.
+**Signature feature:** turn a host snapshot into bounded, reproducible processor evidence—capability profile, measurement plan, workload, evidence receipt and compatible comparison.
 
-## Signature feature
+## The recognizable workflow
 
-Pytyliki turns local hardware and supported source inputs into bounded, inspectable engineering evidence. Its defining feature is the **Processor Evidence Workbench**: discovery, controlled measurement, static diagnostics and memory tooling share one native C11 core.
+**Host Snapshot → Capability Profile → Measurement Plan → Bounded Workload → Evidence Receipt → Comparison.**
 
-## Canonical product flow
+Discovery, measurement and interpretation share one portable C11 core. A result may be inconclusive; unknown hardware facts stay unknown.
 
-1. Discover CPU, memory and usable instruction-set capabilities without changing host configuration.
-2. Normalize the discovered facts into one typed capability snapshot.
-3. Validate a bounded workload or diagnostic request against explicit admission rules.
-4. Run only the selected, bounded observation or analysis.
-5. Return a structured result with limits, provenance and failure context.
-6. Present the same result through the CLI, desktop workbench and versioned native ABI.
+## The product's defining modules
 
-## One product core
+- **Atlas:** stable CPU topology, instruction-set, cache and platform facts.
+- **Probe:** short-lived, source-attributed observations.
+- **Gauge:** bounded CPU, memory and numerical measurement.
+- **Runbook:** versioned workload, warm-up, repetitions, affinity and stop policy.
+- **Receipt:** inputs, host profile, clock source, validity and result provenance.
+- **Compare:** statistical comparison of compatible receipts.
+- **Workbench / CLI:** alternative views over the same C11 measurement core.
 
-- **C11 domain core:** owns capability discovery, measurement limits, diagnostic semantics, memory arenas/checkpoints/pools and stable result types.
-- **CLI and desktop workbench:** are entry points over the same core; neither owns a second implementation of discovery or measurement policy.
-- **Python support tools:** handle repository/build/test automation, not a competing runtime implementation of the hardware core.
-- **Optional integrations:** Rust EDAC and Reaper adapters remain explicit, versioned edges. They must not fork the canonical result model.
+These are cohesive modules inside one product, not separate tools with competing measurement rules.
 
-## Integration rules
+## Canonical implementation authority
 
-- Keep observation, validation and privileged host control as different operations.
-- Missing hardware providers or unsupported measurements produce explicit unavailable states, never fabricated values.
-- Bound every workload by time, memory and input size; record the bound in the result.
-- Preserve C ABI versioning and make UI/CLI parity testable from shared fixtures.
-- Reuse existing discovery, allocator and diagnostic modules before adding a new subsystem.
+- [System architecture](ARCHITECTURE.md) — single evidence chain and ownership.
+- [Unified project contract](docs/UNIFIED_PROJECT_CONTRACT.md) — capability, interface, safety and validation inventory.
+- [Project Atlas](PROJECT_ATLAS.md) — repository map.
 
-## Acceptance gates
+## Ownership boundaries
 
-- The same input fixture yields semantically equivalent CLI and GUI results.
-- Hardware probing does not change host topology, affinity or privileged settings.
-- Invalid or oversized plans fail before execution.
-- Diagnostic output preserves source location and actionable failure context.
-- Native ABI compatibility is checked independently from optional adapters.
+Pytyliki owns processor discovery and bounded performance evidence. OPlague owns device and driver evidence; DAK owns privileged OS/kernel behavior; Reaper owns language semantics; VentuSample owns all audio/DSP. Consumers exchange versioned artifacts and do not duplicate probes.
 
-## Product boundary
+## Verification
 
-Pytyliki is an evidence and measurement workbench, not a CPU overclocking utility, firmware flasher, device programmer or automatic host-tuning service. Embedded profiles remain reference models unless a separately qualified hardware adapter exists.
+`cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON`, `cmake --build build --parallel`, and `ctest --test-dir build --output-on-failure`.
+
+This file is the product identity card; the C11 implementation, tests and project-contract validator remain authoritative.
