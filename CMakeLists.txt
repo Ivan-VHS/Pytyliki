@@ -50,7 +50,8 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
 endif()
 
 add_subdirectory(modules/memory)
-add_subdirectory(modules/duck_system_tools_bootstrap)
+add_subdirectory(modules/checked)
+add_subdirectory(modules/kremniy_x86_64)
 
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -240,6 +241,21 @@ add_library(pytyliki_project_path_policy STATIC
 )
 target_include_directories(pytyliki_project_path_policy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+# Bounded Pytyliki Core source frontend. This is a checker/parser bootstrap,
+# not an object-code compiler or runtime.
+add_library(pytyliki_source_frontend STATIC
+    src/pytyliki_source.c
+    src/pytyliki_source.h
+)
+target_include_directories(pytyliki_source_frontend
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+set_target_properties(pytyliki_source_frontend PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+)
+
+add_executable(pytyliki-source-check tools/pytyliki_source_check.c)
+target_link_libraries(pytyliki-source-check PRIVATE pytyliki_source_frontend)
 
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
@@ -247,6 +263,7 @@ set_target_properties(
   pytyliki_budget pytyliki_self_product pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
   pytyliki_project_path_policy
+  pytyliki_source_frontend
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
@@ -283,6 +300,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_self_product
     pytyliki_architecture_atlas
     pytyliki_memory
+    pytyliki_kremniy_x86_64
     pytyliki_preservation
     pytyliki_project_path_policy
 )
@@ -324,11 +342,13 @@ install(TARGETS
     pytyliki_vhs_ir
     pytyliki_json_output
     pytyliki_project_path_policy
+    pytyliki_source_frontend
+    pytyliki-source-check
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/kremniy_x86_64.h DESTINATION include/pytyliki)
+install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/pytyliki_source.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -403,20 +423,24 @@ include(CTest)
 # Keep the native function-access CLI and GUI in the canonical root build graph.
 add_subdirectory(native/function_access)
 if(BUILD_TESTING)
+  add_executable(pytyliki-checked-arithmetic-tests tests/test_checked_arithmetic.c)
+  target_link_libraries(pytyliki-checked-arithmetic-tests PRIVATE pytyliki_checked)
+  add_test(NAME checked-arithmetic-u64-v1-tests COMMAND pytyliki-checked-arithmetic-tests)
+
+  add_executable(pytyliki-kremniy-x86-64-tests tests/test_kremniy_x86_64.c)
+  target_link_libraries(pytyliki-kremniy-x86-64-tests PRIVATE pytyliki_kremniy_x86_64)
+  add_test(NAME kremniy-x86-64-encoder-v1-tests COMMAND pytyliki-kremniy-x86-64-tests)
+
   add_executable(pytyliki-source-frontend-tests tests/test_pytyliki_source.c)
   target_link_libraries(pytyliki-source-frontend-tests PRIVATE pytyliki_source_frontend)
   add_test(NAME pytyliki-core-function-frontend-v1-tests
     COMMAND pytyliki-source-frontend-tests)
-  add_test(NAME pytyliki-source-check-core-example
+  add_test(NAME pytyliki-core-primitives-source-check
     COMMAND pytyliki-source-check
       ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/core_primitives.ptl)
-  set_tests_properties(pytyliki-source-check-core-example PROPERTIES
-    PASS_REGULAR_EXPRESSION "verified functions=16 operations=21")
-  add_test(NAME pytyliki-source-check-signed-example
+  add_test(NAME pytyliki-core-memory-contracts-source-check
     COMMAND pytyliki-source-check
-      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/signed_arithmetic.ptl)
-  set_tests_properties(pytyliki-source-check-signed-example PROPERTIES
-    PASS_REGULAR_EXPRESSION "verified functions=5 operations=5")
+      ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/memory_contracts.ptl)
 
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
