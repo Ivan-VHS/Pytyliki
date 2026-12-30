@@ -38,7 +38,7 @@ from tkinter.scrolledtext import ScrolledText
 
 from control_center import ControlCenterWindow
 from native_theme import palette_for
-import pytyliki_embedded as embedded
+from sovereign_tk import apply_sovereign_ttk
 
 
 def _candidate_cli_paths() -> list[Path]:
@@ -323,13 +323,9 @@ class PytylikiWorkbench(tk.Tk):
         style.configure("TNotebook.Tab", background=palette["raised"], foreground=palette["secondary"], padding=(14, 9))
         style.map("TNotebook.Tab", background=[("selected", palette["active"])], foreground=[("selected", palette["accent"])])
         style.configure("TSeparator", background=palette["border"])
-        style.configure("Horizontal.TProgressbar", background=palette["accent"], troughcolor=palette["raised"])
-        style.configure("TSpinbox", fieldbackground=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"])
-        style.map("TSpinbox", fieldbackground=[("readonly", palette["raised"])], foreground=[("disabled", palette["muted"])])
-        self.option_add("*TCombobox*Listbox.background", palette["raised"])
-        self.option_add("*TCombobox*Listbox.foreground", palette["text"])
-        self.option_add("*TCombobox*Listbox.selectBackground", palette["selection"])
-        self.option_add("*TCombobox*Listbox.selectForeground", palette["accent"])
+        apply_concept_tk(self, style, "voxel")
+        apply_sovereign_ttk(self, style=style, accent=palette["accent"],
+                            accent_secondary=palette.get("accent_secondary", "#78C8B8"))
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=14)
