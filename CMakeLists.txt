@@ -1061,46 +1061,125 @@ if(BUILD_TESTING)
 
 endif()
 
-# Read-only admission provider for Duck system-tool contracts.
-add_library(pytyliki_duck_tool_provider STATIC src/duck_tool_provider.c)
-target_include_directories(pytyliki_duck_tool_provider
-    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-set_target_properties(pytyliki_duck_tool_provider PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(pytyliki_duck_tool_provider PRIVATE /W4 /sdl)
-else()
-    target_compile_options(pytyliki_duck_tool_provider PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
-endif()
-install(TARGETS pytyliki_duck_tool_provider ARCHIVE DESTINATION lib)
-install(FILES src/duck_tool_provider.h DESTINATION include/pytyliki)
 
+# Pytyliki Core v1 compiler slice: source -> typed IR -> DABI64 x86-64 assembly.
 if(BUILD_TESTING)
-    add_executable(pytyliki-duck-tool-provider-tests
-        tests/test_duck_tool_provider.c
+  add_executable(pytyliki-tir-tests
+    src/pytyliki_source.c
+    src/pytyliki_tir.c
+    tests/test_pytyliki_tir.c
+  )
+  target_include_directories(pytyliki-tir-tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+  )
+
+  add_executable(pytyliki-compile
+    src/pytyliki_source.c
+    src/pytyliki_tir.c
+    src/pytyliki_dabi64.c
+    tools/pytyliki_compile.c
+  )
+  target_include_directories(pytyliki-compile PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+  )
+
+  foreach(target pytyliki-tir-tests pytyliki-compile)
+    if(MSVC)
+      target_compile_options(${target} PRIVATE /W4 /WX)
+    else()
+      target_compile_options(${target} PRIVATE
+        -Wall -Wextra -Wpedantic -Werror
+      )
+    endif()
+  endforeach()
+
+  add_test(
+    NAME pytyliki-typed-ir-v1
+    COMMAND pytyliki-tir-tests
+  )
+
+  if(UNIX AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+    enable_language(ASM)
+
+    set(PYTYLIKI_DABI64_ASM
+      ${CMAKE_CURRENT_BINARY_DIR}/pytyliki_dabi64_generated.S
     )
-    target_link_libraries(pytyliki-duck-tool-provider-tests
-        PRIVATE pytyliki_duck_tool_provider
+    set(PYTYLIKI_DABI64_OBJECT
+      ${CMAKE_CURRENT_BINARY_DIR}/pytyliki_dabi64_generated.o
     )
-    add_test(NAME duck-tool-provider-admission
-        COMMAND pytyliki-duck-tool-provider-tests
+
+    add_custom_command(
+      OUTPUT ${PYTYLIKI_DABI64_ASM}
+      COMMAND $<TARGET_FILE:pytyliki-compile>
+        --emit-dabi64-asm
+        ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/dabi64_arithmetic.ptl
+        ${PYTYLIKI_DABI64_ASM}
+      DEPENDS
+        pytyliki-compile
+        ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/dabi64_arithmetic.ptl
+      VERBATIM
+      COMMENT "Compile Pytyliki source into DABI64 x86-64 assembly"
     )
+
+    add_custom_command(
+      OUTPUT ${PYTYLIKI_DABI64_OBJECT}
+      COMMAND ${CMAKE_ASM_COMPILER} -c
+        ${PYTYLIKI_DABI64_ASM}
+        -o ${PYTYLIKI_DABI64_OBJECT}
+      DEPENDS ${PYTYLIKI_DABI64_ASM}
+      VERBATIM
+      COMMENT "Assemble the generated DABI64 x86-64 object"
+    )
+
+    add_custom_target(pytyliki-dabi64-generated-object
+      DEPENDS ${PYTYLIKI_DABI64_OBJECT}
+    )
+    set_source_files_properties(${PYTYLIKI_DABI64_OBJECT} PROPERTIES
+      GENERATED TRUE
+      EXTERNAL_OBJECT TRUE
+    )
+
+    add_executable(pytyliki-dabi64-generated-smoke
+      tests/test_pytyliki_dabi64_smoke.c
+      tests/pytyliki_dabi64_call_bridge.S
+      ${PYTYLIKI_DABI64_OBJECT}
+    )
+    add_dependencies(pytyliki-dabi64-generated-smoke
+      pytyliki-dabi64-generated-object
+    )
+    target_include_directories(pytyliki-dabi64-generated-smoke PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests
+    )
+    target_compile_options(pytyliki-dabi64-generated-smoke PRIVATE
+      -Wall -Wextra -Wpedantic -Werror
+    )
+
     add_test(
-        NAME duck-system-primitives-source-check
-        COMMAND pytyliki-source-check
-            ${CMAKE_CURRENT_SOURCE_DIR}/examples/function-first/duck_system_primitives.ptl
+      NAME pytyliki-dabi64-generated-code-smoke
+      COMMAND pytyliki-dabi64-generated-smoke
     )
-    set_tests_properties(duck-system-primitives-source-check PROPERTIES
-        PASS_REGULAR_EXPRESSION "verified functions=8"
-    )
+  endif()
 endif()
 
 
-# Duck userland utility suite (Pytyliki bootstrap implementation).
-add_subdirectory(system_tools)
+# Bounded host reference runtime ABI for scalar values, errors and resource budgets.
+if(BUILD_TESTING)
+  add_executable(pytyliki-runtime-tests
+    src/pytyliki_runtime.c
+    tests/test_pytyliki_runtime.c
+  )
+  target_include_directories(pytyliki-runtime-tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+  )
+  if(MSVC)
+    target_compile_options(pytyliki-runtime-tests PRIVATE /W4 /WX)
+  else()
+    target_compile_options(pytyliki-runtime-tests PRIVATE
+      -Wall -Wextra -Wpedantic -Werror
+    )
+  endif()
+  add_test(
+    NAME pytyliki-runtime-abi-v1
+    COMMAND pytyliki-runtime-tests
+  )
+endif()

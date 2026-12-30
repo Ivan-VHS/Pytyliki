@@ -1,0 +1,77 @@
+name: Pytyliki Core typed IR and DABI64 backend
+
+on:
+  pull_request:
+    paths:
+      - "src/pytyliki_source.c"
+      - "src/pytyliki_source.h"
+      - "src/pytyliki_tir.c"
+      - "src/pytyliki_tir.h"
+      - "src/pytyliki_dabi64.c"
+      - "src/pytyliki_dabi64.h"
+      - "tools/pytyliki_compile.c"
+      - "src/pytyliki_runtime.c"
+      - "src/pytyliki_runtime.h"
+      - "tests/test_pytyliki_runtime.c"
+      - "examples/function-first/dabi64_arithmetic.ptl"
+      - "tests/test_pytyliki_tir.c"
+      - "tests/test_pytyliki_dabi64_smoke.c"
+      - "tests/pytyliki_dabi64_call_bridge.S"
+      - "tests/support/dabi64_test_abi.h"
+      - "CMakeLists.txt"
+      - ".github/workflows/pytyliki-dabi64-backend.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "src/pytyliki_source.c"
+      - "src/pytyliki_source.h"
+      - "src/pytyliki_tir.c"
+      - "src/pytyliki_tir.h"
+      - "src/pytyliki_dabi64.c"
+      - "src/pytyliki_dabi64.h"
+      - "tools/pytyliki_compile.c"
+      - "src/pytyliki_runtime.c"
+      - "src/pytyliki_runtime.h"
+      - "tests/test_pytyliki_runtime.c"
+      - "examples/function-first/dabi64_arithmetic.ptl"
+      - "tests/test_pytyliki_tir.c"
+      - "tests/test_pytyliki_dabi64_smoke.c"
+      - "tests/pytyliki_dabi64_call_bridge.S"
+      - "tests/support/dabi64_test_abi.h"
+      - "CMakeLists.txt"
+      - ".github/workflows/pytyliki-dabi64-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typed-ir-and-dabi64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure strict C11 build
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+
+      - name: Build source checker, typed IR, compiler and generated-code smoke test
+        run: |
+          cmake --build build --parallel --target \
+            pytyliki-source-check \
+            pytyliki-tir-tests \
+            pytyliki-compile \
+            pytyliki-runtime-tests \
+            pytyliki-dabi64-generated-smoke
+
+      - name: Run focused source, IR and generated DABI64 tests
+        run: |
+          ctest --test-dir build --output-on-failure -R \
+            'duck-system-foundation|pytyliki-typed-ir-v1|pytyliki-runtime-abi-v1|pytyliki-dabi64-generated-code-smoke'
+
+      - name: Inspect generated ELF64 object and DuckOS ABI note
+        run: |
+          readelf -h build/pytyliki_dabi64_generated.o | grep -q 'Class:.*ELF64'
+          readelf -h build/pytyliki_dabi64_generated.o | grep -q 'Type:.*REL (Relocatable file)'
+          readelf -h build/pytyliki_dabi64_generated.o | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+          readelf -S build/pytyliki_dabi64_generated.o | grep -q '.note.duckos.abi'
+          readelf -n build/pytyliki_dabi64_generated.o | grep -q 'DUCKOS'

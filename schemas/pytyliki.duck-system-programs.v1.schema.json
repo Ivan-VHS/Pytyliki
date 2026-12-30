@@ -20,7 +20,9 @@
     "execution_policy",
     "categories",
     "forbidden_operations",
-    "programs"
+    "programs",
+    "compiler_pipeline",
+    "syscall_adapter"
   ],
   "properties": {
     "schema": {
@@ -309,6 +311,109 @@
         }
       }
     },
-    "additionalProperties": false
+    "additionalProperties": false,
+    "compiler_pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "typed_ir",
+        "typed_ir_builder",
+        "independent_ir_verifier",
+        "native_backend",
+        "generated_artifact",
+        "host_generated_code_smoke",
+        "full_control_flow",
+        "user_function_call_lowering",
+        "full_runtime",
+        "runtime_connected_to_duck",
+        "syscall_adapter",
+        "syscall_adapter_qualified",
+        "runtime_abi",
+        "runtime_reference_implemented",
+        "runtime_reference_scope"
+      ],
+      "properties": {
+        "typed_ir": {
+          "const": "pytyliki.typed-ir.v1"
+        },
+        "typed_ir_builder": {
+          "const": "implemented"
+        },
+        "independent_ir_verifier": {
+          "const": true
+        },
+        "native_backend": {
+          "type": "string"
+        },
+        "generated_artifact": {
+          "type": "string"
+        },
+        "host_generated_code_smoke": {
+          "enum": [
+            "pending-ci",
+            "passed"
+          ]
+        },
+        "full_control_flow": {
+          "const": false
+        },
+        "user_function_call_lowering": {
+          "const": false
+        },
+        "full_runtime": {
+          "const": false
+        },
+        "runtime_connected_to_duck": {
+          "const": false
+        },
+        "syscall_adapter": {
+          "const": "not_connected"
+        },
+        "syscall_adapter_qualified": {
+          "const": false
+        },
+        "runtime_abi": {
+          "type": "string"
+        },
+        "runtime_reference_implemented": {
+          "const": true
+        },
+        "runtime_reference_scope": {
+          "type": "string"
+        }
+      }
+    },
+    "syscall_adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_repository",
+        "contract_path",
+        "status",
+        "qualified",
+        "execution_enabled",
+        "default_policy"
+      ],
+      "properties": {
+        "contract_repository": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "contract_path": {
+          "const": "integrations/pytyliki/syscall-adapter.v1.json"
+        },
+        "status": {
+          "const": "not_connected"
+        },
+        "qualified": {
+          "const": false
+        },
+        "execution_enabled": {
+          "const": false
+        },
+        "default_policy": {
+          "const": "deny"
+        }
+      }
+    }
   }
 }
