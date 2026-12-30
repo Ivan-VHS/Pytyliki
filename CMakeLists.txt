@@ -421,7 +421,6 @@ endif()
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
 # Standalone native contracts; these do not depend on workstation implementation symbols.
-
 add_library(pytyliki_atomic_quantum STATIC src/atomic_quantum.c)
 target_include_directories(pytyliki_atomic_quantum PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(UNIX)
@@ -434,43 +433,8 @@ if(UNIX)
   target_link_libraries(pytyliki_trace PUBLIC m)
 endif()
 
-
 add_library(pytyliki_self_product STATIC src/self_product.c)
 target_include_directories(pytyliki_self_product PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
-
-add_library(pytyliki_vhs_language_host STATIC
-    src/vhs_language_host.c
-    src/vhs_language_host.h
-    src/vhs_runtime_mesh.c
-    src/vhs_runtime_mesh.h
-)
-target_include_directories(pytyliki_vhs_language_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_vhs_language_host PUBLIC Threads::Threads)
-if(WIN32)
-    target_link_libraries(pytyliki_vhs_language_host PUBLIC userenv advapi32)
-endif()
-
-add_library(pytyliki_vhs_ir STATIC src/vhs_ir_verify.c src/vhs_ir_verify.h)
-target_include_directories(pytyliki_vhs_ir PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_vhs_language_host PUBLIC pytyliki_vhs_ir)
-
-add_library(pytyliki_json_output STATIC src/json_output.c src/json_output.h)
-target_include_directories(pytyliki_json_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
-add_library(pytyliki_project_path_policy STATIC
-    src/project_path_policy.c
-    src/project_path_policy.h
-)
-target_include_directories(pytyliki_project_path_policy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
-# The bounded Pytyliki Core v1 frontend is part of the standard build.
-# It checks source and effects; it does not generate or execute machine code.
-add_library(pytyliki_source_frontend STATIC src/pytyliki_source.c)
-target_include_directories(pytyliki_source_frontend PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
-add_executable(pytyliki-source-check tools/pytyliki_source_check.c)
-target_link_libraries(pytyliki-source-check PRIVATE pytyliki_source_frontend)
 
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
