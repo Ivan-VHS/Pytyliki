@@ -1,141 +1,93 @@
 # Pytyliki: C11 Processor Systems Workbench
 
-![Pytyliki — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+**Know your machine. Measure within explicit bounds. Trust only traceable evidence.**
 
-**IVAN-VHS / IMPERIAL NOIR & GLASS.** This repository is part of an evidence-led engineering portfolio. The shared parent layer unifies contrast, typography and a restrained gold signal; the product's own identity, technical scope and maturity remain authoritative. [Portfolio brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
+Pytyliki is a local processor-systems workstation built around a native C11 core. It turns machine discovery, bounded measurements and source inspection into structured results that can be reproduced, compared and inspected.
 
-<p align="center"><strong>Native C11 workstation for host inspection, bounded measurements, and Embedded C workflows.</strong></p>
-<!-- README_LANGUAGE_SWITCHER -->
-<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
-<!-- /README_LANGUAGE_SWITCHER -->
+Its design principle is simple: **observe → measure → explain**. Every capability has a declared scope; a reference contract is never presented as a shipped hardware feature.
 
-Compact navigation by function; all source paths remain unchanged.
-
-- **Core:** [src/](src/) · [include/](include/) · [adapters/](adapters/) · [native/](native/)
-- **Apps:** [desktop/](desktop/) · [control-center/](control-center/) · [ui/](ui/) · [mobile/](mobile/) · [mini-apps/](mini-apps/)
-- **Contracts:** [contracts/](contracts/) · [schemas/](schemas/) · [data/](data/) · [spec/](spec/) · [language/](language/) · [reaper/](reaper/)
-- **QA + docs:** [tests/](tests/) · [conformance/](conformance/) · [fixtures/](fixtures/) · [examples/](examples/) · [docs/](docs/)
-- **Design + integration:** [assets/](assets/) · [design-system/](design-system/) · [integrations/](integrations/) · [federation/](federation/) · [frameworks/](frameworks/)
-- **Engineering:** [.github/](.github/) · [cmake/](cmake/) · [scripts/](scripts/) · [tools/](tools/) · [.architecture/](.architecture/) · [.vhs/](.vhs/)
-## What Pytyliki does
-
-![PYTYLIKI — visual concept board](docs/uiux/concept-board.svg)
-
-> **Visual concept:** [Open board](docs/uiux/concept-board.svg) · [Refresh specification](docs/uiux/CONCEPT_REFRESH_2026.md) — concept reference, not a live build screenshot.
-
-**Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim). The current desktop shell's seven-page implementation and exact window inventory are documented in [Imperial Noir Workbench redesign](docs/PYTYLIKI_WORKBENCH_IMPERIAL_NOIR_2026.md).
-
-- Read CPU topology, memory, and reported ISA capabilities.
-- Build and inspect the Duck System Suite: 563 stable user-space program IDs, with native, DAK-delegated, and specified maturity states kept explicit.
-- Run bounded CPU, memory, and numerical measurements with checksums.
-- Provide a SIMD/parallel CPU Software GPU with depth/blend rasterization, plus optional native CUDA Driver API, Vulkan and Direct3D 12/WARP providers.
-- Inspect results as versioned pytyliki.report.v1 JSON.
-- Work with Embedded C projects, targets, builds, and linker memory reports.
-
-The repository includes a bounded, function-first Pytyliki Core frontend and an experimental native compiler bootstrap. The frontend checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and limited compile-time data generation. The compiler currently lowers one pure scalar function to x86_64 and can emit raw code, ELF64/SysV or COFF64/Win64 objects without LLVM.
-
-This is a **partial C11 bootstrap slice**, not a complete or self-hosted compiler/runtime: general CFG, calls, linear-scan allocation, emitted relocation sections, unwind metadata and the checked-result ABI are not implemented yet. See the [native compiler v1 boundary](docs/PYTYLIKI_NATIVE_COMPILER_V1.md). The existing KREMNIY hardware/layout profile remains separate.
-
-[![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/codeql.yml)
-
-
-
-## Repository handbook
-
-Russian-language manual: [start here](docs/handbook/index.md) · [learning path](docs/handbook/LEARNING_PATH.md) · [architecture](docs/handbook/ARCHITECTURE_MAP.md) · [quality gates](docs/handbook/QUALITY_AND_COMPLETION.md).
-
-## Desktop application
-
-> Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
-
-> **Shared experience system:** [IVHS Modern Editorial 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_MODERN_EDITORIAL_2027.md).
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — Pytyliki" width="100%"></p>
-
-**Ivan-VHS brand standard:** use the shared `assets/ivan-vhs-brand.svg` lockup and keep the repository's first-party identity consistent with this standard.
-
-**English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+[Quick start](docs/ONBOARDING.md) · [Features and maturity](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) · [Security boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Documentation index](docs/README.md)
 
 ## What it does
 
-- Discovers CPU, memory and usable instruction-set capabilities without changing host configuration.
-- Runs bounded CPU, memory and matrix workloads for local, hardware-dependent comparisons.
-- Inspects supported source files with static diagnostics; inspection does not execute or rewrite the source.
-- Provides bounded memory arenas, checkpoints and fixed-block pools.
-- Exposes a versioned native C ABI for explicitly configured integrations.
-- Includes processor, embedded and hardware-language reference workbenches.
+- **Discover the processor.** Inspect CPU identity, logical topology, memory totals and reported instruction-set capabilities.
+- **Validate usable vector state.** AVX-family availability accounts for operating-system-managed XCR0 state; reporting does not execute SIMD instructions.
+- **Measure bounded workloads.** Run CPU, memory and matrix suites with explicit repeat counts, separate warm-up runs, checksums and integrity flags.
+- **Preserve measurement evidence.** The TRACE ledger records validated runs and compares compatible observations without silently polling hardware or writing files.
+- **Inspect source without running it.** Static diagnostics and QCS checks analyze source structure; they do not execute or rewrite the inspected program.
+- **Use native foundations.** Work with typed memory views, checked slices, bounded arenas, fixed-block pools and numerical primitives.
+- **Compute with Kaskad K3.** The standalone `pytyliki-k3` C11 program provides strict radix-1000 parsing, canonical formatting and checked arithmetic bounded to signed `int64`.
+- **Exchange structured results.** Versioned JSON reports and the versioned C ABI use explicit schemas and caller-owned buffers.
 
-- [Function-first Core v1 specification](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
-- [Native compiler integration v1](docs/PYTYLIKI_NATIVE_COMPILER_INTEGRATION_V1.md)
-- [Function-first source example](examples/function-first/core_primitives.ptl)
-- [Native compiler v1 and CLI](docs/PYTYLIKI_NATIVE_COMPILER_V1.md)
-- [Native compiler examples](examples/native-compiler/)
-- [Language maturity and feature boundaries](docs/FEATURES.md)
+## Delivered scope and limits
 
-The native core uses C11 and CMake. Python 3 is used for supporting tools; Reaper integrations are explicit and optional. The project targets Windows and Linux, with the desktop workbench focused on Windows.
+| Area | Current status | What the status means |
+|---|---|---|
+| C11 processor discovery, bounded CPU/memory workloads, memory and numerical primitives, static diagnostics, versioned C ABI | **DONE** | Shipped local inspection and native interoperability |
+| Embedded workbench and low-level hardware contracts | **PARTIAL** | Reference contracts and fake/test backend; not physical MMIO or DMA |
+| Kaskad K3 native integer engine and CLI | **IMPLEMENTED** | Exact syntax and checked arithmetic within signed `int64` |
+| Offline audio analysis | **PARTIAL** | Read-only in-memory mono/stereo buffers |
+| Physical device access, firmware programming and a Pytyliki source compiler | **NOT SHIPPED** | Not implied by catalogs, contracts or roadmap entries |
 
-**Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim). The current desktop shell's seven-page implementation and exact window inventory are documented in [Imperial Noir Workbench redesign](docs/PYTYLIKI_WORKBENCH_IMPERIAL_NOIR_2026.md). The desktop now uses the portfolio-wide black / chalk / signal-yellow token adapter for its work areas, controls, lists and selection states.
+A feature is **DONE** only when implementation and relevant verification exist. **PARTIAL** describes only the delivered slice. **STUB**, **MISSING** and **DEPRECATED** retain their literal meanings. See the [feature matrix](docs/FEATURES.md) and [engineering gates](docs/ENGINEERING.md).
 
-Requirements: CMake 3.16 or newer and a C11 compiler.
+## Build and verify
 
-~~~bash
+**Requirements:** CMake 3.16 or newer, a C11 compiler (MSVC, GCC or Clang), and Git. The native core and CLI are portable; the desktop GUI is a Windows/Win32 application.
+
+### Linux
+
+```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-~~~
+./build/pytyliki --profile
+./build/pytyliki --suite --repeat 3
+./build/pytyliki --profile --suite --repeat 3 --json
+./build/pytyliki-k3 parse 50k0k
+```
 
-Optional Rust EDAC and Reaper integration features are controlled by CMake options. They are not required for the standard native build.
+### Windows (MSVC)
 
-The Pytyliki Core frontend is a bounded bootstrap parser/type checker, not yet a native compiler or runtime. Embedded MMIO/DMA examples are test models; no physical hardware programmer is included. Optional GPU providers require the matching SDK/loader/driver, and each reports its actual device class; the current Vulkan/D3D12 adapters provide device/resource/transfer operations, not yet complete general graphics pipelines. Measurements describe the tested host and run.
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+.\build\Release\pytyliki.exe --profile
+.\build\Release\pytyliki.exe --suite --repeat 3
+```
 
-**Explore:** [Architecture](docs/ARCHITECTURE.md) · [Feature boundaries](docs/FEATURES.md) · [Workbench guide](docs/EMBEDDED_WORKBENCH_V1.md) · [Releases](https://github.com/Ivan-VHS/Pytyliki/releases) · [License](LICENSE)
-## Repository Atlas
+For sanitizer-enabled GCC/Clang builds, configure with `-DPYTYLIKI_ENABLE_SANITIZERS=ON`. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the canonical development workflow.
 
-A generated map of the product surfaces, module roots, architecture registries, entry points, tests and CI delivery paths.
+## Trust and safety boundaries
 
-Run `python tools/repository_atlas.py` to create `ATLAS.html` (interactive dashboard) and `ATLAS.md` (GitHub-renderable map). Run `python tools/repository_atlas.py --check` to validate discovered architecture JSON files.
+- Processor discovery is read-only. Pytyliki does not change CPU registers, scheduling, affinity, voltage or frequency.
+- It does not install, update or reconfigure drivers, flash firmware, or modify device configuration.
+- Core diagnostics are local and do not send automatic telemetry. Optional integrations require explicit selection and configuration.
+- Workloads and parsers use declared bounds. A benchmark is an observation of one run on one machine, not a universal performance ranking.
+- Simulated MMIO/register examples use fake or test backends. They do not establish physical hardware access.
+- Imported profiles and inspected source are untrusted inputs; tools are not silently installed or launched.
 
-The **Repository Atlas** GitHub Actions workflow publishes both reports as a downloadable artifact on pushes to `main`; it can also be started manually from Actions.
+## Project map
 
-## Visual help and quick reference
+| Area | Entry point |
+|---|---|
+| First run and CLI workflow | [Onboarding](docs/ONBOARDING.md) |
+| Capabilities and implementation status | [Feature matrix](docs/FEATURES.md) |
+| Module ownership and native architecture | [Architecture](docs/ARCHITECTURE.md) |
+| Measurement provenance | [TRACE ledger](docs/PYTYLIKI_TRACE_LEDGER_V1.md) |
+| C ABI and report formats | [Report envelope](docs/REPORT_ENVELOPE.md) |
+| Mathematical and numerical contracts | [Math index](math/README.md) |
+| Design decisions | [ADRs](docs/adr/README.md) |
 
-Open the [Visual Help Atlas](VISUAL_HELP_ATLAS.md) for a compact project overview, the relevant visual reference or screenshot, a workflow diagram, first steps, and troubleshooting links.
+## Workstation interface
 
+The image below is a capture of the Pytyliki workstation UI. It shows the host application surface; it does not imply kernel privileges or physical device-control capabilities.
 
-## Growth and search visibility
+![Pytyliki workstation UI screenshot](assets/screenshots/pytyliki-workstation.png)
 
-| Option | Default | Purpose |
-|---|---:|---|
-| BUILD_TESTING | Project default | Configure test targets |
-| PYTYLIKI_ENABLE_SANITIZERS | OFF | Enable ASan and UBSan with GCC or Clang |
-| PYTYLIKI_ENABLE_RUST_EDAC | OFF | Enable the optional read-only Linux EDAC adapter |
-| PYTYLIKI_BUILD_LEGACY_WIN32_GUI | OFF | Opt in to the superseded Win32 GUI source; it is not part of the supported workbench |
-| REAPER_SOURCE_DIR | Empty | Explicit local Reaper checkout for the optional PytyRe bridge |
+The [workstation preview](assets/pytyliki-workstation-preview.svg) and [dashboard visual](assets/readme/dashboard.svg) provide additional interface context.
 
-Optional peer integrations are not downloaded automatically. Supply a trusted local source path when enabling one.
+The Kaskad K3 component retains its separate Apache-2.0 provenance; the remainder of Pytyliki is distributed under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md). Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes and use [SECURITY.md](SECURITY.md) for vulnerability reports.
 
-## Architecture and documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Feature matrix and implementation boundaries](docs/FEATURES.md)
-- [First build and result interpretation](docs/ONBOARDING.md)
-- [Security and trust boundaries](docs/SECURITY_AND_TRUST_BOUNDARIES.md)
-- [Documentation index](docs/README.md)
-- [Contributing](CONTRIBUTING.md)
-
-Pytyliki is distributed under [Apache-2.0](LICENSE).
-
-## Shared visual system
-
-This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
-
-
-## New contributor resources
-
-- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
-- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
-
-## Human Agency
-
-[Human Agency implementation and verification](docs/HUMAN_AGENCY_V1.md)
+**Know your machine. Measure with bounds. Trust only evidence.**
