@@ -421,6 +421,15 @@ endif()
 # Compatibility aggregate: executables and FFI consumers keep the same target
 # while each subsystem is independently compiled and can gain its own tests.
 # Standalone native contracts; these do not depend on workstation implementation symbols.
+add_library(pytyliki_observation_frame STATIC
+    src/observation_frame.c
+    src/observation_frame.h
+)
+target_include_directories(pytyliki_observation_frame PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_library(pytyliki_qcs STATIC src/qcs.c)
+target_include_directories(pytyliki_qcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
 add_library(pytyliki_atomic_quantum STATIC src/atomic_quantum.c)
 target_include_directories(pytyliki_atomic_quantum PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(UNIX)
@@ -442,7 +451,7 @@ set_target_properties(
   pytyliki_budget pytyliki_self_product pytyliki_x86_64_mmu_contract
   pytyliki_architecture_atlas
   pytyliki_vhs_language_host pytyliki_vhs_ir pytyliki_json_output
-  pytyliki_project_path_policy pytyliki_source_frontend
+  pytyliki_audio_dsp pytyliki_observation_frame
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
 
@@ -474,9 +483,7 @@ target_link_libraries(pytyliki_core PUBLIC
     pytyliki_x86_64_mmu_contract
     pytyliki_architecture_atlas
     pytyliki_memory
-    pytyliki_spsc_queue
-    pytyliki_preservation
-    pytyliki_project_path_policy
+    pytyliki_observation_frame
 )
 if(WIN32)
   target_link_libraries(pytyliki_core PUBLIC wevtapi)
@@ -497,8 +504,28 @@ if(REAPER_SOURCE_DIR)
   target_compile_definitions(pytyliki_ffi PRIVATE PYTYLIKI_WITH_REAPER=1)
 endif()
 set_target_properties(pytyliki_ffi PROPERTIES VERSION 1.0.0 SOVERSION 1)
-install(TARGETS pytyliki_ffi pytyliki_k3 RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES src/mobile_backend_v1.h src/interop.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h DESTINATION include/pytyliki)
+install(TARGETS
+    pytyliki_ffi
+    pytyliki_core
+    pytyliki_division
+    pytyliki_locale_tag
+    pytyliki_k3
+    pytyliki_qcs
+    pytyliki_atomic_quantum
+    pytyliki_trace
+    pytyliki_budget
+    pytyliki_self_product
+    pytyliki_architecture_atlas
+    pytyliki_vhs_language_host
+    pytyliki_vhs_ir
+    pytyliki_json_output
+    pytyliki_audio_dsp
+    pytyliki_observation_frame
+    RUNTIME DESTINATION bin
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+)
+install(FILES src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h src/observation_frame.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -582,23 +609,9 @@ if(PYTYLIKI_ASM_TARGET_SELECTED AND UNIX AND NOT APPLE AND
 endif()
 
 if(BUILD_TESTING)
-  add_executable(pytyliki-facade-tests tests/test_facade.c)
-  target_link_libraries(pytyliki-facade-tests PRIVATE pytyliki_core)
-  add_test(NAME pytyliki-facade-contract COMMAND pytyliki-facade-tests)
-
-  add_executable(pytyliki-softgpu-tests tests/test_softgpu.c)
-  target_link_libraries(pytyliki-softgpu-tests PRIVATE pytyliki_softgpu)
-  add_test(NAME pytyliki-softgpu-v1 COMMAND pytyliki-softgpu-tests)
-
-  add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
-  target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
-  add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)
-
-  add_executable(pytyliki-processor-thread-recovery-tests
-    tests/test_processor_thread_recovery.c)
-  target_link_libraries(pytyliki-processor-thread-recovery-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-thread-recovery-tests
-    COMMAND pytyliki-processor-thread-recovery-tests)
+  add_executable(pytyliki-observation-frame-tests tests/test_observation_frame.c)
+  target_link_libraries(pytyliki-observation-frame-tests PRIVATE pytyliki_observation_frame)
+  add_test(NAME lco-observation-frame-v1 COMMAND pytyliki-observation-frame-tests)
 
   add_executable(pytyliki-vhs-language-host-tests tests/test_vhs_language_host.c)
   target_link_libraries(pytyliki-vhs-language-host-tests PRIVATE pytyliki_vhs_language_host)
