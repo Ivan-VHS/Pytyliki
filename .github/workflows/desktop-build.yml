@@ -30,12 +30,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-          persist-credentials: false
-      - name: Configure native C11 build
-        run: cmake -S . -B build -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-      - name: Build native workbench CLI
-        run: cmake --build build --config Release --target pytyliki-workbench-cli --parallel 2
-      - name: Verify native CLI profile and bounded suite
+      - name: Validate Embedded C Workbench Python modules and contracts
+        run: |
+          python -m py_compile desktop/pytyliki_embedded.py desktop/pytyliki_desktop.py
+          python -m unittest discover -s tests -p test_embedded_workbench.py -v
+      - name: Configure C11 release build
+        run: cmake -S . -B build -DBUILD_TESTING=OFF
+      - name: Build focused native workbench CLI
+        run: cmake --build build --config Release --target pytyliki-workbench-cli --parallel
+      - name: Verify desktop CLI profile and bounded suite
         shell: pwsh
         run: |
           $cli = "build/Release/pytyliki-workbench-cli.exe"
