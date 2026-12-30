@@ -164,6 +164,48 @@ def apply_sovereign_ttk(
     theme.configure("Vertical.TScale", background=surface, troughcolor=raised,
                     sliderthickness=16)
     theme.configure("TSeparator", background=line)
+
+    # Tk does not expose backdrop blur for child widgets. Keep this material
+    # honest: use layered native surfaces, a raised edge and clear focus states.
+    glass_top = pick("glass_top", "raised", fallback=raised)
+    glass_bottom = pick("glass_bottom", "surface", fallback=surface)
+    theme.configure(
+        "Sovereign.Glass.TFrame",
+        background=glass_top,
+        relief="ridge",
+        borderwidth=1,
+        padding=(12, 10),
+    )
+    theme.configure(
+        "Sovereign.GlassInset.TFrame",
+        background=glass_bottom,
+        relief="solid",
+        borderwidth=1,
+        padding=(10, 8),
+    )
+    theme.configure(
+        "Sovereign.Glass.TLabel",
+        background=glass_top,
+        foreground=text,
+    )
+    theme.configure(
+        "Sovereign.GlassInset.TLabel",
+        background=glass_bottom,
+        foreground=muted,
+    )
+    theme.configure(
+        "Sovereign.Glass.TLabelframe",
+        background=glass_bottom,
+        borderwidth=1,
+        relief="ridge",
+        padding=(12, 10),
+    )
+    theme.configure(
+        "Sovereign.Glass.TLabelframe.Label",
+        background=glass_bottom,
+        foreground=accent,
+        font=("Segoe UI Semibold", 9),
+    )
     return theme
 
 

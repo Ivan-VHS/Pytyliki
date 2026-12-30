@@ -449,16 +449,17 @@ class PytylikiWorkbench(tk.Tk):
         root = ttk.Frame(self, padding=14)
         root.pack(fill="both", expand=True)
 
-        heading = ttk.Frame(root)
+        heading = ttk.Frame(root, style="Sovereign.Glass.TFrame")
         heading.pack(fill="x")
-        ttk.Label(heading, text="PYTYLIKI", font=("Segoe UI Semibold", 20)).pack(side="left")
+        ttk.Label(heading, text="PYTYLIKI", style="Sovereign.Glass.TLabel", font=("Segoe UI Semibold", 20)).pack(side="left")
         ttk.Label(
             heading,
             text="PROCESSOR ENGINEERING / EMBEDDED C WORKBENCH",
+            style="Sovereign.GlassInset.TLabel",
             font=("Segoe UI", 9),
         ).pack(side="left", padx=(14, 0), pady=(8, 0))
         self.status = tk.StringVar(value="Ready · local engineering workspace")
-        ttk.Label(heading, textvariable=self.status).pack(side="right")
+        ttk.Label(heading, textvariable=self.status, style="Sovereign.GlassInset.TLabel").pack(side="right")
 
         toolbar = ttk.Frame(root)
         toolbar.pack(fill="x", pady=(14, 10))
