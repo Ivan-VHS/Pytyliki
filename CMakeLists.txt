@@ -1446,3 +1446,6 @@ if(BUILD_TESTING)
   add_test(NAME pytyliki-fundamental-atoms-v1
     COMMAND pytyliki-fundamental-atoms-tests)
 endif()
+
+# Three-layer framework contract, composition and evidence core.
+add_subdirectory(frameworks/scale3)
