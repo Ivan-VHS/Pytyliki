@@ -13,7 +13,6 @@ on:
 
 permissions:
   contents: read
-
 jobs:
   analyze:
     name: CodeQL source analysis
