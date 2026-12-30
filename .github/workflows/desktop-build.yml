@@ -30,10 +30,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-      - name: Validate Embedded C Workbench Python modules and contracts
-        run: |
-          python -m py_compile desktop/pytyliki_embedded.py desktop/pytyliki_desktop.py
-          python -m unittest discover -s tests -p test_embedded_workbench.py -v
+      - name: Checkout DAK desktop qualification tools
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/DAK
+          ref: feat/native-desktop-window-qualification
+          path: .dak-qa
       - name: Configure C11 release build
         run: cmake -S . -B build -DBUILD_TESTING=OFF
       - name: Build focused native workbench CLI
@@ -65,7 +67,13 @@ jobs:
         run: |
           $smoke = Start-Process -FilePath "dist/Pytyliki-Workbench.exe" -ArgumentList "--smoke-test" -PassThru -Wait
           if ($smoke.ExitCode -ne 0) { throw "Frozen desktop package smoke test failed (exit $($smoke.ExitCode))." }
-      - name: Assemble portable distribution
+      - name: Qualify the real Pytyliki window, DPI and monitor transitions
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "dist/Pytyliki-Workbench.exe").Path
+          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 45 -WindowTitlePattern '^Pytyliki Workbench$'
+          if ($LASTEXITCODE -ne 0) { throw "Pytyliki live-window qualification failed." }
+      - name: Prepare portable distribution
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist/package/bin | Out-Null

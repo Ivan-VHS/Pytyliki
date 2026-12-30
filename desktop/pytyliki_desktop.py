@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import ctypes
 
 
 def _enable_windows_per_monitor_v2() -> None:
