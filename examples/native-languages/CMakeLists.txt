@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.16)
-project(IVHSNativeLanguageSupport VERSION 1.0.0 LANGUAGES C ASM)
+cmake_minimum_required(VERSION 3.20)
+project(IVHSNativeLanguageSupport VERSION 1.0.0 LANGUAGES C CXX ASM)
 
 include(CTest)
 

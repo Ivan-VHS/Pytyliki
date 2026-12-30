@@ -18,8 +18,7 @@
 extern "C" {
 #endif
 
-/* Returns false on overflow or a null output pointer; leaves output untouched. */
-bool ivhs_checked_add_i32(int32_t lhs, int32_t rhs, int32_t *out_value);
+IVHS_NATIVE_API bool ivhs_checked_add_i32(int32_t lhs, int32_t rhs, int32_t *out_value);
 
 /*
  * x86-64 System V ABI examples. These instructions return the low 64 bits of
