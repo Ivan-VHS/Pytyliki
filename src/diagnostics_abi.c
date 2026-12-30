@@ -4,7 +4,7 @@
 #include <float.h>
 #include <math.h>
 #include <string.h>
-#include "metric_geometry.h"
+#include <math.h>
 
 typedef struct {
     int32_t code;
