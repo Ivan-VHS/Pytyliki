@@ -1,6 +1,5 @@
 .syntax unified
 .thumb
-
 .section .text.pl_tr_cpu_relax,"ax",%progbits
 .global pl_tr_cpu_relax
 .type pl_tr_cpu_relax, %function
