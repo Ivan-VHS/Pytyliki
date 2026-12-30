@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Pytyliki/blob/main/schemas/pytyliki.audio-workload-plan.v1.schema.json",
+  "title": "Pytyliki Audio Workload Plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "worker_count",
+    "reserved_cores",
+    "sample_rate_hz",
+    "channels",
+    "block_frames",
+    "queue_blocks",
+    "bytes_per_audio_block",
+    "bytes_per_worker",
+    "total_planned_bytes",
+    "memory_budget_bytes",
+    "max_inflight_blocks",
+    "hardware_access_performed",
+    "audio_render_performed",
+    "offline_worker_plan"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pytyliki.audio-workload-plan.v1"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "worker_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+    },
+    "reserved_cores": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 511
+    },
+    "sample_rate_hz": {
+      "enum": [
+        44100,
+        48000,
+        88200,
+        96000,
+        176400,
+        192000
+      ]
+    },
+    "channels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "block_frames": {
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 8192,
+      "multipleOf": 16
+    },
+    "queue_blocks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "bytes_per_audio_block": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "bytes_per_worker": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "total_planned_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "memory_budget_bytes": {
+      "type": "integer",
+      "minimum": 1048576
+    },
+    "max_inflight_blocks": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "hardware_access_performed": {
+      "const": false
+    },
+    "audio_render_performed": {
+      "const": false
+    },
+    "offline_worker_plan": {
+      "const": true
+    }
+  },
+  "description": "Read-only resource plan emitted by Pytyliki native C11. It does not create threads, open audio devices or render samples."
+}
