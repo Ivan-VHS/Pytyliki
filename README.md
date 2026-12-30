@@ -74,7 +74,7 @@ The policy requires caller-supplied recent interaction, audio/network, thermal a
 
 Processor discovery remains read-only. A user may explicitly pin the calling benchmark thread to one logical processor already permitted by the operating system; the native lease saves and restores that thread's previous affinity. This does not change the process-wide CPU set or any other thread. Embedded MMIO and DMA examples remain test models; they do not access physical hardware.
 
-The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection, bounded measurements and optional scoped thread placement. It does not tune clocks, voltage, power limits, fans, firmware or device registers.
+The historical src/win_gui.c source remains excluded from the default build. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection and bounded measurements, and does not perform hardware tuning.
 
 ## Data flow
 
