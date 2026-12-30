@@ -162,103 +162,20 @@ endif()
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-# Portable CPU software device: scalar/SIMD compute, worker dispatch and raster pipeline.
-find_package(Threads REQUIRED)
-add_library(pytyliki_softgpu STATIC
-    src/softgpu.c
-    src/softgpu_cpu.c
-    src/softgpu_pipeline.c
-    src/softgpu_cuda_compat.c
-    src/softgpu.h
-    src/softgpu_cpu.h
-    src/softgpu_pipeline.h
-    src/softgpu_cuda_compat.h
+add_library(pytyliki_hope_you_rise STATIC
+    src/hope_you_rise_native.c
+    src/hope_you_rise_native.h
 )
-target_include_directories(pytyliki_softgpu PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pytyliki_softgpu PUBLIC Threads::Threads)
-if(UNIX)
-  target_link_libraries(pytyliki_softgpu PUBLIC m)
-endif()
-if(MSVC)
-  target_compile_options(pytyliki_softgpu PRIVATE /W4 /sdl)
-else()
-  target_compile_options(pytyliki_softgpu PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
-# AVX2 code is isolated in a separate translation unit and entered only after
-# runtime feature detection. Non-AVX2 processors stay on the baseline path.
-if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|i.86)$")
-  target_sources(pytyliki_softgpu PRIVATE src/softgpu_simd_avx2.c)
-  if(MSVC)
-    set_source_files_properties(src/softgpu_simd_avx2.c PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
-  endif()
-endif()
-
-# Optional native API providers. Their absence never breaks the CPU fallback.
-find_package(Vulkan QUIET)
-if(Vulkan_FOUND)
-  add_library(pytyliki_softgpu_vulkan STATIC src/softgpu_vulkan.c src/softgpu_vulkan.h)
-  target_include_directories(pytyliki_softgpu_vulkan PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-  target_link_libraries(pytyliki_softgpu_vulkan PUBLIC Vulkan::Vulkan)
-  if(MSVC)
-    target_compile_options(pytyliki_softgpu_vulkan PRIVATE /W4 /sdl)
-  else()
-    target_compile_options(pytyliki_softgpu_vulkan PRIVATE -Wall -Wextra -Wpedantic)
-  endif()
-  install(TARGETS pytyliki_softgpu_vulkan ARCHIVE DESTINATION lib)
-  install(FILES src/softgpu_vulkan.h DESTINATION include/pytyliki)
-endif()
-
-if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.17")
-  find_package(CUDAToolkit QUIET)
-  if(CUDAToolkit_FOUND AND TARGET CUDA::cuda_driver)
-    add_library(pytyliki_softgpu_cuda_driver STATIC
-      src/softgpu_cuda_driver.c src/softgpu_cuda_driver.h)
-    target_include_directories(pytyliki_softgpu_cuda_driver PUBLIC
-      ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(pytyliki_softgpu_cuda_driver PUBLIC CUDA::cuda_driver)
-    if(MSVC)
-      target_compile_options(pytyliki_softgpu_cuda_driver PRIVATE /W4 /sdl)
-    else()
-      target_compile_options(pytyliki_softgpu_cuda_driver PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-    install(TARGETS pytyliki_softgpu_cuda_driver ARCHIVE DESTINATION lib)
-    install(FILES src/softgpu_cuda_driver.h DESTINATION include/pytyliki)
-  endif()
-endif()
-
-if(WIN32)
-  enable_language(CXX)
-  set(CMAKE_CXX_STANDARD 17)
-  set(CMAKE_CXX_STANDARD_REQUIRED ON)
-  add_library(pytyliki_softgpu_d3d12 STATIC src/softgpu_d3d12.cpp src/softgpu_d3d12.h)
-  target_include_directories(pytyliki_softgpu_d3d12 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-  target_link_libraries(pytyliki_softgpu_d3d12 PUBLIC d3d12 dxgi)
-  if(MSVC)
-    target_compile_options(pytyliki_softgpu_d3d12 PRIVATE /W4 /sdl)
-  endif()
-  install(TARGETS pytyliki_softgpu_d3d12 ARCHIVE DESTINATION lib)
-  install(FILES src/softgpu_d3d12.h DESTINATION include/pytyliki)
-endif()
-
-# Unified read-only provider probe. Missing SDKs/devices are reported, not fatal.
-add_executable(pytyliki-gpu-probe src/softgpu_probe_cli.c)
-target_link_libraries(pytyliki-gpu-probe PRIVATE pytyliki_softgpu)
-if(TARGET pytyliki_softgpu_vulkan)
-  target_link_libraries(pytyliki-gpu-probe PRIVATE pytyliki_softgpu_vulkan)
-  target_compile_definitions(pytyliki-gpu-probe PRIVATE PYTYLIKI_HAVE_VULKAN=1)
-endif()
-if(TARGET pytyliki_softgpu_cuda_driver)
-  target_link_libraries(pytyliki-gpu-probe PRIVATE pytyliki_softgpu_cuda_driver)
-  target_compile_definitions(pytyliki-gpu-probe PRIVATE PYTYLIKI_HAVE_CUDA_DRIVER=1)
-endif()
-if(TARGET pytyliki_softgpu_d3d12)
-  target_link_libraries(pytyliki-gpu-probe PRIVATE pytyliki_softgpu_d3d12)
-  target_compile_definitions(pytyliki-gpu-probe PRIVATE PYTYLIKI_HAVE_D3D12=1)
-endif()
-install(TARGETS pytyliki-gpu-probe RUNTIME DESTINATION bin)
-
-
+target_include_directories(pytyliki_hope_you_rise
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_features(pytyliki_hope_you_rise PUBLIC c_std_11)
+set_target_properties(pytyliki_hope_you_rise PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
 
 add_library(pytyliki_division STATIC src/division.c src/division.h)
 target_include_directories(pytyliki_division PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -552,6 +469,7 @@ install(TARGETS
     pytyliki_core
     pytyliki_division
     pytyliki_locale_tag
+    pytyliki_hope_you_rise
     pytyliki_k3
     pytyliki_qcs
     pytyliki_atomic_quantum
@@ -566,7 +484,7 @@ install(TARGETS
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h DESTINATION include/pytyliki)
+install(FILES src/hope_you_rise_native.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/audio_dsp.h src/audio_genre.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -732,6 +650,20 @@ if(BUILD_TESTING)
   add_executable(pytyliki-locale-tag-tests tests/test_locale_tag.c)
   target_link_libraries(pytyliki-locale-tag-tests PRIVATE pytyliki_locale_tag)
   add_test(NAME native-locale-tag-v1-tests COMMAND pytyliki-locale-tag-tests)
+
+  add_executable(pytyliki-hope-you-rise-tests tests/test_hope_you_rise_native.c)
+  target_link_libraries(pytyliki-hope-you-rise-tests PRIVATE pytyliki_hope_you_rise)
+  add_test(NAME hope-you-rise-native-contract-v1-tests COMMAND pytyliki-hope-you-rise-tests)
+
+  add_executable(pytyliki-audio-dsp-tests tests/test_audio_dsp.c)
+  target_link_libraries(pytyliki-audio-dsp-tests PRIVATE pytyliki_audio_dsp)
+  add_test(NAME offline-audio-analysis-v1-tests COMMAND pytyliki-audio-dsp-tests)
+  add_executable(pytyliki-audio-genre-tests tests/test_audio_genre.c)
+  target_link_libraries(pytyliki-audio-genre-tests PRIVATE pytyliki_audio_dsp)
+  add_test(NAME offline-audio-genre-v1-tests COMMAND pytyliki-audio-genre-tests)
+  add_executable(pytyliki-genreflow-audio-boundary-tests tests/test_genreflow_audio_boundary.c)
+  target_link_libraries(pytyliki-genreflow-audio-boundary-tests PRIVATE pytyliki_audio_dsp)
+  add_test(NAME genreflow-rendered-pcm-analysis-boundary COMMAND pytyliki-genreflow-audio-boundary-tests)
 
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
