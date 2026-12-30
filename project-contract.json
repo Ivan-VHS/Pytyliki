@@ -142,6 +142,17 @@
       ]
     },
     {
+      "id": "architecture.x86-64-mmu-contract.v1",
+      "status": "implemented",
+      "summary": "Versioned C11 x86-64 MMU validator for 4/5-level canonical virtual ranges, physical-address bounds, paging indices, W^X admission and 4 KiB/2 MiB leaf PTE decoding. Does not write page tables or execute privileged instructions.",
+      "evidence": [
+        "src/x86_64_mmu_contract.h",
+        "src/x86_64_mmu_contract.c",
+        "tests/test_x86_64_mmu_contract.c",
+        "docs/X86_64_MMU_CONTRACT_V1.md"
+      ]
+    },
+    {
       "id": "framework.catalog-capability-graph",
       "status": "partial",
       "summary": "Native C11 structural parser and catalogue cover twenty-one hardware-oriented construct forms, including typed physical models. Semantic analysis, lowering, code generation, simulation, RTL synthesis and hardware execution are not implemented.",
