@@ -34,7 +34,7 @@ jobs:
       IVHS_C_STANDARD: "11"
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install native toolchain
         run: |
@@ -114,7 +114,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Report Swift toolchain
         run: swift --version
