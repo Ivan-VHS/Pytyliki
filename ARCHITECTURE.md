@@ -40,3 +40,16 @@ Require bounds, cancellation, validity and repeatability tests; fuzz schema pars
 - Every workload has explicit time and resource bounds.
 - No audio/DSP modules belong in this repository.
 - Hardware access remains diagnostic; no privileged control path.
+
+
+## Modular-monolith realization contract
+
+Pytyliki is one measurement-evidence product with one authoritative C11 measurement core. The named parts in the compact model (Atlas, Probe, Gauge, Runbook, Receipt and Compare) are cohesive modules in that product, not separately deployable products or competing implementations.
+
+- Keep the portable measurement core authoritative; CLI, Workbench and platform-specific probes are adapters over the same measurement contracts.
+- Give each measurement, host-fact and evidence concept one owning module and one canonical schema. Do not duplicate algorithms in a UI, CLI or optional language adapter.
+- Keep privileged or platform-specific observation at explicit adapter boundaries. An adapter may collect facts; it must not silently change the evidence model or invent unavailable hardware facts.
+- Compose the product through the existing top-level CMake graph. Build shared source once, expose cohesive library targets, and keep optional frontends or platform adapters outside the mandatory core.
+- Consolidate only after caller and fixture inventory, behavior-parity tests and evidence-format compatibility are established. Never merge distinct measurement modules into a giant source unit.
+
+A monolithization change is complete only when core tests, adapter contract tests and deterministic receipt comparisons pass, and the same measurement plan produces compatible evidence through every supported frontend.
