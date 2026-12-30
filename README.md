@@ -20,13 +20,19 @@ Compact navigation by function; all source paths remain unchanged.
 
 ## Pytyliki Core language evolution
 
-The repository includes a bounded, function-first Pytyliki Core source frontend. It checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges, bounded compile-time data generation and (revision 1.1) signed integer literal ranges with checked i64 intrinsic signatures.
+The repository includes a bounded, function-first Pytyliki Core source frontend and a deterministic typed SSA IR lowerer. The frontend checks explicit function signatures, intrinsic types, effects, acyclic calls, atomic ordering, constant bit ranges and bounded compile-time data generation. The IR stage preserves verified types and effects in stable output.
 
-The C11 frontend is a bootstrap parser/type/effect checker, **not yet a native compiler or runtime**. It is built as the standalone `pytyliki-source-check` tool and covered by CTest. The existing KREMNIY hardware/layout profile remains separate.
+The source parser and IR lowerer are still C11 bootstrap components; this is **not yet a native machine-code compiler or runtime**. ABI lowering, instruction selection, object emission, relocations and linking remain separate qualification stages. The existing KREMNIY hardware/layout profile remains separate.
 
-- [Pytyliki Core v1 function-first contract](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
-- [Low-level language design and semantic roadmap](docs/PYTYLIKI_LOW_LEVEL_LANGUAGE_VISION_V1.md)
-- [Signed arithmetic example](examples/function-first/signed_arithmetic.ptl)
+Build and check the language slice:
+
+```sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --target pytyliki-source --parallel
+ctest --test-dir build --output-on-failure -R 'pytyliki-core-(function-frontend|ssa-ir)-v1-tests'
+./build/pytyliki-source check examples/function-first/checked_arithmetic.ptl
+./build/pytyliki-source ir examples/function-first/checked_arithmetic.ptl
+```
 
 [![C11 CI](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml)
@@ -51,7 +57,11 @@ The C11 frontend is a bootstrap parser/type/effect checker, **not yet a native c
 - Exposes a versioned native C ABI for explicitly configured integrations.
 - Includes processor, embedded and hardware-language reference workbenches.
 
-## Technology and platforms
+- [Function-first Core v1 specification](docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md)
+- [Native compiler integration v1](docs/PYTYLIKI_NATIVE_COMPILER_INTEGRATION_V1.md)
+- [Function-first source example](examples/function-first/core_primitives.ptl)
+- [Checked arithmetic example](examples/function-first/checked_arithmetic.ptl)
+- [Language maturity and feature boundaries](docs/FEATURES.md)
 
 The native core uses C11 and CMake. Python 3 is used for supporting tools; Reaper integrations are explicit and optional. The project targets Windows and Linux, with the desktop workbench focused on Windows.
 

@@ -10,6 +10,7 @@
 | Thread placement | reversible current-thread affinity / CPU Set selection | explicit consent; no global CPU offlining |
 | Benchmarks | CPU, memory, matrices, partitioning | bounded local workloads; results are host/run-specific |
 | Host hardware qualification | Live CPU profile, active CPU/matrix workload, process-heap write/readback verification, optional leased current-thread affinity | writes only private heap memory; affinity is restored; no physical-device, MMIO, DMA, firmware or MSR writes |
+| Pytyliki Core source frontend | bounded .ptl lexer/parser, type/effect/call-graph checks and deterministic typed single-block SSA IR | C11 bootstrap; straight-line subset only; no ABI lowering, machine-code/object emission, linking or execution |
 | Source review | static diagnostics | no compile/run/rewrite |
 | Pytyliki Core source frontend | Bounded function-first `.ptl` parser, explicit signatures, fixed source types, effect propagation, acyclic calls, atomic-order rules, constant bit-range checks, bounded compile-time values and signed literal range validation | Bootstrap checker only; no control-flow compiler, object generation, source execution, or native backend |
 | Audio DSP | Migrated to VentuSample | Pytyliki retains only the ownership and migration record |
