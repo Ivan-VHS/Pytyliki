@@ -111,3 +111,10 @@ This repository participates in the Ivan-VHS portfolio under the [Reaper Ecosyst
 Apply the shared [Ivan-VHS Code Style v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_CODE_STYLE.md) together with this repository's existing language, domain, ABI, security and documentation standards. Local rules may refine the baseline but must not weaken it.
 
 Preserve native languages, product ownership, public APIs, ABIs, serialized formats, deterministic behavior, resource limits and existing safety boundaries. Reaper source files, a binding manifest or a layout-only CI gate are not proof of runtime integration; use the repository's recorded maturity and promote it only with executed adapter-level evidence. Keep changes focused: no mass renaming, blanket formatting or third-language runtime/tooling introduced solely for uniformity.
+
+## Ivan-VHS portfolio identity (mandatory)
+
+- Use the exact canonical spelling **Ivan-VHS** for first-party author, maintainer and portfolio identity.
+- Keep the shared brand lockup in `assets/ivan-vhs-brand.svg`; do not introduce alternate spellings or third-party product marks into the visible first-party lockup.
+- Preserve third-party copyright, licensing, trademark and authorship notices when documenting or integrating external tools and services.
+- Treat workflow names, API identifiers, source-code symbols and interoperability references as technical identifiers, not as visible portfolio branding.
