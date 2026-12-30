@@ -15,17 +15,18 @@ from native_theme import PALETTES, contrast_ratio, palette_contrast_issues, pale
 class NativeThemeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        token_path = ROOT / "design-system" / "product-palette.v2.json"
+        token_path = ROOT / "design-system" / "ivhs-color-system-v1.json"
         cls.tokens = json.loads(token_path.read_text(encoding="utf-8"))["semantic"]
 
     def test_native_palettes_match_the_canonical_semantic_tokens(self) -> None:
         token_names = {
             "page": "page",
             "surface": "surface",
-            "raised": "elevated",
+            "raised": "surfaceRaised",
+            "active": "surfaceActive",
             "text": "text",
-            "secondary": "secondary",
-            "muted": "muted",
+            "secondary": "textSecondary",
+            "muted": "textMuted",
             "border": "border",
             "accent": "accent",
             "hover": "accentHover",
@@ -67,7 +68,7 @@ class NativeThemeTests(unittest.TestCase):
             source,
         )
         self.assertIn('"*Text.background": palette["surface"]', source)
-        self.assertIn('rowheight=44', source)
+        self.assertIn('rowheight=40', source)
 
 
 if __name__ == "__main__":

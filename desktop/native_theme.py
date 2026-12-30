@@ -1,6 +1,6 @@
 """Native semantic palettes for the Pytyliki Tk/ttk workbench.
 
-The palette is Pytyliki's product adapter for design-system/product-palette.v2.json.
+The palette is an implementation adapter for design-system/ivhs-color-system-v1.json.
 Keep product data, benchmark values and hardware evidence outside the brand palette.
 """
 from __future__ import annotations
@@ -11,55 +11,42 @@ PALETTES: dict[str, dict[str, str]] = {
         "surface": "#141414",
         "raised": "#1F1F1F",
         "active": "#2E2E2E",
-        "ink": "#080808",
+        "ink": "#050505",
         "text": "#FFFFFF",
-        "secondary": "#E4E4E4",
-        "muted": "#B8B8B8",
-        "disabled": "#929DA8",
-        "border": "#3A3A3A",
-        "accent": "#FFD600",
-        "hover": "#FFE66E",
-        "accent_ink": "#080808",
-        "focus": "#FFD600",
-        "selection": "#514400",
+        "secondary": "#F5EED6",
+        "muted": "#D4D4D4",
+        "disabled": "#D4D4D4",
+        "border": "#4A4A4A",
+        "accent": "#FFE600",
+        "hover": "#E09F00",
+        "accent_ink": "#050505",
+        "focus": "#F7FF00",
+        "selection": "#2E2E2E",
         "selection_text": "#FFFFFF",
-        "label_accent": "#FFD600",
-        "warning": "#E3C36A",
-        "warning_text": "#080808",
-        "metal_shadow": "#05080C",
-        "metal_edge": "#697889",
-        "metal_highlight": "#D6E0E8",
-        "metal_lowlight": "#0C1117",
-        "glass_top": "#263341",
-        "glass_bottom": "#151B22",
+        "label_accent": "#FFE600",
+        "warning": "#FFC400",
+        "warning_text": "#050505",
     },
     "paper": {
-        "page":"#F3F6F7","surface":"#FFFFFF","raised":"#E8EEF0","active":"#DCEAEF",
-        "ink":"#15262B","text":"#15262B","secondary":"#334C54","muted":"#506B73","disabled":"#52656A",
-        "border":"#C7D3D7","accent":"#0F7778","hover":"#0B6365","accent_ink":"#FFFFFF",
-        "focus":"#0F7778","selection":"#CFEDEA","selection_text":"#102D2D","label_accent":"#0F7778",
-        "warning":"#76500D","warning_text":"#FFFFFF",
-    },
-    "studio": {
-        "page": "#080808",
-        "surface": "#181818",
-        "raised": "#252525",
-        "active": "#574800",
-        "ink": "#080808",
-        "text": "#FFFFFF",
-        "secondary": "#EEEEEE",
-        "muted": "#C7C7C7",
-        "disabled": "#AFAFAF",
-        "border": "#5A5A5A",
-        "accent": "#FFD600",
-        "hover": "#FFE66E",
-        "accent_ink": "#080808",
-        "focus": "#080808",
-        "selection": "#F4E28A",
-        "selection_text": "#080808",
+        "page": "#FCFBF7",
+        "surface": "#FFFFFF",
+        "raised": "#F2F2F0",
+        "active": "#FFF9B0",
+        "ink": "#0A0A0A",
+        "text": "#0A0A0A",
+        "secondary": "#2E2E2E",
+        "muted": "#4A4A4A",
+        "disabled": "#4A4A4A",
+        "border": "#D4D4D4",
+        "accent": "#FFE600",
+        "hover": "#E09F00",
+        "accent_ink": "#050505",
+        "focus": "#0A0A0A",
+        "selection": "#FFF9B0",
+        "selection_text": "#0A0A0A",
         "label_accent": "#0A0A0A",
-        "warning": "#D6B85D",
-        "warning_text": "#080808",
+        "warning": "#FFC400",
+        "warning_text": "#050505",
     },
 }
 
@@ -120,7 +107,7 @@ def palette_for(mode: str = "dark") -> dict[str, str]:
     """Return a validated copy of the requested native appearance palette."""
     selected = str(mode or "dark").strip().casefold()
     if selected not in PALETTES:
-        raise ValueError("Theme must be 'dark', 'paper', or 'studio'.")
+        raise ValueError("Theme must be 'dark' or 'paper'.")
     palette = dict(PALETTES[selected])
     issues = palette_contrast_issues(palette)
     if issues:
