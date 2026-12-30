@@ -114,7 +114,6 @@ target_include_directories(pytyliki_processor_objects PRIVATE ${CMAKE_CURRENT_SO
 
 pytyliki_add_core_module(pytyliki_compute_objects
     src/compute_ops.c
-    src/audio_render_profile.c
     src/metric_geometry.c
     src/metric_registry.c
     src/systems_accel.c
@@ -184,7 +183,6 @@ pytyliki_add_core_module(pytyliki_native_contract_objects
     src/ras_evidence.c
     src/ras_provider_cli.c
     src/processor_topology.c
-    src/audio_workload_budget.c
     src/project_quality.c
     src/ptfr_evidence_link.c
     src/theory_evidence.c
@@ -426,10 +424,6 @@ if(BUILD_TESTING)
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)
-
-  add_executable(pytyliki-audio-render-profile-tests tests/test_audio_render_profile.c)
-  target_link_libraries(pytyliki-audio-render-profile-tests PRIVATE pytyliki_core)
-  add_test(NAME audio-render-profile-v1 COMMAND pytyliki-audio-render-profile-tests)
 
   add_executable(pytyliki-processor-thread-recovery-tests
     tests/test_processor_thread_recovery.c)
@@ -804,9 +798,6 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-processor-topology-tests PRIVATE pytyliki_core)
   add_test(NAME processor-topology-read-only-collector COMMAND pytyliki-processor-topology-tests)
 
-  add_executable(pytyliki-audio-workload-budget-tests tests/test_audio_workload_budget.c)
-  target_link_libraries(pytyliki-audio-workload-budget-tests PRIVATE pytyliki_core)
-  add_test(NAME audio-workload-budget-v1 COMMAND pytyliki-audio-workload-budget-tests)
   add_test(NAME processor-topology-cli-json COMMAND pytyliki-topology --json)
   set_tests_properties(processor-topology-cli-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.processor-topology-evidence.v2.*hardware_access_performed.*false")
 
