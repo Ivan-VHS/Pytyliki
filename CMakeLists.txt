@@ -58,11 +58,7 @@ if(PYTYLIKI_ENABLE_SANITIZERS)
 endif()
 
 add_subdirectory(modules/memory)
-add_subdirectory(modules/queue)
-
-if(UNIX)
-  find_package(Threads REQUIRED)
-endif()
+add_subdirectory(modules/physics2d)
 
 add_library(pytyliki_locale_tag STATIC src/locale_tag.c)
 target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -756,18 +752,9 @@ if(BUILD_TESTING)
   target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_memory)
   add_test(NAME memory-view-arena-pool-tests COMMAND pytyliki-memory-tests)
 
-  add_executable(pytyliki-spsc-queue-tests tests/test_bounded_spsc_queue.c)
-  target_link_libraries(pytyliki-spsc-queue-tests PRIVATE pytyliki_spsc_queue)
-  add_test(NAME native-bounded-spsc-queue-v1 COMMAND pytyliki-spsc-queue-tests)
-
-  if(UNIX)
-    add_executable(pytyliki-spsc-queue-thread-tests
-      tests/test_bounded_spsc_queue_threads.c)
-    target_link_libraries(pytyliki-spsc-queue-thread-tests
-      PRIVATE pytyliki_spsc_queue Threads::Threads)
-    add_test(NAME native-bounded-spsc-queue-thread-stress
-      COMMAND pytyliki-spsc-queue-thread-tests)
-  endif()
+  add_executable(pytyliki-physics2d-tests tests/test_physics2d.c)
+  target_link_libraries(pytyliki-physics2d-tests PRIVATE pytyliki_physics2d)
+  add_test(NAME physics2d-aabb-broadphase-v1 COMMAND pytyliki-physics2d-tests)
 
   add_executable(pytyliki-k3-tests tests/test_k3.c)
   target_link_libraries(pytyliki-k3-tests PRIVATE pytyliki_k3)
