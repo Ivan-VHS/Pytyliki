@@ -263,20 +263,18 @@ class PytylikiWorkbench(tk.Tk):
         """Apply the documented Imperial Noir system across all Workbench controls."""
         palette = {
             "page": "#050505",
-            "surface": "#141414",
-            "raised": "#1F1F1F",
-            "active": "#292929",
+            "surface": "#111111",
+            "raised": "#1B1B1B",
+            "active": "#252525",
             "ink": "#050505",
-            "text": "#FFFFFF",
-            "secondary": "#D4D4D4",
-            "muted": "#A3A3A3",
-            "border": "#3A3A3A",
+            "text": "#F7F7F3",
+            "secondary": "#D0D0CB",
+            "muted": "#A5A5A0",
+            "border": "#303030",
             "accent": "#FFE600",
-            "hover": "#FFF29A",
-            "warning": "#F0BE64",
-            "success": "#79C99A",
-            "error": "#F08A83",
-            "selection": "#3B3200",
+            "hover": "#FFF27A",
+            "warning": "#FFE600",
+            "selection": "#3A3100",
         }
         self._palette = palette
         self.configure(background=palette["page"])
@@ -462,6 +460,22 @@ class PytylikiWorkbench(tk.Tk):
             troughcolor=palette["surface"], bordercolor=palette["surface"],
             arrowcolor=palette["secondary"],
         )
+
+        style.configure("TSpinbox", fieldbackground=palette["raised"], foreground=palette["text"], arrowcolor=palette["accent"], bordercolor=palette["border"], padding=(8, 7))
+        style.map("TSpinbox", fieldbackground=[("readonly", palette["raised"]), ("focus", palette["raised"])], bordercolor=[("focus", palette["accent"])])
+        style.configure("TCheckbutton", background=palette["surface"], foreground=palette["text"], padding=(4, 6))
+        style.map("TCheckbutton", foreground=[("disabled", palette["muted"]), ("active", palette["accent"])], background=[("active", palette["surface"])])
+        style.configure("TRadiobutton", background=palette["surface"], foreground=palette["text"], padding=(4, 6))
+        style.map("TRadiobutton", foreground=[("disabled", palette["muted"]), ("active", palette["accent"])], background=[("active", palette["surface"])])
+        style.configure("TScale", background=palette["surface"], troughcolor=palette["raised"])
+        style.configure("Horizontal.TProgressbar", background=palette["accent"], troughcolor=palette["raised"], bordercolor=palette["border"], lightcolor=palette["accent"], darkcolor=palette["accent"])
+        style.configure("TScrollbar", background=palette["raised"], troughcolor=palette["surface"], bordercolor=palette["surface"], arrowcolor=palette["muted"])
+        style.map("TScrollbar", background=[("active", palette["accent"])])
+        style.configure("TSeparator", background=palette["border"])
+        style.configure("Treeview", rowheight=36)
+        style.configure("Treeview.Heading", padding=(10, 9), font=("Segoe UI Semibold", 9))
+        style.map("Treeview", background=[("selected", palette["selection"])], foreground=[("selected", palette["text"])])
+
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=14)
