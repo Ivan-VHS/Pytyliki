@@ -38,6 +38,7 @@ jobs:
       - name: Validate sole merge authority and review policy
         shell: bash
         run: |
+          # shellcheck disable=SC2016
           set -euo pipefail
           bash -n .github/auto-merge-omega.sh
           jq -e '
