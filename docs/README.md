@@ -8,11 +8,6 @@
 
 - [CHRONO-SYNAPSE native core v1](CHRONO_SYNAPSE_NATIVE_V1.md) — C17 fixed-point ABI, bounded math, shared Reaper vector and release gates.
 
-- [Executable preservation and SASV kernels v1](EXECUTABLE_PRESERVATION_SASV_V1.md) — C11 fixity manifests and research-sample qualification with explicit non-authorization flags.
-- [HopeYouRise Native Provider Boundary v1](HOPE_YOU_RISE_NATIVE_PROVIDER_V1.md) — standalone C11 validators for pipeline identity, render-facing SoA, asset chunk/package ranges and deterministic streaming admission; no GPU execution claimed.
-- [Software GPU fallback v1](SOFTWARE_GPU_FALLBACK_V1.md) — initial CPU-only vector/matrix compute and RGBA8 rasterization baseline.
-- [Native GPU providers v2](NATIVE_GPU_PROVIDERS_V2.md) — SIMD/parallel CPU runtime, depth/blend raster pipeline, CUDA Driver API, Vulkan/D3D12 provider integration and remaining production gates.
-
 > Documentation review: 2026-12-01 · CMake project: 0.8.0 · Core language: C11
 
 ## Key pages
@@ -49,13 +44,6 @@ The language-specific project README is the entry point for product scope, safet
 - [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source of truth, CMake/CTest and file policy.
 - [Architecture Decision Records](adr/README.md) — accepted boundaries for native ownership and ABI.
 - [Mathematical traceability](../math/README.md) — selective algorithm-to-code references.
-
-## Engineering governance
-
-- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source of truth, CMake/CTest and file policy.
-- [Architecture Decision Records](adr/README.md) — native ownership and ABI boundaries.
-- [Mathematical traceability](../math/README.md) — selected numerical and graph invariants.
-- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module isolation and migration gates.
 
 ## Maturity and evidence
 
@@ -97,7 +85,7 @@ Use `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` as implementation stat
 - [Reaper integration](REAPER_INTEGRATION.md) — current pinned CI policy integration and its boundaries.
 - [Reaper Backend Binding v1](REAPER_BACKEND_BINDING_V1.md) — Pytyliki native-provider role, C ABI/DABI64 boundary and host-issued capability requirements.
 - [Reaper Stream Native Primitives v1](REAPER_STREAM_NATIVE_PRIMITIVES_V1.md) — target bounded C11 kernels for stream processing, numerical stability and weighted projection; specified only.
-- [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) — specified future verified-IR/native-ABI boundary; not a shipped Reaper compiler backend.
+- [Reaper native execution target v1](REAPER_NATIVE_EXECUTION_TARGET_V1.md) — specified future verified-IR/native-ABI boundary; not a shipped Reaper compiler backend. — current pinned CI policy integration and its boundaries.
 - [Reaper + Pytyliki native implementation target](REAPER_PYTYLIKI_ONLY_TARGET.md) — Pytyliki ownership, current bootstrap baseline and native-language retirement gates.
 
 ## Browse by topic
