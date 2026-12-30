@@ -90,8 +90,6 @@ def apply_sovereign_ttk(
     theme.configure("Sovereign.Surface.TFrame", background=surface, relief="solid", borderwidth=1)
     theme.configure("Sovereign.Raised.TFrame", background=raised, relief="solid", borderwidth=1)
     theme.configure("Sovereign.Floating.TFrame", background=floating, relief="ridge", borderwidth=1)
-    theme.configure("Sovereign.Glass.TFrame", background=surface, relief="solid",
-                    borderwidth=1, padding=(14, 12))
     theme.configure("Sovereign.Inset.TFrame", background=pick("editor_bg", "input", fallback=canvas),
                     relief="sunken", borderwidth=1, padding=(10, 8))
     theme.configure("Sovereign.Section.TLabelframe", background=surface,
