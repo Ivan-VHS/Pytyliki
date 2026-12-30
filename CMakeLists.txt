@@ -978,3 +978,7 @@ if(BUILD_TESTING)
         PASS_REGULAR_EXPRESSION "verified functions=8"
     )
 endif()
+
+
+# Duck userland utility suite (Pytyliki bootstrap implementation).
+add_subdirectory(system_tools)
