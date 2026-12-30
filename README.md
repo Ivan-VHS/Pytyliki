@@ -1,101 +1,44 @@
-# Pytyliki
+# Pytyliki: C11 Processor Systems Workbench
 
-<p align="center"><strong>C11 HOST INTELLIGENCE / EMBEDDED WORKBENCH</strong></p>
-<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
-<p align="center"><sub>SOVEREIGN EDITION 2027 · PYTYLIKI</sub></p>
+> A native C11 workstation for read-only processor discovery, bounded hardware measurements, source diagnostics and typed low-level systems tooling.
 
-## 1. 🜏 ONTOLOGICAL CONTRACT
+**English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-Pytyliki is an evidence instrument for the local machine: it inspects what the host exposes, measures bounded workloads, and preserves the conditions behind every result.
+## What it does
 
-## 2. ⚔️ SOVEREIGNTY DECLARATION
+- Discovers CPU, memory and usable instruction-set capabilities without changing host configuration.
+- Runs bounded CPU, memory and matrix workloads for local, hardware-dependent comparisons.
+- Inspects supported source files with static diagnostics; inspection does not execute or rewrite the source.
+- Provides bounded memory arenas, checkpoints and fixed-block pools.
+- Exposes a versioned native C ABI for explicitly configured integrations.
+- Includes processor, embedded and hardware-language reference workbenches.
 
-Inspection and core workloads are designed for local execution. No cloud account or telemetry service is required for the documented core path. Windows desktop facilities and user-installed Embedded C toolchains remain explicit host dependencies. This is controlled locality, not zero-dependency theater.
+## Technology and platforms
 
-## 3. 🩸 BLOOD PACT SPEC
+The native core uses C11 and CMake. Python 3 is used for supporting tools; Reaper integrations are explicit and optional. The project targets Windows and Linux, with the desktop workbench focused on Windows.
 
-- Never label a CPU software fallback as a physical GPU.
-- Keep benchmark bounds and result checksums explicit.
-- Version structured output as `pytyliki.report.v1`.
-- Separate host-reported capabilities from measured performance.
-- Never generalize one host's result to another machine.
+## Build
 
-## 4. 🔮 STAGE Ω ROADMAP
+Requirements: CMake 3.16 or newer and a C11 compiler.
 
-Current: reliable host inventory and bounded workloads. Next: stronger evidence bundles and target profiles. Ω: portable, replayable host-capability records with provenance; device-specific claims remain gated by real hardware validation.
-
-## 5. ⚙️ BOOTSTRAP CHAIN
-
-CMake configures the portable C11 core; the user's compiler builds it. Windows Workbench and Embedded C are separate host-facing surfaces. No self-hosting compiler or dependency-free binary is claimed.
-
-~~~sh
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure
+~~~bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
 ~~~
 
-## 6. 🛡️ THREAT MODEL MATRIX
+Optional Rust EDAC and Reaper integration features are controlled by CMake options. They are not required for the standard native build.
 
-| Threat surface | Control / response | Limit |
-|---|---|---|
-| Unbounded benchmark input | Validate parameters and clamp workload size before execution. | A result applies only to the workload actually measured. |
-| Host capability overclaim | Record feature evidence and provenance separately. | Host-reported ISA does not prove availability to every process. |
-| Report schema drift | Use the versioned `pytyliki.report.v1` contract. | Consumers must reject unsupported schema versions. |
+## Scope and limitations
 
-## 7. 📐 CONFORMANCE VECTORS
+Processor discovery and measurements are observational. The control-policy library validates bounded plans and admission rules; it does not reconfigure CPU topology, change affinity on its own or apply privileged host settings. Embedded profiles are reference models, not a physical-device programmer or firmware flasher.
 
-The conformance route combines CMake build, CTest, host-inspection fixtures, bounded workload checks, and report-schema validation. No fixed pass-rate promise is made without the matching CI run.
+## Documentation
 
-~~~sh
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure
-python -m pytest
-~~~
+- [Getting started](GETTING_STARTED.md)
+- [Project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
+- [Architecture](ARCHITECTURE.md)
 
-The commands below define the reproducibility route. They are not a universal pass-rate promise; use the CI run attached to the exact commit for current status.
+## Contributing and license
 
-## 8. 🗣️ ERROR DIALECT
-
-The diagnostic surface preserves command context and stable Pytyliki identifiers from the `PYT-E` family where defined. Keep the original code and actionable detail; never infer semantics from a number alone.
-
-Preserve subsystem, operation, input context, native error details, and actionable recovery guidance. Stable numeric codes are used only where the project actually defines them; no code family is invented here.
-
-## 9. 🧬 ABI / TYPE ALGEBRA
-
-The primary report boundary is versioned JSON `pytyliki.report.v1`. Embedded C target profiles and linker memory reports remain distinct from host inventory. Measurements carry units and provenance; unknown hardware facts remain unknown.
-
-## 10. ⏳ TEMPORAL ANCHOR
-
-- **Anchor date:** 2026-12-28
-- **Baseline commit:** `1a88700fbced15a7c7a20150b46d43e31b5280d5`
-- **Git tree object:** `3796c0c0836cdaa2d05530d84895712195ca48da`
-- **Digest semantics:** native Git object ID; not relabelled as SHA-3 or a release signature.
-
-The commit and Git tree IDs below identify the exact baseline snapshot used for this README rewrite. They are native Git object identifiers, not a fabricated SHA-3 digest or a claim of a signed release.
-
-## 11. 🎭 AESTHETIC ARCHETYPE
-
-Dark Architect / Instrument Panel: graphite surfaces, strict alignment, compact technical typography, restrained signal accents, and no fabricated telemetry. The README adopts the Sovereign editorial system; the Workbench keeps its actual product palette.
-
-## 12. 🔄 ECOSYSTEM SYMBIOSIS
-
-Pytyliki supplies host-profile evidence to Reaper and Embedded C workflows. DIND and other consumers may read versioned reports; this does not turn Pytyliki into a cloud benchmark service.
-
-## 13. 🪦 ANTI-PATTERNS GRAVEYARD
-
-No fake GPU telemetry. No universal benchmark rankings. No unbounded workloads. No claim that the Core frontend is already a production-native compiler. No hidden network upload.
-
-## 14. 📜 LICENSE AS COVENANT
-
-MIT License. Use, modify, and redistribute under the actual MIT terms; preserve copyright and license notices. This README adds no extra restrictions and does not replace third-party notices.
-
-## 15. ✍️ AUTHORIAL SIGNATURE
-
-Repository owner / maintainer handle: `Ivan-VHS`. No personal GPG fingerprint is asserted in this README. Verify commit signatures through GitHub's commit-verification metadata.
-
-**Maintainer seal:** Ivan-VHS · **Repository:** Pytyliki · **Edition:** Sovereign 2027
-
----
-
-<p align="center"><sub>Cold clarity. Explicit boundaries. Verifiable claims. No decorative promises.</sub></p>
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensing terms are in [LICENSE](LICENSE).
