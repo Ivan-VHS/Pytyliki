@@ -984,6 +984,7 @@ if(BUILD_TESTING)
   if(TARGET reaper_native_module)
     add_library(pytyliki-test-native-probe SHARED tests/native_probe_fixture.c)
     target_include_directories(pytyliki-test-native-probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_definitions(pytyliki-native-extension-tests PRIVATE PYTYLIKI_TEST_WITH_REAPER=1)
     target_link_libraries(pytyliki-native-extension-tests PRIVATE reaper_sha256)
     add_dependencies(pytyliki-native-extension-tests pytyliki-test-native-probe)
     add_test(
