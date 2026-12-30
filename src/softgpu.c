@@ -360,6 +360,10 @@ const char *pl_sg_status_name(pl_sg_status status) {
         case PL_SG_ERR_OVERFLOW: return "overflow";
         case PL_SG_ERR_BUDGET: return "budget";
         case PL_SG_ERR_IO: return "io";
+        case PL_SG_ERR_NOT_FOUND: return "not_found";
+        case PL_SG_ERR_STATE: return "state";
+        case PL_SG_ERR_STALE: return "stale";
+        case PL_SG_ERR_QUEUE: return "queue";
         default: return "unknown";
     }
 }
