@@ -133,5 +133,6 @@ Describe behavior from source, build configuration, schemas, tests and CI eviden
 
 - [QCS source syntax v2](QCS_SOURCE_SYNTAX_V2.md) — ASCII keyword frames, simple attributes and mobile-friendly examples.
 
+## Repository reorganization
 
-Audio/DSP implementation and its detailed analysis specifications are owned by [VentuSample](https://github.com/Ivan-VHS/VentuSample); these pages were moved with the source port. Pytyliki retains the system-diagnostics and native-measurement domain only.
+- [Repository-specific reorganization plan](REPOSITORY_REORGANIZATION_PLAN.md) — concrete migration priorities, canonical paths, safety boundaries and acceptance checks.
