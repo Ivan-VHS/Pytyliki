@@ -1,0 +1,58 @@
+{
+  "schema": "builder-upt.project.v1",
+  "project_id": "pytyliki",
+  "name": "Pytyliki",
+  "version": "development",
+  "description": "Builder-UPT development plan for the C11 processor and systems workbench. Partial until executed on a supported host.",
+  "targets": [
+    {
+      "target_id": "native-c11",
+      "maturity": "partial",
+      "steps": [
+        {
+          "step_id": "configure",
+          "dependencies": [],
+          "toolchain": "cmake",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "{output}/build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DBUILD_TESTING=ON"
+          ],
+          "timeout_seconds": 1800
+        },
+        {
+          "step_id": "compile",
+          "dependencies": [
+            "configure"
+          ],
+          "toolchain": "cmake",
+          "argv": [
+            "cmake",
+            "--build",
+            "{output}/build",
+            "--parallel"
+          ],
+          "timeout_seconds": 3600
+        },
+        {
+          "step_id": "test",
+          "dependencies": [
+            "compile"
+          ],
+          "toolchain": "cmake",
+          "argv": [
+            "ctest",
+            "--test-dir",
+            "{output}/build",
+            "--output-on-failure"
+          ],
+          "timeout_seconds": 3600
+        }
+      ]
+    }
+  ]
+}
