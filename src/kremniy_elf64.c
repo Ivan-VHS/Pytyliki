@@ -83,7 +83,10 @@ static void put_symbol(uint8_t *output, size_t base,
     put_u64(output, base + 16u, size);
 }
 
-static void write_elf_header(uint8_t *output, size_t section_table_offset) {
+static void write_elf_header(uint8_t *output, size_t section_table_offset,
+                             uint16_t section_count,
+                             uint16_t section_name_index,
+                             uint8_t osabi) {
     output[0] = UINT8_C(0x7F);
     output[1] = (uint8_t)'E';
     output[2] = (uint8_t)'L';
@@ -91,6 +94,7 @@ static void write_elf_header(uint8_t *output, size_t section_table_offset) {
     output[4] = 2u;
     output[5] = 1u;
     output[6] = (uint8_t)ELF_EV_CURRENT;
+    output[7] = osabi;
     put_u16(output, 16u, (uint16_t)ELF_ET_REL);
     put_u16(output, 18u, (uint16_t)ELF_EM_X86_64);
     put_u32(output, 20u, ELF_EV_CURRENT);
@@ -102,8 +106,8 @@ static void write_elf_header(uint8_t *output, size_t section_table_offset) {
     put_u16(output, 54u, 0u);
     put_u16(output, 56u, 0u);
     put_u16(output, 58u, (uint16_t)ELF_SECTION_HEADER_SIZE);
-    put_u16(output, 60u, (uint16_t)ELF_SECTION_COUNT);
-    put_u16(output, 62u, 4u);
+    put_u16(output, 60u, section_count);
+    put_u16(output, 62u, section_name_index);
 }
 
 static void write_standard_sections(uint8_t *output,
@@ -157,7 +161,7 @@ kremniy_elf64_status kremniy_emit_probe_elf64(
     }
 
     memset(output, 0, KREMNIY_ELF64_PROBE_SIZE);
-    write_elf_header(output, PROBE_SECTION_TABLE_OFFSET);
+    write_elf_header(output, PROBE_SECTION_TABLE_OFFSET, (uint16_t)ELF_SECTION_COUNT, 4u, 0u);
     memcpy(output + PROBE_TEXT_OFFSET, probe_code, sizeof(probe_code));
     write_standard_symbols(output, PROBE_SYMTAB_OFFSET, PROBE_TEXT_SIZE);
     memcpy(output + PROBE_STRTAB_OFFSET,
@@ -261,7 +265,7 @@ kremniy_elf64_status kremniy_emit_x86_64_elf64_object(
     }
 
     memset(output, 0, total_size);
-    write_elf_header(output, section_table_offset);
+    write_elf_header(output, section_table_offset, (uint16_t)ELF_SECTION_COUNT, 4u, 0u);
     memcpy(output + text_offset, text, text_size);
     write_standard_symbols(output, symbol_table_offset, text_size);
     memcpy(output + string_table_offset + 1u, symbol_name, symbol_name_size);
@@ -271,6 +275,147 @@ kremniy_elf64_status kremniy_emit_x86_64_elf64_object(
                             symbol_table_offset, symbol_table_size,
                             string_table_offset, string_table_size,
                             section_name_offset, section_table_offset);
+
+    *written = total_size;
+    return KREMNIY_ELF64_OK;
+}
+
+static int align_up_4(size_t value, size_t *aligned) {
+    if (aligned == NULL || value > SIZE_MAX - 3u) return 0;
+    *aligned = (value + 3u) & ~(size_t)3u;
+    return 1;
+}
+
+static uint32_t section_name_offset(const char *table, size_t table_size,
+                                    const char *name) {
+    size_t index;
+    const size_t name_length = strlen(name);
+    for (index = 1u; index + name_length < table_size; ++index) {
+        if (table[index - 1u] == '\0' &&
+            memcmp(table + index, name, name_length) == 0 &&
+            table[index + name_length] == '\0') {
+            return (uint32_t)index;
+        }
+    }
+    return 0u;
+}
+
+kremniy_elf64_status kremniy_emit_dabi64_x86_64_elf64_object(
+    uint8_t *output, size_t capacity,
+    const uint8_t *text, size_t text_size,
+    const char *symbol_name, size_t symbol_name_size,
+    size_t *written) {
+    static const char dabi_section_strings[] =
+        "\0.text\0.note.duckos.abi\0.symtab\0.strtab\0.shstrtab";
+    static const uint8_t note_name[8] = {
+        (uint8_t)'D', (uint8_t)'U', (uint8_t)'C', (uint8_t)'K',
+        (uint8_t)'O', (uint8_t)'S', 0u, 0u
+    };
+    const size_t section_count = 6u;
+    const size_t symbol_table_size = 3u * ELF_SYMBOL_SIZE;
+    const size_t note_size = 36u;
+    const size_t text_offset = ELF_HEADER_SIZE;
+    const size_t string_table_size = symbol_name_size + 2u;
+    size_t note_offset;
+    size_t symbol_table_offset;
+    size_t string_table_offset;
+    size_t section_name_offset;
+    size_t section_table_offset;
+    size_t section_table_size;
+    size_t total_size;
+
+    if (written == NULL) return KREMNIY_ELF64_INVALID_ARGUMENT;
+    *written = 0u;
+    if (output == NULL || text == NULL || text_size == 0u ||
+        text_size > KREMNIY_ELF64_MAX_TEXT_BYTES ||
+        !valid_symbol_name(symbol_name, symbol_name_size)) {
+        return KREMNIY_ELF64_INVALID_ELF_INPUT;
+    }
+
+    if (text_offset > SIZE_MAX - text_size ||
+        !align_up_4(text_offset + text_size, &note_offset) ||
+        note_offset > SIZE_MAX - note_size ||
+        !align_up_8(note_offset + note_size, &symbol_table_offset) ||
+        symbol_table_offset > SIZE_MAX - symbol_table_size) {
+        return KREMNIY_ELF64_INVALID_ELF_INPUT;
+    }
+    string_table_offset = symbol_table_offset + symbol_table_size;
+    if (string_table_offset > SIZE_MAX - string_table_size) {
+        return KREMNIY_ELF64_INVALID_ELF_INPUT;
+    }
+    section_name_offset = string_table_offset + string_table_size;
+    if (section_name_offset > SIZE_MAX - sizeof(dabi_section_strings) ||
+        !align_up_8(section_name_offset + sizeof(dabi_section_strings),
+                    &section_table_offset)) {
+        return KREMNIY_ELF64_INVALID_ELF_INPUT;
+    }
+    section_table_size = section_count * ELF_SECTION_HEADER_SIZE;
+    if (section_table_offset > SIZE_MAX - section_table_size) {
+        return KREMNIY_ELF64_INVALID_ELF_INPUT;
+    }
+    total_size = section_table_offset + section_table_size;
+    if (total_size > KREMNIY_ELF64_MAX_OBJECT_SIZE) {
+        return KREMNIY_ELF64_INVALID_ELF_INPUT;
+    }
+    if (capacity < total_size) {
+        return KREMNIY_ELF64_BUFFER_TOO_SMALL;
+    }
+
+    memset(output, 0, total_size);
+    write_elf_header(output, section_table_offset, (uint16_t)section_count,
+                     5u, KREMNIY_ELF64_DABI64_OSABI);
+    memcpy(output + text_offset, text, text_size);
+
+    /* ELF note: namesz=7 ("DUCKOS\\0"), descsz=16, type=DABI64_NOTE_TYPE.
+       The descriptor is {major, minor, x86_64, required_features}. */
+    put_u32(output, note_offset, 7u);
+    put_u32(output, note_offset + 4u, 16u);
+    put_u32(output, note_offset + 8u, KREMNIY_ELF64_DABI64_NOTE_TYPE);
+    memcpy(output + note_offset + 12u, note_name, sizeof(note_name));
+    put_u32(output, note_offset + 20u, 1u);
+    put_u32(output, note_offset + 24u, 0u);
+    put_u32(output, note_offset + 28u, 1u);
+    put_u32(output, note_offset + 32u, 0u);
+
+    write_standard_symbols(output, symbol_table_offset, text_size);
+    memcpy(output + string_table_offset + 1u, symbol_name, symbol_name_size);
+    memcpy(output + section_name_offset, dabi_section_strings,
+           sizeof(dabi_section_strings));
+
+    put_section(output, section_table_offset, 0u, 0u, 0u, 0u, 0u,
+                0u, 0u, 0u, 0u);
+    put_section(output, section_table_offset + ELF_SECTION_HEADER_SIZE,
+                section_name_offset(dabi_section_strings,
+                                           sizeof(dabi_section_strings),
+                                           ".text"),
+                ELF_SHT_PROGBITS, ELF_SHF_ALLOC | ELF_SHF_EXECINSTR,
+                (uint64_t)text_offset, (uint64_t)text_size,
+                0u, 0u, 16u, 0u);
+    put_section(output, section_table_offset + (2u * ELF_SECTION_HEADER_SIZE),
+                section_name_offset(dabi_section_strings,
+                                    sizeof(dabi_section_strings),
+                                    ".note.duckos.abi"),
+                7u, 0u, (uint64_t)note_offset, (uint64_t)note_size,
+                0u, 0u, 4u, 0u);
+    put_section(output, section_table_offset + (3u * ELF_SECTION_HEADER_SIZE),
+                section_name_offset(dabi_section_strings,
+                                    sizeof(dabi_section_strings), ".symtab"),
+                ELF_SHT_SYMTAB, 0u,
+                (uint64_t)symbol_table_offset, (uint64_t)symbol_table_size,
+                4u, 2u, 8u, (uint64_t)ELF_SYMBOL_SIZE);
+    put_section(output, section_table_offset + (4u * ELF_SECTION_HEADER_SIZE),
+                section_name_offset(dabi_section_strings,
+                                    sizeof(dabi_section_strings), ".strtab"),
+                ELF_SHT_STRTAB, 0u,
+                (uint64_t)string_table_offset, (uint64_t)string_table_size,
+                0u, 0u, 1u, 0u);
+    put_section(output, section_table_offset + (5u * ELF_SECTION_HEADER_SIZE),
+                section_name_offset(dabi_section_strings,
+                                    sizeof(dabi_section_strings), ".shstrtab"),
+                ELF_SHT_STRTAB, 0u,
+                (uint64_t)section_name_offset,
+                (uint64_t)sizeof(dabi_section_strings),
+                0u, 0u, 1u, 0u);
 
     *written = total_size;
     return KREMNIY_ELF64_OK;

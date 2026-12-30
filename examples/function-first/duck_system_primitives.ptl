@@ -1,36 +1,70 @@
-# Pytyliki Core v1 — Duck low-level system primitives.
-# Parsed and type/effect checked by pytyliki-source-check; not emitted or executed.
+# Pytyliki Core v1 source-checked bootstrap primitives for Duck.
+# This module is parsed and type/effect checked only.
+# The current frontend does not generate objects or execute these functions.
 module duck.system.primitives;
 target x86_64;
 
-fn compare_memory(left: bytes, right: bytes, count: usize) -> u64 effects(memory_read) {
+fn checked_add(left: u64, right: u64) -> result_u64 effects(pure) {
+    return checked.add_u64(left, right);
+}
+
+fn checked_sub(left: u64, right: u64) -> result_u64 effects(pure) {
+    return checked.sub_u64(left, right);
+}
+
+fn checked_mul(left: u64, right: u64) -> result_u64 effects(pure) {
+    return checked.mul_u64(left, right);
+}
+
+fn checked_div(left: u64, right: u64) -> result_u64 effects(pure) {
+    return checked.div_u64(left, right);
+}
+
+fn extract_bits(word: u64) -> result_u64 effects(pure) {
+    return bits.extract_u64(word, 8, 8);
+}
+
+fn insert_bits(word: u64, value: u64) -> result_u64 effects(pure) {
+    return bits.insert_u64(word, value, 8, 8);
+}
+
+fn rotate_bits(word: u64, count: u32) -> u64 effects(pure) {
+    return bits.rotate_left_u64(word, count);
+}
+
+fn copy_region(target: mut_bytes, source: bytes, count: usize) -> result_void effects(memory_read, memory_write) {
+    return memory.copy(target, source, count);
+}
+
+fn fill_region(target: mut_bytes, value: u8, count: usize) -> result_void effects(memory_write) {
+    return memory.fill(target, value, count);
+}
+
+fn compare_region(left: bytes, right: bytes, count: usize) -> u64 effects(memory_read) {
     return memory.compare(left, right, count);
 }
 
-fn slice_memory(source: bytes, offset: usize, count: usize) -> result_bytes effects(memory_read) {
+fn slice_region(source: bytes, offset: usize, count: usize) -> result_bytes effects(memory_read) {
     return memory.slice(source, offset, count);
 }
 
-fn load_system_counter(counter: atomic_u32, order: memory_order) -> u32 effects(concurrency) {
-    return atomic.load_u32(counter, order);
+fn validate_utf8(source: bytes) -> bool effects(memory_read) {
+    return string.validate_utf8(source);
 }
 
-fn add_system_counter(counter: atomic_u32, delta: u32, order: memory_order) -> u32 effects(concurrency) {
-    return atomic.fetch_add_u32(counter, delta, order);
+fn byte_length(source: str) -> usize effects(pure) {
+    return string.byte_length(source);
 }
 
-fn flush_system_log(writer: io_writer) -> result_void effects(io_write) {
-    return io.flush(writer);
+fn atomic_load(counter: atomic_u32) -> u32 effects(concurrency) {
+    return atomic.load_u32(counter, acquire);
 }
 
-fn system_type_size(type_name: str) -> usize effects(comptime) {
-    return comptime.sizeof(type_name);
+fn atomic_store(counter: atomic_u32, value: u32) -> unit effects(concurrency) {
+    atomic.store_u32(counter, value, release);
+    return;
 }
 
-fn system_type_alignment(type_name: str) -> usize effects(comptime) {
-    return comptime.alignof(type_name);
-}
-
-fn repeat_system_byte(value: u8, count: usize) -> const_bytes effects(comptime) {
-    return comptime.repeat_u8(value, count);
+fn atomic_fetch_add(counter: atomic_u32, value: u32) -> u32 effects(concurrency) {
+    return atomic.fetch_add_u32(counter, value, acq_rel);
 }
