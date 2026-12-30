@@ -2,9 +2,6 @@
 #include "processor.h"
 #include "processor_affinity.h"
 #include "processor_control.h"
-#include "file_integrity.h"
-#include "project_path_policy.h"
-#include "workspace_layout.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -80,51 +77,33 @@ static void print_bool(unsigned value)
     fputs(value != 0u ? "true" : "false", stdout);
 }
 
-static int parse_u32(const char *text, uint32_t *value)
+static int parse_u32(const char *text, uint32_t *out)
 {
     char *end = NULL;
     unsigned long long parsed;
-
-    if (text == NULL || text[0] == '\0' || value == NULL) return -1;
+    if (text == NULL || text[0] == '\0' || text[0] == '-' || out == NULL) return -1;
     errno = 0;
     parsed = strtoull(text, &end, 10);
-    if (errno != 0 || end == text || *end != '\0' || parsed > UINT32_MAX) {
-        return -1;
-    }
-    *value = (uint32_t)parsed;
+    if (errno != 0 || end == text || *end != '\0' || parsed > UINT32_MAX) return -1;
+    *out = (uint32_t)parsed;
     return 0;
 }
 
 static void print_thread_affinity_json(void)
 {
-    pl_tr_affinity_info affinity;
-    uint32_t index;
-
-    if (pl_tr_affinity_query_current(&affinity) != 0) {
-        fputs("{\"available\":false}", stdout);
+    pl_tr_affinity_info info;
+    if (pl_tr_affinity_query_current(&info) != 0) {
+        fputs("{\"supported\":false,\"allowed_processors\":[]}", stdout);
         return;
     }
-
-    printf("{\"available\":true,\"processor_group_count\":%u,"
-           "\"current_group\":%u,\"logical_processors\":[",
-           affinity.processor_group_count, affinity.current_group);
-    for (index = 0u; index < affinity.processor_count; ++index) {
-        if (index != 0u) putchar(',');
-        printf("%u", affinity.logical_processors[index]);
+    fputs("{\"supported\":true,\"processor_group_count\":", stdout);
+    printf("%u,\"current_group\":%u,\"allowed_processors\":[",
+           info.processor_group_count, info.current_group);
+    for (uint32_t i = 0u; i < info.processor_count; ++i) {
+        if (i != 0u) putchar(',');
+        printf("%u", info.logical_processors[i]);
     }
     fputs("]}", stdout);
-}
-
-static int print_error_json(const char *code, const char *phase, const char *message)
-{
-    fputs("{\"schema\":\"pytyliki.report.v1\",\"ok\":false,\"error\":{\"code\":", stdout);
-    print_json_string(code);
-    fputs(",\"phase\":", stdout);
-    print_json_string(phase);
-    fputs(",\"message\":", stdout);
-    print_json_string(message);
-    fputs("}}\n", stdout);
-    return ferror(stdout) ? 1 : 2;
 }
 
 static int print_profile_json(void)
@@ -170,31 +149,8 @@ static int print_profile_json(void)
     return ferror(stdout) ? 1 : 0;
 }
 
-static int print_shell_layout_json(uint32_t viewport_width)
-{
-    pl_workspace_layout layout;
-    if (pl_workspace_layout_compute(viewport_width, &layout) != 0) {
-        fprintf(stderr, "viewport width must be at least 520 pixels: %u\n",
-                (unsigned)viewport_width);
-        return 2;
-    }
-
-    printf("{\"schema\":\"pytyliki.workspace-layout.v1\","
-           "\"viewport_width\":%u,"
-           "\"navigation\":{\"visible\":",
-           (unsigned)viewport_width);
-    print_bool(layout.navigation_visible);
-    printf(",\"width\":%u},\"workspace\":{\"width\":%u},"
-           "\"inspector\":{\"visible\":",
-           (unsigned)layout.navigation_width,
-           (unsigned)layout.workspace_width);
-    print_bool(layout.inspector_visible);
-    printf(",\"width\":%u}}\n", (unsigned)layout.inspector_width);
-    return ferror(stdout) ? 1 : 0;
-}
-
 static int run_suite(unsigned repeat, int affinity_requested,
-                      uint32_t affinity_group, uint32_t affinity_cpu)
+                     uint32_t affinity_group, uint32_t affinity_cpu)
 {
     pl_suite_result results[WORKBENCH_MAX_REPEAT];
     pl_suite_result warmup;
@@ -202,24 +158,23 @@ static int run_suite(unsigned repeat, int affinity_requested,
     unsigned index;
     int affinity_applied = 0;
     int run_status = 1;
-    const char *failure_phase = "benchmark";
-    const char *failure_message = "processor benchmark warm-up failed";
 
     pl_tr_affinity_lease_init(&lease);
     if (affinity_requested) {
         const pl_processor_control_status admitted =
             pl_processor_control_operation_admit(PL_PROCESSOR_OP_SET_AFFINITY, 1, 1);
         if (admitted != PL_PROCESSOR_CONTROL_OK) {
-            return print_error_json("PYT-E0110", "affinity",
-                                    pl_processor_control_status_name(admitted));
+            fprintf(stderr, "thread affinity request rejected: %s\n",
+                    pl_processor_control_status_name(admitted));
+            return 1;
         }
         if (pl_tr_affinity_preview(affinity_group, affinity_cpu) != 0) {
-            return print_error_json("PYT-E0110", "affinity",
-                                    "requested processor is outside the calling thread's allowed CPU set");
+            fputs("requested processor is outside the calling thread's allowed CPU set\n", stderr);
+            return 1;
         }
         if (pl_tr_affinity_apply_current(affinity_group, affinity_cpu, &lease) != 0) {
-            return print_error_json("PYT-E0110", "affinity",
-                                    "operating system refused the scoped thread-affinity request");
+            fputs("operating system refused the scoped thread-affinity request\n", stderr);
+            return 1;
         }
         affinity_applied = 1;
     }
@@ -228,6 +183,7 @@ static int run_suite(unsigned repeat, int affinity_requested,
                                      WORKBENCH_MEMORY_MIB,
                                      WORKBENCH_MEMORY_PASSES,
                                      &warmup) != 0) {
+        fputs("processor benchmark warm-up failed\n", stderr);
         goto cleanup;
     }
 
@@ -236,12 +192,11 @@ static int run_suite(unsigned repeat, int affinity_requested,
                                          WORKBENCH_MEMORY_MIB,
                                          WORKBENCH_MEMORY_PASSES,
                                          &results[index]) != 0) {
-            failure_message = "processor benchmark run failed";
+            fprintf(stderr, "processor benchmark run %u failed\n", index + 1u);
             goto cleanup;
         }
         if (!results[index].integrity_ok) {
-            failure_phase = "integrity";
-            failure_message = "processor benchmark run failed its integrity check";
+            fprintf(stderr, "processor benchmark run %u failed its integrity check\n", index + 1u);
             goto cleanup;
         }
     }
@@ -249,12 +204,10 @@ static int run_suite(unsigned repeat, int affinity_requested,
 
 cleanup:
     if (affinity_applied && pl_tr_affinity_restore_current(&lease) != 0) {
-        return print_error_json("PYT-E0110", "affinity",
-                                "failed to restore the benchmark thread's previous CPU affinity");
+        fputs("critical: could not restore the benchmark thread's previous CPU affinity\n", stderr);
+        run_status = 1;
     }
-    if (run_status != 0) {
-        return print_error_json("PYT-E0109", failure_phase, failure_message);
-    }
+    if (run_status != 0) return 1;
 
     fputs("{\"schema\":\"pytyliki.report.v1\",\"suite\":{\"repeat\":", stdout);
     printf("%u,\"measured_runs\":%u,\"warmup_runs\":1,\"iterations\":%" PRIu64
@@ -458,12 +411,11 @@ static void print_usage(void)
          "Usage:\n"
          "  pytyliki --profile --json\n"
          "  pytyliki --suite --repeat 1..10 --json\n"
-         "  pytyliki --validate-path <repository-relative-path>\n"
-         "  pytyliki --shell-layout --width 520..16384 --json\n"
+         "  pytyliki --suite --repeat 1..10 --affinity-group N --affinity-cpu N --json\n"
          "  pytyliki --help\n"
          "\n"
-         "File inspection and comparison are read-only. Processor profiles are read-only;\n"
-         "the measurement suite uses bounded local CPU and memory workloads.");
+         "Affinity is opt-in, applies only to the calling benchmark thread, and is restored\n"
+         "after the bounded suite. Frequency, voltage, firmware and device settings are untouched.");
 }
 
 int main(int argc, char **argv)
@@ -471,16 +423,13 @@ int main(int argc, char **argv)
     unsigned repeat = WORKBENCH_DEFAULT_REPEAT;
     uint32_t affinity_group = 0u;
     uint32_t affinity_cpu = 0u;
-    int affinity_group_set = 0;
-    int affinity_cpu_set = 0;
-    int width_requested = 0;
     int profile_requested = 0;
     int suite_requested = 0;
     int shell_layout_requested = 0;
     uint32_t viewport_width = WORKBENCH_DEFAULT_WIDTH;
     int json_requested = 0;
-    int path_validation_requested = 0;
-    const char *path_to_validate = NULL;
+    int affinity_group_set = 0;
+    int affinity_cpu_set = 0;
     int index;
 
     (void)setlocale(LC_NUMERIC, "C");
@@ -586,6 +535,14 @@ int main(int argc, char **argv)
     }
     if (!json_requested) {
         return print_error_json("PYT-E0107", "arguments", "the workbench CLI currently requires --json");
+    }
+    if (affinity_group_set != affinity_cpu_set) {
+        fputs("--affinity-group and --affinity-cpu must be supplied together\n", stderr);
+        return 2;
+    }
+    if (affinity_group_set && !suite_requested) {
+        fputs("thread affinity can only be requested for --suite\n", stderr);
+        return 2;
     }
     if (affinity_group_set != affinity_cpu_set) {
         fputs("--affinity-group and --affinity-cpu must be supplied together\n", stderr);

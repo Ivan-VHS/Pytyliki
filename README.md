@@ -30,13 +30,7 @@ ctest --test-dir build --output-on-failure -R 'pytyliki-core-function-'
 
 ## What you can do
 
-- **Understand the processor.** Inspect CPU identity, logical topology, memory and instruction-set capabilities. AVX-family reporting distinguishes hardware support from operating-system-enabled vector state.
-- **Measure a workload.** Run bounded CPU, memory and matrix tests with warm-up separation, repeat counts, checksums and integrity indicators.
-- **Inspect reliability evidence.** Review supported Windows WHEA-Logger events and Linux EDAC counter deltas without claiming that a system-wide event belongs to a particular application worker.
-- **Review source without running it.** Use static diagnostics and QCS syntax inspection; inspected source is not executed or rewritten.
-- **Work with native building blocks.** Use typed memory views, bounded arenas, pools, numerical operations, TRACE history and provenance-aware measurement models.
-- **Export results.** Produce versioned JSON reports and integrate through an explicit C ABI with caller-owned buffers.
-- **Use the Kaskad K3 utility.** The standalone native calculator supports strict radix-1000 syntax and checked arithmetic within signed 64-bit integers.
+The portable release contains the desktop workbench and its native CLI dependency. Version tags (v*) build the ZIP and attach it to the GitHub Release. The supported desktop path is a focused C11 adapter over processor inventory, scoped thread-affinity and bounded measurement APIs; it does not pull in the unreconciled historical all-command CLI.
 
 ## What is included — and where the limits are
 
@@ -65,7 +59,19 @@ pytyliki-aetherctl --snapshot --json
 
 The policy requires caller-supplied recent interaction, audio/network, thermal and idle-prediction context. Thread placement is opt-in; the caller must choose a permitted CPU from trusted topology evidence and restore the lease on the same thread.
 
-See [AETHER-2X implementation boundaries](docs/AETHER_2X_POWER_CONTROL.md).
+| Subsystem | Current responsibility | Boundary |
+|---|---|---|
+| Processor profile | Identity, logical topology, memory and reported ISA capabilities | Read-only host inspection |
+| Measurement suites | Bounded CPU, memory and numerical workloads | Results apply to the recorded host and run |
+| Scoped CPU placement | Explicit per-thread affinity for a bounded benchmark run | OS-permitted CPUs only; previous thread affinity is restored |
+| Result envelope | Versioned pytyliki.report.v1 JSON | Evidence record, not a universal ranking |
+| Memory primitives | Checked views, slices, arenas and pools | Explicit bounds and caller-owned lifetimes |
+| Source diagnostics | Inspect source and report diagnostics | Does not silently compile, run or rewrite inspected input |
+| Embedded examples | MCU, register and MMIO contracts | Fake/test backend; no physical device access |
+
+Processor discovery remains read-only. A user may explicitly pin the calling benchmark thread to one logical processor already permitted by the operating system; the native lease saves and restores that thread's previous affinity. This does not change the process-wide CPU set or any other thread. Embedded MMIO and DMA examples remain test models; they do not access physical hardware.
+
+The historical src/win_gui.c source remains excluded from the default build because it references a removed src/dsp.h interface. The supported Pytyliki Workbench is desktop/pytyliki_desktop.py: it invokes the verified native CLI for processor inspection, bounded measurements and optional scoped thread placement. It does not tune clocks, voltage, power limits, fans, firmware or device registers.
 
 ## Data flow
 
@@ -100,7 +106,11 @@ A benchmark result belongs to one machine, build, configuration and moment. Temp
 
 The JSON report uses a versioned envelope. It is intended for inspection and explicit integration, not as a claim that one score predicts every real application.
 
-## Safety and data handling
+- `--profile --json`: read-only CPU identity, memory and ISA capability report.
+- `--suite --repeat 1..10 --json`: one warm-up pass followed by bounded CPU, memory and matrix measurements with per-run checksums.
+- `--suite --repeat 1..10 --affinity-group N --affinity-cpu N --json`: run the suite on a CPU selected from the current thread's allowed set; the prior affinity is restored before success is reported.
+- `--profile --json` includes `profile.thread_affinity.allowed_processors`; choose only a listed processor.
+- JSON output uses the `pytyliki.report.v1` envelope.
 
 - Hardware inventory and reliability collection are local and read-only.
 - Optional current-thread placement controls require an explicit request and are reversible; they do not disable CPUs globally.

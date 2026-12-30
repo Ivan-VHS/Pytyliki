@@ -1,4 +1,8 @@
-"""Pytyliki Processor Engineering Workbench desktop application."""
+"""Pytyliki desktop workbench backed by the verified native CLI.
+
+Optional CPU placement is limited to the benchmark thread and restored by the
+native affinity lease before a successful result is returned.
+"""
 from __future__ import annotations
 
 import ctypes
@@ -273,19 +277,9 @@ class PytylikiWorkbench(tk.Tk):
         self._build_busy = False
         self._build_cancel: threading.Event | None = None
         self._last_json: object | None = None
-        self._project_root: Path | None = None
-        self._project_manifest: dict | None = None
-        self._source_path: Path | None = None
-        self._build_report: dict | None = None
-        self._capability_catalog_error: str | None = None
-        try:
-            self._capability_catalog = _load_capability_catalog()
-        except RuntimeError as exc:
-            self._capability_catalog = {"suites": [], "capabilities": []}
-            self._capability_catalog_error = str(exc)
-        self._capability_by_id = {
-            item["id"]: item for item in self._capability_catalog["capabilities"]
-        }
+        self._affinity_options: dict[str, tuple[int, int]] = {}
+        self._pin_affinity = tk.BooleanVar(self, value=False)
+        self._affinity_choice = tk.StringVar(self, value="")
         self._build_ui()
         self._apply_theme()
         self.after(100, self._poll_results)
@@ -384,11 +378,33 @@ class PytylikiWorkbench(tk.Tk):
         self.suite_button.pack(side="left", padx=8)
         self.save_button = ttk.Button(actions, text="Save JSON report · Ctrl+S", command=self.save_report, state="disabled", takefocus=True)
         self.save_button.pack(side="left", padx=8)
-        self.status = tk.StringVar(value="Ready · local read-only session")
+        self.status = tk.StringVar(value="Ready · local scoped-control session")
         ttk.Label(actions, textvariable=self.status).pack(side="right")
+
+        affinity_panel = ttk.LabelFrame(root, text="Scoped CPU control", padding=10)
+        affinity_panel.pack(fill="x", pady=(0, 10))
+        self.affinity_check = ttk.Checkbutton(
+            affinity_panel,
+            text="Pin benchmark thread to one allowed logical CPU",
+            variable=self._pin_affinity,
+            command=self._update_affinity_controls,
+            state="disabled",
+        )
+        self.affinity_check.pack(side="left")
+        self.affinity_combo = ttk.Combobox(
+            affinity_panel,
+            textvariable=self._affinity_choice,
+            state="disabled",
+            width=22,
+        )
+        self.affinity_combo.pack(side="left", padx=(12, 10))
+        self.affinity_hint = tk.StringVar(
+            value="Inspect processor to discover the CPUs allowed by the operating system."
+        )
+        ttk.Label(affinity_panel, textvariable=self.affinity_hint).pack(side="left", fill="x", expand=True)
         ttk.Label(
             root,
-            text="Read-only host inspection. Measurements are evidence for this machine and run, not a universal ranking.",
+            text="Inspection is read-only. CPU pinning is optional, affects only the benchmark thread, and is restored after the run.",
             wraplength=1000,
         ).pack(anchor="w", pady=(0, 10))
         self.output = ScrolledText(root, wrap="word", font=("Cascadia Mono", 10), undo=False)
@@ -396,752 +412,64 @@ class PytylikiWorkbench(tk.Tk):
         self.output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", selectbackground="#CCA000", selectforeground="#0A0A0A", relief="flat", highlightthickness=2, highlightbackground="#4A4A4A", highlightcolor="#F7FF00", takefocus=True)
         foot = ttk.Frame(root)
         foot.pack(fill="x", pady=(10, 0))
-        ttk.Label(foot, text="No hardware tuning · No driver changes · Bounded workloads").pack(side="left")
-        self.clear_button = ttk.Button(foot, text="Clear output · Ctrl+L", command=self.clear_output, takefocus=True)
-        self.clear_button.pack(side="right")
+        ttk.Label(foot, text="No voltage / clock / firmware writes · Thread-scoped CPU placement only").pack(side="left")
+        ttk.Button(foot, text="Clear output", command=self.clear_output).pack(side="right")
 
-        self.bind_all("<F5>", lambda event: self._run_shortcut(event, self.inspect_profile), add="+")
-        self.bind_all("<Control-F5>", lambda event: self._run_shortcut(event, self.run_suite), add="+")
-        self.bind_all("<Control-s>", lambda event: self._run_shortcut(event, self.save_report), add="+")
-        self.bind_all("<Control-l>", lambda event: self._run_shortcut(event, self.clear_output), add="+")
-        self.profile_button.focus_set()
+    def _update_affinity_controls(self) -> None:
+        has_targets = bool(self._affinity_options)
+        self.affinity_check.configure(state="normal" if has_targets and not self._busy else "disabled")
+        enabled = self._pin_affinity.get() and has_targets and not self._busy
+        self.affinity_combo.configure(state="readonly" if enabled else "disabled")
+        if not has_targets:
+            self.affinity_hint.set("Inspect processor to discover the CPUs allowed by the operating system.")
+        elif self._pin_affinity.get():
+            self.affinity_hint.set("Pinned for this bounded run only; previous thread affinity is restored.")
+        else:
+            self.affinity_hint.set("Choose only from the current thread's OS-permitted CPU set.")
 
-    def _run_shortcut(self, _event: tk.Event, action: object) -> str:
-        """Dispatch a window-level shortcut without leaking its key to child controls."""
-        if callable(action):
-            action()
-        return "break"
+    def _set_affinity_choices(self, profile: object) -> None:
+        self._affinity_options.clear()
+        if isinstance(profile, dict):
+            info = profile.get("thread_affinity", {})
+            if isinstance(info, dict) and info.get("supported") is True:
+                group = info.get("current_group")
+                processors = info.get("allowed_processors", [])
+                if isinstance(group, int) and not isinstance(group, bool) and isinstance(processors, list):
+                    for processor in processors:
+                        if isinstance(processor, int) and not isinstance(processor, bool) and processor >= 0:
+                            self._affinity_options[f"Group {group} · CPU {processor}"] = (group, processor)
+        choices = list(self._affinity_options)
+        self.affinity_combo.configure(values=choices)
+        if choices:
+            self._affinity_choice.set(choices[0])
+        else:
+            self._affinity_choice.set("")
+            self._pin_affinity.set(False)
+        self._update_affinity_controls()
 
     def _append(self, value: str) -> None:
         self.output.configure(state="normal")
         self.output.insert("end", value)
         self.output.see("end")
 
-        self.project_context = tk.StringVar(value="No Embedded C project open")
-        ttk.Label(root, textvariable=self.project_context, foreground=self._palette["accent"]).pack(
-            anchor="w", pady=(0, 8)
-        )
+    def clear_output(self) -> None:
+        self.output.delete("1.0", "end")
+        self._last_json = None
+        self.save_button.configure(state="disabled")
 
-        view_menu = tk.Menu(menu, tearoff=False)
-        view_menu.add_command(label="Открыть нативный Control Center", command=self.open_control_center)
-        view_menu.add_command(label="Перейти к последним результатам", command=self._show_latest_output)
-        view_menu.add_command(label="Фокус на журнале", command=self.output.focus_set)
-        menu.add_cascade(label="Вид и навигация", menu=view_menu)
-
-        left = ttk.Frame(deck, padding=8)
-        center = ttk.Frame(deck, padding=8)
-        right = ttk.Frame(deck, padding=8)
-        deck.add(left, weight=1)
-        deck.add(center, weight=4)
-        deck.add(right, weight=1)
-
-        ttk.Label(left, text="EXPLORER & CAPABILITY INDEX", font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(0, 8))
-        self.project_tree = ttk.Treeview(left, show="tree", selectmode="browse")
-        self.project_tree.pack(fill="both", expand=True)
-        self.project_tree.bind("<Double-1>", self._on_tree_open)
-        left_actions = ttk.Frame(left)
-        left_actions.pack(fill="x", pady=(8, 0))
-        ttk.Button(left_actions, text="Add source", command=self.add_source).pack(side="left", fill="x", expand=True)
-        ttk.Button(left_actions, text="Save source", command=self.save_source).pack(side="left", fill="x", expand=True, padx=(6, 0))
-
-        ttk.Label(center, text="CONTEXT WORKBENCH", font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(0, 8))
-        self.tabs = ttk.Notebook(center)
-        self.tabs.pack(fill="both", expand=True)
-        source_tab = ttk.Frame(self.tabs)
-        build_tab = ttk.Frame(self.tabs)
-        memory_tab = ttk.Frame(self.tabs)
-        host_tab = ttk.Frame(self.tabs)
-        capability_tab = ttk.Frame(self.tabs)
-        self.host_tab = host_tab
-        self.tabs.add(source_tab, text="Embedded C source")
-        self.tabs.add(build_tab, text="Build & diagnostics")
-        self.tabs.add(memory_tab, text="Build memory")
-        self.tabs.add(host_tab, text="Host processor")
-        self.tabs.add(capability_tab, text="Capability Registry")
-
-        source_header = ttk.Frame(source_tab)
-        source_header.pack(fill="x", pady=(4, 8))
-        self.source_label = tk.StringVar(value="No source file selected")
-        ttk.Label(source_header, textvariable=self.source_label).pack(side="left")
-        ttk.Button(source_header, text="Save changes", command=self.save_source).pack(side="right")
-        self.source_editor = tk.Text(
-            source_tab, wrap="none", undo=True, font=("Cascadia Mono", 10),
-            background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600",
-            selectbackground="#CCA000", selectforeground="#0A0A0A",
-            relief="flat", highlightthickness=1, highlightbackground="#4A4A4A",
-        )
-        self.source_editor.pack(fill="both", expand=True)
-
-        self.build_output = ScrolledText(build_tab, wrap="word", font=("Cascadia Mono", 9), undo=False)
-        self.build_output.pack(fill="both", expand=True)
-        self.build_output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", relief="flat")
-
-        self.memory_tree = ttk.Treeview(
-            memory_tab,
-            columns=("kind", "used", "capacity", "percent", "status"),
-            show="headings",
-        )
-        for column, title, width in (
-            ("kind", "Region", 150), ("used", "Used bytes", 120),
-            ("capacity", "Capacity", 120), ("percent", "Usage", 90),
-            ("status", "Result", 100),
-        ):
-            self.memory_tree.heading(column, text=title)
-            self.memory_tree.column(column, width=width, anchor="w")
-        self.memory_tree.pack(fill="both", expand=True)
-        self.memory_summary = tk.StringVar(value="Build an Embedded C project to inspect linker sections and memory budgets.")
-        ttk.Label(memory_tab, textvariable=self.memory_summary, wraplength=850).pack(anchor="w", pady=(10, 0))
-
-        self.host_output = ScrolledText(host_tab, wrap="word", font=("Cascadia Mono", 9), undo=False)
-        self.host_output.pack(fill="both", expand=True)
-        self.host_output.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", relief="flat")
-
-        self._build_capability_registry(capability_tab)
-
-        ttk.Label(right, text="LIVE STATE / SCHEMA / LOG", font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(0, 8))
-        self.live_state = ScrolledText(right, wrap="word", font=("Cascadia Mono", 9), width=30, height=24, undo=False)
-        self.live_state.pack(fill="both", expand=True)
-        self.live_state.configure(background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600", relief="flat")
-        ttk.Label(
-            right,
-            text="External tools run as argument vectors. No shell command composition. Physical device actions are not part of this build stage.",
-            wraplength=260,
-        ).pack(anchor="w", pady=(8, 0))
-
-        footer = ttk.Frame(root)
-        footer.pack(fill="x", pady=(8, 0))
-        ttk.Label(footer, text="C11 core · C11/C17 project modes via selected toolchain · target profiles are data, not code").pack(side="left")
-        ttk.Button(footer, text="Clear host output", command=self.clear_host_output).pack(side="right")
-        self._refresh_project_state()
-
-    def _build_capability_registry(self, parent: ttk.Frame) -> None:
-        parent.columnconfigure(0, weight=3)
-        parent.columnconfigure(1, weight=4)
-        parent.rowconfigure(1, weight=1)
-
-        header = ttk.Frame(parent)
-        header.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(4, 10))
-        ttk.Label(header, text="CANONICAL CAPABILITY INDEX",
-                  font=("Segoe UI Semibold", 10)).pack(side="left")
-        available = sum(1 for item in self._capability_catalog["capabilities"] if item.get("enabled"))
-        total = len(self._capability_catalog["capabilities"])
-        self.capability_summary = tk.StringVar(
-            value=f"{available} enabled / {total} registered · planned items are visible but not executable"
-        )
-        ttk.Label(header, textvariable=self.capability_summary,
-                  foreground=self._palette["accent"]).pack(side="right")
-
-        browser = ttk.Frame(parent, padding=10)
-        browser.grid(row=1, column=0, sticky="nsew", padx=(0, 8))
-        browser.columnconfigure(0, weight=1)
-        browser.rowconfigure(2, weight=1)
-
-        filters = ttk.Frame(browser)
-        filters.grid(row=0, column=0, sticky="ew", pady=(0, 8))
-        self.capability_query = tk.StringVar()
-        search = ttk.Entry(filters, textvariable=self.capability_query)
-        search.pack(side="left", fill="x", expand=True, padx=(0, 8))
-        search.insert(0, "")
-        search.bind("<KeyRelease>", lambda _event: self._render_capability_tree())
-        self.capability_filter = tk.StringVar(value="All")
-        filter_box = ttk.Combobox(
-            filters, textvariable=self.capability_filter, state="readonly",
-            values=("All", "Enabled", "Planned"), width=12,
-        )
-        filter_box.pack(side="right")
-        filter_box.bind("<<ComboboxSelected>>", lambda _event: self._render_capability_tree())
-
-        self.capability_tree = ttk.Treeview(
-            browser, columns=("suite", "state", "owner"),
-            show="tree headings", selectmode="browse",
-        )
-        self.capability_tree.heading("#0", text="CAPABILITY")
-        self.capability_tree.heading("suite", text="SUITE")
-        self.capability_tree.heading("state", text="STATE")
-        self.capability_tree.heading("owner", text="OWNER")
-        self.capability_tree.column("#0", width=210, minwidth=150)
-        self.capability_tree.column("suite", width=125, minwidth=95)
-        self.capability_tree.column("state", width=96, minwidth=80, stretch=False)
-        self.capability_tree.column("owner", width=110, minwidth=86, stretch=False)
-        self.capability_tree.grid(row=2, column=0, sticky="nsew")
-        scroll = ttk.Scrollbar(browser, orient="vertical", command=self.capability_tree.yview)
-        scroll.grid(row=2, column=1, sticky="ns")
-        self.capability_tree.configure(yscrollcommand=scroll.set)
-        self.capability_tree.tag_configure("enabled", foreground="#A7E4C0")
-        self.capability_tree.tag_configure("planned", foreground="#E5C079")
-        self.capability_tree.bind("<<TreeviewSelect>>", self._show_capability_details)
-
-        details = ttk.Frame(parent, padding=12)
-        details.grid(row=1, column=1, sticky="nsew", padx=(8, 0))
-        details.columnconfigure(0, weight=1)
-        details.rowconfigure(1, weight=1)
-        ttk.Label(details, text="CAPABILITY DETAILS",
-                  font=("Segoe UI Semibold", 10)).grid(row=0, column=0, sticky="w", pady=(0, 8))
-        self.capability_details = ScrolledText(
-            details, wrap="word", font=("Cascadia Mono", 9), undo=False,
-            background="#0A0A0A", foreground="#FFFFFF", insertbackground="#FFE600",
-            relief="flat",
-        )
-        self.capability_details.grid(row=1, column=0, sticky="nsew")
-        self.capability_details.configure(state="disabled")
-        action_row = ttk.Frame(details)
-        action_row.grid(row=2, column=0, sticky="ew", pady=(10, 0))
-        self.capability_run_button = ttk.Button(
-            action_row, text="Run supported action",
-            command=self._run_selected_capability,
-            style="Accent.TButton",
-        )
-        self.capability_run_button.pack(side="left")
-        self.capability_run_button.configure(state="disabled")
-        ttk.Label(
-            action_row,
-            text="Only evidence-backed, registered routes can run.",
-            foreground=self._palette["muted"],
-        ).pack(side="left", padx=(10, 0))
-
-        if self._capability_catalog_error:
-            self._set_capability_details(
-                "CAPABILITY CATALOGUE UNAVAILABLE\n\n" + self._capability_catalog_error
-            )
-        else:
-            self._render_capability_tree()
-            self._set_capability_details(
-                "Select a capability to inspect its maturity, owning service, evidence and UI route.\n\n"
-                "Planned capabilities are listed for traceability but have no executable action."
-            )
-
-    def _capability_suite(self, suite_id: str) -> dict:
-        for suite in self._capability_catalog.get("suites", []):
-            if suite.get("id") == suite_id:
-                return suite
-        return {}
-
-    @staticmethod
-    def _capability_action_kind(capability_id: str) -> str | None:
-        if capability_id == "file-content-comparison":
-            return "file-compare"
-        if capability_id in {
-            "file-format-inspector", "empty-file-review",
-            "line-ending-review", "encoding-marker-review",
-        }:
-            return "file-inspect"
-        if capability_id in {
-            "swap-pressure-monitor", "memory-pressure-summary", "host-health-monitor",
-        }:
-            return "memory-monitor"
-        return None
-
-    def _render_capability_tree(self) -> None:
-        if not hasattr(self, "capability_tree"):
-            return
-        query = self.capability_query.get().strip().casefold()
-        mode = self.capability_filter.get()
-        for item_id in self.capability_tree.get_children():
-            self.capability_tree.delete(item_id)
-        for capability in self._capability_catalog.get("capabilities", []):
-            enabled = capability.get("enabled") is True
-            if mode == "Enabled" and not enabled:
-                continue
-            if mode == "Planned" and enabled:
-                continue
-            suite = self._capability_suite(capability.get("suite", ""))
-            searchable = " ".join((
-                capability.get("id", ""), capability.get("name", ""),
-                suite.get("name", ""), capability.get("surface", ""),
-                capability.get("owner", ""),
-            )).casefold()
-            if query and query not in searchable:
-                continue
-            self.capability_tree.insert(
-                "", "end", iid=capability["id"],
-                text=capability["name"],
-                values=(
-                    suite.get("name", capability.get("suite", "unknown")),
-                    capability.get("maturity", "unknown"),
-                    str(capability.get("owner", suite.get("owner", "unknown"))).replace("Ivan-VHS/", ""),
-                ),
-                tags=("enabled" if enabled else "planned",),
-            )
-        self.capability_summary.set(
-            f"{sum(1 for item in self._capability_catalog.get('capabilities', []) if item.get('enabled'))} enabled / "
-            f"{len(self._capability_catalog.get('capabilities', []))} registered · "
-            f"{len(self.capability_tree.get_children())} shown"
-        )
-
-    def _show_capability_details(self, _event: object = None) -> None:
-        selection = self.capability_tree.selection()
-        if not selection:
-            self.capability_run_button.configure(state="disabled")
-            return
-        capability = self._capability_by_id.get(selection[0])
-        if capability is None:
-            self.capability_run_button.configure(state="disabled")
-            return
-        suite = self._capability_suite(capability.get("suite", ""))
-        action_kind = self._capability_action_kind(capability["id"])
-        route_ready = capability.get("enabled") is True and action_kind is not None
-        evidence = capability.get("evidence", [])
-        lines = [
-            capability.get("name", capability["id"]),
-            "",
-            f"ID: {capability['id']}",
-            f"Suite: {suite.get('name', capability.get('suite', 'unknown'))}",
-            f"Owner: {capability.get('owner', suite.get('owner', 'unknown'))}",
-            f"Surface: {capability.get('surface', suite.get('surface', 'not assigned'))}",
-            f"Maturity: {capability.get('maturity', 'unknown')}",
-            f"Implementation: {capability.get('implementation_status', 'unknown')}",
-            f"Enabled in catalogue: {'yes' if capability.get('enabled') is True else 'no'}",
-            f"Effect policy: {capability.get('effect_policy', 'not declared')}",
-            f"Executable UI route: {'yes' if route_ready else 'no'}",
-            "",
-            "SUITE",
-            suite.get("summary", "No suite description is available."),
-            "",
-            "IMPLEMENTATION EVIDENCE",
-        ]
-        lines.extend(f"• {path}" for path in evidence) if evidence else lines.append("No implementation evidence is attached.")
-        if not capability.get("enabled"):
-            lines.extend(("", "STATE", "Planned only · execution is disabled."))
-        elif not route_ready:
-            lines.extend(("", "STATE", "Implementation evidence exists, but no user-action adapter is registered in this UI."))
-        else:
-            lines.extend(("", "STATE", "Available · the action button calls the existing native CLI or read-only telemetry service."))
-        self._set_capability_details("\n".join(lines))
-        self.capability_run_button.configure(state="normal" if route_ready else "disabled")
-
-    def _set_capability_details(self, value: str) -> None:
-        if not hasattr(self, "capability_details"):
-            return
-        self.capability_details.configure(state="normal")
-        self.capability_details.delete("1.0", "end")
-        self.capability_details.insert("1.0", value)
-        self.capability_details.configure(state="disabled")
-
-    def _run_selected_capability(self) -> None:
-        selection = self.capability_tree.selection()
-        if not selection:
-            return
-        capability = self._capability_by_id.get(selection[0])
-        if capability is None or capability.get("enabled") is not True:
-            return
-        action_kind = self._capability_action_kind(capability["id"])
-        if action_kind == "file-inspect":
-            path = filedialog.askopenfilename(
-                title=f"Inspect file · {capability['name']}",
-                parent=self,
-            )
-            if not path:
-                return
-            if not self._cli:
-                messagebox.showerror("Native CLI unavailable", "Build the Pytyliki CMake workbench target first.", parent=self)
-                return
-            self._run_host(
-                capability["name"],
-                ["--files", "inspect", "--path", path],
-                60,
-            )
-        elif action_kind == "file-compare":
-            left = filedialog.askopenfilename(title="Select first file for comparison", parent=self)
-            if not left:
-                return
-            right = filedialog.askopenfilename(title="Select second file for comparison", parent=self)
-            if not right:
-                return
-            if not self._cli:
-                messagebox.showerror("Native CLI unavailable", "Build the Pytyliki CMake workbench target first.", parent=self)
-                return
-            self._run_host(
-                capability["name"],
-                ["--files", "compare", "--left", left, "--right", right, "--max-rows", "64"],
-                60,
-            )
-        elif action_kind == "memory-monitor":
-            script = Path(__file__).resolve().parents[1] / "tools" / "memory_insights.py"
-            if not script.is_file():
-                messagebox.showerror("Memory monitor unavailable", str(script), parent=self)
-                return
-            self._run_external(
-                capability["name"],
-                [sys.executable, str(script), "--interval", "0.5", "--count", "2", "--format", "table"],
-                15,
-            )
-        else:
-            return
-        self.tabs.select(self.host_tab)
-
-    def _run_external(self, label: str, command: list[str], timeout: int) -> None:
+    def _run(self, label: str, args: list[str], timeout: int) -> None:
         if self._busy:
             return
+        if not self._cli:
+            messagebox.showerror("Pytyliki CLI unavailable", "Build or locate the pytyliki executable first.")
+            return
         self._busy = True
+        self.profile_button.configure(state="disabled")
+        self.suite_button.configure(state="disabled")
+        self.save_button.configure(state="disabled")
+        self._update_affinity_controls()
         self.status.set(f"Running {label.lower()}…")
-        self._append_host("\n$ " + " ".join(command[1:]) + "\n")
-
-        def worker() -> None:
-            try:
-                completed = subprocess.run(
-                    command, capture_output=True, text=True,
-                    encoding="utf-8", errors="replace", timeout=timeout, check=False, shell=False,
-                )
-                self._results.put((label, completed.returncode, completed.stdout, completed.stderr))
-            except subprocess.TimeoutExpired:
-                self._results.put((label, 124, "", f"Command exceeded the {timeout}s time limit."))
-            except OSError as exc:
-                self._results.put((label, 127, "", f"Could not start capability: {exc}"))
-
-        threading.Thread(target=worker, name="pytyliki-capability", daemon=True).start()
-
-    @staticmethod
-    def _toolbar_button(parent: ttk.Frame, label: str, command, style: str | None = None) -> ttk.Button:
-        button = ttk.Button(parent, text=label, command=command, style=style or "TButton")
-        button.pack(side="left", padx=(0, 6))
-        return button
-
-    def _append_host(self, value: str) -> None:
-        self.host_output.configure(state="normal")
-        self.host_output.insert("end", value)
-        self.host_output.see("end")
-
-    def _append_build(self, value: str) -> None:
-        self.build_output.configure(state="normal")
-        self.build_output.insert("end", value)
-        self.build_output.see("end")
-
-    def clear_host_output(self) -> None:
-        self.host_output.delete("1.0", "end")
-        self._last_json = None
-
-    def _refresh_project_state(self) -> None:
-        if not self._project_root or not self._project_manifest:
-            self.project_context.set("No Embedded C project open")
-            self.live_state.delete("1.0", "end")
-            self.live_state.insert("end", "PROJECT\nNot open\n\nTARGET\nNot selected\n\nTOOLCHAIN\nNot configured\n")
-            self.build_button.configure(state="disabled")
-            return
-        manifest = self._project_manifest
-        target = None
-        target_error = ""
-        provider = None
-        try:
-            target = embedded.load_project_target(self._project_root, manifest)
-        except embedded.WorkbenchError as exc:
-            target_error = str(exc)
-        provider_path = embedded.toolchain_profile_path(self._project_root)
-        if provider_path.is_file():
-            try:
-                provider = embedded.validate_toolchain_profile(embedded._read_json(provider_path))
-            except embedded.WorkbenchError as exc:
-                target_error = str(exc)
-        context = f"{manifest['name']}  ·  {self._project_root}  ·  {len(manifest['sources'])} source file(s)"
-        if target:
-            context += f"  ·  {target['architecture']} / {target['id']}"
-        self.project_context.set(context)
-        self.standard_var.set(manifest.get("language_standard", "c11"))
-        self.live_state.delete("1.0", "end")
-        self.live_state.insert(
-            "end",
-            "PROJECT\n"
-            f"{manifest['name']}\n{self._project_root}\n\n"
-            "TARGET\n"
-            + (
-                f"{target['name']}\nArchitecture: {target['architecture']}\n"
-                f"Word/address: {target['word_bits']}/{target['address_bits']} bit\n"
-                f"Endian: {target['byte_order']}\nABI: {target['abi'] or 'not declared'}\n"
-                f"Memory regions: {len(target['memory_regions'])}\n"
-                if target else (target_error or "Not selected") + "\n"
-            )
-            + "\nTOOLCHAIN\n"
-            + (
-                f"{provider['name']}\nDriver: {provider['driver']}\nCompiler: {provider['compiler']}\n"
-                f"Version: {provider.get('version', 'not probed')}\n"
-                if provider else "Not configured\n"
-            )
-            + "\nBUILD\n"
-            + ("Last result: " + ("success" if self._build_report.get("success") else "failed") + "\n"
-               if self._build_report else "No build performed in this session\n"),
-        )
-        ready = bool(target and provider and not self._build_busy)
-        self.build_button.configure(state="normal" if ready else "disabled")
-
-    def _refresh_tree(self) -> None:
-        self.project_tree.delete(*self.project_tree.get_children())
-        if not self._project_root or not self._project_manifest:
-            return
-        root_id = self.project_tree.insert("", "end", text=self._project_manifest["name"], open=True, values=("root",))
-        sources_id = self.project_tree.insert(root_id, "end", text="Source files", open=True, values=("folder",))
-        for relative in self._project_manifest["sources"]:
-            self.project_tree.insert(sources_id, "end", text=relative, values=("source", relative))
-        target_id = self.project_tree.insert(root_id, "end", text="Processor target", open=True, values=("folder",))
-        if self._project_manifest.get("target_profile"):
-            self.project_tree.insert(target_id, "end", text=self._project_manifest["target_profile"], values=("target",))
-        else:
-            self.project_tree.insert(target_id, "end", text="No target selected", values=("empty",))
-        linker_script = self._project_manifest.get("linker_script")
-        if not linker_script and self._project_manifest.get("target_profile"):
-            try:
-                target = embedded.load_project_target(self._project_root, self._project_manifest)
-                linker_script = target.get("linker_script") or None
-            except embedded.WorkbenchError:
-                linker_script = None
-        if linker_script:
-            self.project_tree.insert(root_id, "end", text=f"Linker script · {linker_script}", values=("linker", linker_script))
-        self.project_tree.item(root_id, open=True)
-
-    def create_project(self) -> None:
-        parent = filedialog.askdirectory(title="Choose a parent folder for the new Embedded C project")
-        if not parent:
-            return
-        name = simpledialog.askstring("New Embedded C project", "Project name:", parent=self)
-        if not name:
-            return
-        slug = re_slug(name)
-        try:
-            self._project_root, self._project_manifest = embedded.create_project(Path(parent) / slug, name)
-            self._source_path = None
-            self._build_report = None
-            self._refresh_tree()
-            self._open_source(self._project_root / "src" / "main.c")
-            self._refresh_project_state()
-            self.status.set("Project created · import a target profile and configure a toolchain")
-        except (embedded.WorkbenchError, OSError) as exc:
-            messagebox.showerror("Cannot create project", str(exc))
-
-    def open_project(self) -> None:
-        selected = filedialog.askopenfilename(
-            title="Open Pytyliki Embedded C project",
-            filetypes=(("Pytyliki project", "pytyliki-project.json"), ("JSON", "*.json")),
-        )
-        if not selected:
-            return
-        try:
-            self._project_root, self._project_manifest = embedded.load_project(selected)
-            self._source_path = None
-            self._build_report = None
-            self._refresh_tree()
-            if self._project_manifest["sources"]:
-                self._open_source(embedded._resolve_project_path(self._project_root, self._project_manifest["sources"][0]))
-            self._refresh_project_state()
-            self.status.set("Project opened")
-        except (embedded.WorkbenchError, OSError) as exc:
-            messagebox.showerror("Cannot open project", str(exc))
-
-    def import_target(self) -> None:
-        if not self._project_root:
-            messagebox.showinfo("Open a project first", "Create or open an Embedded C project before importing its target profile.")
-            return
-        selected = filedialog.askopenfilename(
-            title="Import processor target profile",
-            filetypes=(("Processor target JSON", "*.json"), ("All files", "*.*")),
-        )
-        if not selected:
-            return
-        try:
-            target = embedded.import_target_profile(self._project_root, selected)
-            _, self._project_manifest = embedded.load_project(self._project_root)
-            self._refresh_tree()
-            self._refresh_project_state()
-            self.status.set(f"Target imported · {target['architecture']} / {target['id']}")
-        except embedded.WorkbenchError as exc:
-            messagebox.showerror("Target profile rejected", str(exc))
-
-    def configure_toolchain(self) -> None:
-        if not self._project_root:
-            messagebox.showinfo("Open a project first", "Create or open an Embedded C project before configuring its compiler.")
-            return
-        compiler = simpledialog.askstring(
-            "Configure Embedded C toolchain",
-            "Compiler executable or absolute path (for example arm-none-eabi-gcc):",
-            parent=self,
-        )
-        if not compiler:
-            return
-        try:
-            profile = embedded.configure_toolchain(self._project_root, compiler.strip())
-            _, self._project_manifest = embedded.load_project(self._project_root)
-            self._refresh_project_state()
-            self.status.set(f"Toolchain ready · {profile.get('version', profile['compiler'])}")
-            messagebox.showinfo("Toolchain configured", f"{profile['name']}\n{profile.get('version', profile['compiler'])}")
-        except embedded.WorkbenchError as exc:
-            messagebox.showerror("Toolchain configuration failed", str(exc))
-
-    def import_provider(self) -> None:
-        if not self._project_root:
-            messagebox.showinfo("Open a project first", "Create or open an Embedded C project before importing a toolchain provider.")
-            return
-        selected = filedialog.askopenfilename(
-            title="Import toolchain provider profile",
-            filetypes=(("Pytyliki toolchain JSON", "*.json"), ("All files", "*.*")),
-        )
-        if not selected:
-            return
-        try:
-            provider = embedded.import_toolchain_profile(self._project_root, selected)
-            _, self._project_manifest = embedded.load_project(self._project_root)
-            self._refresh_project_state()
-            self.status.set(f"Provider imported · {provider['name']}")
-        except embedded.WorkbenchError as exc:
-            messagebox.showerror("Toolchain provider rejected", str(exc))
-
-    def change_language_standard(self, _event=None) -> None:
-        if not self._project_root or not self._project_manifest:
-            return
-        standard = self.standard_var.get()
-        if standard not in ("c11", "c17", "gnu11", "gnu17", "none"):
-            return
-        self._project_manifest["language_standard"] = standard
-        try:
-            embedded.save_project(self._project_root, self._project_manifest)
-            _, self._project_manifest = embedded.load_project(self._project_root)
-            self.status.set(f"Project language mode · {standard}")
-            self._refresh_project_state()
-        except embedded.WorkbenchError as exc:
-            messagebox.showerror("Cannot update C language mode", str(exc))
-
-    def select_linker_script(self) -> None:
-        if not self._project_root or not self._project_manifest:
-            messagebox.showinfo("Open a project first", "Create or open an Embedded C project before selecting its linker script.")
-            return
-        selected = filedialog.askopenfilename(
-            title="Select target linker script",
-            filetypes=(
-                ("Linker scripts", "*.ld *.lds *.icf *.sct"),
-                ("All files", "*.*"),
-            ),
-        )
-        menu.add_cascade(label="Справка и система", menu=help_menu)
-
-        self.configure(menu=menu)
-
-    def open_control_center(self) -> None:
-        """Open the repository catalogue as a native Workbench window."""
-        existing = getattr(self, "_control_center_window", None)
-        if existing is not None:
-            try:
-                if existing.winfo_exists():
-                    existing.deiconify()
-                    existing.lift()
-                    existing.focus_force()
-                    return
-            except tk.TclError:
-                self._control_center_window = None
-
-        try:
-            self._control_center_window = ControlCenterWindow(self, cli_path=self._cli)
-        except (OSError, RuntimeError, ValueError) as exc:
-            messagebox.showerror("Control Center", str(exc), parent=self)
-
-    def _show_latest_output(self) -> None:
-        self.output.see("end")
-        self.output.focus_set()
-
-    def configure_measurements(self) -> None:
-        value = simpledialog.askinteger(
-            "Параметры измерений",
-            "Количество повторов для каждого замера (1–20):",
-            parent=self,
-            initialvalue=self.repeat_count,
-            minvalue=MIN_REPEAT,
-            maxvalue=MAX_REPEAT,
-        )
-        if value is None:
-            return
-        source_path = Path(selected)
-        relative = Path("linker") / source_path.name
-        destination = (self._project_root / relative).resolve()
-        try:
-            destination.relative_to(self._project_root.resolve())
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            if destination.exists() and not messagebox.askyesno(
-                "Replace linker script?",
-                f"{relative.as_posix()} already exists. Replace it?",
-            ):
-                return
-            shutil.copy2(source_path, destination)
-            self._project_manifest["linker_script"] = relative.as_posix()
-            embedded.save_project(self._project_root, self._project_manifest)
-            _, self._project_manifest = embedded.load_project(self._project_root)
-            self._refresh_tree()
-            self._refresh_project_state()
-            self._open_source(destination)
-            self.status.set(f"Linker script selected · {relative.as_posix()}")
-        except (OSError, ValueError, embedded.WorkbenchError) as exc:
-            messagebox.showerror("Cannot set linker script", str(exc))
-
-    def add_source(self) -> None:
-        if not self._project_root or not self._project_manifest:
-            messagebox.showinfo("Open a project first", "Create or open a project before adding source files.")
-            return
-        relative = simpledialog.askstring(
-            "Add source file", "Project-relative source path (for example src/driver.c):", parent=self
-        )
-        if not relative:
-            return
-        try:
-            self._project_manifest = embedded.add_source_file(self._project_root, self._project_manifest, relative)
-            self._refresh_tree()
-            self._open_source(embedded._resolve_project_path(self._project_root, relative))
-            self._refresh_project_state()
-        except (embedded.WorkbenchError, OSError) as exc:
-            messagebox.showerror("Cannot add source", str(exc))
-
-    def _on_tree_open(self, _event=None) -> None:
-        selected = self.project_tree.selection()
-        if not selected:
-            return
-        values = self.project_tree.item(selected[0], "values")
-        if len(values) >= 2 and values[0] in ("source", "linker") and self._project_root:
-            try:
-                self._open_source(embedded._resolve_project_path(self._project_root, values[1]))
-            except (embedded.WorkbenchError, OSError) as exc:
-                messagebox.showerror("Cannot open source", str(exc))
-
-    def _open_source(self, path: Path) -> None:
-        if path.stat().st_size > 8 * 1024 * 1024:
-            raise embedded.WorkbenchError("Source file exceeds the 8 MiB editor limit")
-        try:
-            source = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError) as exc:
-            raise embedded.WorkbenchError(f"Cannot open source file: {exc}") from exc
-        self.source_editor.delete("1.0", "end")
-        self.source_editor.insert("1.0", source)
-        self._source_path = path.resolve()
-        self.source_label.set(str(path.relative_to(self._project_root)) if self._project_root else str(path))
-        self.tabs.select(0)
-
-    def save_source(self) -> bool:
-        if not self._project_root or not self._source_path:
-            return False
-        try:
-            self._source_path.relative_to(self._project_root.resolve())
-            source = self.source_editor.get("1.0", "end-1c")
-            if len(source.encode("utf-8")) > 8 * 1024 * 1024:
-                raise embedded.WorkbenchError("Source file exceeds the 8 MiB editor limit")
-            self._source_path.write_text(source, encoding="utf-8", newline="\n")
-            self.status.set(f"Saved source · {self._source_path.name}")
-            return True
-        except (ValueError, OSError, embedded.WorkbenchError) as exc:
-            messagebox.showerror("Cannot save source", str(exc))
-            return False
-
-    def start_build(self) -> None:
-        if not self._project_root:
-            return
-        if self._build_busy:
-            return
-        if self._source_path and not self.save_source():
-            return
-        try:
-            embedded.load_project(self._project_root)
-        except embedded.WorkbenchError as exc:
-            messagebox.showerror("Project validation failed", str(exc))
-            return
-        project_root = self._project_root
-        cancel_event = threading.Event()
-        self._build_busy = True
-        self._build_cancel = cancel_event
-        self.build_button.configure(state="disabled")
-        self.cancel_button.configure(state="normal")
-        self.status.set("Building Embedded C project…")
-        self._append_build("\n=== Pytyliki Embedded C build started ===\n")
+        self._append(f"\n$ pytyliki {' '.join(args)}\n")
 
         def worker() -> None:
             try:
@@ -1214,25 +542,40 @@ class PytylikiWorkbench(tk.Tk):
         self._run_host("Processor profile", ["--profile", "--json"], 30)
 
     def run_suite(self) -> None:
-        self._run_host("Bounded measurement suite", ["--suite", "--repeat", str(self.repeat_count), "--json"], 180)
-
-    def _run_host(self, label: str, args: list[str], timeout: int) -> None:
-        if self._busy:
-            return
-        if not self._cli:
-            messagebox.showerror("Pytyliki CLI unavailable", "Build the native CMake workbench target to enable host inspection.")
-            return
-        self._run_external(label, [self._cli, *args], timeout)
+        arguments = ["--suite", "--repeat", "3"]
+        if self._pin_affinity.get():
+            selected = self._affinity_options.get(self._affinity_choice.get())
+            if selected is None:
+                messagebox.showwarning("CPU target unavailable", "Inspect the processor and choose an allowed logical CPU.")
+                return
+            group, processor = selected
+            approved = messagebox.askyesno(
+                "Apply scoped CPU affinity?",
+                f"Limit only the benchmark thread to logical CPU {processor} in group {group}?\n\n"
+                "Its previous affinity will be restored when the measurement finishes. "
+                "No clock, voltage, firmware or device setting will be changed.",
+            )
+            if not approved:
+                return
+            arguments.extend(["--affinity-group", str(group), "--affinity-cpu", str(processor)])
+        arguments.append("--json")
+        self._run("Bounded measurement suite", arguments, 180)
 
     def _poll_results(self) -> None:
         try:
             while True:
                 label, code, stdout, stderr = self._results.get_nowait()
                 self._busy = False
+                self.profile_button.configure(state="normal")
+                self.suite_button.configure(state="normal")
+                self._update_affinity_controls()
                 self.status.set(f"{label}: {'complete' if code == 0 else f'exit {code}'}")
                 if stdout:
                     try:
                         self._last_json = json.loads(stdout)
+                        if label == "Processor profile" and code == 0:
+                            profile = self._last_json.get("profile", {}) if isinstance(self._last_json, dict) else {}
+                            self._set_affinity_choices(profile)
                         rendered = json.dumps(self._last_json, ensure_ascii=False, indent=2, sort_keys=True)
                     except json.JSONDecodeError:
                         self._last_json = None
@@ -1437,6 +780,7 @@ def run_package_smoke_test() -> int:
         ("processor profile", ["--profile", "--json"]),
         ("bounded measurement suite", ["--suite", "--repeat", "3", "--json"]),
     )
+    profile_report: dict[str, object] | None = None
     for label, arguments in commands:
         try:
             completed = subprocess.run(
@@ -1467,6 +811,8 @@ def run_package_smoke_test() -> int:
         if report.get("schema") != "pytyliki.report.v1":
             print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: {label} returned an unknown report schema", file=sys.stderr)
             return 1
+        if label == "processor profile":
+            profile_report = report
         if label == "processor profile" and not report.get("profile", {}).get("architecture"):
             print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: processor architecture is missing", file=sys.stderr)
             return 1
@@ -1476,34 +822,36 @@ def run_package_smoke_test() -> int:
                 print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: suite integrity contract failed", file=sys.stderr)
                 return 1
 
-    path_checks = (
-        ("control-center/catalog.json", True),
-        ("../outside-repository.txt", False),
-    )
-    for relative_path, should_be_safe in path_checks:
+    profile = profile_report.get("profile", {}) if isinstance(profile_report, dict) else {}
+    affinity = profile.get("thread_affinity", {}) if isinstance(profile, dict) else {}
+    allowed = affinity.get("allowed_processors", []) if isinstance(affinity, dict) else []
+    group = affinity.get("current_group", 0) if isinstance(affinity, dict) else 0
+    if isinstance(affinity, dict) and affinity.get("supported") is True and isinstance(allowed, list) and allowed:
+        processor = allowed[0]
+        if not isinstance(group, int) or isinstance(group, bool) or not isinstance(processor, int) or isinstance(processor, bool):
+            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: malformed affinity profile", file=sys.stderr)
+            return 1
         try:
-            path_result = subprocess.run(
-                [cli, "--validate-path", relative_path],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=5,
-                check=False,
-                shell=False,
+            pinned = subprocess.run(
+                [cli, "--suite", "--repeat", "1", "--affinity-group", str(group),
+                 "--affinity-cpu", str(processor), "--json"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=120, check=False, shell=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
-            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: native path validation: {exc}", file=sys.stderr)
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: scoped affinity: {exc}", file=sys.stderr)
             return 1
-
-        accepted = path_result.returncode == 0 and path_result.stdout.strip() == "safe"
-        if accepted != should_be_safe:
-            print(
-                "PYTYLIKI_DESKTOP_PACKAGE_SMOKE: native path policy mismatch for "
-                f"{relative_path!r}: exit={path_result.returncode}, "
-                f"stdout={path_result.stdout!r}, stderr={path_result.stderr!r}",
-                file=sys.stderr,
-            )
+        if pinned.returncode != 0:
+            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: pinned suite failed: " + pinned.stderr[-2000:], file=sys.stderr)
+            return 1
+        try:
+            pinned_report = json.loads(pinned.stdout)
+        except json.JSONDecodeError as exc:
+            print(f"PYTYLIKI_DESKTOP_PACKAGE_SMOKE: pinned suite returned invalid JSON: {exc}", file=sys.stderr)
+            return 1
+        state = pinned_report.get("suite", {}).get("thread_affinity", {})
+        if state.get("applied") is not True or state.get("restored") is not True:
+            print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE: affinity apply/restore contract failed", file=sys.stderr)
             return 1
 
     print("PYTYLIKI_DESKTOP_PACKAGE_SMOKE:PASS")

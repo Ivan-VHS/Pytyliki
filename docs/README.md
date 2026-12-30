@@ -12,6 +12,10 @@ The language-specific project README is the entry point for product scope, safet
 
 - [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
 
+## Hardware control
+
+- [Hardware Control v1](HARDWARE_CONTROL_V1.md) — scoped CPU affinity, explicit consent, OS capability checks and restoration guarantees.
+
 ## Environmental measurement research
 
 - [LCO environmental telemetry and measurement kernels](ENVIRONMENTAL_TELEMETRY_LCO_V1.md) — proposed bounded numeric pipeline for synchronized sensor/laboratory records, thermal profiles, water assays, low-light modalities and growth series.
