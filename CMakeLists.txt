@@ -1297,3 +1297,24 @@ if(BUILD_TESTING)
     COMMAND pytyliki-runtime-tests
   )
 endif()
+
+
+# Fundamental Atoms 136: bounded C11 primitives and conformance tests.
+if(BUILD_TESTING)
+  add_executable(pytyliki-fundamental-atoms-tests
+    src/fundamental_atoms.c
+    tests/test_fundamental_atoms.c
+  )
+  target_include_directories(pytyliki-fundamental-atoms-tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+  )
+  if(MSVC)
+    target_compile_options(pytyliki-fundamental-atoms-tests PRIVATE /W4 /WX)
+  else()
+    target_compile_options(pytyliki-fundamental-atoms-tests PRIVATE
+      -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+  endif()
+  add_test(NAME pytyliki-fundamental-atoms-v1
+    COMMAND pytyliki-fundamental-atoms-tests)
+endif()
