@@ -22,6 +22,26 @@ static HWND g_request_label;
 static HWND g_request;
 static HWND g_run;
 
+static HFONT g_ui_font;
+static HBRUSH g_page_brush;
+static HBRUSH g_panel_brush;
+static HBRUSH g_input_brush;
+static HBRUSH g_accent_brush;
+
+static void release_ui_resources(void)
+{
+    if (g_ui_font != NULL) DeleteObject(g_ui_font);
+    if (g_page_brush != NULL) DeleteObject(g_page_brush);
+    if (g_panel_brush != NULL) DeleteObject(g_panel_brush);
+    if (g_input_brush != NULL) DeleteObject(g_input_brush);
+    if (g_accent_brush != NULL) DeleteObject(g_accent_brush);
+    g_ui_font = NULL;
+    g_page_brush = NULL;
+    g_panel_brush = NULL;
+    g_input_brush = NULL;
+    g_accent_brush = NULL;
+}
+
 static int utf8_to_wide(const char *source, wchar_t *destination, int capacity)
 {
     if (source == NULL || destination == NULL || capacity <= 0) return 0;
@@ -200,8 +220,43 @@ static LRESULT CALLBACK window_proc(HWND window, UINT message,
                                     WPARAM wparam, LPARAM lparam)
 {
     switch (message) {
+    case WM_ERASEBKGND: {
+        RECT client;
+        GetClientRect(window, &client);
+        FillRect((HDC)wparam, &client, g_page_brush);
+        return 1;
+    }
+    case WM_CTLCOLORSTATIC: {
+        HDC dc = (HDC)wparam;
+        if ((HWND)lparam == g_details) {
+            SetTextColor(dc, RGB(255, 255, 255));
+            SetBkColor(dc, RGB(20, 20, 20));
+            return (LRESULT)g_input_brush;
+        }
+        SetTextColor(dc, RGB(181, 181, 181));
+        SetBkColor(dc, RGB(10, 10, 10));
+        return (LRESULT)g_page_brush;
+    }
+    case WM_CTLCOLOREDIT: {
+        HDC dc = (HDC)wparam;
+        SetTextColor(dc, RGB(255, 255, 255));
+        SetBkColor(dc, RGB(20, 20, 20));
+        return (LRESULT)g_input_brush;
+    }
+    case WM_CTLCOLORLISTBOX: {
+        HDC dc = (HDC)wparam;
+        SetTextColor(dc, RGB(255, 255, 255));
+        SetBkColor(dc, RGB(31, 31, 31));
+        return (LRESULT)g_panel_brush;
+    }
+    case WM_CTLCOLORBTN: {
+        HDC dc = (HDC)wparam;
+        SetTextColor(dc, RGB(5, 5, 5));
+        SetBkColor(dc, RGB(255, 230, 0));
+        return (LRESULT)g_accent_brush;
+    }
     case WM_CREATE: {
-        HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+        HFONT font = g_ui_font != NULL ? g_ui_font : (HFONT)GetStockObject(DEFAULT_GUI_FONT);
         g_search = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
             WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL,
             0, 0, 10, 10, window, (HMENU)(INT_PTR)ID_SEARCH,
@@ -295,15 +350,33 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous,
     window_class.lpfnWndProc = window_proc;
     window_class.hInstance = instance;
     window_class.hCursor = LoadCursorW(NULL, MAKEINTRESOURCEW(32512));
-    window_class.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+    g_page_brush = CreateSolidBrush(RGB(10, 10, 10));
+    g_panel_brush = CreateSolidBrush(RGB(31, 31, 31));
+    g_input_brush = CreateSolidBrush(RGB(20, 20, 20));
+    g_accent_brush = CreateSolidBrush(RGB(255, 230, 0));
+    g_ui_font = CreateFontW(-15, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+    if (g_page_brush == NULL || g_panel_brush == NULL ||
+        g_input_brush == NULL || g_accent_brush == NULL) {
+        release_ui_resources();
+        return 2;
+    }
+    window_class.hbrBackground = g_page_brush;
     window_class.lpszClassName = L"IVHFunctionAccessWindow";
-    if (RegisterClassW(&window_class) == 0) return 2;
+    if (RegisterClassW(&window_class) == 0) {
+        release_ui_resources();
+        return 2;
+    }
 
     window = CreateWindowExW(0, window_class.lpszClassName,
-        L"Function Access // Native C11",
+        L"Function Access · Pytyliki Native",
         WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
         1180, 780, NULL, NULL, instance, NULL);
-    if (window == NULL) return 2;
+    if (window == NULL) {
+        release_ui_resources();
+        return 2;
+    }
     ShowWindow(window, show_command);
     UpdateWindow(window);
 
@@ -311,5 +384,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous,
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
-    return (int)message.wParam;
+    const int exit_code = (int)message.wParam;
+    release_ui_resources();
+    return exit_code;
 }
