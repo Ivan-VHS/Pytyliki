@@ -97,11 +97,11 @@
         "coverage": "Многогранность",
         "defect": "Дефекты"
       },
-      "target": "Processor profiling, feature discovery and bounded performance analysis",
-      "acceptance": "Review processor profiling, feature detection, resource bounds, platform compatibility and documentation as one change set.",
+      "target": "Read-only processor hardware evidence and telemetry",
+      "acceptance": "Review evidence normalization, bounded buffers, source identity, integrity verification, platform isolation, and deterministic read-only collection as one change set.",
       "evidence": [
-        "src/processor.c",
-        "tests/test_cpu_suite.c"
+        "src/processor_evidence.c",
+        "tests/test_processor_evidence.c"
       ]
     },
     {
@@ -143,8 +143,10 @@
       "acceptance": "Update toolchains, platforms and dependencies deliberately, then run the affected build and regression matrix.",
       "evidence": [
         "src/vhs_foundry_win32.c",
-        "src/platform_windows_whea.c",
-        "tests/test_processor_topology.c"
+        "desktop/pytyliki_desktop.py",
+        "tests/test_processor_ide_contract.py",
+        "docs/MORA_DESKTOP_INTEGRATION.md",
+        ".github/workflows/desktop-build.yml"
       ]
     },
     {
@@ -238,11 +240,12 @@
         "coverage": "Безграничность",
         "defect": "Неисправности"
       },
-      "target": "CI failures, processor regression and bounded recovery",
-      "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time; preserve deterministic processor regression tests.",
+      "target": "Native thread-fault detection, bounded recovery decisions and CI containment",
+      "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time.",
       "evidence": [
-        ".github/workflows/ci.yml",
-        "tests/test_cpu_suite.c"
+        "src/processor_thread_recovery.c",
+        "tests/test_processor_thread_recovery.c",
+        ".github/workflows/ci.yml"
       ]
     },
     {

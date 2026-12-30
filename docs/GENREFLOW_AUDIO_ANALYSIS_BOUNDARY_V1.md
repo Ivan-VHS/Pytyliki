@@ -1,46 +1,39 @@
 # GENREFLOW audio ownership boundary v1
 
-**Canonical language and composition semantics:** Reaper / GENREFLOW  
-**Offline MIDI, sample processing and DSP:** VentuSample  
-**Native systems mechanisms:** Pytyliki  
-**Execution boundary:** explicit versioned contracts; no duplicate audio subsystem
+**Status:** Pytyliki audio companion APIs are retired and are not shipped.  
+**Musical semantics and compiler policy:** Reaper / GENREFLOW  
+**Audio generation, processing, analysis and offline rendering:** VentuSample  
+**Pytyliki role:** processor/system inspection, bounded compute and measurements outside the audio domain
 
 ## Ownership
 
-Reaper owns GENREFLOW source semantics, parsing, composition policy and the
-musical event model. VentuSample owns MIDI import/export, sample handling,
-offline rendering, audio analysis, DSP and the corresponding regression
-fixtures.
+GENREFLOW genre definitions, composition semantics, source parsing, musical
+event generation and compiler policy belong to Reaper. VentuSample owns
+Standard MIDI File import, audio generation, offline DSP, rendered-audio
+analysis and audio measurement.
 
-Pytyliki owns general native mechanisms such as processor discovery, memory,
-ABI layout, bounded host operations and measurements. It does not own an
-audio-analysis, audio-generation, WAV-processing, genre-fingerprint or
-loudness subsystem.
+Pytyliki does not own an audio runtime, DSP library, loudness API, genre
+fingerprint API, MIDI parser, synthesis engine, effect rack or real-time audio
+host. The former standalone audio-analysis companion has been removed from
+Pytyliki's CMake graph, installed headers, tests and examples.
 
-Audio-specific implementation and test fixtures belong in
-[VentuSample](https://github.com/Ivan-VHS/VentuSample). Do not copy, fork or
-reintroduce those modules in Pytyliki through a GENREFLOW adapter.
+## Integration rule
 
-## Integration rules
+1. Reaper compiles GENREFLOW composition semantics and emits its supported
+   interchange representation.
+2. VentuSample owns any audio import, rendering, processing, comping, mastering
+   and signal analysis that follows.
+3. Cross-project reuse requires an explicit versioned public interface owned
+   and tested by VentuSample. Pytyliki is not a dependency for audio analysis.
 
-1. Reaper expresses musical intent and produces the versioned composition
-   contract.
-2. VentuSample validates and consumes that contract for offline MIDI/audio
-   work under its own resource and provenance limits.
-3. Pytyliki may provide a generic native primitive only when it has an
-   independent systems use case, a stable public ABI and no audio-domain
-   semantics.
-4. Cross-project transfer uses an explicit versioned contract; it must not
-   create a second DSP implementation or a hidden runtime dependency.
-5. Render changes remain owned and tested in VentuSample. GENREFLOW source
-   changes remain owned and tested in Reaper.
+This is an ownership boundary, not a claim that every possible audio
+measurement is already implemented in VentuSample. Capabilities must be
+backed by VentuSample source, build targets, fixtures and tests before being
+marked complete.
 
-## Verification boundary
+## Verification
 
-A parser, schema, generic buffer type or native benchmark does not establish
-audio-format support, MIDI support, DSP capability, loudness compliance,
-genre recognition or render correctness.
-
-Those claims require the owning VentuSample tests and fixtures. This document
-records repository ownership; it is not evidence that any unimplemented
-adapter, device interface or real-time processing path exists.
+Pytyliki's build must not define `pytyliki_audio_dsp`, install audio headers,
+or register audio-analysis CTests. Its feature matrix marks Audio/DSP as not
+shipped. The DSP migration record remains the source of truth for transferred
+processing modules and their VentuSample ownership.

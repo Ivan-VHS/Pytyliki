@@ -7,17 +7,13 @@
 #include <stdio.h>
 #include <string.h>
 
-
-static void test_arm_capability_scan_is_bounded(void) {
-    pl_processor_arm_capabilities capabilities;
-    assert(pl_processor_arm_scan(&capabilities) == 0);
-    assert(capabilities.neon_known <= 1u);
-    assert(capabilities.neon <= 1u);
-    assert(capabilities.arm_aes_known <= 1u);
-    assert(capabilities.arm_aes <= 1u);
-    assert(capabilities.sve_known <= 1u);
-    assert(capabilities.sve <= 1u);
-    assert(pl_processor_arm_scan(NULL) != 0);
+static FILE *open_temporary_stream(void) {
+#if defined(_MSC_VER)
+    FILE *stream = NULL;
+    return tmpfile_s(&stream) == 0 ? stream : NULL;
+#else
+    return tmpfile();
+#endif
 }
 
 static void test_collector_is_read_only_and_bounded(void) {
@@ -62,12 +58,7 @@ static void test_json_envelope_and_unknown_values(void) {
     snapshot.isa_os_known = PL_TOPOLOGY_ISA_AVX | PL_TOPOLOGY_ISA_AVX2;
     snapshot.isa_hardware_present = PL_TOPOLOGY_ISA_AVX | PL_TOPOLOGY_ISA_AVX2;
     snapshot.isa_os_usable = 0u;
-#if defined(_MSC_VER)
-    stream = NULL;
-    if (tmpfile_s(&stream) != 0) stream = NULL;
-#else
-    stream = tmpfile();
-#endif
+    stream = open_temporary_stream();
     assert(stream != NULL);
     status = pl_processor_topology_write_json(&snapshot, stream);
     assert(status == PL_TOPOLOGY_OK);
