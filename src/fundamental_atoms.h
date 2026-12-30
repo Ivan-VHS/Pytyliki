@@ -15,7 +15,10 @@ size_t pl_fa_atom_count(void);
 const char *pl_fa_atom_id(size_t index);
 int pl_fa_atom_find(const char *atom_id);
 
-/* Return 0 on success, -1 for invalid ranges, malformed text or truncated VLQ. */
+/* Checked operations return 0 on success and -1 on invalid input.
+ * UTF-8 validation returns 1 for valid input, 0 for malformed input,
+ * and -1 when its pointer/length pair is invalid.
+ * Atom lookup returns a zero-based index or -1 when it is unknown. */
 int pl_fa_mask_u64(unsigned offset, unsigned width, uint64_t *mask);
 int pl_fa_extract_u64(uint64_t value, unsigned offset, unsigned width,
                       uint64_t *result);
