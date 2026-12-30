@@ -30,6 +30,37 @@ if(REAPER_SOURCE_DIR)
   endif()
 endif()
 
+# Native probe DLLs are deliberately optional and use Reaper's single,
+# hash-pinned module loader when that local checkout exposes the target.
+if(TARGET reaper_native_module)
+  set(PYTYLIKI_HAS_REAPER_NATIVE_MODULE 1)
+else()
+  set(PYTYLIKI_HAS_REAPER_NATIVE_MODULE 0)
+endif()
+
+add_library(pytyliki_native_extension STATIC
+  src/native_extension.c
+  src/native_extension.h
+)
+target_include_directories(pytyliki_native_extension
+  PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_definitions(pytyliki_native_extension
+  PRIVATE PYTYLIKI_HAS_REAPER_NATIVE_MODULE=${PYTYLIKI_HAS_REAPER_NATIVE_MODULE}
+)
+if(TARGET reaper_native_module)
+  target_link_libraries(pytyliki_native_extension PUBLIC reaper_native_module)
+endif()
+if(MSVC)
+  target_compile_options(pytyliki_native_extension PRIVATE /W4 /sdl)
+else()
+  target_compile_options(pytyliki_native_extension PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+  )
+endif()
+install(TARGETS pytyliki_native_extension ARCHIVE DESTINATION lib)
+install(FILES src/native_extension.h DESTINATION include/pytyliki)
+
 option(PYTYLIKI_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer (GCC/Clang)" OFF)
 option(PYTYLIKI_ENABLE_RUST_EDAC "Build the optional read-only Linux EDAC adapter with Rust" OFF)
 option(PYTYLIKI_INSTALL_DESKTOP_WORKBENCH "Install the Python desktop Workbench and its runtime resources with the native application" ON)
@@ -943,6 +974,28 @@ if(BUILD_TESTING)
   set_tests_properties(duck-system-foundation-rejects-missing-io-effect PROPERTIES
     WILL_FAIL TRUE
   )
+endif()
+
+
+if(BUILD_TESTING)
+  add_executable(pytyliki-native-extension-tests tests/test_native_extension.c)
+  target_link_libraries(pytyliki-native-extension-tests PRIVATE pytyliki_native_extension)
+
+  if(TARGET reaper_native_module)
+    add_library(pytyliki-test-native-probe SHARED tests/native_probe_fixture.c)
+    target_include_directories(pytyliki-test-native-probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(pytyliki-native-extension-tests PRIVATE reaper_sha256)
+    add_dependencies(pytyliki-native-extension-tests pytyliki-test-native-probe)
+    add_test(
+      NAME pytyliki-native-dll-probe-v1
+      COMMAND pytyliki-native-extension-tests "$<TARGET_FILE:pytyliki-test-native-probe>"
+    )
+  else()
+    add_test(
+      NAME pytyliki-native-dll-standalone-mode
+      COMMAND pytyliki-native-extension-tests
+    )
+  endif()
 endif()
 
 # Read-only admission provider for Duck system-tool contracts.
