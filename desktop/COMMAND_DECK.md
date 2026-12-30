@@ -2,7 +2,7 @@
 
 **Purpose:** inspect processor identity/topology/ISA and run repeatable, bounded CPU, memory and numerical measurements through the native C11 Workbench backend.
 
-**Maturity:** Tk/ttk desktop frontend over the supported C11 CLI. The former Win32 Processor Systems Workstation has been retired; its source paths and screen fingerprints are blocked by the UI quality gate.
+**Maturity:** Tkinter desktop frontend over the supported C11 CLI; legacy Win32 GUI source remains excluded from the default build.
 
 ## Three-region layout
 
