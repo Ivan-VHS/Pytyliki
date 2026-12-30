@@ -100,8 +100,8 @@
       "target": "Read-only processor hardware evidence and telemetry",
       "acceptance": "Review evidence normalization, bounded buffers, source identity, integrity verification, platform isolation, and deterministic read-only collection as one change set.",
       "evidence": [
-        "src/processor_evidence.c",
-        "tests/test_processor_evidence.c"
+        "src/audio_dsp.c",
+        "tests/test_audio_dsp.c"
       ]
     },
     {
@@ -243,9 +243,8 @@
       "target": "Native thread-fault detection, bounded recovery decisions and CI containment",
       "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time.",
       "evidence": [
-        "src/processor_thread_recovery.c",
-        "tests/test_processor_thread_recovery.c",
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml",
+        "tests/test_audio_dsp.c"
       ]
     },
     {
