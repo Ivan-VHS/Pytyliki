@@ -3,7 +3,7 @@
   "project": {
     "id": "pytyliki",
     "name": "Pytyliki",
-    "scope": "Read-only processor discovery, bounded measurements, source diagnostics, memory and native compute. Audio production modules are maintained in VentuSample."
+    "scope": "Processor and system discovery, bounded measurements, generic native compute and memory utilities; audio DSP ownership is migrated to VentuSample."
   },
   "entries": [
     {
@@ -97,11 +97,12 @@
         "coverage": "Многогранность",
         "defect": "Дефекты"
       },
-      "target": "Native compute pipeline and numeric processing",
-      "acceptance": "Review numerical correctness, bounded memory use, interface contracts, compatibility and regression evidence as one change set.",
+      "target": "Generic compute operations and the audio DSP migration boundary",
+      "acceptance": "Review the native compute path and the documented ownership migration together; keep audio processing out of Pytyliki and verify compute correctness, resource bounds and evidence links.",
       "evidence": [
-        "src/audio_dsp.c",
-        "tests/test_audio_dsp.c"
+        "docs/PYTYLIKI_DSP_MIGRATION.md",
+        "src/compute_ops.c",
+        "tests/test_compute_ops.c"
       ]
     },
     {
@@ -139,11 +140,12 @@
         "coverage": "Многоаспектность",
         "defect": "Оплошности"
       },
-      "target": "Retire the obsolete Win32 DSP workstation while preserving the supported CLI-backed desktop workbench",
-      "acceptance": "Remove the unbuilt audio-coupled Win32 interface, keep the supported desktop workbench functional, and validate its documented CLI-backed workflows.",
+      "target": "Native Win32 and cross-platform processor/RAS adapters",
+      "acceptance": "Update toolchains, platforms and dependencies deliberately, then run the affected build and regression matrix.",
       "evidence": [
-        "desktop/pytyliki_desktop.py",
-        "tests/test_core.c"
+        "src/vhs_foundry_win32.c",
+        "src/platform_windows_whea.c",
+        "tests/test_processor_topology.c"
       ]
     },
     {
@@ -237,11 +239,12 @@
         "coverage": "Безграничность",
         "defect": "Неисправности"
       },
-      "target": "CI failures, compute regression and bounded recovery",
-      "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time.",
+      "target": "Native compute limits and bounded failure recovery",
+      "acceptance": "Contain failures with explicit upper bounds for memory, CPU, retries, input sizes and execution time; verify deterministic compute rejection and memory-boundary regression tests.",
       "evidence": [
-        ".github/workflows/ci.yml",
-        "tests/test_audio_dsp.c"
+        "src/compute_ops.c",
+        "tests/test_compute_ops.c",
+        "tests/test_memory.c"
       ]
     },
     {

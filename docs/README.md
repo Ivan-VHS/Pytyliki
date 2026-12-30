@@ -129,6 +129,5 @@ Describe behavior from source, build configuration, schemas, tests and CI eviden
 
 - [QCS source syntax v2](QCS_SOURCE_SYNTAX_V2.md) — ASCII keyword frames, simple attributes and mobile-friendly examples.
 
-## Language identity additions
 
-- [PFL Surface Notation v1](PFL_SURFACE_NOTATION_V1.md) — proposed typed measurement-graph source frontend over the existing C11 PFL core.
+Audio/DSP implementation and its detailed analysis specifications are owned by [VentuSample](https://github.com/Ivan-VHS/VentuSample); these pages were moved with the source port. Pytyliki retains the system-diagnostics and native-measurement domain only.
