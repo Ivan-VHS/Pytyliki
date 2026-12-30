@@ -512,7 +512,6 @@ class PytylikiWorkbench(tk.Tk):
         header.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(4, 10))
         ttk.Label(header, text="CANONICAL CAPABILITY INDEX",
                   font=("Segoe UI Semibold", 10)).pack(side="left")
-        summary = self._capability_catalog.get("summary", {})
         available = sum(1 for item in self._capability_catalog["capabilities"] if item.get("enabled"))
         total = len(self._capability_catalog["capabilities"])
         self.capability_summary = tk.StringVar(
@@ -552,7 +551,7 @@ class PytylikiWorkbench(tk.Tk):
         self.capability_tree.column("#0", width=210, minwidth=150)
         self.capability_tree.column("suite", width=125, minwidth=95)
         self.capability_tree.column("state", width=96, minwidth=80, stretch=False)
-        self.capability_tree.column("owner", width=96, minwidth=72, stretch=False)
+        self.capability_tree.column("owner", width=110, minwidth=86, stretch=False)
         self.capability_tree.grid(row=2, column=0, sticky="nsew")
         scroll = ttk.Scrollbar(browser, orient="vertical", command=self.capability_tree.yview)
         scroll.grid(row=2, column=1, sticky="ns")
@@ -648,7 +647,7 @@ class PytylikiWorkbench(tk.Tk):
                 values=(
                     suite.get("name", capability.get("suite", "unknown")),
                     capability.get("maturity", "unknown"),
-                    "available" if enabled else "planned",
+                    str(capability.get("owner", suite.get("owner", "unknown"))).replace("Ivan-VHS/", ""),
                 ),
                 tags=("enabled" if enabled else "planned",),
             )
