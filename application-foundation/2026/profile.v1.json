@@ -1,0 +1,45 @@
+{
+  "schema": "vhs.application-foundation-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "product_role": "Native processor diagnostics, bounded measurements and memory primitives.",
+  "execution_model": "Read-only host inspection and bounded local native workloads.",
+  "implemented": [
+    "native.read_only_host_profile",
+    "native.bounded_cpu_memory_measurements",
+    "native.checked_memory_views",
+    "native.versioned_result_envelope"
+  ],
+  "partial": [
+    "native.resource_budget_accounting",
+    "native.host_capability_inventory"
+  ],
+  "pending_ci": [],
+  "host_required": [
+    "identity.os_principal_provider",
+    "identity.process_capability_provider",
+    "identity.sandbox_microvm_tee",
+    "operations.hardware_accelerator_metering"
+  ],
+  "planned": [
+    "native.agent_execution_budget_adapter",
+    "native.local_audit_evidence"
+  ],
+  "not_applicable": [
+    "identity.passkeys_ui",
+    "ai.mcp_application_server",
+    "network.edge_delivery",
+    "integration.public_webhooks",
+    "client.web_accessibility"
+  ],
+  "boundaries": [
+    "Processor and device discovery remains read-only; no clock, voltage, firmware, affinity or device mutation.",
+    "Native resource controls must retain explicit bounds and target-specific evidence.",
+    "Pytyliki remains the native-mechanism owner; cross-application policy belongs to Reaper and OS enforcement to DAK.",
+    "A processor capability report is not proof that an instruction or accelerator was executed."
+  ],
+  "evidence": [
+    "README.md",
+    "AGENTS.md"
+  ]
+}
