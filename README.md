@@ -100,8 +100,33 @@ cmake -S . -B build -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 
-.\build\Release\pytyliki.exe --profile
-.\build\Release\pytyliki.exe --suite --repeat 3
+- CMake 3.16 or newer.
+- A C11 compiler: GCC, Clang or MSVC.
+- Git.
+- Python 3.10+ and Tkinter for the desktop workbench (Tkinter ships with standard Windows Python distributions).
+- Windows is the currently published standalone desktop package target.
+
+## Unified CMake build and test presets
+
+With CMake 3.20 or newer, the complete C11 workstation and CTest suite use one matching configure/build/test profile:
+
+~~~sh
+cmake --preset release
+cmake --build --preset release --parallel 2
+ctest --preset release
+~~~
+
+Run the full test suite with AddressSanitizer and UndefinedBehaviorSanitizer using `sanitized` instead of `release`. The existing direct CMake commands remain available for CMake 3.16–3.19.
+
+## Build the supported native workbench
+
+Windows with MSVC:
+
+~~~powershell
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release --target pytyliki-workbench-cli
+.\build\Release\pytyliki-workbench-cli.exe --profile --json
+.\build\Release\pytyliki-workbench-cli.exe --suite --repeat 3 --json
 ~~~
 
 With Visual Studio or another multi-configuration generator, executables are placed under build/Release. See [onboarding](docs/ONBOARDING.md) for the complete first-run walkthrough and [engineering gates](docs/ENGINEERING.md) for verification requirements.
