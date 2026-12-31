@@ -984,3 +984,55 @@ if(BUILD_TESTING)
         PASS_REGULAR_EXPRESSION "verified functions=8"
     )
 endif()
+
+# Optional Zig implementation for the checked arithmetic kernel.
+# Default C11 behavior remains unchanged unless the option is explicitly enabled.
+option(PYTYLIKI_ENABLE_ZIG_NATIVE_ABI "Use the opt-in Zig checked-division adapter in the native partitioning core" OFF)
+set(PYTYLIKI_ZIG_TARGET "" CACHE STRING "Zig target triple matching the active CMake toolchain (optional)")
+if(PYTYLIKI_ENABLE_ZIG_NATIVE_ABI)
+    find_program(PYTYLIKI_ZIG_EXECUTABLE NAMES zig)
+    if(NOT PYTYLIKI_ZIG_EXECUTABLE)
+        message(FATAL_ERROR "PYTYLIKI_ENABLE_ZIG_NATIVE_ABI requires Zig 0.17.1 or newer on PATH")
+    endif()
+    if(CMAKE_CROSSCOMPILING AND PYTYLIKI_ZIG_TARGET STREQUAL "")
+        message(FATAL_ERROR "Set PYTYLIKI_ZIG_TARGET when enabling Zig for a cross-compiled build")
+    endif()
+    set(PYTYLIKI_ZIG_PREFIX "${CMAKE_CURRENT_BINARY_DIR}/zig-native")
+    if(WIN32)
+        set(PYTYLIKI_ZIG_ARCHIVE "${PYTYLIKI_ZIG_PREFIX}/lib/ivhs_pytyliki_zig.lib")
+    else()
+        set(PYTYLIKI_ZIG_ARCHIVE "${PYTYLIKI_ZIG_PREFIX}/lib/libivhs_pytyliki_zig.a")
+    endif()
+    set(PYTYLIKI_ZIG_BUILD_ARGUMENTS --prefix "${PYTYLIKI_ZIG_PREFIX}")
+    if(NOT PYTYLIKI_ZIG_TARGET STREQUAL "")
+        list(APPEND PYTYLIKI_ZIG_BUILD_ARGUMENTS "-Dtarget=${PYTYLIKI_ZIG_TARGET}")
+    endif()
+    add_custom_command(
+        OUTPUT "${PYTYLIKI_ZIG_ARCHIVE}"
+        COMMAND "${PYTYLIKI_ZIG_EXECUTABLE}" fmt --check build.zig src/root.zig
+        COMMAND "${PYTYLIKI_ZIG_EXECUTABLE}" build test --summary all
+        COMMAND "${PYTYLIKI_ZIG_EXECUTABLE}" build ${PYTYLIKI_ZIG_BUILD_ARGUMENTS} --summary all
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/zig"
+        DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/zig/build.zig"
+            "${CMAKE_CURRENT_SOURCE_DIR}/zig/src/root.zig"
+        VERBATIM
+    )
+    add_custom_target(pytyliki_zig_native_abi_build DEPENDS "${PYTYLIKI_ZIG_ARCHIVE}")
+    add_library(pytyliki_zig_native_abi STATIC IMPORTED GLOBAL)
+    set_target_properties(pytyliki_zig_native_abi PROPERTIES
+        IMPORTED_LOCATION "${PYTYLIKI_ZIG_ARCHIVE}"
+        INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/zig/include"
+    )
+    add_dependencies(pytyliki_division pytyliki_zig_native_abi_build)
+    target_include_directories(pytyliki_division PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/zig/include")
+    target_compile_definitions(pytyliki_division PRIVATE PYTYLIKI_USE_ZIG_NATIVE_ABI=1)
+    target_link_libraries(pytyliki_division PUBLIC pytyliki_zig_native_abi)
+    if(BUILD_TESTING)
+        add_executable(pytyliki-zig-abi-tests zig/tests/c_abi_smoke.c)
+        target_include_directories(pytyliki-zig-abi-tests PRIVATE src zig/include)
+        target_link_libraries(pytyliki-zig-abi-tests PRIVATE pytyliki_division)
+        add_dependencies(pytyliki-zig-abi-tests pytyliki_zig_native_abi_build)
+        add_test(NAME pytyliki-zig-c-abi COMMAND pytyliki-zig-abi-tests)
+    endif()
+endif()
