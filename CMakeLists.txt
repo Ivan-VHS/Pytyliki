@@ -108,7 +108,7 @@ pytyliki_add_core_module(pytyliki_processor_objects
     src/processor_catalog.c
     src/cpu_suite.c
     src/hw_rules.c
-    src/hw_syntax.c
+    src/hardware_syntax.c
 )
 target_include_directories(pytyliki_processor_objects PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
