@@ -13,6 +13,7 @@ const ROUTES = [
 ];
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 1000 },
+  { name: "8k-uhd", width: 2560, height: 1440 },
   { name: "mobile", width: 390, height: 844 }
 ];
 const LIMIT = Number(process.env.VISUAL_MAX_DIFF_RATIO || "0.003");
@@ -87,7 +88,7 @@ function slug(value) {
 async function capture(browser, origin, route, viewport, side) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
-    deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC",
+    deviceScaleFactor: viewport.name === "8k-uhd" ? 3 : 1, locale: "en-US", timezoneId: "UTC",
     reducedMotion: "reduce"
   });
   try {
@@ -121,7 +122,7 @@ async function capture(browser, origin, route, viewport, side) {
 
     const metrics = await page.evaluate(() => {
       const width = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0);
-      return { title: document.title, width, viewport: innerWidth, overflow: width > innerWidth + 1 };
+      return { title: document.title, width, viewport: innerWidth, devicePixelRatio: window.devicePixelRatio, overflow: width > innerWidth + 1 };
     });
 
     await page.addScriptTag({ path: AXE });
@@ -136,7 +137,16 @@ async function capture(browser, origin, route, viewport, side) {
     });
 
     const screenshot = path.join(OUT, side + "-" + slug(route) + "-" + viewport.name + ".png");
-    await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
+    const is8kCapture = viewport.name === "8k-uhd";
+    await page.screenshot({ path: screenshot, fullPage: !is8kCapture, animations: "disabled" });
+    if (is8kCapture) {
+      const imageHeader = await fs.promises.readFile(screenshot);
+      const imageWidth = imageHeader.readUInt32BE(16);
+      const imageHeight = imageHeader.readUInt32BE(20);
+      if (imageWidth !== 7680 || imageHeight !== 4320) {
+        throw new Error("Saved 8K screenshot is not exactly 7680x4320 pixels.");
+      }
+    }
     return { screenshot, title: metrics.title, overflow: metrics.overflow, violations, errors };
   } finally {
     await context.close();
