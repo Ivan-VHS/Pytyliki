@@ -15,7 +15,6 @@ on:
       - "CMakeLists.txt"
       - "src/division.c"
       - "src/division.h"
-      - ".github/workflows/zig-integration.yml"
   workflow_dispatch:
 
 permissions:
