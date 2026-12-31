@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "site/**"
+      - "design-system/**"
       - ".github/workflows/publish-site.yml"
   pull_request:
     branches: ["main"]
@@ -39,8 +40,10 @@ jobs:
           test -s site/index.html
                     test -s "site/teal-theme.css" || { echo "Missing required theme asset: teal-theme.css" >&2; exit 1; }
           test -s "site/utka-noir-yellow.css" || { echo "Missing required theme asset: utka-noir-yellow.css" >&2; exit 1; }
-          mkdir -p _site
+          mkdir -p _site/design-system
           cp -a site/. _site/
+          cp design-system/ivhs-concept-2027.css _site/design-system/
+          cp design-system/east-coast-night-v1.css _site/design-system/
           test -s _site/index.html
           python - <<'PY'
           from pathlib import Path
