@@ -791,9 +791,9 @@ static int write_ir(const pl_sh_module *m,FILE *f,const char *schema) {
     if(fprintf(f,",\n  \"source_bytes\": %u,\n  \"type_system\": \"pytyliki.dimension-vector.v1\",\n  \"result_value\": ",m->source_bytes)<0) return 0;
     if(m->last_value==PL_SH_NO_VALUE) { if(fputs("null",f)==EOF) return 0; }
     else if(fprintf(f,"%u",m->last_value)<0) return 0;
-if(fprintf(f,",\\n  \\"effects\\": {\\"allowed\\": %u, \\"inferred\\": %u, \\"allowed_names\\": ",m->allowed_effects,m->inferred_effects)<0) return 0;
-    if(!write_effect_names(f,m->allowed_effects)||fputs(", \\"inferred_names\\": ",f)==EOF||
-       !write_effect_names(f,m->inferred_effects)||fputs("},\\n  \\"types\\": [\\n",f)==EOF) return 0;
+    if(fprintf(f,",\n  \"effects\": {\"allowed\": %u, \"inferred\": %u, \"allowed_names\": ",m->allowed_effects,m->inferred_effects)<0) return 0;
+    if(!write_effect_names(f,m->allowed_effects)||fputs(", \"inferred_names\": ",f)==EOF||
+       !write_effect_names(f,m->inferred_effects)||fputs("},\n  \"types\": [\n",f)==EOF) return 0;
     for(i=0u;i<m->type_count;++i) {
         const pl_sh_type *t=&m->types[i];
         if(fprintf(f,"    {\"id\": %zu, \"kind\": \"%s\", \"width\": %u, \"dimensions\": [",i,pl_sh_type_name(t->kind),(unsigned)t->bit_width)<0) return 0;
