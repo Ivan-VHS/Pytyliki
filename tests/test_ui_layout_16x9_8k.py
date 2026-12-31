@@ -57,7 +57,10 @@ class UiLayout16x9And8KTests(unittest.TestCase):
         entrypoint = control_center if control_center.is_file() else game_surface
         self.assertTrue(entrypoint.is_file(), "A reviewed UI entrypoint must exist")
         html = entrypoint.read_text(encoding="utf-8")
-        self.assertIn("ui-resolution-layout-v2.css", html)
+        self.assertIn(
+            '<link rel="stylesheet" href="../design-system/ui-resolution-layout-v2.css">',
+            html,
+        )
         if "utka-ui-2027-layer.css" in html:
             self.assertLess(
                 html.index("ui-resolution-layout-v2.css"),
