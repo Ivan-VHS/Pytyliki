@@ -205,8 +205,13 @@ class PytylikiWorkbench(tk.Tk):
         _set_windows_dpi_awareness()
         super().__init__()
         self.title("Pytyliki Processor Engineering Workbench")
-        self.geometry("1480x900")
-        self.minsize(1040, 680)
+        self.geometry("1600x900")
+        self.minsize(1040, 585)
+        try:
+            self.aspect(16, 9, 16, 9)
+        except tk.TclError:
+            # Some window managers do not support aspect-ratio hints.
+            pass
         self._ui_preferences = _load_ui_preferences()
         self._font_size = int(self._ui_preferences.get("font_size", 10))
         self._apply_ivhs_theme()
