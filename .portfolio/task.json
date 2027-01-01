@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-dak-anthem-mobile-os-platform",
+  "repository": "Ivan-VHS/Pytyliki",
+  "contribution": "Provide a reproducible, privacy-safe hardware qualification evidence contract for exact DAK Anthem device profiles, separating measured CPU/memory/display/input/radio/power facts from driver certification.",
+  "deliverables": [
+    "docs/DAK_ANTHEM_HARDWARE_QUALIFICATION_V1.md",
+    "docs/DAK_ANTHEM_HARDWARE_QUALIFICATION_V1.schema.json",
+    ".portfolio/task.json"
+  ],
+  "evidence": "Evidence contract committed to main: qualification document 3b71c0e3bbe11198cfb3dae0047b2157d4d58316 and schema 3c0e829b6d2665146bab8d79f52b4621fc728401. No physical device measurement was performed in this task.",
+  "status": "implemented"
+}
