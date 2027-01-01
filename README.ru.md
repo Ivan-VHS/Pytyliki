@@ -1,8 +1,8 @@
 <!-- Pytyliki README · Русский · maintained by Ivan-VHS -->
 <div align="center">
 <img src="assets/readme/hero-banner-dark.svg" alt="Главная графика системной среды Pytyliki" width="100%" />
-<img src="assets/readme/dashboard.svg" alt="Визуализация панели Pytyliki" width="32%" />
-<img src="assets/readme/workflow.svg" alt="Схема рабочего процесса Pytyliki" width="32%" />
+<img src="assets/readme/dashboard.svg" alt="Визуализация панели Pytyliki" width="49%" />
+<img src="assets/readme/workflow.svg" alt="Схема рабочего процесса Pytyliki" width="49%" />
 
 # Pytyliki — системная среда на C11 для анализа процессоров
 
