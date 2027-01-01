@@ -130,7 +130,9 @@ class UiLayout16x9And8KTests(unittest.TestCase):
         source = script_path.read_text(encoding="utf-8")
         for expected in (
             '"8k-uhd"',
-            "deviceScaleFactor: viewport.name === \"8k-uhd\" ? 3 : 1",
+            "deviceScaleFactor: viewport.deviceScaleFactor || 1",
+            "deviceScaleFactor: 3",
+            "if (devicePixelRatio !== 3)",
             "width: 2560",
             "height: 1440",
             "imageHeader.readUInt32BE(16)",
