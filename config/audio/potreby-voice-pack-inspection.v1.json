@@ -1,0 +1,54 @@
+{
+  "schema": "ivhs.pytyliki.voice-pack-inspection.v1",
+  "purpose": "bounded read-only inspection of the optional Potreby voice resource archive",
+  "limits": {
+    "max_archive_bytes": 33554432,
+    "max_unpacked_bytes": 16777216,
+    "max_members": 256,
+    "max_path_bytes": 240
+  },
+  "expected": {
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "codec": "vorbis",
+    "phrase_banks": {
+      "male": 67,
+      "female": 67
+    },
+    "extension": ".ogg"
+  },
+  "required_files": [
+    "voice_manifest.json",
+    "SHA256SUMS.txt",
+    "README.md"
+  ],
+  "path_policy": {
+    "reject_absolute": true,
+    "reject_parent_traversal": true,
+    "reject_symlinks": true,
+    "reject_duplicate_normalized_paths": true,
+    "allow_only": [
+      ".ogg",
+      ".json",
+      ".txt",
+      ".md"
+    ]
+  },
+  "execution_policy": {
+    "run_embedded_code": false,
+    "register_codec": false,
+    "write_system_paths": false,
+    "launch_player": false
+  },
+  "evidence_fields": [
+    "archive_sha256",
+    "member_sha256",
+    "unpacked_bytes",
+    "male_clip_count",
+    "female_clip_count",
+    "sample_rate_hz",
+    "channels",
+    "stereo_delta",
+    "check_results"
+  ]
+}
