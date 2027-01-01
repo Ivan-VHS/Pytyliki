@@ -19,7 +19,8 @@
       "PYT-001",
       "PYT-002",
       "PYT-003",
-      "PYT-004"
+      "PYT-004",
+      "PYT-005"
     ]
   },
   "constraints": [
@@ -106,12 +107,29 @@
         "artifact_or_test_evidence"
       ],
       "risk": "medium"
+    },
+    {
+      "id": "PYT-005",
+      "owner": "pytyliki",
+      "phase": "S2",
+      "title": "Enforce and complete the portfolio SVG asset floor in Pytyliki",
+      "dependencies": [
+        "RPR-014"
+      ],
+      "acceptance": "Baseline audit: 30 SVG files, 0 below 209920 bytes as of 2027-01-01. all 30 SVG files remain above the floor and pass XML/render/accessibility checks; CI prevents new undersized files. No meaningless padding, invalid XML or visual/functional regressions.",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "low"
     }
   ],
   "generated_from": {
     "repository": "Ivan-VHS/Reaper",
     "path": "sovereign-roadmap.v1.json",
-    "blob_sha": "c34b5f187a8f27f731089bf490698934e52e8b80",
+    "blob_sha": "fd95fe6060b0b294b42e82d220b257b1d670580a",
     "branch": "governance/sovereign-roadmap-2027-01-01"
   },
   "portfolio_policies": {
@@ -121,7 +139,11 @@
       "all_repositories": true,
       "require_well_formed_xml": true,
       "preserve_rendering_and_accessibility": true,
-      "forbid_meaningless_padding": true
+      "forbid_meaningless_padding": true,
+      "baseline": {
+        "total_svg": 30,
+        "below_floor": 0
+      }
     }
   }
 }
