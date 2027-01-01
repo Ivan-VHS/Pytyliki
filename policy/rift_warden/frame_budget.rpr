@@ -1,0 +1,47 @@
+# Read-only timing and scheduling policy for a 60 Hz Rift Warden host.
+# This module does not pin CPUs, change governors or claim hardware measurements.
+
+export craft rift_py_integer_between(value, minimum, maximum) {
+    when kind(value) != "number" or value % 1 != 0 { yield false }
+    yield value >= minimum and value <= maximum
+}
+
+export craft rift_py_frame_profile_valid(profile) {
+    # [tick_hz, frame_budget_us, max_catchup_ticks, input_poll_hz, max_elapsed_us]
+    when kind(profile) != "list" or size(profile) != 5 { yield false }
+    when profile[0] != 60 or
+         not rift_py_integer_between(profile[1], 15000, 16667) or
+         not rift_py_integer_between(profile[2], 1, 8) or
+         not rift_py_integer_between(profile[3], 60, 1000) or
+         not rift_py_integer_between(profile[4], 1, 250000) { yield false }
+    yield true
+}
+
+export craft rift_py_frame_budget_status(frame_time_us, profile) {
+    when not rift_py_frame_profile_valid(profile) or
+         not rift_py_integer_between(frame_time_us, 0, 1000000) {
+        yield "invalid"
+    }
+    when frame_time_us <= profile[1] { yield "within-budget" }
+    when frame_time_us <= profile[1] * 2 { yield "single-overrun" }
+    yield "over-budget"
+}
+
+# Evidence record: [schema, state, sample_count, p95_us, p99_us, jitter_us, source].
+# An unmeasured record must use zeros; it cannot be mistaken for a benchmark.
+export craft rift_py_timing_evidence_valid(record) {
+    when kind(record) != "list" or size(record) != 7 { yield false }
+    when record[0] != "rift-warden.frame-evidence.v1" or
+         not contains(["not-measured", "measured"], record[1]) or
+         not rift_py_integer_between(record[2], 0, 10000000) or
+         not rift_py_integer_between(record[3], 0, 1000000) or
+         not rift_py_integer_between(record[4], 0, 1000000) or
+         not rift_py_integer_between(record[5], 0, 1000000) or
+         not contains(["none", "host-measurement"], record[6]) { yield false }
+    when record[1] == "not-measured" {
+        yield record[2] == 0 and record[3] == 0 and record[4] == 0 and
+            record[5] == 0 and record[6] == "none"
+    }
+    yield record[2] >= 1000 and record[6] == "host-measurement" and
+        record[3] <= record[4]
+}
