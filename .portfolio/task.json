@@ -1,11 +1,23 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-reaper-runtime-expansion-v2",
+  "task_id": "2027-01-01-duck-zero-na-portfolio-gate",
   "repository": "Ivan-VHS/Pytyliki",
-  "contribution": "Provide read-only benchmark workload definitions and target-provenance requirements for the expanded HYR runtime: fixed-step, AABB, rollback, draw-list, render, asset DAG, frame-graph and AI workloads.",
+  "contribution": "Define a processor-evidence receipt for portfolio verification runs, binding each workload to an explicit host profile, toolchain provenance, resource bounds and measured-versus-unmeasured state without inventing hardware results.",
   "deliverables": [
-    "docs/HYR_RUNTIME_V2_BENCHMARK_PROFILE.md"
+    "schemas/native-evidence-receipt.v1.schema.json"
   ],
-  "evidence": "GitHub commit e525a0a27bd88d59c71a4e559e2c28c57d1db0bc adds the runtime-v2 benchmark profile. No hardware timings or performance claims are fabricated; measurement requires a named target and recorded receipt.",
+  "evidence": "Artifact commit 50522dde5a5c49c8f01937fe8503d1b102b0376c on feat/2027-01-01-duck-zero-na-portfolio-gate; Draft 2020-12 schema validation command executed: python3 -c \"import json; from jsonschema import Draft202012Validator; s=json.load(open('schemas/native-evidence-receipt.v1.schema.json', encoding='utf-8')); Draft202012Validator.check_schema(s)\"; local schema structure and declared invariants checked.",
+  "verification": {
+    "source_commit": "50522dde5a5c49c8f01937fe8503d1b102b0376c",
+    "branch": "feat/2027-01-01-duck-zero-na-portfolio-gate",
+    "checks": [
+      {
+        "name": "JSON Schema Draft 2020-12 validation",
+        "command": "python3 -c \"import json; from jsonschema import Draft202012Validator; s=json.load(open('schemas/native-evidence-receipt.v1.schema.json', encoding='utf-8')); Draft202012Validator.check_schema(s)\"",
+        "result": "passed"
+      }
+    ],
+    "portfolio_gate": "pending"
+  },
   "status": "implemented"
 }
