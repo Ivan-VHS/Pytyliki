@@ -8,6 +8,7 @@
 #include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
+#include <math.h>
 
 typedef struct { const char *id, *name, *domain, *service, *capabilities; } plugin_entry;
 static const plugin_entry PLUGIN_CATALOG[] = {
@@ -219,6 +220,57 @@ int32_t pytyliki_v1_orthogonal_f64(const double *a,const double *b,uint64_t n,do
     if(out==NULL||count_to_size(n,&count)!=PYTYLIKI_ABI_OK)return PYTYLIKI_ABI_INVALID_ARGUMENT;
     if(pl_metric_is_orthogonal(a,b,count,tolerance,&result)!=0)return PYTYLIKI_ABI_INVALID_ARGUMENT;
     *out=result?1:0; return PYTYLIKI_ABI_OK;
+}
+
+uint32_t pytyliki_reaper_abi_compatible_v1(uint32_t requested_abi) {
+    return requested_abi == PYTYLIKI_ABI_VERSION &&
+        pytyliki_abi_version() == PYTYLIKI_ABI_VERSION ? 1u : 0u;
+}
+
+double pytyliki_reaper_dot2_v1(double ax, double ay, double bx, double by) {
+    const double left[2] = {ax, ay};
+    const double right[2] = {bx, by};
+    double result = 0.0;
+    return pytyliki_v1_dot_f64(left, right, 2u, &result) == PYTYLIKI_ABI_OK ? result : NAN;
+}
+
+double pytyliki_reaper_norm2_v1(double x, double y) {
+    const double vector[2] = {x, y};
+    double result = 0.0;
+    return pytyliki_v1_norm_f64(vector, 2u, &result) == PYTYLIKI_ABI_OK ? result : NAN;
+}
+
+double pytyliki_reaper_distance2_v1(double ax, double ay, double bx, double by) {
+    const double left[2] = {ax, ay};
+    const double right[2] = {bx, by};
+    double result = 0.0;
+    return pytyliki_v1_distance_f64(left, right, 2u, &result) == PYTYLIKI_ABI_OK ? result : NAN;
+}
+
+int32_t pytyliki_reaper_orthogonal2_v1(
+    double ax, double ay, double bx, double by, double tolerance
+) {
+    const double left[2] = {ax, ay};
+    const double right[2] = {bx, by};
+    int32_t result = 0;
+    if (pytyliki_v1_orthogonal_f64(left, right, 2u, tolerance, &result) != PYTYLIKI_ABI_OK)
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    return result;
+}
+
+int64_t pytyliki_reaper_catalog_count_v1(uint32_t catalog_id) {
+    uint64_t count = 0u;
+    int32_t status;
+    if (catalog_id == 1u) {
+        status = pytyliki_v1_plugin_count(&count);
+    } else if (catalog_id == 2u) {
+        status = pytyliki_v1_embedded_profile_count(&count);
+    } else {
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    }
+    if (status != PYTYLIKI_ABI_OK || count > (uint64_t)INT64_MAX)
+        return status == PYTYLIKI_ABI_OK ? PYTYLIKI_ABI_LIMIT_EXCEEDED : status;
+    return (int64_t)count;
 }
 
 static void copy_embedded_text(char *out, size_t capacity, const char *value) {
