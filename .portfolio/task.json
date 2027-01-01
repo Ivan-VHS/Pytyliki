@@ -7,8 +7,9 @@
     "policy/rift_warden/frame_budget.rpr",
     "tests/rift_warden_frame_budget.rpr",
     "docs/RIFT_WARDEN_TIMING_EVIDENCE_V1.md",
-    ".portfolio/task.json"
+    ".portfolio/task.json",
+    ".github/workflows/reaper-toolchain.yml"
   ],
-  "evidence": "Reaper timing policy, boundary fixture and documentation are committed on feat/rift-warden-reaper-2027-01-01. The record rejects synthetic timing values marked not-measured. No physical-device timing run or driver/scheduler modification was performed; Reaper VM execution remains pending.",
+  "evidence": "Reaper timing policy, boundary fixture and documentation are committed on feat/rift-warden-reaper-2027-01-01. The record rejects synthetic timing values marked not-measured. No physical-device timing run or driver/scheduler modification was performed; Reaper VM execution remains pending. Fixed the no-Python Reaper toolchain workflow: apt now installs the cmake package and invokes cmake directly instead of the nonexistent scripts/cmake package/command. The PR should rerun this workflow; successful execution remains pending.",
   "status": "implemented"
 }
