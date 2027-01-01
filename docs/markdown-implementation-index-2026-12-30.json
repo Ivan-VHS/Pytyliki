@@ -1,0 +1,4270 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "source_ref": "main",
+  "inventory_date": "2026-12-30",
+  "recursive_tree_truncated": false,
+  "markdown_file_count": 531,
+  "category_counts": {
+    "readme": 51,
+    "reference": 410,
+    "specification-candidate": 27,
+    "changelog": 1,
+    "repository-policy": 4,
+    "design-system": 23,
+    "roadmap": 8,
+    "guide": 6,
+    "legal": 1
+  },
+  "note": "This is a complete path/SHA/size inventory. Content requirements and source-code mappings require the audit tool; no document is marked implemented by this index.",
+  "documents": [
+    {
+      "path": ".clife/README.md",
+      "git_blob_sha": "a91f978cc381404709b00975fb71b279e8a93479",
+      "size_bytes": 4120,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".github/AUTO_MERGE_OMEGA.md",
+      "git_blob_sha": "44edf86753bf67ad272cf37b7558751573b3fdf4",
+      "size_bytes": 3285,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".github/ENGINEERING_STANDARD_2027_ADOPTION.md",
+      "git_blob_sha": "7add32747223ef06aea05e5658fc3c08f6c8a3f4",
+      "size_bytes": 3116,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/question.md",
+      "git_blob_sha": "9cf3cf8f15a5568d262ff4aca73c64f53fd6d8fa",
+      "size_bytes": 269,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".github/REPOSITORY_OPERATING_STANDARD.md",
+      "git_blob_sha": "0f406272d95f80c6d87ff93f6543cb7b6f87349d",
+      "size_bytes": 6050,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".github/copilot-instructions.md",
+      "git_blob_sha": "59a5886db0197d5748e9fbd2cdc4af97b9f3b405",
+      "size_bytes": 4104,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".github/instructions/language-harness.instructions.md",
+      "git_blob_sha": "38aa0c9bf2587e5183a0785baf7d953c5186474b",
+      "size_bytes": 2929,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".github/instructions/polyglot-engineering.instructions.md",
+      "git_blob_sha": "f51e4d9058e78d48168ad5db5b625c4423228d34",
+      "size_bytes": 5849,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".github/merge-policy.md",
+      "git_blob_sha": "6552df8ee5eeb0ed9430a0c8801ce4b16716c47b",
+      "size_bytes": 3101,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "git_blob_sha": "55141fdb5d4a101ccb98ddca425c2e378202ae16",
+      "size_bytes": 4486,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".ivhs-package-manager/README.md",
+      "git_blob_sha": "a5a8a17978a5e7177dbe000300db36b2093ef11f",
+      "size_bytes": 1766,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".ivhs/README.md",
+      "git_blob_sha": "c620d96028491f245ee5c4db9355c633a862995e",
+      "size_bytes": 4193,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".migration/UNIFIED_FLOW.md",
+      "git_blob_sha": "9a7f16484c4bbfdef07e3e70701073a0ccf62529",
+      "size_bytes": 446,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".polyglot/README.md",
+      "git_blob_sha": "5449b7c9e77a355226e5d1950b39a84666dcc565",
+      "size_bytes": 2992,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": ".veelsevul/README.md",
+      "git_blob_sha": "e2811ca6f1fd14d574853a420fda42521590a287",
+      "size_bytes": 4121,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "AGENTS.md",
+      "git_blob_sha": "e383e273555efd29871c9e35c6cc656e38da165a",
+      "size_bytes": 13569,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "APPLICATION_CORE_UI_MAP.md",
+      "git_blob_sha": "2d135b54eaec10108db88e0aee6bc640fc4e013d",
+      "size_bytes": 3101,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "git_blob_sha": "22fea72b6e1f8f2d9d7324762a00fda68aa3e9c2",
+      "size_bytes": 4129,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "git_blob_sha": "7bf6a91e23b9b12076264d51ba4bdafa403ebc25",
+      "size_bytes": 539,
+      "kind": "changelog",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "git_blob_sha": "fbec4cfbd9d3ae4e5d85213a9ff08caf5b48842e",
+      "size_bytes": 1579,
+      "kind": "repository-policy",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "COMPETITIVE_READINESS.md",
+      "git_blob_sha": "852a908c97499bcfacb8275186988622d2b79f79",
+      "size_bytes": 4001,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "git_blob_sha": "bc97ae3fef2607d0c6fd187bceb5b75bf0c101f2",
+      "size_bytes": 5649,
+      "kind": "repository-policy",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "CONTROL_CENTER.md",
+      "git_blob_sha": "b840b8860bd9a4c6ad2f069d50c64d4269e45013",
+      "size_bytes": 3227,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "DESIGN_REVIEW.md",
+      "git_blob_sha": "14cefd6bcf3f3a0582a598f40988e822963ec454",
+      "size_bytes": 11444,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "ECOSYSTEM_BOUNDARIES.md",
+      "git_blob_sha": "c42e93572ae74323cad87d5180110af8bfde24b1",
+      "size_bytes": 3459,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "FAQ.md",
+      "git_blob_sha": "9d8229735ea2aef3dc2a98754ad27990c1db92b4",
+      "size_bytes": 1426,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "FAQ.ru.md",
+      "git_blob_sha": "90d216438c8399c10de684d4ca0f4994460e4a8f",
+      "size_bytes": 2802,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "FAQ.uk.md",
+      "git_blob_sha": "d9c424256969bbb536e0303f69b2d38f1356ff30",
+      "size_bytes": 2724,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "FAQ.zh-CN.md",
+      "git_blob_sha": "2df51fce4644803f7a7a43fdd0ebbddd326c0dab",
+      "size_bytes": 1396,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "FUNCTIONAL_COMPRESSION.md",
+      "git_blob_sha": "86876f8979b5562ee7010e5a5065ddfedc34f8c2",
+      "size_bytes": 3354,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "GETTING_STARTED.md",
+      "git_blob_sha": "a3671c634319da0af985b4e1840f7273147d4497",
+      "size_bytes": 2779,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "GETTING_STARTED.ru.md",
+      "git_blob_sha": "ece5894a7968243e8dc56299269b0b2dac6a2c25",
+      "size_bytes": 4356,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "GETTING_STARTED.uk.md",
+      "git_blob_sha": "0ff7e91f7788cceb6e888fc73bab23784c6eb7d7",
+      "size_bytes": 4319,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "GETTING_STARTED.zh-CN.md",
+      "git_blob_sha": "72c2b88d91933aceea3094902551cec8270a0965",
+      "size_bytes": 2659,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "IVAN_VHS_ENGINEERING_STANDARD.md",
+      "git_blob_sha": "dff411a59753bb4c4e89531eaad8b5987532b155",
+      "size_bytes": 5008,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "IVAN_VHS_STYLE_MANIFESTO.md",
+      "git_blob_sha": "2d11ac9f98916e79c3e771fb7265d5cbeaf62a63",
+      "size_bytes": 13239,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "LICENSING_AND_COLLABORATION.md",
+      "git_blob_sha": "15b280cf217ac38469814282a738a1982770e41c",
+      "size_bytes": 9769,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "MODULAR_MONOLITH.md",
+      "git_blob_sha": "ecee24a1bf02ef8b574a4d0ce42fa8fc0f8dc37e",
+      "size_bytes": 3165,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "MODULAR_MONOLITH_TARGET.md",
+      "git_blob_sha": "17d25263c2520f3a307a38690475d2fa12e367d3",
+      "size_bytes": 3227,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "NEXT10_DEVELOPMENT_FORECAST.md",
+      "git_blob_sha": "ae58487b176ea954d735f5e553b21bdc8acacca5",
+      "size_bytes": 8295,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "PRODUCT_SYSTEM.md",
+      "git_blob_sha": "94443c7139ea2b9c7ede3ce58ea2552ee6cf6b6b",
+      "size_bytes": 2908,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "PROJECT_ATLAS.md",
+      "git_blob_sha": "adf5e49e3b6a6da5ab2bc54d3edf8c03a490d9d1",
+      "size_bytes": 3389,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha": "e92231379fc465306d72f260d041fdd9bd026c98",
+      "size_bytes": 2217,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "README.ru.md",
+      "git_blob_sha": "699920e6f92165fc104f0c44309a5df6b541d400",
+      "size_bytes": 3482,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "README.uk.md",
+      "git_blob_sha": "4a5dec41fc465dc43ae9756e51ea16d5d5763759",
+      "size_bytes": 3355,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "git_blob_sha": "e09d39e476a49e104ae2d9c34c98c396a20d039c",
+      "size_bytes": 1845,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "RELEASE_TRUST.md",
+      "git_blob_sha": "edf19229ae9653a776d589763a6e670d26eaec16",
+      "size_bytes": 3325,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "REPOSITORY_COMPRESSION_STANDARD.md",
+      "git_blob_sha": "07e10770c93e5357d549c257b86165af711bcaf2",
+      "size_bytes": 11581,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "REPOSITORY_ORDER.md",
+      "git_blob_sha": "459cf66584890be9f86fa60a457fc057a7837ee1",
+      "size_bytes": 19154,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "SECURITY.md",
+      "git_blob_sha": "92041c5483f493560f76a123fd5d8030c7303411",
+      "size_bytes": 24982,
+      "kind": "repository-policy",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "SINGLE_APPLICATION.md",
+      "git_blob_sha": "c51a0f13de32e9b0aef290c93f726954fb2c4023",
+      "size_bytes": 1780,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "SUPPORT.md",
+      "git_blob_sha": "7a3488cde0b86fcec1db8c9bd34e352296374c08",
+      "size_bytes": 1288,
+      "kind": "repository-policy",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "git_blob_sha": "f66fabdf9d4347a585d8688f928eab3864fc350e",
+      "size_bytes": 1018,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "VISUAL_HELP_ATLAS.md",
+      "git_blob_sha": "187952fa2a4e14aebc454be90b0de5a03e3ca319",
+      "size_bytes": 1603,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "asm-gate/README.md",
+      "git_blob_sha": "872f70759773c4f01f90edbaca6e963d65d1774c",
+      "size_bytes": 2955,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "asm-gate/docs/REPRODUCIBLE_RELEASES.md",
+      "git_blob_sha": "d0ac1b213046d11456c969b6c29f71dca8ea3a55",
+      "size_bytes": 2515,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "assets/README.md",
+      "git_blob_sha": "8f4a8daef6fcfe0487739d3340e19d11f2813ea6",
+      "size_bytes": 769,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "assets/type-foundry/INTEGRATION.md",
+      "git_blob_sha": "5caf37e609fb13fd3d3cae3ccb702030dcbfa4ae",
+      "size_bytes": 2318,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "audit/2026-12-13/BASELINE.md",
+      "git_blob_sha": "87b70a3424d4a9699735a974fb2a920ff444e94c",
+      "size_bytes": 4507,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "audit/2026-12-13/DEBT_REGISTER.md",
+      "git_blob_sha": "b067337ad3c10ff1b023dfb946ba1a11c795610d",
+      "size_bytes": 1243,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "automation/reaper/WINDOWS_TELEMETRY_PROJECTION.md",
+      "git_blob_sha": "4ba8195b1b2c91e38cc25e17cc1045584326f3cd",
+      "size_bytes": 1250,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/COMMERCIAL_66_COLOR_SYSTEM_V1.md",
+      "git_blob_sha": "023a048278bfad5c73d11bfb5e7e6a322affd917",
+      "size_bytes": 4954,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/COMPLETE_SURFACE_VISUAL_STANDARD_V1.md",
+      "git_blob_sha": "b55751b9bdd54786a70b55a8897fb9b5f3dfe477",
+      "size_bytes": 4334,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/FUTURE_LUMINOUS_FUNCTIONALISM_V1.md",
+      "git_blob_sha": "1fc560441d9770f4bfeefe9e3c417e9b654646ca",
+      "size_bytes": 7107,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/IVHS_COLOR_SYSTEM_V1.md",
+      "git_blob_sha": "073817c1b9b877464522828e1a004066cd3195b9",
+      "size_bytes": 4869,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/IVHS_NEXTGEN_2027.md",
+      "git_blob_sha": "339832389e6551026956b7d7c3f82b92050eafb9",
+      "size_bytes": 10014,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/README.md",
+      "git_blob_sha": "2996b42a313dce8e1ba6949bb7a522fbaa47725a",
+      "size_bytes": 8027,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/SCREEN_SURFACE_MASTER_STANDARD_V1.md",
+      "git_blob_sha": "7e7b9aa072da479fb1cd17fbc23f1664f4bd8fc7",
+      "size_bytes": 9436,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/SOVEREIGN_APPEARANCE_STANDARD_V1.md",
+      "git_blob_sha": "9a9d888411114e09614f3c1f582e626889bfbe54",
+      "size_bytes": 13296,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/TYPOGRAPHY_SYSTEM_V1.md",
+      "git_blob_sha": "5fe1a5b65f57a8dccb23d627a70fe8e4e59ecf71",
+      "size_bytes": 8793,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/VISUAL_QUALITY_STANDARD_V2.md",
+      "git_blob_sha": "6ef3b85d7b8379375ef00432e5122a40791203ba",
+      "size_bytes": 3621,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/native-views-2027/README.md",
+      "git_blob_sha": "4d8d475b2ccc48c8ab5f5c50088e91325ab90ffb",
+      "size_bytes": 2057,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/pytyliki-teal-theme-v1.md",
+      "git_blob_sha": "964ac8715e89b6bcbd92d2356563086932c969af",
+      "size_bytes": 2594,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/sovereign/README.md",
+      "git_blob_sha": "f4c48bf9d353c6a117cff7d1375b8e1a1f48bfbe",
+      "size_bytes": 1072,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "design-system/window-visual-standard-2027.md",
+      "git_blob_sha": "ac5e2a57c74c9da36bd11719a53568195fa84e9d",
+      "size_bytes": 3526,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "desktop/COMMAND_DECK.md",
+      "git_blob_sha": "bb4f7fb0448238312102239c7fec1d1858b130ff",
+      "size_bytes": 3132,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "desktop/README.md",
+      "git_blob_sha": "4b6c53499cfd5bc18aa948d095fd8a7367191d6b",
+      "size_bytes": 429,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/AETHER_2X_POWER_CONTROL.md",
+      "git_blob_sha": "348ca917f566feeeb86967ce26c59ef2f36942e0",
+      "size_bytes": 2929,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/AETHER_ANAS_INTEGRATION.md",
+      "git_blob_sha": "f1fa5d9678b7099b0a769b2699116364fcd23e2b",
+      "size_bytes": 13280,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/AETHER_PULSE_MEASUREMENT_BRIDGE_V1.md",
+      "git_blob_sha": "5449bacf9c45c797a21e58e802a039cc81d1b539",
+      "size_bytes": 2845,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/AI_UPGRADE_V2.md",
+      "git_blob_sha": "9fb7f3621fabc484652d95e93995277a16b8b623",
+      "size_bytes": 2896,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ANATIDAE_SOURCE_IMPLEMENTATION_MAP.md",
+      "git_blob_sha": "d8601b81e0559f8ee83d5575ced3c589f669dc19",
+      "size_bytes": 10822,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md",
+      "git_blob_sha": "a40c49c308cb4fc4252b0485aa970eae54c82f79",
+      "size_bytes": 10245,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/APP_CONSOLIDATION_V1.md",
+      "git_blob_sha": "3746f22e1139e419c1b5325540ae87a4d852e931",
+      "size_bytes": 4795,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/APSIA_2.0.md",
+      "git_blob_sha": "454f392803424e0a7d1e3bf482e42ec75ca1be15",
+      "size_bytes": 839,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ARCHITECTURAL_CONSOLIDATION_100_V1.md",
+      "git_blob_sha": "e697b98ee0720907a8ce676553aabe4ba66e4b68",
+      "size_bytes": 24425,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md",
+      "git_blob_sha": "795e292d8083aa6fd91a73eb76033e83824c8a50",
+      "size_bytes": 6546,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "git_blob_sha": "d1b7a857f3133b534e2ba981c748408deaafef31",
+      "size_bytes": 4517,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ARCHITECTURE_66.md",
+      "git_blob_sha": "ddc87803f2feccc484309a5cb28a428a77bd1d0f",
+      "size_bytes": 9432,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ASM_NATIVE_ABI_GATE_V1.md",
+      "git_blob_sha": "6525e0e962ebc1b08c26c0f31cf74571081972fd",
+      "size_bytes": 3301,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ATOMIC_QUANTUM_133.md",
+      "git_blob_sha": "fcc85d763be03acff837329d32fb35f94288fd06",
+      "size_bytes": 2463,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/AUDIO_RENDER_PROFILE_V1.md",
+      "git_blob_sha": "6c59e070a1e1f4e0bbc0334dbf2e54637cf4fd36",
+      "size_bytes": 1339,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/AUTOMATION_ROADMAP.md",
+      "git_blob_sha": "880e1f5043d3d133d70d1ad6827ee716e0caf7a8",
+      "size_bytes": 8278,
+      "kind": "roadmap",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/AUTONOMOUS_REPOSITORY_TO_RELEASE_ADOPTION.md",
+      "git_blob_sha": "2af56910adeba29ee0aa3972518a68ebcfa3f92e",
+      "size_bytes": 2312,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BACKEND_ENGINEERING_STANDARD.md",
+      "git_blob_sha": "3b8702e0e713464f042ff9e4587494ad1bd2dbb8",
+      "size_bytes": 385,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BACKEND_FUNCTION_CATALOG_V1.md",
+      "git_blob_sha": "55dfd0fb2700a9d7903c0451c98c64a0794e04a0",
+      "size_bytes": 4272,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BACKEND_RUNTIME_V1.md",
+      "git_blob_sha": "57eac3388421764bb056e5dd2d217c574e5bb476",
+      "size_bytes": 8055,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BEELZEBUL.md",
+      "git_blob_sha": "4bdd2dd3cb58770aeab0989434793e22bf157d38",
+      "size_bytes": 4438,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BEELZEBUL_APPGUARD_666.md",
+      "git_blob_sha": "9871b99e443191e668551fa5435e61a7622c9d3f",
+      "size_bytes": 5824,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BENCHMARK_STATISTICS.md",
+      "git_blob_sha": "2c40fc9783552754ba4a42cfb2af3e91c086381b",
+      "size_bytes": 1428,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BLOCKCHAIN_CPU_SYSTEMS_LAB.md",
+      "git_blob_sha": "df1beab702d98440db934bd88ebfdfe105e5d9c8",
+      "size_bytes": 771,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BOUNDED_SPSC_QUEUE_V1.md",
+      "git_blob_sha": "e5dcac99b14394a4d16212b1d09b78fbbead226f",
+      "size_bytes": 1758,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BRAND_IDENTITY_V1.md",
+      "git_blob_sha": "d3dd05b4c78628a17cfc1d21bed759f8e8428b79",
+      "size_bytes": 4250,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/BRAND_POSITIONING_V1.md",
+      "git_blob_sha": "9fe0f47d9ec53986ccd855914e3f9c90f1f394c4",
+      "size_bytes": 6050,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CALLIGRAPHIC_TYPOGRAPHY.md",
+      "git_blob_sha": "afee41d30a2d263c57da8bf220fd5f3fdb13da62",
+      "size_bytes": 767,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CAPACITOR_REVERSE_CURRENT_RECOVERY_V1.md",
+      "git_blob_sha": "f4bb8cad76f0c4f033a57aa7aa3ccc2f0b283182",
+      "size_bytes": 2780,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CARE_GUARD_V1.md",
+      "git_blob_sha": "847d0d885ebb28c5615856a486bc739d4a08e020",
+      "size_bytes": 4854,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CHINESE_PROVERBS_100_ENGINEERING_CROSSWALK.md",
+      "git_blob_sha": "c77972d651edf714764542c9f2e27dc006b41514",
+      "size_bytes": 22406,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CHRONO_SYNAPSE_NATIVE_V1.md",
+      "git_blob_sha": "1d4046bca7f8cb3220d770022cc5f94f5f6131dd",
+      "size_bytes": 3776,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CLIFE.md",
+      "git_blob_sha": "5a230cb7fb8ae496c21b2b704882c99164b5702d",
+      "size_bytes": 2945,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CLIFE_CATALYTIC_RESYNTHESIS.md",
+      "git_blob_sha": "75216a71e80df8ca961a133babba66d555d5874a",
+      "size_bytes": 5414,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CLIFE_IMMORTALITY_POD.md",
+      "git_blob_sha": "9afdf6a35bd5835d65eebc2d028eefbe2d6810de",
+      "size_bytes": 1391,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CLINICAL_SYSTEMS_CSR120.md",
+      "git_blob_sha": "ee4e9f2fff612bbf0e0d5f894edc8b7e25fda278",
+      "size_bytes": 3041,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CODE_MENTAL_HEALTH.md",
+      "git_blob_sha": "456ce7cc13f81d987d7112c8947802bc33c60aa4",
+      "size_bytes": 4451,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/COMPUTE_KERNEL.md",
+      "git_blob_sha": "f21232d9e50667c92b777532d59fcec7517ae253",
+      "size_bytes": 612,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CONSTITUTION_666_PROFILE.md",
+      "git_blob_sha": "df237bd58e6232ac6c56fe6abaa94fdff397b7b1",
+      "size_bytes": 8987,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CONTINUITY_DOCTRINE_V1.md",
+      "git_blob_sha": "5d9487abb509ded8673d3585b87d992f60e3c60b",
+      "size_bytes": 22017,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CONTROLLED_IMPLOSION_V1.md",
+      "git_blob_sha": "191018117c96ef183984324419c651d40d9bc7ae",
+      "size_bytes": 4439,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/COPYRIGHT_AUDIT_2026-12-18.md",
+      "git_blob_sha": "6c9cec99ba9931a996ef6d7ab0caeef6d02931b5",
+      "size_bytes": 1908,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/CPU_SUITE_PRO_78.md",
+      "git_blob_sha": "f697e3241dddddd0eba1131a2a69fde03ee80050",
+      "size_bytes": 3388,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/C_FAMILY_INTEROP_V1.md",
+      "git_blob_sha": "15312eb652fbb9355a98e32e331a6f9d3b7fb8d6",
+      "size_bytes": 3170,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DAKSTORY.md",
+      "git_blob_sha": "6fdeecccacaf6d64c9f4d01af716fe4e32140ab2",
+      "size_bytes": 5969,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DAK_DESIGN_CANON.md",
+      "git_blob_sha": "6e4b48764dada17c6a0dd47d16fa55bff60741a7",
+      "size_bytes": 858,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DAK_ENGINEERING_PROFILE.md",
+      "git_blob_sha": "e929c05068a1d6cf8c941cfea59cc2bb55229b27",
+      "size_bytes": 30470,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DAK_MOTION_CONSTITUTION.md",
+      "git_blob_sha": "805b99b0d1fec21baf660cd650a3dd423c752a7b",
+      "size_bytes": 4558,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DAK_SOVEREIGN_CANON.md",
+      "git_blob_sha": "7e38d1afea1b67b933d2a05b1057123ae78158a5",
+      "size_bytes": 15303,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DEFENSIVE_SECURITY_DOCTRINE.md",
+      "git_blob_sha": "37827e6503cde6ee0545c17f4d847e404a5f928c",
+      "size_bytes": 406,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DESIGN_MAP_V1.md",
+      "git_blob_sha": "408436cbf5602e98674113cce89b433b5baff356",
+      "size_bytes": 4718,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DIAGNOSTICS_C_ABI_V1.md",
+      "git_blob_sha": "8c8a61dae9661b0c906f00e09dbec6bb25d845ce",
+      "size_bytes": 6395,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DIGITAL_NECROPOLIS_BACKEND_V1.md",
+      "git_blob_sha": "f15f0a38cfb381ffa7944a9b280a876f62be352a",
+      "size_bytes": 5588,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DIGITAL_NECROPOLIS_PRESERVATION_KERNELS_V2.md",
+      "git_blob_sha": "45060f04e1af62ce4e36e69fc38fdb541ec7b754",
+      "size_bytes": 3977,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DISCRETE_GIFT_ALLOCATION.md",
+      "git_blob_sha": "eea22fec63a3f6607b17db6732ea42564a6eb2db",
+      "size_bytes": 1891,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DISTRIBUTED_SYSTEMS_ENGINEERING_STANDARD.md",
+      "git_blob_sha": "b9e983cb556b7311231a44620d6ed4659701360d",
+      "size_bytes": 7787,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DIVISION_DECOMPOSITION_ENGINE.md",
+      "git_blob_sha": "ec27cd1592bb69f5a152a120e4d1cacf3d1ef0a0",
+      "size_bytes": 1304,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DIVISION_ENGINE.md",
+      "git_blob_sha": "e5d4bb1e6a50a67c5753b7584f70ce1fb497407c",
+      "size_bytes": 2334,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DOCUMENTATION_COMPRESSION_STANDARD.md",
+      "git_blob_sha": "75cd45d31be316a605fe25e92dda5bf0c6116c38",
+      "size_bytes": 1395,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DOCUMENTATION_CONTROL.md",
+      "git_blob_sha": "5d23b9de6ae011bec5b4cb96ffc55583c913e400",
+      "size_bytes": 3986,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DOCUMENTATION_PROFILE_V1.md",
+      "git_blob_sha": "f60ab246cc818411ea7d6074f60b5fef2428e567",
+      "size_bytes": 3297,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DUCK_HOST_TOOL_PROVIDER_V1.md",
+      "git_blob_sha": "c03bf6bb0d7067537c42777c53bcf7626a55596b",
+      "size_bytes": 2372,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DUCK_SYSKIT_45_V1.md",
+      "git_blob_sha": "320740b2918b9505ed4cc27f294695d815be4ced",
+      "size_bytes": 2413,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DUCK_SYSTEM_PRIMITIVES_V1.md",
+      "git_blob_sha": "ff2a36d81855bc687d99933ea86af98a2e12cb6e",
+      "size_bytes": 5353,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DUCK_SYSTEM_PROGRAMS_563.md",
+      "git_blob_sha": "99a13b1e08007921ab4dc8cd487ecae45cd5b4d9",
+      "size_bytes": 5978,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DUCK_SYSTEM_PROGRAMS_563_V1.md",
+      "git_blob_sha": "1f5343cab53e9fd97f835f08e2c543f2e28def73",
+      "size_bytes": 4316,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DUCK_SYSTEM_TOOLS_BOOTSTRAP_V1.md",
+      "git_blob_sha": "6f141f9a97b74cefc95ff8d59e15612632f2673c",
+      "size_bytes": 7563,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/DUCK_SYSTEM_TOOL_ABI_V1.md",
+      "git_blob_sha": "7b47fbf599da3410db08fcf5ff31f58887f8256d",
+      "size_bytes": 4480,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EARLY_MATHEMATICS_NUMERICAL_WORKBENCH_V1.md",
+      "git_blob_sha": "889cc35c66c86d21d1610a7b361775bea1d8b666",
+      "size_bytes": 5596,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EAST_COAST_LORE_V1.md",
+      "git_blob_sha": "7deb5224e3dfb04ece82ddcc3b7692332fabf483",
+      "size_bytes": 1914,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ECOSYSTEM_CLOUD.md",
+      "git_blob_sha": "a03408bfd2d7dce2157d4717ec68ea159f06e434",
+      "size_bytes": 1603,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ECOSYSTEM_COORDINATION_V1.md",
+      "git_blob_sha": "39108abfe1cad177540ae3a4873abc1e8cce02df",
+      "size_bytes": 5599,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EDITORIAL_SHELL_UX_STANDARD_V1.md",
+      "git_blob_sha": "06f36dbaf26ac1a5cd36d792476398f8d7517355",
+      "size_bytes": 7920,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ELBRUS_E2K.md",
+      "git_blob_sha": "aecd3f05d33db8aebe4207b2461534a65bfde788",
+      "size_bytes": 3656,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EMBEDDED_C.md",
+      "git_blob_sha": "69315c4ea01210786631daf58b7bf08751b5f591",
+      "size_bytes": 994,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EMBEDDED_SILICON.md",
+      "git_blob_sha": "b4ff8abc8d2507e240dea6e965c1cdd631c5dcf1",
+      "size_bytes": 5948,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EMBEDDED_SILICON_RU.md",
+      "git_blob_sha": "30f5292da54ddc17b5fcf545637c07f8d140201a",
+      "size_bytes": 20650,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EMBEDDED_VIRTUAL_PROGRAMMER_V1.md",
+      "git_blob_sha": "6f95a86d07700caf79c146047b23b540ea6a8cb2",
+      "size_bytes": 3270,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EMBEDDED_WORKBENCH_V1.md",
+      "git_blob_sha": "ab661be479a2e1ccb011fca6585b55849d8fb3b6",
+      "size_bytes": 11174,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ENGINEERING.md",
+      "git_blob_sha": "a2b2c0ec0fd9ea3fded005b5a6767ab4e2db667c",
+      "size_bytes": 1148,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ENGINEERING_BASELINE.md",
+      "git_blob_sha": "d341d15bf89b9dac640e3db0d8a81f69e89e0754",
+      "size_bytes": 324,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ENGINEERING_CONSTITUTION_PROFILE.md",
+      "git_blob_sha": "84bb4592b2d44d7dcf7bddec708d7bd852bb9970",
+      "size_bytes": 661,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ENGINEERING_EVOLUTION_FRAMEWORK.md",
+      "git_blob_sha": "5fd40c089574c00f139b2d2c423d9cd9f00f1dae",
+      "size_bytes": 16650,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ENGINEERING_GOVERNANCE_V1.md",
+      "git_blob_sha": "4da6ed51d343714f92ba51c8087ba6d2dab2d827",
+      "size_bytes": 3575,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ENGINEERING_STANDARD.md",
+      "git_blob_sha": "1c25db7936bec57a3063ebba45f93df5165c518e",
+      "size_bytes": 4708,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ENVIRONMENTAL_TELEMETRY_LCO_V1.md",
+      "git_blob_sha": "9075ce0a2f52ce254f629705f774b355b6c74150",
+      "size_bytes": 8451,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EVOLUTION_ATLAS_2026-12-13.md",
+      "git_blob_sha": "480b89ce290c37fc28f646d7ddf3415baf08e897",
+      "size_bytes": 6318,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EXECUTABLE_PRESERVATION_SASV_V1.md",
+      "git_blob_sha": "3b032ae64d535ddfd7964d72603f8dc0ca06ff03",
+      "size_bytes": 1374,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/EXTERNAL_REPOSITORY_INTEGRATION.md",
+      "git_blob_sha": "01cc0f24ca2ad68970e5c633cc4c27b0cdd5a434",
+      "size_bytes": 244,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/FEATURES.md",
+      "git_blob_sha": "c4a10ddf09c26d5b8c3ae97ed592ae2cf019457e",
+      "size_bytes": 4987,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/FEDERATED_INTEGRATION.md",
+      "git_blob_sha": "1f8a6b3b43566fcf7f5e269f7117f55707b32a03",
+      "size_bytes": 307,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/FILE_EVIDENCE_ADAPTER_V1.md",
+      "git_blob_sha": "adb85662923574a4b73078fb97449dbc4c612eda",
+      "size_bytes": 2657,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/FIVE_DIRECTIONS_ADAPTED.md",
+      "git_blob_sha": "5cabc469e05d492bc8867e5189eae7c9618890e7",
+      "size_bytes": 18464,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/FLOW_CONTRACT_V1.md",
+      "git_blob_sha": "b77dda6df4bfb6daf39eaa077ea6d23bee7be8a0",
+      "size_bytes": 3649,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/FRAMEWORK_THREEFOLD_EXPANSION.md",
+      "git_blob_sha": "c113f81ade36f4d840a520d12f163db5240d663f",
+      "size_bytes": 683,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/FUNCTION_ACCESS_AUDIT_V1.md",
+      "git_blob_sha": "6b6485427098aca0ae9e81abf43ec1a6ca1a326c",
+      "size_bytes": 3790,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/FUNDAMENTAL_ATOMS_V1.md",
+      "git_blob_sha": "809872ebb0aa4088dbdbf9c9debd553eaf995ac1",
+      "size_bytes": 2552,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/GAMING_PERFORMANCE_ASSESSOR.md",
+      "git_blob_sha": "52b0ed40a855372b1dd170ed111f3b6d29d780d9",
+      "size_bytes": 1654,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/GENREFLOW_AUDIO_ANALYSIS_BOUNDARY_V1.md",
+      "git_blob_sha": "371cbc7aecf44c45d55cf297bf32995e85651d40",
+      "size_bytes": 2084,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/GIT_BRANCH_AND_PR_STYLE.md",
+      "git_blob_sha": "4d4ad9255d75a09a7353d3ab016272b20a9c769c",
+      "size_bytes": 5021,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/GODRA_CONFORMANCE.md",
+      "git_blob_sha": "e629824aa39bf36f741dc1442bd5dc1e2f2ebbe9",
+      "size_bytes": 2023,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/GORN_FRAMEWORK.md",
+      "git_blob_sha": "0b03690e89c9ec63ea679907d9528dd2e7ac02e4",
+      "size_bytes": 11707,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/GRAPHIC_RUNTIME_GAP_IMPLEMENTATION.md",
+      "git_blob_sha": "97d20880ecaa822dea1554e26762e2d2bb877ff1",
+      "size_bytes": 1699,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md",
+      "git_blob_sha": "146034231d320b5c43c665df4ac3b07d1127015a",
+      "size_bytes": 6280,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HARDWARE_CAPACITY_AUDIT_V1.md",
+      "git_blob_sha": "b4135bce3759f11d168918f3ab9e05c1d37b250b",
+      "size_bytes": 2155,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HARDWARE_CONTROL_V1.md",
+      "git_blob_sha": "1568aca6f55fa957697648a73d78e92a77f667a6",
+      "size_bytes": 3841,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HARDWARE_QUALIFICATION_V1.md",
+      "git_blob_sha": "2b45ad56cdc8f7804e46e444aff66bdc86048e70",
+      "size_bytes": 5247,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HARDWARE_RULE_ENGINE.md",
+      "git_blob_sha": "39b98303edbeeda097ce3bddbc441c691c15fcfa",
+      "size_bytes": 440,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HC_CRG_FACILITY_TELEMETRY_V1.md",
+      "git_blob_sha": "1080d4ccb44cf5814ec8c62e4c3b44e997588452",
+      "size_bytes": 2578,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HMGA_V2.0.md",
+      "git_blob_sha": "ecbb16c72165ff33c711ec092ad95bb76ecfb6ad",
+      "size_bytes": 3766,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HMGA_V3.md",
+      "git_blob_sha": "f0618df83237ea43496343e902367e0ade9ec061",
+      "size_bytes": 7896,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HOPE_YOU_RISE_NATIVE_PROVIDER_V1.md",
+      "git_blob_sha": "87a71a4e582fdacd972b933dfb6d46a00a1b533a",
+      "size_bytes": 5977,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HUMAN_AGENCY_V1.md",
+      "git_blob_sha": "3bf959dbac7280c1d9373959f7dca78091b933c6",
+      "size_bytes": 1010,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HUMAN_CODE_STYLE.md",
+      "git_blob_sha": "d869ad61a6fb09138c09f1d93d9dd11ff383fc7d",
+      "size_bytes": 3070,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/HUMAN_FIRST_GOVERNANCE.md",
+      "git_blob_sha": "c55579c9b214ddb7a03d58545f397be052d1af80",
+      "size_bytes": 362,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IMPROVEMENT_CONFLICT_STANDARD.md",
+      "git_blob_sha": "df27a4dbb99cd864ba1f44ed7214122a3f8790da",
+      "size_bytes": 470,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/INDEPENDENT_APPROVAL_PROTOCOL.md",
+      "git_blob_sha": "56b8a987e800ac76cf185f2a34f9f40b8661a9d8",
+      "size_bytes": 9880,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/INFERNAL_NAMING_STANDARD.md",
+      "git_blob_sha": "e0166067ad96840c76f28d46a3df818f61e4ad9e",
+      "size_bytes": 9564,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/INFERNAL_VISUAL_SYSTEM.md",
+      "git_blob_sha": "ed2bb2316fc9f3f3dcde7555cfc6235701e43782",
+      "size_bytes": 6083,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/INFORMATION_ARCHITECTURE.md",
+      "git_blob_sha": "92c3fd7e06d77daacfb332d5965435eef8f96bd8",
+      "size_bytes": 6965,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/INTEGRATION_AUDIT_2026-11-19.md",
+      "git_blob_sha": "f2a1254423b6bbe436860589d9c7d9f59fd24f23",
+      "size_bytes": 3167,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/INTERNATIONALIZATION_STANDARD.md",
+      "git_blob_sha": "6bcac376c96f56d8b8fdc6a06d220c50f87115b9",
+      "size_bytes": 6361,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IRON_CORE.md",
+      "git_blob_sha": "74df09febef426216603773d75e958d608819e9f",
+      "size_bytes": 55061,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IRON_SYNTAX_V1.md",
+      "git_blob_sha": "402d1b5f40c7c6a59abab7aab0dd6ea035b22126",
+      "size_bytes": 579,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IRON_SYNTAX_V2.md",
+      "git_blob_sha": "e35e50f1900f98c11a92dab77030ca29c1d404f2",
+      "size_bytes": 3496,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md",
+      "git_blob_sha": "d6e88d0e224d113f6c7261ec2fad8bb97e8d8052",
+      "size_bytes": 3789,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IVAN_VHS_ENGINEERING_PROFILE.md",
+      "git_blob_sha": "eb645e8a84b05d94414ffb3d890a219b88e79e9d",
+      "size_bytes": 7762,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IVAN_VHS_SYSTEM_ARCHITECTURE_V1.md",
+      "git_blob_sha": "773ec56660599ac3d9e624083169723c2c9d98a4",
+      "size_bytes": 4680,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IVHS_EXPERIENCE_PROFILE.md",
+      "git_blob_sha": "05f8ddbccd3de83c3eb2fb1bf3bd7504c19ab4c7",
+      "size_bytes": 1946,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IVHS_IMPROVEMENT_BLUEPRINT_V1.md",
+      "git_blob_sha": "c35822cea5c3cee45a2f40948d5ce8ea145168d0",
+      "size_bytes": 7036,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IVHS_MODERN_PRODUCT_SYSTEM_2027.md",
+      "git_blob_sha": "457335b46a825059063258f6ca959945ff204b4e",
+      "size_bytes": 10141,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/IVHS_RELEASE_CONTRACT_V1.md",
+      "git_blob_sha": "56250c5a3c5e467222f875efe60033b596da69cd",
+      "size_bytes": 2101,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/JAVA_ECOSYSTEM_ADAPTATION.md",
+      "git_blob_sha": "f296354c77f26679d5d330f3d4989474dcd4d759",
+      "size_bytes": 3768,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/KASKAD_DERIVED_CAPABILITIES.md",
+      "git_blob_sha": "da3a6e10bcad452da9ca34ffc03e6b9625b7713d",
+      "size_bytes": 3123,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/KASKAD_K3_BOUNDED_NATIVE_V1.md",
+      "git_blob_sha": "5be54ad66c68fb17f3ab606b7e26ee042fe57f76",
+      "size_bytes": 4348,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/KASKAD_THEORY_EVIDENCE_ENGINE.md",
+      "git_blob_sha": "8ab53bdb57fe71f6464406c1931576745df583f8",
+      "size_bytes": 6109,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/KATYUHEN_INTEGRATION.md",
+      "git_blob_sha": "de3b10efa84a7fe65fdceeb2f311afc8c4657915",
+      "size_bytes": 1664,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/KNOWLEDGE_MAP.md",
+      "git_blob_sha": "c0651b841f55ea5f8b6d2e688f4a8dce97bd69b0",
+      "size_bytes": 2056,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/KREMNIY-v1.md",
+      "git_blob_sha": "458323721d6eacc81fed4fcc1738d0130d57e25e",
+      "size_bytes": 1064,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/KREMNIY_DAK_NATIVE_SYSTEMS_PROFILE_V1.md",
+      "git_blob_sha": "7ff8177cceb6f609ba1a027d9e5b5f1ea695f138",
+      "size_bytes": 20588,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/KREMNIY_QUICKSTART.md",
+      "git_blob_sha": "bf9d7f5734c9d977a30e555e1e08aad9aec2ec0b",
+      "size_bytes": 2267,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/KREMNIY_X86_64_ASSEMBLY_V1.md",
+      "git_blob_sha": "c4af0d45c86b714313369dbad38bbf3c9f36d1c3",
+      "size_bytes": 1712,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/LANGUAGE_FEDERATION_V1.md",
+      "git_blob_sha": "afe93b5f20d9748b0a053d7818b06b7cc9843399",
+      "size_bytes": 3462,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/LANGUAGE_QUALITY.md",
+      "git_blob_sha": "3017a8f419ce6d55f77654e73dab68cc03a29aa9",
+      "size_bytes": 6049,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/LEGACY_ECOSYSTEM_ADOPTION_V1.md",
+      "git_blob_sha": "ae80f30738a36b426c38e460a3196fae081a5847",
+      "size_bytes": 3357,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/LINEAR_RESOURCE_ABI_V1.md",
+      "git_blob_sha": "09fcfe38c1a84e3e8da9368c1e1b26000b7a5334",
+      "size_bytes": 1733,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/LINGUISTIC_SYSTEM_V1.md",
+      "git_blob_sha": "7feaa8176b195209adb4d62203ba2e28402b5e3c",
+      "size_bytes": 2360,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/LOW_LEVEL_CODEGEN.md",
+      "git_blob_sha": "ec4a8c5ec612179bf51fdbe81ecf938171aba4e0",
+      "size_bytes": 2660,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MACHINE_LANGUAGE_FRAMEWORKS.md",
+      "git_blob_sha": "57d7329993445826a2f5bd7bddcfa36a8b27d92d",
+      "size_bytes": 10786,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MACHINE_LANGUAGE_FRAMEWORKS_RU.md",
+      "git_blob_sha": "23fd381c12b86bba842b9293e6d6ec370cd96000",
+      "size_bytes": 17612,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MARKET_DEVELOPMENT_STANDARD.md",
+      "git_blob_sha": "ee52a67a669631022e994e4700d13a55441a13f6",
+      "size_bytes": 546,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MATHEMATICAL_FORMALIZATION_ATLAS.md",
+      "git_blob_sha": "70c6084255e4e7f473e751296027a13b6c258047",
+      "size_bytes": 8988,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MATHEMATICAL_RESEARCH_WORKBENCH_V1.md",
+      "git_blob_sha": "47ec518e7edf55904fbbc790b564a46bd0a0c697",
+      "size_bytes": 13827,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MEMORY_ARENA.md",
+      "git_blob_sha": "c129084a7f74c104f9e196626071ffe91ecc10ad",
+      "size_bytes": 922,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MEMORY_INSIGHTS.md",
+      "git_blob_sha": "523aad62d5b1234ad01ae7485f57f462ed32053e",
+      "size_bytes": 2289,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MENTAL_WELLBEING_CODE_SAFETY_V1.md",
+      "git_blob_sha": "f95a1efcdd5031295904b37fcae9ac0527937c9a",
+      "size_bytes": 4625,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MICROBUDGET_PLANNER.md",
+      "git_blob_sha": "3470e522ca55d1be296f8ab2fc9b320b2c8f8f8a",
+      "size_bytes": 3898,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MOBILE_BACKEND_FOUNDATION_V1.md",
+      "git_blob_sha": "427d74ce69cf74bdff040436025225335c523411",
+      "size_bytes": 1855,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MOBILE_PLATFORM_PROFILE_V1.md",
+      "git_blob_sha": "cfdcc32d0c81554bb307d0c504fb19e1890754fe",
+      "size_bytes": 2116,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MODULAR_MONOLITH.md",
+      "git_blob_sha": "d0412f1323bc881a3920ae3a19a39f016296ceaa",
+      "size_bytes": 3466,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MORA_FUTURE_DIRTY_SWAG_UPTOWN_BOUNCE_2026.md",
+      "git_blob_sha": "af104cbf80e89515dd97a36cc19a3ad02605e0d9",
+      "size_bytes": 10081,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MORA_ICONOGRAPHY.md",
+      "git_blob_sha": "069314de26cf54ded203b09176eb9f5ac05ec314",
+      "size_bytes": 1152,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MOTION_CONSTITUTION_V2026.md",
+      "git_blob_sha": "44022f851dad8a9390ff25f931d8e1b328433af4",
+      "size_bytes": 11857,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/MULTI_SYNTAX_CONFORMANCE.md",
+      "git_blob_sha": "b891a51524650d5929c8704bd538d2cdd0ec6a2c",
+      "size_bytes": 1065,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_APPLICATION_2026.md",
+      "git_blob_sha": "53b19f53c1f7a696bf3de23fe7498575b4d73590",
+      "size_bytes": 7249,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_CODE_APPARATUS_V1.md",
+      "git_blob_sha": "439b0d2e081cd2f89a0803dc2e214462b32a5364",
+      "size_bytes": 6591,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_GPU_PROVIDERS_V2.md",
+      "git_blob_sha": "93dbaa8b7a6d6194e633440e8a89c5f4254ad201",
+      "size_bytes": 7462,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_HARDWARE_FRAMEWORKS_V1.md",
+      "git_blob_sha": "6268b5d887c421cc1a3ff613acc5a86ad6d365bc",
+      "size_bytes": 11285,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_INTELLIGENCE_PPF_V1.md",
+      "git_blob_sha": "35e0ab9c547be9abf42eb5a2fbb9e5ec008b5c05",
+      "size_bytes": 4987,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_LANGUAGE_SUPPORT_V1.md",
+      "git_blob_sha": "e191ee598e92f181c5112834c5daf4d986e1b7fd",
+      "size_bytes": 1739,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_LOCALE_IDENTIFIER_V1.md",
+      "git_blob_sha": "83735b9e3bd78b7ea082f414d0e4859424425fcc",
+      "size_bytes": 7819,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_OBSERVATION_CONTRACTS_V1.md",
+      "git_blob_sha": "709fab30071a47a296753f55208a95c203cdf4c5",
+      "size_bytes": 3977,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_POLYGLOT_TOOLCHAIN_V1.md",
+      "git_blob_sha": "d33dca4c2f623d8fe574a93836f3463d4e18f55f",
+      "size_bytes": 5857,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_UI_ADOPTION_V1.md",
+      "git_blob_sha": "20d9f1df606362a36504a13d6cb48b0d95287f92",
+      "size_bytes": 3180,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_UI_MIGRATION.md",
+      "git_blob_sha": "f459f9621d6376ee0c3c91d58098a6318abac999",
+      "size_bytes": 1601,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NATIVE_UI_UX_2026.md",
+      "git_blob_sha": "d9e9fe72f9464663c084ca00f461b0590d08d95a",
+      "size_bytes": 2351,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NEURAL_SYSTEM_CONTRACT.md",
+      "git_blob_sha": "37b9df5b390fa64bf55d3cd7016ad11a46dd5bfe",
+      "size_bytes": 13130,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NEURO_SUITE.md",
+      "git_blob_sha": "ff28f338c5d70ac2860dfca12154fcc19d2d92d1",
+      "size_bytes": 6296,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NEXUS_DIAGNOSTICS_PROFILE_V1.md",
+      "git_blob_sha": "3c1255b44cd2a71d48f87eadc68726a47457861f",
+      "size_bytes": 2711,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md",
+      "git_blob_sha": "3fff66d968cbf43a06528a0628212b3ddb7c9472",
+      "size_bytes": 2633,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/OCTA8_CLIFE.md",
+      "git_blob_sha": "21756615e364bf9e7684dc0e11e0e2e65fc088cb",
+      "size_bytes": 858,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/OCTA_PYRAMID_FEDERATION.md",
+      "git_blob_sha": "c1c9e42fc35b916e4fbc320d44e7ee96dde9cebf",
+      "size_bytes": 496,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/OMEGA_NULL.md",
+      "git_blob_sha": "85410417fd574619c2806344aa586208274b50ee",
+      "size_bytes": 22204,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ONBOARDING.md",
+      "git_blob_sha": "419d5783ab9da624383642d4f6aa37758ec5cae0",
+      "size_bytes": 4468,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ORTHOGONAL_METRIC_ENGINE.md",
+      "git_blob_sha": "d6c09ef99f0709cf09c47e488b85102273b7ec5c",
+      "size_bytes": 574,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PFL_DEPENDENCY_LANGUAGE_V1.md",
+      "git_blob_sha": "ba7bc6475346c768492e4f672b0613685e64c285",
+      "size_bytes": 9371,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PFL_SURFACE_NOTATION_V1.md",
+      "git_blob_sha": "a91faa2d1b54b4fe0047b99fc66361f08adc9768",
+      "size_bytes": 4183,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PHYSICAL_SWITCH_MODEL_V1.md",
+      "git_blob_sha": "a7193a851b96fba3cc017f52aaa0653bb976c16f",
+      "size_bytes": 4541,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PLATFORM_ADAPTERS.md",
+      "git_blob_sha": "59ede5ea2899e54062e79048dd02605f206585e7",
+      "size_bytes": 9630,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PLATFORM_VALIDATION_POLICY.md",
+      "git_blob_sha": "41c641989b55de253bd2ee2668e4c4558e8b8d60",
+      "size_bytes": 358,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PLUGIN_FEDERATION.md",
+      "git_blob_sha": "96b10e23acfad15a27b14e394282545b24b1eb32",
+      "size_bytes": 1643,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PNO_GITHUB_ADMIN_SETUP.md",
+      "git_blob_sha": "359522e5191fcb2d53486089f12dddbae3c0f96e",
+      "size_bytes": 3366,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/POLYGLOT_FABRIC.md",
+      "git_blob_sha": "12b5123c93095ad84f2324cfbcc164ef453d9983",
+      "size_bytes": 1726,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/POLYGLOT_NATIVE_ADAPTERS_V1.md",
+      "git_blob_sha": "0240092dd959c5d4164c18bf44506030d43f96f4",
+      "size_bytes": 5834,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_CONTROL.md",
+      "git_blob_sha": "1b5aae648cab40b3d4c0c10125308bd859f53dd7",
+      "size_bytes": 6302,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_CONTROL_PLAN.md",
+      "git_blob_sha": "ad8ec68733382573ab54ccac93122ae0bdf391a8",
+      "size_bytes": 887,
+      "kind": "roadmap",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_ENGINEERING_REPORT.md",
+      "git_blob_sha": "c5ed1f8eadaedaedbd527fdb1ccdf5dcf254a596",
+      "size_bytes": 4100,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_ENGINEERING_WORKBENCH_V1.md",
+      "git_blob_sha": "2cc33b849780df6cfbcabcfd29ce9974f162c06d",
+      "size_bytes": 22596,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_FABRIC_IMPLEMENTATION_V2.md",
+      "git_blob_sha": "e22dc492111167cff7761970dfcb1aaa2b170a21",
+      "size_bytes": 7215,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_FABRIC_V1.md",
+      "git_blob_sha": "500b30f38799cf7edd7de36d063c5a6732645550",
+      "size_bytes": 12891,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_FABRIC_V2_INTEGRATION.md",
+      "git_blob_sha": "6c43fe5641bd91993021073fdebe5f4d8a64cb05",
+      "size_bytes": 13918,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_IDE.md",
+      "git_blob_sha": "1daf88e35020227ba03cc988300dbcacd790e4c0",
+      "size_bytes": 57507,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_LANGUAGE_WORKBENCH.md",
+      "git_blob_sha": "ec316c358a2eda3e72d1e912619e0843c312a833",
+      "size_bytes": 8420,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_SILICON.md",
+      "git_blob_sha": "09350d1c18ac8e3007ebe9c8912b1078ed823eb9",
+      "size_bytes": 9683,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_TAXONOMY.md",
+      "git_blob_sha": "f1a65f7fe665a73aa8c9400b7f52d0c20fe1e360",
+      "size_bytes": 604,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROCESSOR_THREAD_RECOVERY.md",
+      "git_blob_sha": "67ac8028e71c711d06b1ccc0fef7cece937e47a1",
+      "size_bytes": 7064,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PRODUCT_RELEASE_TARGET.md",
+      "git_blob_sha": "72bad1f6610c90b9c442e6c17ab50c0271a5eedc",
+      "size_bytes": 1741,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROGRAMMING_MECHANISMS_V1.md",
+      "git_blob_sha": "1821aaded57ca05aa77d5f88991f70282583c402",
+      "size_bytes": 3462,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROGRAM_CATALOG_1000.md",
+      "git_blob_sha": "de53f761e322d132c200465b69267925d98940c7",
+      "size_bytes": 3001,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROJECT_HIERARCHY_AND_REFERENCE_MODEL.md",
+      "git_blob_sha": "4ff28f5a2d320230997d7c1d4b51dc9c6cadd797",
+      "size_bytes": 12999,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROJECT_LADDER.md",
+      "git_blob_sha": "67b96368b07f9490b58ffb7aca8929304916be14",
+      "size_bytes": 1487,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROJECT_QUALITY_V1.md",
+      "git_blob_sha": "25c2b7a7bd3b284235db3224f698a66407377520",
+      "size_bytes": 1532,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PROJECT_STEWARDSHIP_STANDARD.md",
+      "git_blob_sha": "2ba5c298a67c02feb380b4280ae8341dbe3f88d8",
+      "size_bytes": 6766,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PTFR_PLATFORM_ADAPTERS.md",
+      "git_blob_sha": "841e04aa7da4ec2ba01d620e8050efd0747dd80d",
+      "size_bytes": 7337,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PULSE_NATIVE_CONTRACT_V1.md",
+      "git_blob_sha": "3d91bc826607343e8d2c414202e5e755d841f30d",
+      "size_bytes": 2483,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_200_REQUIREMENTS_TRACEABILITY_V1.md",
+      "git_blob_sha": "f8469821370b7e543df155a33a2270cbf787ac21",
+      "size_bytes": 94615,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_20_DOMAIN_PROCESSOR_STUDIO.md",
+      "git_blob_sha": "7ed4b13b13b9b9d682b6d2a99219fe66bf5068d6",
+      "size_bytes": 9832,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_43_FRAMEWORKS.md",
+      "git_blob_sha": "fbbd9c137718ffa7d0e44684d7da9120fe908248",
+      "size_bytes": 11104,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_CHECKED_ARITHMETIC_V1.md",
+      "git_blob_sha": "70388fdf362dccfa569d7bcdf1f637f04c53492f",
+      "size_bytes": 2513,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_COMPILER_AND_DABI64_V1.md",
+      "git_blob_sha": "d5b344c769ecfd43ef03a29532b5c3237ea5c090",
+      "size_bytes": 7762,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_DSP_MIGRATION.md",
+      "git_blob_sha": "c17cecb1380765f0e6a416fdf83c45cb32dd24ac",
+      "size_bytes": 2074,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1.md",
+      "git_blob_sha": "c5f0aa3da28e610b30d4a817af44e0d3b1ea5db7",
+      "size_bytes": 10731,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_FUNCTION_FIRST_CORE_V1_1.md",
+      "git_blob_sha": "762fc73824fc6d8ae119ba998ab82304fe1b029b",
+      "size_bytes": 2264,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_HARDWARE_LANGUAGE_SPEC_0.4.md",
+      "git_blob_sha": "548cb59313b9c90ce3a1d0b45bc9519ddf40cbef",
+      "size_bytes": 18829,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_HARDWARE_SYNTAX.md",
+      "git_blob_sha": "1824c1387acc8d11ff8d4732fa757434101f28df",
+      "size_bytes": 16780,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_IRON_CORE_PROTOCOL.md",
+      "git_blob_sha": "b0deff7f045cf581fb83aace18e21bc6c15407f8",
+      "size_bytes": 4222,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_KASKAD_CHROMATIC_ADOPTION_V1.md",
+      "git_blob_sha": "27fc40fc14665547eb5652d0d9bed56e030e3335",
+      "size_bytes": 2568,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_LANGUAGE_DSL_EVOLUTION_V1.md",
+      "git_blob_sha": "6612a97cf4df82ee1489c112bc7c421658b47ad4",
+      "size_bytes": 13624,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md",
+      "git_blob_sha": "7d20befd30b190689ac2cf194e8a0e1fab70f3d5",
+      "size_bytes": 18554,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_LOW_LEVEL_200_POINT_REALIZATION_V1.md",
+      "git_blob_sha": "a6d602cc4ccb438f2ba98db777180782d3aac771",
+      "size_bytes": 10194,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_LOW_LEVEL_LANGUAGE_VISION_V1.md",
+      "git_blob_sha": "61b482df058174803069bb899db5c900d06b99a3",
+      "size_bytes": 22753,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_MACHINE_CODE_X86_64_200_POINT_REALIZATION_V1.md",
+      "git_blob_sha": "280d45229791100effc015d6c81ad33dd0baae66",
+      "size_bytes": 4897,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_NATIVE_COMPILER_INTEGRATION_V1.md",
+      "git_blob_sha": "8f188c426bdc384179c8778bf7a3bbdaa8a55cd0",
+      "size_bytes": 5099,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_NATIVE_COMPILER_V1.md",
+      "git_blob_sha": "16090876bf05546776a0bb84b939e1c65775727b",
+      "size_bytes": 7931,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_NATIVE_TOOLCHAIN_V1.md",
+      "git_blob_sha": "628a0758ff2f1d7978f19ce2e9d17004ecff06e1",
+      "size_bytes": 10352,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_PROCESSOR_DOMAIN.md",
+      "git_blob_sha": "764d5376949f8db888b3432ff89e709e9b881b0a",
+      "size_bytes": 25972,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_RUNTIME_ABI_V1.md",
+      "git_blob_sha": "646d30a29d7fdcf51f0a9b6b8306e3d8eb62a1a8",
+      "size_bytes": 3307,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_SPECULATIVE_PROFILES.md",
+      "git_blob_sha": "311ca0055ed53e31283a49f1a04c436d2b6118d0",
+      "size_bytes": 8012,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_TRACE_LEDGER_V1.md",
+      "git_blob_sha": "498260b7f462130bee85b65237992de03620c521",
+      "size_bytes": 2087,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYLIKI_WORKBENCH_IMPERIAL_NOIR_2026.md",
+      "git_blob_sha": "0782e49a9c6097ca475ed718e86262789da93563",
+      "size_bytes": 5006,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/PYTYRE_UNIFIED_ARCHITECTURE.md",
+      "git_blob_sha": "60c06691f36bc9f6579d76c8c49a17793fea012c",
+      "size_bytes": 4375,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/QCS_NATIVE.md",
+      "git_blob_sha": "dbb79833d6c54ba939ccb1367721903ab3d024f0",
+      "size_bytes": 925,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/QCS_SOURCE_SYNTAX_V2.md",
+      "git_blob_sha": "4a67549e3654cde2ee58ef7766a0ec342de84069",
+      "size_bytes": 2071,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/QUALITY_AND_CLARITY_ASSURANCE.md",
+      "git_blob_sha": "d022ff694746bd8c7d55138fe044aa2001e081b7",
+      "size_bytes": 8619,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/QUALITY_AUDIT_0.7.1.md",
+      "git_blob_sha": "2cf829a9c8dbcb07c2ce12a9253b860ee74b887d",
+      "size_bytes": 261,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/QUALITY_COHESION_CADENCE.md",
+      "git_blob_sha": "9493f9278d3629e41c6e74c27d728aaf5b0c5269",
+      "size_bytes": 472,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/QUALITY_COMMERCIAL_STANDARD.md",
+      "git_blob_sha": "540bb3ccd0d8dc3f31305b97d30a4f34063872da",
+      "size_bytes": 476,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/QUALITY_REMEDIATION_STANDARD.md",
+      "git_blob_sha": "015639f0701061342732b3c974dd8fe90d6e548b",
+      "size_bytes": 560,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/QUALITY_REPEATABILITY_NATIVE.md",
+      "git_blob_sha": "2d352bf05b1c5363afa9e3611593687e18d83cf6",
+      "size_bytes": 527,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/README.md",
+      "git_blob_sha": "247f2e31ff74635bb7a142813f134fe081a0be63",
+      "size_bytes": 11983,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/README_VISUAL_STANDARD.md",
+      "git_blob_sha": "842d7e8a54fbfe0236d5269b15ba21d1b870cce7",
+      "size_bytes": 4269,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REALIZATION_SYSTEM_V1.md",
+      "git_blob_sha": "5dc902f81eba437a390497fe14d791e089cd27e5",
+      "size_bytes": 4623,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_BACKEND_BINDING_V1.md",
+      "git_blob_sha": "ab54fe95d22f6210553996c8b3d2fdfea513d4cb",
+      "size_bytes": 2766,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_COMPUTATION_MODELS_BACKEND_V1.md",
+      "git_blob_sha": "3416e0952c6533f97275cfdacd1143e64e4627bc",
+      "size_bytes": 7156,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_FRONTEND.md",
+      "git_blob_sha": "f56225b4f9c545d3538abc9a086a3a5745bd245a",
+      "size_bytes": 2654,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_INTEGRATION.md",
+      "git_blob_sha": "928c3c0138d5a4ce204f5825fad2d96b88b0ffb9",
+      "size_bytes": 4255,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_LANGUAGE_INTEGRATION.md",
+      "git_blob_sha": "eeee6b9fe91737df6f47ee65e31400484ceb4df4",
+      "size_bytes": 4658,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_MIGRATION_BASELINE_V1.md",
+      "git_blob_sha": "1e8cb94c000bec2146bd5312d68b39e35977ab6d",
+      "size_bytes": 2736,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_MIGRATION_WAVE_2026-12-25.md",
+      "git_blob_sha": "ccebb127d22195fafe13136ee1f1923ad38de737",
+      "size_bytes": 834,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_NATIVE_EXECUTION_TARGET_V1.md",
+      "git_blob_sha": "04fd53e3ea76b7fcff97bbece9df4bc28d693d78",
+      "size_bytes": 17838,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_NATIVE_MIGRATION_V1.md",
+      "git_blob_sha": "b21865d456266c44dcde558ad46037ad0ac0b445",
+      "size_bytes": 2481,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_NATIVE_UI_CUTOVER_V1.md",
+      "git_blob_sha": "b0f0fdc2eabc8cdd1ca4dea05b7db4dcfb5aff62",
+      "size_bytes": 2527,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_NEURAL_CAPACITY_EVIDENCE_V1.md",
+      "git_blob_sha": "7d310d69b671a820013eea952d9ea4c09f8dfa63",
+      "size_bytes": 1751,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_ONLY_SOURCE_MIGRATION_V1.md",
+      "git_blob_sha": "383f5a73bee4a44428fe4276272539247fc423f7",
+      "size_bytes": 2548,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_PROCESSOR_KERNEL.md",
+      "git_blob_sha": "9a58a2e4cb26da3443877a931f2c0352889563bb",
+      "size_bytes": 4746,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_PYTYLIKI_MIGRATION_2026-11.md",
+      "git_blob_sha": "b646255d8985c09c591971cb3b1ebc8bcf97a0dc",
+      "size_bytes": 3457,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_PYTYLIKI_ONLY_TARGET.md",
+      "git_blob_sha": "fcfd881cd7849e3a9b4cbd7bbf20b1819ec40e60",
+      "size_bytes": 4661,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_ROBOTICS.md",
+      "git_blob_sha": "06e813d8a93bbed4b4756513d1764989904818c3",
+      "size_bytes": 4714,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_RUNTIME_INTEGRATION.md",
+      "git_blob_sha": "e12b13eba43e1c7f058dd72cfe8dfdacf938c2a5",
+      "size_bytes": 2407,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_STREAM_NATIVE_PRIMITIVES_V1.md",
+      "git_blob_sha": "f222ac9abe34a366694727fbe65fdbf678e3b42c",
+      "size_bytes": 16526,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REAPER_SYSTEM_RUNTIME_ADOPTION.md",
+      "git_blob_sha": "d9cf848f77d13a15a52816502d1243442206f2c0",
+      "size_bytes": 4184,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+      "git_blob_sha": "f18026fc04e5c92fff7d649170a2dadf3a7f832f",
+      "size_bytes": 2362,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RECURSIVE_EVOLUTION.md",
+      "git_blob_sha": "017f1fb1ec0b42e757eb40d35c75896ff471f7bd",
+      "size_bytes": 604,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RELEASE.md",
+      "git_blob_sha": "2e7721662e68da1a16822e5a55cea51550a42763",
+      "size_bytes": 1497,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RELEASE_ROADMAP_AI.md",
+      "git_blob_sha": "01c0360e2fb343b8cc7923f29fb86ae2bc3743f2",
+      "size_bytes": 2081,
+      "kind": "roadmap",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RELEASE_TRUST.md",
+      "git_blob_sha": "3c244bee0d2c85ddeca967351ddf2c4c9a4d4254",
+      "size_bytes": 2094,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REORG_PLAN.md",
+      "git_blob_sha": "cf2eeb82d9c61bc61c31a65d34a334c718cede97",
+      "size_bytes": 8037,
+      "kind": "roadmap",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REPLACEMENT_TOOLS.md",
+      "git_blob_sha": "a5ff4682c9a133a8604f104271b168a2a93dddff",
+      "size_bytes": 1953,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REPORT_ENVELOPE.md",
+      "git_blob_sha": "4ae8e229b6f30099fc8c4b56654772c04eb0d660",
+      "size_bytes": 1884,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REPOSITORY_BOUNDARIES_ADP_V1.md",
+      "git_blob_sha": "a77490907ce9e252292a7cdeec562ac5c5f6c72b",
+      "size_bytes": 1714,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md",
+      "git_blob_sha": "b958345d3a2ba7a2f28990534440c8cbb39d2e6f",
+      "size_bytes": 9522,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REPOSITORY_EVOLUTION_DIRECTIVES.md",
+      "git_blob_sha": "a787ced2335a8044fc2efe9abd80db3ec123c285",
+      "size_bytes": 1080,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REPOSITORY_OS_ADAPTER_V1.md",
+      "git_blob_sha": "cb48af428aa2e048c6ecb0d0bb1fb257b27526af",
+      "size_bytes": 4311,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REPOSITORY_REORGANIZATION_PLAN.md",
+      "git_blob_sha": "4bb56dca2d95fb7d8137dfe81a877dcc9c897e46",
+      "size_bytes": 2776,
+      "kind": "roadmap",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REPOSITORY_STRUCTURE_PROFILE.md",
+      "git_blob_sha": "726453805e5e1cdafa7f9bbf90461d5c5d6769a3",
+      "size_bytes": 2785,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/REPOSITORY_TREE_IMPLEMENTATION_GUIDE_RU.md",
+      "git_blob_sha": "96734e8e18d7416ca37e17e660916ca2cf94616a",
+      "size_bytes": 65315,
+      "kind": "guide",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RESILIENCE_ENGINE.md",
+      "git_blob_sha": "435b44207ccd0c92cc37172fbc2833b7ca03e7ea",
+      "size_bytes": 1741,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RESOURCE_ALLOCATION_500_UAH.md",
+      "git_blob_sha": "98070cf61f28812caa894bf8b5c8f0af2227c131",
+      "size_bytes": 15494,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RESOURCE_AUTHORITY_V1.md",
+      "git_blob_sha": "b6d545ce1619aa403e547ae337c17c546246d9f1",
+      "size_bytes": 1428,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RETRO_FUTURE_LUXURY_UI_STANDARD_V1.md",
+      "git_blob_sha": "829e83d406c159b1001c458340c5e595301187f1",
+      "size_bytes": 7376,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RFC_TEMPLATE.md",
+      "git_blob_sha": "bc4138af85b9e7a8de9bd58fb8102bb573f26f2d",
+      "size_bytes": 2380,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RFS_01_INTEGRATION.md",
+      "git_blob_sha": "bb1dc2efe7532befad258aec2212826090966baf",
+      "size_bytes": 2956,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "git_blob_sha": "6003e3411d0a69ad993b4800787bdc231e0f8820",
+      "size_bytes": 4061,
+      "kind": "roadmap",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ROADMAP_GOVERNANCE_AND_CI_SCALE.md",
+      "git_blob_sha": "c88dafcfd78b5a0046d16231504a43a83b80c668",
+      "size_bytes": 5643,
+      "kind": "roadmap",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/ROBOTICS_CORE_V1.md",
+      "git_blob_sha": "cedefe262510d6fefd210f90d0e1952cefc1d23b",
+      "size_bytes": 5604,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/RUST_LINUX_EDAC_INTEGRATION_V1.md",
+      "git_blob_sha": "58f40d1e1d373e4a49fb5c8d23865ecb1cdf28fb",
+      "size_bytes": 1421,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SAAS_BACKEND_ADAPTER_V1.md",
+      "git_blob_sha": "49967293355a6213e00e3fcef2ab6e346123a2c6",
+      "size_bytes": 838,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SAAS_COMMON_V1.md",
+      "git_blob_sha": "53cdf298d94507fd3ad75769fabfddbb1315cae4",
+      "size_bytes": 803,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SECURITY_AND_TRUST_BOUNDARIES.md",
+      "git_blob_sha": "7756e77cb77c4f1e95fc1aafce6cc522fd436c2d",
+      "size_bytes": 4028,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SECURITY_ASSURANCE_V2.md",
+      "git_blob_sha": "19f30364985744f265120605b22d0ddb72b9cd52",
+      "size_bytes": 3743,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SELF_PRODUCT_COMPOSITION.md",
+      "git_blob_sha": "88fecbd90754beae1caa93da07d6381eacb79fab",
+      "size_bytes": 279,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SEMANTIC_HARDWARE_COMPILER.md",
+      "git_blob_sha": "85c6606a33e39ad2593fcc10ca337275b6edcd58",
+      "size_bytes": 9326,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SOFTWARE_GPU_32GIB_VRAM_V1.md",
+      "git_blob_sha": "c596e121aee7cff74e76040952751bb617b72ffa",
+      "size_bytes": 3365,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SOFTWARE_GPU_FALLBACK_V1.md",
+      "git_blob_sha": "ced65a16b6f5e6bf2eb6c8ec767d5e5819ac29de",
+      "size_bytes": 2545,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SOFTWARE_GPU_RUNTIME_V2.md",
+      "git_blob_sha": "e09d67822b68ea6069810fd11f3009646235b56d",
+      "size_bytes": 4516,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SOURCE_DECOMPOSITION_V1.md",
+      "git_blob_sha": "b6887df6dca13c1d1fed4b8962679a4d3b149891",
+      "size_bytes": 3478,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SPEC-PYTYLIKI-v1.0.md",
+      "git_blob_sha": "ea6363765e3d7fcbfb267dc33b5c44595b69533f",
+      "size_bytes": 9771,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SPEC_PYTYLIKI_V1.md",
+      "git_blob_sha": "75209aed004d488fc9ca91743b4ecf3b84671e1f",
+      "size_bytes": 17785,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/STRUCTURAL_CONSOLIDATION_PROFILE_V1.md",
+      "git_blob_sha": "7dbab1e8471c51c00e40fb8ffa4ecf820740bde8",
+      "size_bytes": 2973,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SUITE_COMPARISON.md",
+      "git_blob_sha": "7c1ae61d465029b29b15d3d81c70d61fc3a0904d",
+      "size_bytes": 2460,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SYNTAX_STRESS_CORPUS.md",
+      "git_blob_sha": "3306bf380d986e8552fdf491af7dd39ccebbb7ce",
+      "size_bytes": 14798,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SYSMON_PULSE.md",
+      "git_blob_sha": "dcefff641e227f618325b5d27dac13a91fd99c72",
+      "size_bytes": 841,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SYSTEMS_LANGUAGE_ARCHITECTURE_ATLAS.md",
+      "git_blob_sha": "5868b77ffbd92035e24ff40ed3ab0fe227ce5aa8",
+      "size_bytes": 4630,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SYSTEM_ARRAY_SYNTAX.md",
+      "git_blob_sha": "6df36a02a3dd47d1d9ed57c7fd42dc1f77442fce",
+      "size_bytes": 1999,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SYSTEM_CAPABILITY_PROFILE.md",
+      "git_blob_sha": "ba731ffe7c182ca9196c04ca3e850edb9f5fc978",
+      "size_bytes": 2767,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SYSTEM_PROGRAMMING_TRENDS_2026.md",
+      "git_blob_sha": "793bb989f70c55f72fb550911e481fc23e81d2f4",
+      "size_bytes": 13011,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/SYSTEM_SIGIL_OPERATORS.md",
+      "git_blob_sha": "2318054458e3366a80d9f02c20c9780366573d48",
+      "size_bytes": 9363,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/THREADS_AND_FEDERATION.md",
+      "git_blob_sha": "6165cc4537bf6bd50c3395da08fd13269b684a78",
+      "size_bytes": 2653,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/THREAD_CONTEXT.md",
+      "git_blob_sha": "dfe700d7163a070305cc7eb85eb7bf8a0ba5c7e5",
+      "size_bytes": 3520,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/TRACE_MEASUREMENT_PROVENANCE.md",
+      "git_blob_sha": "169d46586859de66a7bebf2dfb66942153cabac6",
+      "size_bytes": 425,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/TRANSACTIONAL_RUNTIME.md",
+      "git_blob_sha": "dc91f9d44b50c481e7042849c97d43136e60fcc3",
+      "size_bytes": 1996,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UI_MOTION.md",
+      "git_blob_sha": "ddab287c9a5b52c768c7695f3b31a8df5dfe1bf5",
+      "size_bytes": 1594,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UI_NON_REGRESSION_POLICY_V1.md",
+      "git_blob_sha": "2de8309e6ccf4153908c94b17d74763b88b04675",
+      "size_bytes": 5524,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UI_UX_2026_CONVERGENCE.md",
+      "git_blob_sha": "62509cd616ad0949bc21fd467b67fb965eb8083b",
+      "size_bytes": 3406,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UI_UX_ATLAS_2026.md",
+      "git_blob_sha": "40293317c09ff23a7ea7dfe819dbfd91292778d7",
+      "size_bytes": 4910,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UI_UX_CODEX_40026.md",
+      "git_blob_sha": "46da33c973b03d3fae2f4fb626d1a540d5ae2206",
+      "size_bytes": 19514,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UI_UX_PROFILE_STAGE_0_5.md",
+      "git_blob_sha": "ecf183deb33c5805ffff1dd1a3eb965252f70db4",
+      "size_bytes": 2167,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UI_UX_SYSTEM.md",
+      "git_blob_sha": "b733a9d0bfa5c82dc10ca6735b045d16d2ceae79",
+      "size_bytes": 2904,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+      "git_blob_sha": "5cff7c19824a689cc00bdf9ca53bbd8c4444d179",
+      "size_bytes": 1088,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UNIFIED_PROJECT_CONTRACT.md",
+      "git_blob_sha": "b1fc13399b322e3ba98a2763d3da04717285a277",
+      "size_bytes": 1240,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/UTKA_UNIFIED_UI_UX_2026.md",
+      "git_blob_sha": "766afb42fff5ff8a1be96803f55801a3282b53cd",
+      "size_bytes": 14548,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VENTUSAMPLE_RENDER_BUDGET_PROFILE_V1.md",
+      "git_blob_sha": "78b03efdcc78abd7f77e5a89f939976f176eb5db",
+      "size_bytes": 1520,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VENTUSAMPLE_RENDER_HOST_EVIDENCE.md",
+      "git_blob_sha": "b9a20b0cbc5322158a6fb6c65fe5a8d3566646bf",
+      "size_bytes": 1293,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VENTU_AUDIO_CAPACITY_BRIDGE_V1.md",
+      "git_blob_sha": "7572e88401470a070cceb036b3a5c097865503b5",
+      "size_bytes": 1478,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VERIFIED_RUNTIME_COMMIT_V1.md",
+      "git_blob_sha": "4471a1337d25c7c20f345fee01a70aa0dae0e1f0",
+      "size_bytes": 1609,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VERSE_EXPANSION_44_V1.md",
+      "git_blob_sha": "d956fd9d73f6838b69d60a93ffe37f540c954674",
+      "size_bytes": 1750,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VHS_ECOSYSTEM_2035_PROFILE.md",
+      "git_blob_sha": "252a0a2e68f7c7c22d11b64c9693eeed1f9bc338",
+      "size_bytes": 13837,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VHS_FEDERATED_TOOLCHAIN.md",
+      "git_blob_sha": "96e969b67f62504c0a3b4a0b1c904ef60c3ca090",
+      "size_bytes": 1288,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VHS_IR_V2_ADOPTION.md",
+      "git_blob_sha": "ce0d51041f390bc671de0554fadae901abd11c76",
+      "size_bytes": 3734,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VHS_LANGUAGE_HOST_V1.md",
+      "git_blob_sha": "cd7c7a6992b642b93914726355f683d191133d2b",
+      "size_bytes": 6822,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VHS_RUNTIME_MESH_V1.md",
+      "git_blob_sha": "9ed4f7459af056641e449565bc6e2a48f7a28ece",
+      "size_bytes": 3304,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VISUAL_DOCUMENTATION.md",
+      "git_blob_sha": "ccb14a7d11fda5ac1455c6dbad92dbfdb09c036c",
+      "size_bytes": 7301,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VISUAL_IDENTITY_RENEWAL.md",
+      "git_blob_sha": "bbc2bdad2414469b70f2f99607723b764848e889",
+      "size_bytes": 4762,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VISUAL_PROFILE_1993_2026.md",
+      "git_blob_sha": "0a0c734c94ef54dc48c1a1e6bf146577afabba1f",
+      "size_bytes": 3609,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VYUNENKO_K3_MULTISTAGE_CROSSWALK.md",
+      "git_blob_sha": "ee009f130e8c07ae1b72093946733406504a076a",
+      "size_bytes": 6039,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/VYUNENKO_K3_RESEARCH_REFERENCE.md",
+      "git_blob_sha": "8e89338124f5270e3fb384fc861bea1403565c2c",
+      "size_bytes": 1693,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/WEB_SURFACE_REAPER_MIGRATION.md",
+      "git_blob_sha": "4ba1caac0fe10dfd053acc4fa53aa1acddb34587",
+      "size_bytes": 700,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/WORKBENCH_CAPABILITIES_V1.md",
+      "git_blob_sha": "3b9c9233425c7322a85b99528de5996733eb7ef3",
+      "size_bytes": 3925,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/WORKFRAME_AUTOSCALING_V1.md",
+      "git_blob_sha": "ec0eb46de35e7752353ab5ac316c2a893b02408e",
+      "size_bytes": 2484,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/X86_64_MMU_CONTRACT_V1.md",
+      "git_blob_sha": "ae0ff68da1db1de7e733036eff83508b9c301c27",
+      "size_bytes": 2635,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/XP_SP3_GAME_SESSION_TELEMETRY.md",
+      "git_blob_sha": "cd0b06abda514a226840c15e9119776c9c90477f",
+      "size_bytes": 908,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/adr/0001-native-ownership-and-module-boundaries.md",
+      "git_blob_sha": "27c2acbb1dc503682349392e4352952a624b600c",
+      "size_bytes": 1177,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/adr/0002-abi-and-read-only-capabilities.md",
+      "git_blob_sha": "50071996bc0262deda85dca34ffe8ca8479ef0ad",
+      "size_bytes": 1215,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "git_blob_sha": "3f433aa552db7dba3943e252d5b760bd55b84459",
+      "size_bytes": 466,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/architecture/CORE_FUNCTION_ARCHITECTURE.md",
+      "git_blob_sha": "61651315f6c730c97508c107392b68465b7b47f5",
+      "size_bytes": 11876,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/clinical-safety-architecture.md",
+      "git_blob_sha": "1de4c83e1edfebdf16da7b2561036e8bf7640507",
+      "size_bytes": 330,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/clusters/architecture.md",
+      "git_blob_sha": "beb2b6fbed08a9d19d5cea79b4cd61ae3e4a0f7b",
+      "size_bytes": 1574,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/clusters/federation.md",
+      "git_blob_sha": "d485e296a1786e857ee64950c7a215dd28bc09ed",
+      "size_bytes": 1236,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/clusters/governance-planning.md",
+      "git_blob_sha": "ba7e92e0708854d66f553a43b54bb3bd499e1504",
+      "size_bytes": 1300,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/clusters/processor-labs.md",
+      "git_blob_sha": "d84644408f233f2f3561decbf842425566203748",
+      "size_bytes": 1625,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/clusters/quality-evidence.md",
+      "git_blob_sha": "cade726eed177b8804760b91e6966baa690c9d0e",
+      "size_bytes": 1731,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/clusters/ui-visual.md",
+      "git_blob_sha": "5c9bbc2e72652285f0247a99969a485767935f37",
+      "size_bytes": 1008,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/CHANGE_PLAN_IMPLEMENTATION_V1.md",
+      "git_blob_sha": "913642b06f05b253855add3220a8a3ef9d5301d9",
+      "size_bytes": 1491,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/PLATFORM_BUILD_ADOPTION.md",
+      "git_blob_sha": "9376a229e2a02784ecede85fa880f469b4840caf",
+      "size_bytes": 1324,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/native-quality-standard.md",
+      "git_blob_sha": "e3d5cc1407d69abb6d9620c57fe3b39e4950379c",
+      "size_bytes": 5986,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/arm-isa-evidence-v1.md",
+      "git_blob_sha": "d7a3670c9001eb433ba0b8b5d641569c401dd479",
+      "size_bytes": 3594,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/assembly-fabric-v1.md",
+      "git_blob_sha": "755b826bb15643335aa958c71e01e0ebc282c097",
+      "size_bytes": 2761,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/assembly-native-integration.md",
+      "git_blob_sha": "a654c9f1776a1e1437c97a1267ac5008541631ba",
+      "size_bytes": 3292,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/capacitor-reverse-current-recovery-v1.md",
+      "git_blob_sha": "f926e07bb3eb8a9e8e98e6c37db3e1589106491a",
+      "size_bytes": 3837,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/fly-swarm-simulation-v1.md",
+      "git_blob_sha": "569f2dfb697662374ade710b9823304865064864",
+      "size_bytes": 3481,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/future-dirty-swag-uptown-bounce-2026.md",
+      "git_blob_sha": "60468e369042c1939d172dcefd4463eb30e57892",
+      "size_bytes": 1964,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/github-ecosystem-modernization.md",
+      "git_blob_sha": "4553f7b8ad9bf08dd0c10aabd6f3f9d0301aea91",
+      "size_bytes": 4214,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/host-hardware-qualification-v1.md",
+      "git_blob_sha": "e068e0cb7035e9f2eff89c215ed997fef30d57c0",
+      "size_bytes": 5010,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/lco-scientific-continuity-v1.md",
+      "git_blob_sha": "fc04709ec22f34e18579f477d4487e5a30c79bdb",
+      "size_bytes": 3182,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/low-level-memory-map-integrity.md",
+      "git_blob_sha": "4e6eeeb57d691fbfb2682fb0d6928be1586865b0",
+      "size_bytes": 2950,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/mora-fds-uptown-bounce-2026.md",
+      "git_blob_sha": "479cbebf7b9cf4633adb8b53c94825564076aa31",
+      "size_bytes": 4339,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/mora-native-shell-v1.md",
+      "git_blob_sha": "1626df9a93ff72d0527b4ebb2f538c1442deb12e",
+      "size_bytes": 2354,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/native-capacity-expansion-v1.md",
+      "git_blob_sha": "99fc60cc5391fc87dedd6933884f2d9984998277",
+      "size_bytes": 3984,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/native-language-support-v1.md",
+      "git_blob_sha": "40068b3b023bfdfde3300d4714b0040d5b9cc6ce",
+      "size_bytes": 4563,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/native-shell-ux-2027.md",
+      "git_blob_sha": "a63e570870a08fedb1dc74c2212a76a60e487e11",
+      "size_bytes": 2813,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/pytyliki-backend-runtime-v1.md",
+      "git_blob_sha": "456b25cdc3fb8076056c28e2e644582aba9ad3e2",
+      "size_bytes": 5496,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/pytyliki-catch-buffer-preservation-v1.md",
+      "git_blob_sha": "7ba650fd22e305331c1b6c831b7370df8b718d9c",
+      "size_bytes": 3076,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/pytyliki-engineering-board-workbench-v1.md",
+      "git_blob_sha": "ee60adbba2b184273fc0548b06f32fa3c6f91bbf",
+      "size_bytes": 1471,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/pytyliki-function-first-language.md",
+      "git_blob_sha": "c23bf5c1f5e0e29f7fbbfeb1708eb73d0b7c59f1",
+      "size_bytes": 5497,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/pytyliki-workbench-command-deck-v1.md",
+      "git_blob_sha": "ac0ae69795ebcad8361ab02b09a07eb34406d141",
+      "size_bytes": 759,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/retro-future-luxury-ui-2026-12-04.md",
+      "git_blob_sha": "159a3ab86f738079bc9330b32acf176d60cc22e9",
+      "size_bytes": 3688,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/saas-backend-v1.md",
+      "git_blob_sha": "48a70ef540d926aff9b4f4fe93149c0c33bb8b24",
+      "size_bytes": 1165,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/veloradesk-file-workbench-v1.md",
+      "git_blob_sha": "8e62ebeb401660cc24827018d661f3498fae6338",
+      "size_bytes": 2536,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/vhs-language-stack-v1.md",
+      "git_blob_sha": "9757165bd130dd2384a303528c75b8f936c7a617",
+      "size_bytes": 2688,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/warm-atelier-native-ui.md",
+      "git_blob_sha": "9c63cf24dd0ce1320ffd90b73f8aeaf4ef2975e1",
+      "size_bytes": 2847,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/engineering/next10/wild-infrastructure.md",
+      "git_blob_sha": "44accecbfc76d1aab3e2e8759544b25da9b82b96",
+      "size_bytes": 2326,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/errors/PYT-E0107.md",
+      "git_blob_sha": "1cbd36f7b66907e474a4e29be0db44588f6eda4c",
+      "size_bytes": 808,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/errors/PYT-E0108.md",
+      "git_blob_sha": "c16cc91d8638143614f02e73b3bb7788304d0734",
+      "size_bytes": 596,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/errors/PYT-E0109.md",
+      "git_blob_sha": "d3f68a6e1e7203b92cce0748fbb352a3380c7831",
+      "size_bytes": 600,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/handbook/ARCHITECTURE_MAP.md",
+      "git_blob_sha": "9490b9aad387d7e411f3f6c37197a1c81d1e7e25",
+      "size_bytes": 1490,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/handbook/BRANCHES_AND_VERSIONING.md",
+      "git_blob_sha": "5f439c8365b6c458d44b41d52d2ef6f2fb05b5af",
+      "size_bytes": 1919,
+      "kind": "guide",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/handbook/DESIGN_SYSTEM.md",
+      "git_blob_sha": "c749bec84d2ee1debbebfc00fc550c74030c86c4",
+      "size_bytes": 1263,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/handbook/LEARNING_PATH.md",
+      "git_blob_sha": "7632076fe65a1d99d763ee6c96c7f75ad463277b",
+      "size_bytes": 3028,
+      "kind": "guide",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/handbook/QUALITY_AND_COMPLETION.md",
+      "git_blob_sha": "f9ce60eb332d30ecc90ba9bff3fbaf1123a4fef2",
+      "size_bytes": 2240,
+      "kind": "guide",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/handbook/SUPPLEMENTARY_MATERIALS.md",
+      "git_blob_sha": "24857c05058921a5060612f539f9e032ebffd71e",
+      "size_bytes": 1202,
+      "kind": "guide",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/handbook/index.md",
+      "git_blob_sha": "051039dc84ee0328f94e0bf06fd2b6525653ed28",
+      "size_bytes": 3498,
+      "kind": "guide",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/integrations/SUPABASE_ADAPTER_V1.md",
+      "git_blob_sha": "2e35be00216123022930e3c36393ef04e31072c0",
+      "size_bytes": 1213,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/migrations/reaper-subsystem-import-2026-12-28.md",
+      "git_blob_sha": "a06bdceda80d532abc97e71a659140c2fca9be1a",
+      "size_bytes": 722,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/product/APPLICATION_LAYERS_2026.md",
+      "git_blob_sha": "c798560461f9a9147919dfcec2df736b5b655c34",
+      "size_bytes": 4145,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-27-robotics-core.md",
+      "git_blob_sha": "528dba18946ff893854b2ba89259f91dfd50ff9b",
+      "size_bytes": 5610,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/uiux/CONCEPT_REFRESH_2026.md",
+      "git_blob_sha": "fb12aca56379d77f453557a7226c6659d3375add",
+      "size_bytes": 2105,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "docs/visual-atlas/IDENTITY.md",
+      "git_blob_sha": "e2b9431dd4e584f79ffdf5e9df2a24c4fc2b9acd",
+      "size_bytes": 2550,
+      "kind": "design-system",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "duck-system-suite/README.md",
+      "git_blob_sha": "3aab96f87aba3c21fd8bc7f28b08b67f39ced197",
+      "size_bytes": 1906,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "ecosystem-foundation/FOUNDATION_CONTRACT.md",
+      "git_blob_sha": "f0578b1cd27868e16a398332c3e366456262197f",
+      "size_bytes": 1068,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "ecosystem-foundation/README.md",
+      "git_blob_sha": "2fa90c524a90ca84fff2124a5b6ad2ebd2f4f5dc",
+      "size_bytes": 1677,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "examples/README.md",
+      "git_blob_sha": "f8664ee0f2bb42fa0f9e20cef8105f11c4e6141c",
+      "size_bytes": 1798,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "examples/native-languages/README.md",
+      "git_blob_sha": "b3752b22b3237f499826b2c7faef8b3a7d55bfc3",
+      "size_bytes": 2161,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "federation/ANATIDAE_NAMING_CANON.md",
+      "git_blob_sha": "e25cc586e2e21ce58f0bee4177e09308bf1c2cf7",
+      "size_bytes": 8285,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "federation/DAK_NAMING_CANON.md",
+      "git_blob_sha": "89b61451f3cb9c73c52e0c4666c513a98e039c70",
+      "size_bytes": 803,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "fixtures/README.md",
+      "git_blob_sha": "1f0d7c66c18d528f8c3a54c0db8aa88ef04ce5e4",
+      "size_bytes": 543,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "include/README.md",
+      "git_blob_sha": "bd58b56b2013070301b4bf79580b5c50ee5331ea",
+      "size_bytes": 783,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "integrations/dak-anthem/README.md",
+      "git_blob_sha": "2aa74ac8bc4a7e2b371d415d2cf119e7e547dbbe",
+      "size_bytes": 425,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "integrations/darknight-letter-functions/INTEGRATION.md",
+      "git_blob_sha": "eeb42a05521aa4e905942c431a4df534adc1089a",
+      "size_bytes": 727,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "integrations/dind/README.md",
+      "git_blob_sha": "194456a2b6dcc03d42dc1a8d3b4b291c909ea889",
+      "size_bytes": 1212,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "integrations/frameforge/README.md",
+      "git_blob_sha": "ead3a8db905c8f50a1b5db875d9d226019da8b48",
+      "size_bytes": 833,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "integrations/nervafind/README.md",
+      "git_blob_sha": "bb563b22045887cfdf8357b2bee98b1b28201f8b",
+      "size_bytes": 2633,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "integrations/potreby-telemetry/README.md",
+      "git_blob_sha": "766dd5c8aecb9f4777bd6e9c13dd3815989f4e01",
+      "size_bytes": 636,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "math/README.md",
+      "git_blob_sha": "fbbf9289803405e2e8e8b5661be13e00a844375d",
+      "size_bytes": 2149,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "math/capacitor-recovery-v1.md",
+      "git_blob_sha": "bb478bca106dabbed1d6c9131e5d432c2cdf1be7",
+      "size_bytes": 1987,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "mini-apps/README.md",
+      "git_blob_sha": "3bfcbafb6517d8428f249189e4f476ad8daecf80",
+      "size_bytes": 1416,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "mobile/backend/README.md",
+      "git_blob_sha": "f8b6f50370c77a9098a561ec5ef1796e18b85b31",
+      "size_bytes": 1230,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "modules/README.md",
+      "git_blob_sha": "a0bfb73d799983e555ab03dc70fdcc4fc6984fef",
+      "size_bytes": 503,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "modules/duck_system_tools_bootstrap/README.md",
+      "git_blob_sha": "42809b491bf5d6f815dbad361d3197cab5089389",
+      "size_bytes": 519,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "modules/memory/README.md",
+      "git_blob_sha": "a8557fd4becd7287d43854037a10c8330859ffc6",
+      "size_bytes": 1995,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "modules/physics2d/README.md",
+      "git_blob_sha": "4348f25750414ae013e7419591eed19cb9c76264",
+      "size_bytes": 1459,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "modules/polyglot-native/README.md",
+      "git_blob_sha": "5aa3d0b59475057d937c281bd4ef8b93726eb799",
+      "size_bytes": 3162,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "native-swift/README.md",
+      "git_blob_sha": "1521101bb1659ede3d8a2b23b2d042112a650982",
+      "size_bytes": 603,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/README.md",
+      "git_blob_sha": "a16207cf7d6ddedcc4621966046f296cef2bff5d",
+      "size_bytes": 804,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/nextgen/CROSS_REPOSITORY_CONTRACTS.md",
+      "git_blob_sha": "88b66cb2d1a1649a9e2d857109e957beeb4b1b42",
+      "size_bytes": 2080,
+      "kind": "specification-candidate",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/nextgen/ITERATIONS.md",
+      "git_blob_sha": "e87b570ef25daf35302ddc1f25d7714f48046917",
+      "size_bytes": 1372,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/nextgen/ROADMAP.md",
+      "git_blob_sha": "02c739c4e08f9a9c21d80c74dc0db6696979775a",
+      "size_bytes": 1938,
+      "kind": "roadmap",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "polyglot-fabric/README.md",
+      "git_blob_sha": "29a6b0af65151dad8341048ef0f5ff5cc50d7608",
+      "size_bytes": 4337,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "polyglot-mesh/README.md",
+      "git_blob_sha": "a0580be1683ce0e23f1ad08fe111a7b3371a8792",
+      "size_bytes": 5194,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "polyglot-nexus/README.md",
+      "git_blob_sha": "21cdbd947e5e7e8ccb84924817845b8c5ea50316",
+      "size_bytes": 2225,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "polyglot/FABRIC.md",
+      "git_blob_sha": "38a81508fbe8f73392a3e278fc90841ccd7a648a",
+      "size_bytes": 2392,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "polyglot/LOOM.md",
+      "git_blob_sha": "e6113c27c186ba3c5463731486df11f23153263d",
+      "size_bytes": 3695,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "polyglot/README.md",
+      "git_blob_sha": "11d161a9777822c9780f1fdef6e772fddc07795c",
+      "size_bytes": 4294,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "polyglot/loom/FORMAT.md",
+      "git_blob_sha": "7f4c9f3ff32f53603fdbdf7d233730cca9b1720e",
+      "size_bytes": 3426,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "polyweave/README.md",
+      "git_blob_sha": "37e99a195022b61aa32b94e64975e6f25cbd70f5",
+      "size_bytes": 2927,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "reaper-ops/README.md",
+      "git_blob_sha": "91b7224c22d951355362810e0b04813065c6b367",
+      "size_bytes": 630,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "robotics/swarm_model.v1.md",
+      "git_blob_sha": "dace8f18852cdcd65c4467e7cad4bfb75647ce8a",
+      "size_bytes": 3451,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "schemas/README.md",
+      "git_blob_sha": "a21505708f39c98abf0bd4bfdc7a7cfd4123a2f0",
+      "size_bytes": 316,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "scripts/README.md",
+      "git_blob_sha": "aee730b05574d022fdc81baf5921ba7c83f811df",
+      "size_bytes": 402,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "src/README.md",
+      "git_blob_sha": "d8b5acde52b35dc9ad022f2f9ddb895950bb4ab1",
+      "size_bytes": 904,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "tests/README.md",
+      "git_blob_sha": "ea495269a0db8e45d25224a3de178683821270b1",
+      "size_bytes": 884,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "tools/README.md",
+      "git_blob_sha": "43b590223eb5d97af2267944a58abedd46f92f14",
+      "size_bytes": 904,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "ui/2027/README.md",
+      "git_blob_sha": "3d04e0df2c9ac66d6530dd8172ace320c36def0e",
+      "size_bytes": 1771,
+      "kind": "readme",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "ui/2027/REAPER_VIEW.md",
+      "git_blob_sha": "f77437439a0adf071164811cffaf94fb5af77823",
+      "size_bytes": 2094,
+      "kind": "reference",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    },
+    {
+      "path": "vendor/reaper_frontend/NOTICE.md",
+      "git_blob_sha": "72b9a397c8897614fc2f64214008f95ca43cdeb9",
+      "size_bytes": 1242,
+      "kind": "legal",
+      "review_status": "pending-content-review",
+      "implementation_status": "unverified"
+    }
+  ]
+}
