@@ -185,7 +185,7 @@ pl_x86_64_status pl_x86_64_mapping_validate(
         (size & (PL_X86_64_PAGE_SIZE - UINT64_C(1))) != 0u) {
         return PL_X86_64_MISALIGNED;
     }
-    if ((flags & ~PL_X86_64_MAP_KNOWN_FLAGS) != 0u ||
+    if ((flags & ~(uint64_t)PL_X86_64_MAP_KNOWN_FLAGS) != 0u ||
         (flags & PL_X86_64_MAP_READ) == 0u ||
         ((flags & PL_X86_64_MAP_USER) != 0u &&
          (flags & PL_X86_64_MAP_GLOBAL) != 0u)) {
