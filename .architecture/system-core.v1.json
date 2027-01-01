@@ -1,0 +1,160 @@
+{
+  "schema": "ivhs.system-core.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "product": "Pytyliki",
+  "domain": "bounded processor, memory, ISA, ABI and hardware-observation mechanisms",
+  "runtime": "C11/CMake native core with Reaper-owned policy contracts",
+  "architecture": {
+    "entrypoint": "composition",
+    "modules": [
+      {
+        "id": "target-contract",
+        "kind": "contract",
+        "maturity": "implemented",
+        "sources": [
+          "src/core.c",
+          "src/core.h"
+        ],
+        "tests": [
+          "asm-gate/tests/test_kernel_add.c"
+        ],
+        "depends": [],
+        "owns": "Target identity, ABI widths, hardware profile and measurement context."
+      },
+      {
+        "id": "memory-kernel",
+        "kind": "native-mechanism",
+        "maturity": "partial",
+        "sources": [
+          "src/embedded_kernel.c",
+          "src/iron_core.c"
+        ],
+        "tests": [
+          "automation/reaper/memory_arena_tests.rpr"
+        ],
+        "depends": [
+          "target-contract"
+        ],
+        "owns": "Bounded memory and allocation primitives with explicit capacity failure."
+      },
+      {
+        "id": "device-boundary",
+        "kind": "hardware-adapter",
+        "maturity": "partial",
+        "sources": [
+          "src/hw_rules.c",
+          "src/hw_rules.h"
+        ],
+        "tests": [
+          "automation/reaper/test_china_hardware_profile_v1.rpr"
+        ],
+        "depends": [
+          "target-contract",
+          "memory-kernel"
+        ],
+        "owns": "Read-only hardware rules, MMIO/DMA admission and target-qualified access."
+      },
+      {
+        "id": "processor-services",
+        "kind": "native-service",
+        "maturity": "partial",
+        "sources": [
+          "automation/reaper/processor_kernel.rpr",
+          "automation/reaper/sysmon_pulse_core.rpr"
+        ],
+        "tests": [
+          "automation/reaper/telemetry_budget_tests.rpr"
+        ],
+        "depends": [
+          "target-contract",
+          "memory-kernel"
+        ],
+        "owns": "Processor topology, measurement and bounded telemetry contracts."
+      },
+      {
+        "id": "composition",
+        "kind": "composition",
+        "maturity": "implemented",
+        "sources": [
+          "repository_kernel.rpr",
+          "integrations/reaper/application_core.rpr"
+        ],
+        "tests": [
+          "automation/reaper/workstation_experience_v1_tests.rpr"
+        ],
+        "depends": [
+          "device-boundary",
+          "processor-services"
+        ],
+        "owns": "Single policy entrypoint for processor-workbench capabilities and evidence."
+      }
+    ],
+    "lifecycle": {
+      "initial": "cold",
+      "states": [
+        "cold",
+        "validating",
+        "ready",
+        "degraded",
+        "stopping",
+        "stopped",
+        "failed"
+      ],
+      "transitions": {
+        "cold": [
+          "validating",
+          "failed"
+        ],
+        "validating": [
+          "ready",
+          "degraded",
+          "failed"
+        ],
+        "ready": [
+          "degraded",
+          "stopping",
+          "failed"
+        ],
+        "degraded": [
+          "ready",
+          "stopping",
+          "failed"
+        ],
+        "failed": [
+          "validating",
+          "stopping"
+        ],
+        "stopping": [
+          "stopped"
+        ],
+        "stopped": []
+      },
+      "readiness_rule": "ready is emitted only after every required dependency has completed its own initialization and verification"
+    }
+  },
+  "invariants": [
+    "Hardware discovery is read-only unless a qualified adapter and explicit authorization permit an operation.",
+    "Every measurement carries units, target identity, bounds and a deterministic completion condition.",
+    "Memory, bus and device operations are bounded by explicit ranges, alignment and capability checks.",
+    "An ISA or performance claim is limited to the host profile that was actually measured."
+  ],
+  "boundaries": [
+    "The composition root orchestrates owned modules; it does not duplicate their domain algorithms.",
+    "Cross-repository capabilities are consumed through versioned contracts and explicit adapters, never shared mutable state.",
+    "A declared capability is not evidence of execution, hardware access, safety, or production readiness."
+  ],
+  "migration": {
+    "supersedes": [
+      "docs/ARCHITECTURAL_CONSOLIDATION_100_V1.md",
+      ".vhs/architecture-consolidation-100.v1.json",
+      "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+    ],
+    "policy": "The architecture graph is the active source of subsystem ownership and dependency truth. Legacy numeric registers remain historical evidence only; they are not runtime backlogs, completion scores, or independent authorities."
+  },
+  "verification": {
+    "validator": "tools/validate_system_core.py",
+    "command": "python tools/validate_system_core.py",
+    "ci_status": "pending"
+  }
+}
