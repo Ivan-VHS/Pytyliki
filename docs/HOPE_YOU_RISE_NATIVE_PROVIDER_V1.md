@@ -87,10 +87,13 @@ ctest --test-dir build --output-on-failure -R hope-you-rise-native-contract-v1-t
 
 The target uses the repository's C11 compiler profile. The focused test validates the native contracts only; it is not evidence of a hardware renderer.
 
-## Related sources
+## Engine source and upgrade evidence
 
-- [HopeYouRise Reaper contract](https://github.com/Ivan-VHS/Reaper/blob/main/docs/HOPE_YOU_RISE_ENGINE_V1.md)
-- [HopeYouRise technology roadmap](https://github.com/Ivan-VHS/Reaper/blob/main/docs/HOPE_YOU_RISE_TECHNOLOGY_ROADMAP_V1.md)
+The canonical reusable C17 engine is maintained in [Ivan-VHS/HopeYouRise](https://github.com/Ivan-VHS/HopeYouRise), with public headers in `engine/hyr/include/hyr`. Reaper's `.rpr` modules remain the gameplay-policy and validation layer; they are not a replacement for the native engine ABI.
+
+When this provider is requalified against a newer engine revision, pin the exact HopeYouRise commit and attach same-SHA CMake/CTest, Zig 0.17.1 build/test and `hyr-minimal-game` consumer receipts. The provider still validates descriptors only and must not be promoted to a GPU implementation from a successful contract check.
+- [HopeYouRise consumer quickstart](https://github.com/Ivan-VHS/HopeYouRise/blob/main/docs/ENGINE_CONSUMER_QUICKSTART.md)
+- [HopeYouRise implementation status](https://github.com/Ivan-VHS/HopeYouRise/blob/main/docs/IMPLEMENTATION_STATUS.md)
 - [DAK Game Engine Core](https://github.com/Ivan-VHS/DAK/blob/main/docs/DAK_GAME_ENGINE_CORE_V1.md)
 - [DAK runtime-services work (draft PR #410)](https://github.com/Ivan-VHS/DAK/pull/410)
 - [Pytyliki native backend binding](REAPER_BACKEND_BINDING_V1.md)
