@@ -250,6 +250,23 @@ add_library(pytyliki_project_path_policy STATIC
 )
 target_include_directories(pytyliki_project_path_policy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+add_library(pytyliki_x86_64_mmu_contract STATIC
+    src/x86_64_mmu_contract.c
+    src/x86_64_mmu_contract.h
+)
+target_include_directories(pytyliki_x86_64_mmu_contract
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_features(pytyliki_x86_64_mmu_contract PUBLIC c_std_11)
+set_target_properties(pytyliki_x86_64_mmu_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+install(TARGETS pytyliki_x86_64_mmu_contract ARCHIVE DESTINATION lib)
+install(FILES src/x86_64_mmu_contract.h DESTINATION include/pytyliki)
+
 set_target_properties(
   pytyliki_division pytyliki_locale_tag pytyliki_k3
   pytyliki_qcs pytyliki_atomic_quantum pytyliki_trace
@@ -426,6 +443,18 @@ if(BUILD_TESTING)
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)
   add_test(NAME native-project-path-policy-v1 COMMAND pytyliki-project-path-policy-tests)
+
+  add_executable(pytyliki-x86-64-mmu-tests tests/test_x86_64_mmu_contract.c)
+  target_link_libraries(pytyliki-x86-64-mmu-tests PRIVATE pytyliki_x86_64_mmu_contract)
+  target_compile_features(pytyliki-x86-64-mmu-tests PRIVATE c_std_11)
+  if(MSVC)
+    target_compile_options(pytyliki-x86-64-mmu-tests PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(pytyliki-x86-64-mmu-tests PRIVATE
+      -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -UNDEBUG
+    )
+  endif()
+  add_test(NAME x86-64-mmu-contract-v1 COMMAND pytyliki-x86-64-mmu-tests)
 
   add_executable(pytyliki-audio-render-profile-tests tests/test_audio_render_profile.c)
   target_link_libraries(pytyliki-audio-render-profile-tests PRIVATE pytyliki_core)
@@ -911,13 +940,6 @@ endif()
 
 # Pytyliki Core v1 source-check slice for Duck system foundations.
 if(BUILD_TESTING)
-  add_executable(pytyliki-source-check
-    src/pytyliki_source.c
-    tools/pytyliki_source_check.c
-  )
-  target_include_directories(pytyliki-source-check PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-  )
   if(MSVC)
     target_compile_options(pytyliki-source-check PRIVATE /W4 /WX)
   else()

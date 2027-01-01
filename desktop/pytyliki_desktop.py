@@ -39,6 +39,7 @@ from tkinter.scrolledtext import ScrolledText
 
 from control_center import ControlCenterWindow
 from native_theme import palette_for
+from layout_geometry import landscape_geometry
 
 
 def _candidate_cli_paths() -> list[Path]:
@@ -205,8 +206,11 @@ class PytylikiWorkbench(tk.Tk):
         _set_windows_dpi_awareness()
         super().__init__()
         self.title("Pytyliki Processor Engineering Workbench")
-        self.geometry("1480x900")
-        self.minsize(1040, 680)
+        width, height = landscape_geometry(self.winfo_screenwidth(), self.winfo_screenheight())
+        self.geometry(f"{width}x{height}")
+        minimum_width = min(width, 1040)
+        minimum_height = (minimum_width * 9) // 16
+        self.minsize(minimum_width, minimum_height)
         self._ui_preferences = _load_ui_preferences()
         self._font_size = int(self._ui_preferences.get("font_size", 10))
         self._apply_ivhs_theme()
