@@ -1,0 +1,44 @@
+{
+  "schema": "ivan-vhs.reaper-portfolio-peer.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "pytyliki",
+    "full_name": "Ivan-VHS/Pytyliki"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "fabric_schema": "ivan-vhs.reaper-portfolio-fabric.v1",
+    "registry_revision": "81f9a3b8688e337fe5cdfa9fec817692ab048cd4"
+  },
+  "role": "C11 systems workbench for read-only hardware profiles, bounded measurements, memory experiments and native diagnostics.",
+  "authority": "Pytyliki owns processor discovery, measurements, memory experiments and bounded native mechanisms; Reaper consumes declared facts and plans only.",
+  "exports": [
+    "pytyliki.hardware-profile.v1",
+    "pytyliki.native-diagnostics.v1"
+  ],
+  "imports": [
+    "reaper.project-context.v1",
+    "reaper.build-intent.v1",
+    "dak.target-profile.v1"
+  ],
+  "routes": [
+    "hub-context-pytyliki",
+    "hub-export-pytyliki-hardware-profile",
+    "hub-export-pytyliki-native-diagnostics",
+    "hub-special-pytyliki-build-intent",
+    "peer-dak-pytyliki-target-profile",
+    "peer-pytyliki-dak-hardware-profile"
+  ],
+  "guardrails": [
+    "Hardware discovery is read-only; no implicit device writes.",
+    "Measurements are host-specific evidence, not universal rankings.",
+    "Native libraries are explicitly selected and checked against a versioned ABI."
+  ],
+  "verification": {
+    "files": [
+      "README.md"
+    ],
+    "validator": "scripts/validate_portfolio_fabric.py",
+    "mode": "contract-only"
+  }
+}
