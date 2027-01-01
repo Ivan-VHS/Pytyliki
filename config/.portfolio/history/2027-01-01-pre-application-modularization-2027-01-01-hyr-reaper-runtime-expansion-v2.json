@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-hyr-reaper-runtime-expansion-v2",
+  "repository": "Ivan-VHS/Pytyliki",
+  "contribution": "Provide read-only benchmark workload definitions and target-provenance requirements for the expanded HYR runtime: fixed-step, AABB, rollback, draw-list, render, asset DAG, frame-graph and AI workloads.",
+  "deliverables": [
+    "docs/HYR_RUNTIME_V2_BENCHMARK_PROFILE.md"
+  ],
+  "evidence": "GitHub commit e525a0a27bd88d59c71a4e559e2c28c57d1db0bc adds the runtime-v2 benchmark profile. No hardware timings or performance claims are fabricated; measurement requires a named target and recorded receipt.",
+  "status": "implemented"
+}
