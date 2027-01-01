@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-portfolio-roadmap-auto-realization",
+  "repository": "Ivan-VHS/Pytyliki",
+  "contribution": "Define a C11-specific staged roadmap for read-only hardware discovery, stable diagnostics, bounded measurements, versioned ABI conformance, fuzzing and reproducible release evidence.",
+  "deliverables": [
+    "docs/PORTFOLIO_ROADMAP_2027.md",
+    ".portfolio/task.json"
+  ],
+  "evidence": "Roadmap committed on feat/portfolio-roadmap-auto-realization-2027-01-01 at ea7dbed678d52231e39c4b7af8307183bb99e0e5. The task record is part of the same branch; local CI and remote main/global portfolio verification remain pending.",
+  "status": "implemented"
+}
