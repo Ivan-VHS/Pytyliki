@@ -60,3 +60,38 @@ Run `python growth/search_visibility_audit.py` from the repository root. Use `--
 Roll out in this order: improve the public entry page and technical guides → verify domain/canonicals/sitemap/Search Console → publish one evidence-led demo → start consent-aware campaign/CRM tracking → review the funnel monthly and improve the weakest step before increasing spend.
 
 **Primary success action:** a qualified developer reaches the setup guide, runs a documented diagnostic and produces a reproducible report or a useful issue.
+
+
+## 2027 market positioning, enterprise offer and competitive plan
+
+### Market position
+Position Pytyliki as a **reproducible processor-diagnostics and hardware-evidence workbench for engineering teams**. Do not position it as a generic PC monitor or as a universal benchmark suite. Its wedge is read-only host discovery, bounded workloads, explicit measurement conditions and inspectable native integration boundaries.
+
+**Primary buyers:** workstation and hardware validation leads, embedded-system teams, systems-software maintainers, technical support organizations and independent hardware labs. **Daily users:** C/C11 engineers, QA engineers and field technicians.
+
+### Competitive frame
+The comparison set includes HWiNFO for broad hardware inventory/monitoring, CPU-Z for processor identification, and Geekbench/OCCT for benchmark and stress-test workflows. Pytyliki should not claim equivalent sensor coverage, long-duration stress testing or universal benchmarking. Win by making the run conditions, bounds, host facts and report evidence easy to reproduce and review. Reference points: [HWiNFO](https://www.hwinfo.com/), [CPU-Z](https://www.cpuid.com/softwares/cpu-z.html), [OCCT](https://www.ocbase.com/).
+
+### Enterprise packaging
+- **Community:** local CLI, Workbench, public schemas, reproducible examples and local reports.
+- **Engineering Team (future commercial package):** signed releases, approved test profiles, shared report templates, retention/export controls and priority support.
+- **Enterprise (gated roadmap):** centrally managed runners, private/on-prem report aggregation, role-based access, audit retention, offline deployment, vulnerability response, SBOM/provenance and a documented support SLA.
+
+Do not sell fleet management, remote execution or certified hardware coverage until the agent, security controls, supported-device matrix and operating procedures exist and are tested.
+
+### SaaS fit and revenue model
+Keep the diagnostic engine **local-first and usable without an account**. A later SaaS or self-hosted control plane can distribute signed test profiles, collect opt-in evidence and compare fleet results; the measurement agent should remain usable offline. Validate buyer demand before implementing multi-tenancy. Initial monetization should be support, validated team workflows and enterprise deployment—not a forced cloud subscription.
+
+### SEO and conversion architecture
+Build a pillar page for *processor diagnostics for engineering teams*, supported by task pages for CPU feature discovery, bounded CPU/memory measurements, reproducible benchmark reports, embedded-system host checks and the native C ABI. Target phrases naturally: C11 processor diagnostics, CPU capability detection, reproducible CPU benchmark, hardware validation report, Linux processor diagnostics, Windows processor diagnostics. Every guide should include host, compiler, command, run bounds, expected output and limitations. Conversion action: download/build → run the first profile → export a report → submit a reproducible issue or request a team evaluation.
+
+### Market activity: first 90 days
+1. **Days 1–30:** publish one methodology guide, a verified Windows/Linux compatibility matrix and a real 90-second first-report demo. Add a sanitized example report to the repository.
+2. **Days 31–60:** invite a small cohort of systems and embedded maintainers; publish two reproducible workload walkthroughs and respond to every actionable issue with a tested example.
+3. **Days 61–90:** publish a release comparison based only on repeatable local measurements, run a technical community Q&A and interview qualified team evaluators before designing a hosted tier.
+
+### Growth scorecard
+Track successful first reports, time-to-first-report, repeat runs, report exports, issue reproduction rate, supported-host coverage, qualified team evaluations and support response time. Track stars and downloads as discovery signals only; never present them as active users or revenue.
+
+### Proof gates
+Before any enterprise or performance claim, retain the tested commit, host model, OS/kernel, compiler, exact command, raw result, repeat count and known variance. Mark every unavailable sensor, platform or privileged operation as unsupported.
