@@ -1,0 +1,28 @@
+{
+  "schema": "pytyliki.dak-inspection-profile.v1",
+  "mode": "read-only",
+  "execution_allowed": false,
+  "limits": {
+    "header_bytes": 96,
+    "manifest_bytes": 1048576,
+    "payload_bytes": 536870912,
+    "alignment": 8
+  },
+  "checks": [
+    "magic",
+    "major-minor-version",
+    "reserved-fields",
+    "section-bounds",
+    "manifest-utf8-json",
+    "wasm-core-v1-magic",
+    "payload-sha256"
+  ],
+  "report_fields": [
+    "format_version",
+    "manifest_size",
+    "payload_size",
+    "payload_sha256",
+    "verification_status"
+  ],
+  "host_mutation": false
+}
