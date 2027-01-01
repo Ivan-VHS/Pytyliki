@@ -313,3 +313,12 @@ Validate untrusted input before side effects
 > “知其界，量其能，方可驭其力。”
 
 <sub>项目箴言 · A project-specific maxim.</sub>
+
+---
+
+## Repository motto
+
+- **Русский:** «Надёжный инструмент превращает повторяющуюся работу в понятный и проверяемый процесс.»
+- **Українська:** «Надійний інструмент перетворює повторювану роботу на зрозумілий і перевірюваний процес.»
+- **English:** “A reliable tool turns repeated work into a clear, verifiable process.”
+- **中文：**「可靠的工具，让重复工作变得清晰且可验证。」
