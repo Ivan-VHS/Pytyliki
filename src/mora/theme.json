@@ -2,7 +2,7 @@
   "schema": "mora.theme.v1",
   "name": "MORA",
   "version": 3,
-  "designManifest": "IVHS MORA 2027 — Graphite / White / Signal Yellow",
+  "designManifest": "IVHS MORA 2027 — Graphite / Chalk / Signal Lime",
   "palettes": {
     "dark": {
       "page": "#070707",
@@ -13,17 +13,17 @@
       "text": "#F7F7F3",
       "secondary": "#DADAD4",
       "muted": "#A6A6A0",
-      "brand": "#FFE600",
-      "brandHover": "#FFF27A",
-      "onBrand": "#090909",
-      "secondaryAccent": "#86B7AA",
-      "onSecondaryAccent": "#0D1B16",
+      "brand": "#B6F36B",
+      "brandHover": "#D0FA98",
+      "onBrand": "#101A24",
+      "secondaryAccent": "#4CC9C0",
+      "onSecondaryAccent": "#062322",
       "border": "#343434",
-      "selection": "#3B3000",
+      "selection": "#20351F",
       "danger": "#F08B8B",
       "onDanger": "#240B0B",
       "success": "#7DD3A7",
-      "warning": "#FFE600",
+      "warning": "#E7B65F",
       "error": "#F08B8B",
       "info": "#8BBFE8",
       "glass": "#141414E8",
@@ -38,13 +38,13 @@
       "text": "#171717",
       "secondary": "#3C3C3C",
       "muted": "#5F5F59",
-      "brand": "#8F7000",
-      "brandHover": "#755900",
+      "brand": "#426D19",
+      "brandHover": "#345912",
       "onBrand": "#FFFFFF",
-      "secondaryAccent": "#3E756B",
+      "secondaryAccent": "#006C70",
       "onSecondaryAccent": "#FFFFFF",
       "border": "#D8D8D2",
-      "selection": "#FFF3A6",
+      "selection": "#E1EED4",
       "danger": "#A12630",
       "onDanger": "#FFFFFF",
       "success": "#176B45",
@@ -57,8 +57,8 @@
   },
   "productAccents": {
     "pytyliki": {
-      "brand": "#FFE600",
-      "secondary": "#86B7AA"
+      "brand": "#B6F36B",
+      "secondary": "#4CC9C0"
     }
   },
   "material": {
@@ -101,9 +101,9 @@
     "pressedOffsetPx": 1
   },
   "motion": {
-    "fastMs": 90,
-    "standardMs": 150,
-    "spatialMs": 210,
+    "fastMs": 120,
+    "standardMs": 180,
+    "spatialMs": 240,
     "reducedMotionMs": 0,
     "ecoVisualsMaxMs": 80,
     "spring": {
@@ -118,10 +118,11 @@
     }
   },
   "typography": {
-    "ui": "Segoe UI",
-    "display": "Segoe UI Variable",
-    "code": "Consolas",
-    "fallback": "Segoe UI, SF Pro Display, system-ui"
+    "ui": "Inter",
+    "display": "Bahnschrift",
+    "code": "Cascadia Code",
+    "fallback": "Inter, Segoe UI, Noto Sans, Arial, sans-serif",
+    "cjk": "Noto Sans SC, Noto Sans JP, Noto Sans KR, sans-serif"
   },
   "defaultPalette": "dark"
 }
