@@ -420,3 +420,53 @@ int32_t pytyliki_v1_plugin_find(const char *id_or_name, pytyliki_plugin_descript
     copy_plugin_descriptor(out, plugin);
     return PYTYLIKI_ABI_OK;
 }
+
+
+#include "reaper/provider_sdk_v1.h"
+#include <math.h>
+
+static ReaperTypedStatus pytyliki_dot2_handler(
+    void *context, const ReaperTypedValue *arguments, size_t count, ReaperTypedValue *result
+) {
+    (void)context;
+    if (arguments == NULL || result == NULL || count != 4U ||
+        arguments[0].kind != REAPER_TYPED_F64 ||
+        arguments[1].kind != REAPER_TYPED_F64 ||
+        arguments[2].kind != REAPER_TYPED_F64 ||
+        arguments[3].kind != REAPER_TYPED_F64)
+        return REAPER_TYPED_INVALID_ARGUMENT;
+    const double value = pytyliki_reaper_dot2_v1(
+        arguments[0].as.f64, arguments[1].as.f64,
+        arguments[2].as.f64, arguments[3].as.f64);
+    if (!isfinite(value)) return REAPER_TYPED_HANDLER_ERROR;
+    result->kind = REAPER_TYPED_F64;
+    result->flags = 0U;
+    result->as.f64 = value;
+    return REAPER_TYPED_OK;
+}
+
+int32_t reaper_provider_register_v1(const ReaperProviderHostV1 *host) {
+    static const ReaperTypedArgumentSpec args[] = {
+        {.kind = REAPER_TYPED_F64}, {.kind = REAPER_TYPED_F64},
+        {.kind = REAPER_TYPED_F64}, {.kind = REAPER_TYPED_F64}
+    };
+    static const ReaperTypedOperationSpec operation = {
+        .domain = "math", .name = "dot2",
+        .abi_major = 1U, .abi_minor = 0U, .required_capabilities = 0U,
+        .arguments = args, .argument_count = 4U,
+        .result = {.kind = REAPER_TYPED_F64},
+        .handler = pytyliki_dot2_handler, .context = NULL
+    };
+    static const ReaperProviderExportV1 provider_export = {
+        .struct_size = (uint32_t)sizeof(ReaperProviderExportV1),
+        .contract_suffix = "math.dot2",
+        .domain = "math", .name = "dot2",
+        .abi_major = 1U, .abi_minor = 0U, .effects = 0U,
+        .operation = &operation
+    };
+    if (host == NULL || host->struct_size < (uint32_t)sizeof(*host) ||
+        host->abi_version != REAPER_PROVIDER_SDK_ABI_VERSION ||
+        host->identity == NULL || host->register_export == NULL)
+        return REAPER_PROVIDER_SDK_ABI_MISMATCH;
+    return host->register_export(host->context, &provider_export);
+}
