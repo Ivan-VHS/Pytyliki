@@ -39,6 +39,6 @@ jobs:
       - name: Install Reaper reference runtime
         run: python -m pip install --disable-pip-version-check --editable ./.reaper-runtime
       - name: Check the Reaper domain contract
-        run: python -m reaper --check "reaper-migration/workbench.v1.rpr"
+        run: python -m reaper --check "reaper-migration/processor_workbench.v1.rpr"
       - name: Execute domain conformance smoke test
         run: python -m reaper "examples/reaper_workbench_smoke.rpr"
