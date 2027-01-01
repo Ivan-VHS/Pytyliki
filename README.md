@@ -1,8 +1,8 @@
 <!-- Pytyliki README · English (US) · maintained by Ivan-VHS -->
 <div align="center">
 <img src="assets/readme/hero-banner-dark.svg" alt="Pytyliki systems workbench hero artwork" width="100%" />
-<img src="assets/readme/dashboard.svg" alt="Pytyliki dashboard visual" width="32%" />
-<img src="assets/readme/workflow.svg" alt="Pytyliki workflow visual" width="32%" />
+<img src="assets/readme/dashboard.svg" alt="Pytyliki dashboard visual" width="49%" />
+<img src="assets/readme/workflow.svg" alt="Pytyliki workflow visual" width="49%" />
 
 # Pytyliki — C11 Processor & Systems Workbench
 
