@@ -360,6 +360,8 @@ const char *pl_sg_status_name(pl_sg_status status) {
         case PL_SG_ERR_OVERFLOW: return "overflow";
         case PL_SG_ERR_BUDGET: return "budget";
         case PL_SG_ERR_IO: return "io";
+        case PL_SG_ERR_DEVICE: return "device";
+        case PL_SG_ERR_UNSUPPORTED: return "unsupported";
         default: return "unknown";
     }
 }

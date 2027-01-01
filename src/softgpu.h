@@ -24,7 +24,9 @@ typedef enum {
     PL_SG_ERR_CAPACITY = -2,
     PL_SG_ERR_OVERFLOW = -3,
     PL_SG_ERR_BUDGET = -4,
-    PL_SG_ERR_IO = -5
+    PL_SG_ERR_IO = -5,
+    PL_SG_ERR_DEVICE = -6,
+    PL_SG_ERR_UNSUPPORTED = -7
 } pl_sg_status;
 
 enum {

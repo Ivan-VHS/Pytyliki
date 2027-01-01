@@ -94,6 +94,8 @@ target_include_directories(pytyliki_locale_tag PUBLIC ${CMAKE_CURRENT_SOURCE_DIR
 # Portable CPU-only replacement backend for bounded graphics and compute work.
 add_library(pytyliki_softgpu STATIC src/softgpu.c src/softgpu.h)
 target_include_directories(pytyliki_softgpu PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+include(cmake/NativeGpuProviders.cmake)
 if(MSVC)
   target_compile_options(pytyliki_softgpu PRIVATE /W4 /sdl)
 else()
