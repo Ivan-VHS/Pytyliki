@@ -1,14 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-all-repositories-zero-na-rollout",
+  "task_id": "2027-01-01-hyr-engine-consolidation",
   "repository": "Ivan-VHS/Pytyliki",
-  "contribution": "Translate each portfolio task into processor/system-level diagnostics, bounded native tests, ABI fixtures or reproducible hardware evidence that reinforces the task without mutating host configuration.",
+  "contribution": "Produce a read-only target benchmark profile for HYR fixed-step simulation, stable draw-list generation, CPU ARGB8888 rendering and bounded collision workloads; preserve processor inventory provenance and avoid host reconfiguration.",
   "deliverables": [
-    "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
-    "SYSTEM_CONTEXT.prompt",
-    ".portfolio/task.json",
-    ".github/workflows/portfolio-task.yml"
+    "docs/HYR_CPU_REFERENCE_BENCHMARK_PROFILE_V1.md"
   ],
-  "evidence": "GitHub Contents API write/read verification; the local GitHub Action validates the task record, role-fit contribution and referenced deliverable paths on every pull request and push.",
+  "evidence": "GitHub artifact commit 888434e969284c4076b41c0c862c1ba7306b1ed9 created docs/HYR_CPU_REFERENCE_BENCHMARK_PROFILE_V1.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
   "status": "implemented"
 }
