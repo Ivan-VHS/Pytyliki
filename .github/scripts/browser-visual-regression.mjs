@@ -15,6 +15,13 @@ const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 1000 },
   { name: "mobile", width: 390, height: 844 }
 ];
+const EIGHT_K_VIEWPORT = {
+  name: "8k-uhd",
+  width: 2560,
+  height: 1440,
+  deviceScaleFactor: 3,
+  fullPage: false
+};
 const LIMIT = Number(process.env.VISUAL_MAX_DIFF_RATIO || "0.003");
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "artifacts", "browser-visual-regression");
@@ -87,7 +94,7 @@ function slug(value) {
 async function capture(browser, origin, route, viewport, side) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
-    deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC",
+    deviceScaleFactor: viewport.deviceScaleFactor || 1, locale: "en-US", timezoneId: "UTC",
     reducedMotion: "reduce"
   });
   try {
@@ -136,8 +143,45 @@ async function capture(browser, origin, route, viewport, side) {
     });
 
     const screenshot = path.join(OUT, side + "-" + slug(route) + "-" + viewport.name + ".png");
-    await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
+    await page.screenshot({ path: screenshot, fullPage: viewport.fullPage !== false, animations: "disabled" });
     return { screenshot, title: metrics.title, overflow: metrics.overflow, violations, errors };
+  } finally {
+    await context.close();
+  }
+}
+
+
+async function capturePhysical8k(browser, origin, route) {
+  const viewport = EIGHT_K_VIEWPORT;
+  const context = await browser.newContext({
+    viewport: { width: 2560, height: 1440 },
+    deviceScaleFactor: 3,
+    locale: "en-US",
+    timezoneId: "UTC",
+    reducedMotion: "reduce"
+  });
+  try {
+    const page = await context.newPage();
+    await page.route("**/*", (request) => {
+      const host = new URL(request.request().url()).hostname;
+      return host === "127.0.0.1" || host === "localhost"
+        ? request.continue()
+        : request.abort();
+    });
+    const response = await page.goto(origin + route, { waitUntil: "domcontentloaded", timeout: 30000 });
+    if (!response || !response.ok()) throw new Error("Could not load " + route + " for 8K capture");
+    await page.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {});
+    const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
+    if (devicePixelRatio !== 3) throw new Error("Chromium did not apply the 3x device pixel ratio.");
+    const screenshot = path.join(OUT, "candidate-" + slug(route) + "-" + viewport.name + ".png");
+    await page.screenshot({ path: screenshot, fullPage: viewport.fullPage !== false, animations: "disabled" });
+    const imageHeader = fs.readFileSync(screenshot).subarray(0, 24);
+    const width = imageHeader.readUInt32BE(16);
+    const height = imageHeader.readUInt32BE(20);
+    if (width !== 7680 || height !== 4320) {
+      throw new Error("Saved 8K screenshot is not exactly 7680x4320 pixels.");
+    }
+    return { screenshot, devicePixelRatio, physicalWidth: width, physicalHeight: height };
   } finally {
     await context.close();
   }
@@ -205,6 +249,18 @@ async function main() {
         );
       }
     }
+    for (const route of ROUTES) {
+      const item = { route, viewport: EIGHT_K_VIEWPORT.name, passed: false };
+      try {
+        const capture = await capturePhysical8k(browser, afterServer.url, route);
+        Object.assign(item, capture);
+        item.passed = true;
+      } catch (error) {
+        item.error = error.message;
+      }
+      checks.push(item);
+      process.stdout.write((item.passed ? "PASS " : "FAIL ") + route + " [8k-uhd · 7680x4320]\n");
+    }
   } finally {
     await browser.close();
     await Promise.all([beforeServer.close(), afterServer.close()]);
@@ -215,7 +271,7 @@ async function main() {
     schemaVersion: 1, generatedAt: new Date().toISOString(),
     browser: "Chromium / Playwright 1.66.1",
     baseline: refs.baseline, candidate: refs.candidate,
-    routes: ROUTES, viewports: VIEWPORTS, maxDiffRatio: LIMIT,
+    routes: ROUTES, viewports: [...VIEWPORTS, EIGHT_K_VIEWPORT], maxDiffRatio: LIMIT,
     passed: failed.length === 0, checks
   };
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 2) + "\n");
