@@ -14,7 +14,13 @@
     "full_name": "Ivan-VHS/Pytyliki",
     "role": "C11 processor and systems workbench",
     "focus": "Read-only hardware discovery, bounded CPU/memory workloads, source inspection and native interfaces.",
-    "first_work": "PYT-001"
+    "first_work": "PYT-001",
+    "task_ids": [
+      "PYT-001",
+      "PYT-002",
+      "PYT-003",
+      "PYT-004"
+    ]
   },
   "constraints": [
     "Keep hardware discovery read-only by default.",
@@ -101,5 +107,11 @@
       ],
       "risk": "medium"
     }
-  ]
+  ],
+  "generated_from": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "sovereign-roadmap.v1.json",
+    "blob_sha": "cb5c60fa3ab946dc2e64e5469577fb77295b810a",
+    "branch": "governance/sovereign-roadmap-2027-01-01"
+  }
 }
