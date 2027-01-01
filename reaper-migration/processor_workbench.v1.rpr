@@ -1,0 +1,54 @@
+# Pytyliki — Reaper-owned workload admission contract.
+export make WORKLOAD_SCHEMA := "pytyliki.workload.v1"
+export make RESULT_SCHEMA := "pytyliki.measurement-result.v1"
+make SUITES := ["cpu", "memory", "matrix", "cache", "isa"]
+
+export craft workload(suite, iterations, budget_ms, read_only) {
+    when not contains(SUITES, suite) { yield [false, [], "unsupported-workload-suite"] }
+    when kind(iterations) != "number" or iterations < 1 or iterations > 10000 or iterations % 1 != 0 {
+        yield [false, [], "iteration-budget"]
+    }
+    when kind(budget_ms) != "number" or budget_ms < 1 or budget_ms > 300000 or budget_ms % 1 != 0 {
+        yield [false, [], "time-budget"]
+    }
+    when read_only != true { yield [false, [], "diagnostic-workload-must-be-read-only"] }
+    yield [true, [WORKLOAD_SCHEMA, suite, iterations, budget_ms, true, "local-host"], "admitted"]
+}
+
+export craft validate_result(request, result) {
+    when kind(request) != "list" or size(request) != 6 or request[0] != WORKLOAD_SCHEMA {
+        yield [false, [], "invalid-workload-request"]
+    }
+    when kind(result) != "list" or size(result) != 7 or result[0] != RESULT_SCHEMA {
+        yield [false, [], "invalid-measurement-result"]
+    }
+    when result[1] != request[1] or result[2] != request[2] {
+        yield [false, [], "result-does-not-match-request"]
+    }
+    when kind(result[3]) != "number" or result[3] < 0 or result[3] > request[3] {
+        yield [false, [], "measurement-exceeded-budget"]
+    }
+    when result[4] != true and result[4] != false { yield [false, [], "invalid-result-status"] }
+    when kind(result[5]) != "text" or size(result[5]) == 0 or kind(result[6]) != "text" {
+        yield [false, [], "measurement-provenance-missing"]
+    }
+    yield [true, [
+        RESULT_SCHEMA, result[1], result[2], result[3], result[4],
+        result[5], result[6], "observation-not-ranking"
+    ], "ok"]
+}
+
+export craft host_run_request(request, local_session) {
+    when kind(request) != "list" or size(request) != 6 or request[0] != WORKLOAD_SCHEMA {
+        yield [false, [], "invalid-request"]
+    }
+    when local_session != true { yield [false, [], "local-session-required"] }
+    yield [true, [
+        "reaper.web.host-action.v1",
+        "pytyliki.workload.run",
+        "pytyliki.benchmark.execute",
+        false,
+        request,
+        "native-c11-measurement-host"
+    ], "ok"]
+}

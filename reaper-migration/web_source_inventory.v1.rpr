@@ -1,0 +1,58 @@
+# Reaper source inventory for Pytyliki. Inventory only; no conversion or parity is claimed.
+make REAPER_WEB_SOURCE_INVENTORY_SCHEMA := "reaper.web.source-inventory.v1"
+make REAPER_WEB_SOURCE_RECORD_SCHEMA := "reaper.web.source-record.v1"
+make REPOSITORY_FULL_NAME := "Ivan-VHS/Pytyliki"
+make REPOSITORY_ROLE := "Native systems workbench; future bounded native renderer and host mechanisms"
+make SOURCE_RECORDS := [
+    ["reaper.web.source-record.v1", ".github/scripts/browser-visual-regression.mjs", "javascript", "cb5a39f578d3954f75e92047ee8ab1e1901b2fb3", "reaper-migration/sources/.github/scripts/browser-visual-regression.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", ".github/scripts/pno-independent-review.mjs", "javascript", "12b38440ec92eddf5e3762ee728045f14dabf3d9", "reaper-migration/sources/.github/scripts/pno-independent-review.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", ".github/scripts/pno-independent-review.test.mjs", "javascript", "2bcf863bc0ed3a8a90bcc74b93d1f864366bc9f2", "reaper-migration/sources/.github/scripts/pno-independent-review.test.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "adapters/typescript/test/report.test.mjs", "javascript", "73325e8ea9d2a8e86af080102a8316890c551814", "reaper-migration/sources/adapters/typescript/test/report.test.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "assets/identity/tokens.css", "css", "028ddeb96b4ea342f8d689f5b4e74b684c2f7417", "reaper-migration/sources/assets/identity/tokens.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "control-center/index.html", "html", "316e96c4e03e33f387fbc0e13e16915a9554a574", "reaper-migration/sources/control-center/index.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "control-center/styles.css", "css", "c748835e08f5d533f7154759bf9e7160a33913a7", "reaper-migration/sources/control-center/styles.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/concept-visual-system.v1.css", "css", "0a1ab4ddac3468cede1cb37d12ff1cbe0136723e", "reaper-migration/sources/design-system/concept-visual-system.v1.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/duck-yellow-2027.css", "css", "59faf2db281ea982ecdfd95762a65b9c85983014", "reaper-migration/sources/design-system/duck-yellow-2027.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/east-coast-night-v1.css", "css", "acf57b44e797bd518bdaf7d48be27c1ed347553f", "reaper-migration/sources/design-system/east-coast-night-v1.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/future-luminous-functionalism-v1.css", "css", "9f4f119ad2b5c8942d54b69a7b1337e74160a195", "reaper-migration/sources/design-system/future-luminous-functionalism-v1.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/ivhs-color-system-v1.css", "css", "76081b2b8f38d21409059ac79b118e2f91d2ebf0", "reaper-migration/sources/design-system/ivhs-color-system-v1.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/ivhs-concept-2027.css", "css", "9e847bf498f4d3a5859fd5a88bafa96007cfbada", "reaper-migration/sources/design-system/ivhs-concept-2027.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/ivhs-concept-surface.v2.css", "css", "f1218bed5a0455d0501ede8d67aea77a4bb72696", "reaper-migration/sources/design-system/ivhs-concept-surface.v2.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/mini-apps-figma-native-v2.css", "css", "0cd3957d5ab5bbf93adca3af1d5e436dddbc9d59", "reaper-migration/sources/design-system/mini-apps-figma-native-v2.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/portfolio-polish-2027.css", "css", "858d73512f1775b351bc01c70505db3fbed5754a", "reaper-migration/sources/design-system/portfolio-polish-2027.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/product-palette.v2.css", "css", "6eb3b38c47592430474def18cf31a0d0eb36bd0b", "reaper-migration/sources/design-system/product-palette.v2.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/sovereign-depth.v2.css", "css", "50167c218d5bddd733712f9d5e4e224a77024e8f", "reaper-migration/sources/design-system/sovereign-depth.v2.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/sovereign-theme.css", "css", "f3894a0b4bff6e78fec91d95525598bc4ea1b491", "reaper-migration/sources/design-system/sovereign-theme.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/sovereign/sovereign.css", "css", "efd0520fd5285d18ace16119aca996cf714fffb7", "reaper-migration/sources/design-system/sovereign/sovereign.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/typography-v1.css", "css", "cd28669401725389351472cb86d3b1ed85b07867", "reaper-migration/sources/design-system/typography-v1.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/ui-resolution-layout-v2.css", "css", "e71e4483824ce1b0efae46cfa7d2a0ab6717a5bd", "reaper-migration/sources/design-system/ui-resolution-layout-v2.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/utka-noir-yellow.v1.css", "css", "7bbc51fa5e33f0c5f0b5329b2b121d7ca176297d", "reaper-migration/sources/design-system/utka-noir-yellow.v1.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "design-system/utka-ui-2027-layer.css", "css", "07ed97f057dd414adbd354df37253dd485f88d0b", "reaper-migration/sources/design-system/utka-ui-2027-layer.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "docs/resource-allocation-500-uah.html", "html", "13ff6bbc563929c96ee69c94dd18d1b1459d4e14", "reaper-migration/sources/docs/resource-allocation-500-uah.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "mini-apps/index.html", "html", "f8576b11b9fc2b355aba31caad5bbbbdeadba063", "reaper-migration/sources/mini-apps/index.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/guides/alternatives.html", "html", "d852756bec42f96f0cd6c95238670f1a09847049", "reaper-migration/sources/product-site/guides/alternatives.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/guides/enterprise-evaluation.html", "html", "e51cedfb6891c7d67dc4e949fb1bd2cc63e1a827", "reaper-migration/sources/product-site/guides/enterprise-evaluation.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/guides/quick-start.html", "html", "bfdf646926dff3089aa1c94e9963b54c552ddf57", "reaper-migration/sources/product-site/guides/quick-start.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/index.html", "html", "2cf985384cff4afb7ba4d8c2dde101185f03aa0a", "reaper-migration/sources/product-site/index.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/site.css", "css", "35198bdca1763b49fb8c62690e657b570a0c48e3", "reaper-migration/sources/product-site/site.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "site/index.html", "html", "341dfe930412fa3e93092de5e98286c6d394e254", "reaper-migration/sources/site/index.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "site/teal-theme.css", "css", "bd9950b2b38e11ada3cf340cce9227d78bd52732", "reaper-migration/sources/site/teal-theme.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "site/utka-noir-yellow.css", "css", "7bbc51fa5e33f0c5f0b5329b2b121d7ca176297d", "reaper-migration/sources/site/utka-noir-yellow.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tests/ivan-vhs-ecosystem-mesh-peer.test.mjs", "javascript", "3db320ebe7f214d861659299309f878bcdbb109c", "reaper-migration/sources/tests/ivan-vhs-ecosystem-mesh-peer.test.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tests/project-ladder.test.mjs", "javascript", "3671d8fe2bb701dc375be0df4fe8812371bc7bc4", "reaper-migration/sources/tests/project-ladder.test.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/check_i18n.mjs", "javascript", "106968745512eb4ac36d6b155bbde19ce687173a", "reaper-migration/sources/tools/check_i18n.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/validate_abi_layout_manifest.mjs", "javascript", "6724a835392ae820624ea8e5bd94bc0a92bf7e3d", "reaper-migration/sources/tools/validate_abi_layout_manifest.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/validate_continuity_doctrine.mjs", "javascript", "6d9bc68137ff687f96461cb44e1b5e9d0f1eb0e3", "reaper-migration/sources/tools/validate_continuity_doctrine.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/validate_ivan_vhs_mesh_peer.mjs", "javascript", "1af88eec30fa7d4399788ccb19f82c5ce7cc9358", "reaper-migration/sources/tools/validate_ivan_vhs_mesh_peer.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/validate_processor_report.mjs", "javascript", "7cc09dacde9f81ba8487f38d97eb8c8cfd0f5cf4", "reaper-migration/sources/tools/validate_processor_report.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/validate_project_ladder.mjs", "javascript", "e06d211693b9f912ecdeeacf61e0808b3cb637b9", "reaper-migration/sources/tools/validate_project_ladder.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "ui/2027/index.html", "html", "2108ec2fc33802dd92d318e88d665cdaa721c0fe", "reaper-migration/sources/ui/2027/index.html.rpr", "inventory", []]
+]
+
+export craft inspect_web_source_inventory() {
+    yield [REAPER_WEB_SOURCE_INVENTORY_SCHEMA, REPOSITORY_FULL_NAME, REPOSITORY_ROLE, SOURCE_RECORDS]
+}
+
+export craft web_source_count() {
+    yield size(SOURCE_RECORDS)
+}

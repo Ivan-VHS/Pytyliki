@@ -1,0 +1,26 @@
+import "../reaper-migration/processor_workbench.v1.rpr" as workbench
+
+make request := workbench["workload"]("cpu", 100, 5000, true)
+assert(request[0], "bounded read-only CPU workload is admitted")
+assert(not workbench["workload"]("firmware-write", 1, 1000, true)[0], "unknown suites are rejected")
+assert(not workbench["workload"]("cpu", 1000000, 5000, true)[0], "iteration overrun is rejected")
+assert(not workbench["workload"]("memory", 10, 1000, false)[0], "mutating diagnostics are rejected")
+
+make good := workbench["validate_result"](request[1], [
+    "pytyliki.measurement-result.v1", "cpu", 100, 4200, true,
+    "host:local-test", "bounded sample complete"
+])
+assert(good[0], "measurement record matches its admitted request")
+assert(good[1][7] == "observation-not-ranking", "measurement result does not imply a universal ranking")
+
+make overrun := workbench["validate_result"](request[1], [
+    "pytyliki.measurement-result.v1", "cpu", 100, 7000, true,
+    "host:local-test", "over budget"
+])
+assert(not overrun[0], "measurement exceeding its time budget is rejected")
+
+make action := workbench["host_run_request"](request[1], true)
+assert(action[0] and action[1][0] == "reaper.web.host-action.v1", "native execution is an explicit host action")
+assert(not workbench["host_run_request"](request[1], false)[0], "workload requires a local host session")
+
+emit "Pytyliki Reaper workbench checks passed"
