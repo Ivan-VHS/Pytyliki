@@ -314,7 +314,7 @@ class PytylikiWorkbench(tk.Tk):
             bordercolor=palette["border"],
             focuscolor=palette["focus"],
             focusthickness=2,
-            padding=(14, 10),
+            padding=(14, 14),
         )
         style.map(
             "TButton",
@@ -337,7 +337,7 @@ class PytylikiWorkbench(tk.Tk):
             focuscolor=palette["focus"],
             focusthickness=2,
             font=("Segoe UI Semibold", self._font_size),
-            padding=(15, 10),
+            padding=(15, 14),
         )
         style.map(
             "Accent.TButton",
@@ -358,7 +358,7 @@ class PytylikiWorkbench(tk.Tk):
             insertcolor=palette["focus"],
             bordercolor=palette["border"],
             focuscolor=palette["focus"],
-            padding=(9, 8),
+            padding=(12, 11),
         )
         style.map(
             "TEntry",
@@ -373,7 +373,7 @@ class PytylikiWorkbench(tk.Tk):
             arrowcolor=palette["text"],
             bordercolor=palette["border"],
             focuscolor=palette["focus"],
-            padding=(9, 7),
+            padding=(12, 11),
         )
         style.map(
             "TCombobox",
@@ -387,7 +387,7 @@ class PytylikiWorkbench(tk.Tk):
                 background=palette["surface"],
                 foreground=palette["text"],
                 focuscolor=palette["focus"],
-                padding=(4, 4),
+                padding=(8, 8),
             )
             style.map(
                 control_style,
