@@ -8,7 +8,7 @@
     "repository": "Ivan-VHS/Reaper",
     "contract": "language/source-admission.v1.json",
     "schema": "schemas/source-admission.v1.schema.json",
-    "action": "Ivan-VHS/Reaper/.github/actions/source-admission@feature/required-source-admission-v1"
+    "action": "Ivan-VHS/Reaper/.github/actions/source-admission@412f6f0f8850588224076d010b1919328b8e53b6"
   },
   "repository_role": "Domain owner for Pytyliki source and hardware target contracts (.ptl). Reaper is the mandatory pre-admission and source-routing gate; KREMNIY v1 and hardware-construct validators remain Pytyliki-owned.",
   "scanned_extensions": [
@@ -50,5 +50,6 @@
   "effects": {
     "admission": "metadata-only bounded path lookup",
     "domain_execution": "only through the owning repository adapter and its own capability policy"
-  }
+  },
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/Reaper/412f6f0f8850588224076d010b1919328b8e53b6/schemas/repository-source-admission.v1.schema.json"
 }
