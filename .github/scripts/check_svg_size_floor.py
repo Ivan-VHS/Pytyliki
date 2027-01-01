@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MIN_BYTES = 205 * 1024
 def main() -> int:
     result = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, check=True, stdout=subprocess.PIPE)
-    files = [ROOT / item.decode("utf-8") for item in result.stdout.split(b"\\0") if item and Path(item.decode("utf-8")).suffix.lower() == ".svg"]
+    files = [ROOT / item.decode("utf-8") for item in result.stdout.split(b"\0") if item and Path(item.decode("utf-8")).suffix.lower() == ".svg"]
     errors = []
     for path in files:
         try:
@@ -21,7 +21,7 @@ def main() -> int:
         except (OSError, ET.ParseError) as exc:
             errors.append(f"{path.relative_to(ROOT)}: {exc}")
     if errors:
-        print("\\n".join(errors), file=sys.stderr)
+        print("\n".join(errors), file=sys.stderr)
         return 1
     print(f"SVG size floor passed: {len(files)} files; minimum {MIN_BYTES} bytes each.")
     return 0
