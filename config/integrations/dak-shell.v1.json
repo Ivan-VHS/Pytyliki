@@ -1,0 +1,34 @@
+{
+  "schema": "dak.shell.peer-integration.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "owner": "Ivan-VHS/Pytyliki",
+  "role": "read-only-hardware-evidence",
+  "surface": "Mora System Center diagnostics cards",
+  "status": "contract-prepared-adapter-verification-required",
+  "platforms": [
+    "Windows 10/11",
+    "Linux",
+    "macOS"
+  ],
+  "capabilities": [
+    "CPU topology",
+    "physical and available memory"
+  ],
+  "authority": "read-only",
+  "verification": [
+    "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+    "cmake --build build --parallel",
+    "ctest --test-dir build --output-on-failure"
+  ],
+  "non_goals": [
+    "No invented CPU load or temperature",
+    "No privileged device writes"
+  ],
+  "contract_rules": [
+    "Expose only versioned public APIs and bounded outputs.",
+    "Catalogue presence is not proof of executable capability.",
+    "Do not mark runtime adapters verified until named tests pass.",
+    "Preserve the repository product identity and single-owner boundaries."
+  ]
+}
