@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-engine-consolidation",
+  "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/Pytyliki",
-  "contribution": "Produce a read-only target benchmark profile for HYR fixed-step simulation, stable draw-list generation, CPU ARGB8888 rendering and bounded collision workloads; preserve processor inventory provenance and avoid host reconfiguration.",
+  "contribution": "Add a read-only Zig CPU benchmark intake profile with target provenance and bounded, non-mutating measurement rules. The benchmark is specified but no hardware measurement is claimed.",
   "deliverables": [
-    "docs/HYR_CPU_REFERENCE_BENCHMARK_PROFILE_V1.md"
+    "docs/HYR_ZIG_CPU_MEASUREMENT_PROFILE_V1.md"
   ],
-  "evidence": "GitHub artifact commit 888434e969284c4076b41c0c862c1ba7306b1ed9 created docs/HYR_CPU_REFERENCE_BENCHMARK_PROFILE_V1.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
+  "evidence": "GitHub commit a98c159000d6ec5f05aa122001a2c1e32010be9c adds docs/HYR_ZIG_CPU_MEASUREMENT_PROFILE_V1.md on the repository default branch. This repository-specific artifact is in place; cross-repository Zig CI and final package verification remain pending.",
   "status": "implemented"
 }
