@@ -1,0 +1,54 @@
+{
+  "schema": "ivan-vhs.reaper-participant.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "repository_id": "pytyliki",
+  "coordinator": "Ivan-VHS/Reaper",
+  "coordinator_entrypoint": "reaper/portfolio_gateway.rpr",
+  "portfolio_registry": "ecosystem/portfolio.v1.json",
+  "protocol": "ivan-vhs.reaper-peer.v1",
+  "adapter_entrypoint": "integrations/reaper/adapter.rpr",
+  "conformance_entrypoint": "integrations/reaper/tests/adapter_conformance.rpr",
+  "role": "Native C11 processor, memory and systems inspection workbench",
+  "domain_authority": "This repository remains the authoritative owner of its domain implementation and data.",
+  "state": "contract-only",
+  "discovery_mode": "metadata-only",
+  "execution_enabled": false,
+  "default_effects": "deny",
+  "capabilities": [
+    {
+      "operation": "hardware.inventory.read",
+      "summary": "Read processor, memory and ISA inventory.",
+      "provider": "c11-native",
+      "required_effects": [
+        "hardware.read"
+      ]
+    },
+    {
+      "operation": "hardware.measurement.run",
+      "summary": "Run bounded CPU, memory or matrix measurements.",
+      "provider": "c11-native",
+      "required_effects": [
+        "hardware.read",
+        "host.measure"
+      ]
+    },
+    {
+      "operation": "source.diagnostics.inspect",
+      "summary": "Inspect source without executing or rewriting it.",
+      "provider": "c11-native",
+      "required_effects": [
+        "filesystem.read"
+      ]
+    },
+    {
+      "operation": "memory.experiment.run",
+      "summary": "Run bounded arena, checkpoint or pool experiments.",
+      "provider": "c11-native",
+      "required_effects": [
+        "memory.allocate",
+        "host.measure"
+      ]
+    }
+  ]
+}
