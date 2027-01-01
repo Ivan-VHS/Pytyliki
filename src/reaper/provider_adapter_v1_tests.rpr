@@ -1,0 +1,5 @@
+import "provider_adapter_v1.rpr" as adapter
+assert(adapter["provider_call"]("workbench.startup-decision", ["workspace-demo", true, true]) == "allow-workbench-session")
+assert(adapter["provider_call"]("workbench.shutdown-decision", [0, true]) == "allow-clean-shutdown")
+assert(adapter["provider_call"]("unknown.operation", []) == ["ERR", "PYT_PROVIDER_UNKNOWN_OPERATION"])
+emit "Pytyliki Reaper provider adapter tests: PASS"
