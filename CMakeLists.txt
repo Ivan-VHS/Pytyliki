@@ -1,5 +1,15 @@
 cmake_minimum_required(VERSION 3.16)
 project(Pytyliki VERSION 0.7.0 LANGUAGES C)
+# Keep a native test target, its direct links and CTest registration together.
+function(pytyliki_add_native_test target test_name)
+  cmake_parse_arguments(TEST "" "" "LINK_LIBRARIES" ${ARGN})
+  add_executable(${target} ${TEST_UNPARSED_ARGUMENTS})
+  if(TEST_LINK_LIBRARIES)
+    target_link_libraries(${target} PRIVATE ${TEST_LINK_LIBRARIES})
+  endif()
+  add_test(NAME ${test_name} COMMAND ${target})
+endfunction()
+
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -562,214 +572,81 @@ if(BUILD_TESTING)
     PASS_REGULAR_EXPRESSION "\"measured_runs\":2")
 
   endif()
-  add_executable(pytyliki-processor-evidence-tests tests/test_processor_evidence.c)
-  target_link_libraries(pytyliki-processor-evidence-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-platform-evidence-tests COMMAND pytyliki-processor-evidence-tests)
-
-  add_executable(pytyliki-sasv-tests tests/test_sasv_evaluator.c)
-  target_link_libraries(pytyliki-sasv-tests PRIVATE pytyliki_sasv)
-  add_test(NAME sasv-research-sample-tests COMMAND pytyliki-sasv-tests)
-
-  add_executable(pytyliki-preservation-tests tests/test_preservation_manifest.c)
-  target_link_libraries(pytyliki-preservation-tests PRIVATE pytyliki_preservation)
-  add_test(NAME preservation-manifest-v1-tests COMMAND pytyliki-preservation-tests)
-
-  add_executable(pytyliki-sha256-tests tests/test_sha256.c)
-  target_link_libraries(pytyliki-sha256-tests PRIVATE pytyliki_core)
-  add_test(NAME sha256-known-vector-tests COMMAND pytyliki-sha256-tests)
-
-  add_executable(pytyliki-ptfr-evidence-link-tests tests/test_ptfr_evidence_link.c)
-  target_link_libraries(pytyliki-ptfr-evidence-link-tests PRIVATE pytyliki_core)
-  add_test(NAME ptfr-evidence-link-tests COMMAND pytyliki-ptfr-evidence-link-tests)
-
-  add_executable(pytyliki-theory-evidence-tests tests/test_theory_evidence.c)
-  target_link_libraries(pytyliki-theory-evidence-tests PRIVATE pytyliki_core)
-  add_test(NAME kaskad-read-only-theory-snapshot-v1 COMMAND pytyliki-theory-evidence-tests)
-
-  add_executable(pytyliki-interop-tests tests/test_interop.c)
-  target_link_libraries(pytyliki-interop-tests PRIVATE pytyliki_ffi)
-  add_test(NAME interop-abi-tests COMMAND pytyliki-interop-tests)
-
-  add_executable(pytyliki-diagnostics-abi-tests tests/test_diagnostics_abi.c)
-  target_link_libraries(pytyliki-diagnostics-abi-tests PRIVATE pytyliki_ffi)
-  add_test(NAME diagnostics-abi-v1-tests COMMAND pytyliki-diagnostics-abi-tests)
-
-  add_executable(pytyliki-layout-contract-tests tests/test_layout_contract.c)
-  target_link_libraries(pytyliki-layout-contract-tests PRIVATE pytyliki_core)
-  add_test(NAME kremniy-layout-contract-v1-tests COMMAND pytyliki-layout-contract-tests)
-
-  add_executable(pytyliki-kremniy-frontend-tests tests/test_kremniy_frontend.c)
-  target_link_libraries(pytyliki-kremniy-frontend-tests PRIVATE pytyliki_core)
-  add_test(NAME kremniy-frontend-v1-tests COMMAND pytyliki-kremniy-frontend-tests)
-
-  add_executable(pytyliki-kremniy-elf64-tests tests/test_kremniy_elf64.c)
-  target_link_libraries(pytyliki-kremniy-elf64-tests PRIVATE pytyliki_core)
-  add_test(NAME kremniy-elf64-writer-v1-tests COMMAND pytyliki-kremniy-elf64-tests)
-
-
-  add_executable(pytyliki-self-product-tests tests/test_self_product.c)
-  target_link_libraries(pytyliki-self-product-tests PRIVATE pytyliki_self_product)
-  add_test(NAME self-product-matrix-tests COMMAND pytyliki-self-product-tests)
-
-  add_executable(pytyliki-architecture-atlas-tests tests/test_architecture_atlas.c)
-  target_link_libraries(pytyliki-architecture-atlas-tests PRIVATE pytyliki_architecture_atlas)
-  add_test(NAME architecture-atlas-tests COMMAND pytyliki-architecture-atlas-tests)
+pytyliki_add_native_test("pytyliki-processor-evidence-tests" "processor-platform-evidence-tests" "tests/test_processor_evidence.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-sasv-tests" "sasv-research-sample-tests" "tests/test_sasv_evaluator.c" LINK_LIBRARIES "pytyliki_sasv")
+pytyliki_add_native_test("pytyliki-preservation-tests" "preservation-manifest-v1-tests" "tests/test_preservation_manifest.c" LINK_LIBRARIES "pytyliki_preservation")
+pytyliki_add_native_test("pytyliki-sha256-tests" "sha256-known-vector-tests" "tests/test_sha256.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-ptfr-evidence-link-tests" "ptfr-evidence-link-tests" "tests/test_ptfr_evidence_link.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-theory-evidence-tests" "kaskad-read-only-theory-snapshot-v1" "tests/test_theory_evidence.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-interop-tests" "interop-abi-tests" "tests/test_interop.c" LINK_LIBRARIES "pytyliki_ffi")
+pytyliki_add_native_test("pytyliki-diagnostics-abi-tests" "diagnostics-abi-v1-tests" "tests/test_diagnostics_abi.c" LINK_LIBRARIES "pytyliki_ffi")
+pytyliki_add_native_test("pytyliki-layout-contract-tests" "kremniy-layout-contract-v1-tests" "tests/test_layout_contract.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-kremniy-frontend-tests" "kremniy-frontend-v1-tests" "tests/test_kremniy_frontend.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-kremniy-elf64-tests" "kremniy-elf64-writer-v1-tests" "tests/test_kremniy_elf64.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-self-product-tests" "self-product-matrix-tests" "tests/test_self_product.c" LINK_LIBRARIES "pytyliki_self_product")
+pytyliki_add_native_test("pytyliki-architecture-atlas-tests" "architecture-atlas-tests" "tests/test_architecture_atlas.c" LINK_LIBRARIES "pytyliki_architecture_atlas")
   add_test(NAME architecture-atlas-cli-smoke COMMAND pytyliki --architectures)
   set_tests_properties(architecture-atlas-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "Architecture systems atlas")
-
-  add_executable(pytyliki-metric-tests tests/test_metric_geometry.c)
-  target_link_libraries(pytyliki-metric-tests PRIVATE pytyliki_core)
-  add_test(NAME metric-geometry-tests COMMAND pytyliki-metric-tests)
-  add_executable(pytyliki-research-math-tests tests/test_research_math.c)
-  target_link_libraries(pytyliki-research-math-tests PRIVATE pytyliki_core)
-  add_test(NAME mathematical-research-kernels COMMAND pytyliki-research-math-tests)
-
-  add_executable(pytyliki-budget-tests tests/test_budget.c)
-  target_link_libraries(pytyliki-budget-tests PRIVATE pytyliki_budget pytyliki_json_output)
-  add_test(NAME budget-planner-tests COMMAND pytyliki-budget-tests)
+pytyliki_add_native_test("pytyliki-metric-tests" "metric-geometry-tests" "tests/test_metric_geometry.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-research-math-tests" "mathematical-research-kernels" "tests/test_research_math.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-budget-tests" "budget-planner-tests" "tests/test_budget.c" LINK_LIBRARIES "pytyliki_budget" "pytyliki_json_output")
   add_test(NAME budget-planner-cli-smoke COMMAND pytyliki --budget --budget-scenario coffee)
   set_tests_properties(budget-planner-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "460 грн")
-
-  add_executable(pytyliki-atomic-quantum-tests tests/test_atomic_quantum.c)
-  target_link_libraries(pytyliki-atomic-quantum-tests PRIVATE pytyliki_atomic_quantum)
-  add_test(NAME atomic-quantum-133-tests COMMAND pytyliki-atomic-quantum-tests)
-
-  add_executable(pytyliki-compute-ops-tests tests/test_compute_ops.c)
-  target_link_libraries(pytyliki-compute-ops-tests PRIVATE pytyliki_core)
-  add_test(NAME compute-ops-tests COMMAND pytyliki-compute-ops-tests)
-
-  add_executable(pytyliki-neuro-suite-tests tests/test_neuro_suite.c)
-  target_link_libraries(pytyliki-neuro-suite-tests PRIVATE pytyliki_core)
-  add_test(NAME neuro-framework-suite-tests COMMAND pytyliki-neuro-suite-tests)
+pytyliki_add_native_test("pytyliki-atomic-quantum-tests" "atomic-quantum-133-tests" "tests/test_atomic_quantum.c" LINK_LIBRARIES "pytyliki_atomic_quantum")
+pytyliki_add_native_test("pytyliki-compute-ops-tests" "compute-ops-tests" "tests/test_compute_ops.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-neuro-suite-tests" "neuro-framework-suite-tests" "tests/test_neuro_suite.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME metric-lab-cli-smoke COMMAND pytyliki-metrics --demo)
   add_test(NAME metric-registry-list-smoke COMMAND pytyliki-metrics --list)
   set_tests_properties(metric-registry-list-smoke PROPERTIES PASS_REGULAR_EXPRESSION "vector.dot")
   add_test(NAME metric-registry-search-smoke COMMAND pytyliki-metrics --search variance)
   set_tests_properties(metric-registry-search-smoke PROPERTIES PASS_REGULAR_EXPRESSION "statistics.mean_variance")
-
-  add_executable(pytyliki-snapshot-store-tests tests/test_snapshot_store.c)
-  target_link_libraries(pytyliki-snapshot-store-tests PRIVATE pytyliki_core)
-  add_test(NAME durable-snapshot-recovery COMMAND pytyliki-snapshot-store-tests)
-
-  add_executable(pytyliki-backend-runtime-tests tests/test_backend_runtime.c)
-  target_link_libraries(pytyliki-backend-runtime-tests PRIVATE pytyliki_core)
-  add_test(NAME backend-runtime-cooperative-v1-tests COMMAND pytyliki-backend-runtime-tests)
-
-  add_executable(pytyliki-memory-tests tests/test_memory.c)
-  target_link_libraries(pytyliki-memory-tests PRIVATE pytyliki_memory)
-  add_test(NAME memory-view-arena-pool-tests COMMAND pytyliki-memory-tests)
-
-  add_executable(pytyliki-k3-tests tests/test_k3.c)
-  target_link_libraries(pytyliki-k3-tests PRIVATE pytyliki_k3)
-  add_test(NAME kaskad-k3-bounded-native-tests COMMAND pytyliki-k3-tests)
+pytyliki_add_native_test("pytyliki-snapshot-store-tests" "durable-snapshot-recovery" "tests/test_snapshot_store.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-backend-runtime-tests" "backend-runtime-cooperative-v1-tests" "tests/test_backend_runtime.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-memory-tests" "memory-view-arena-pool-tests" "tests/test_memory.c" LINK_LIBRARIES "pytyliki_memory")
+pytyliki_add_native_test("pytyliki-k3-tests" "kaskad-k3-bounded-native-tests" "tests/test_k3.c" LINK_LIBRARIES "pytyliki_k3")
   add_test(NAME kaskad-k3-cli-parse COMMAND pytyliki-k3 parse 50k0k)
   set_tests_properties(kaskad-k3-cli-parse PROPERTIES PASS_REGULAR_EXPRESSION "word.*50k0k")
   add_test(NAME kaskad-k3-cli-add COMMAND pytyliki-k3 add 999k999 1)
   set_tests_properties(kaskad-k3-cli-add PROPERTIES PASS_REGULAR_EXPRESSION "word.*1k0k")
   add_test(NAME kaskad-k3-cli-multiply COMMAND pytyliki-k3 mul 50k0k 25)
   set_tests_properties(kaskad-k3-cli-multiply PROPERTIES PASS_REGULAR_EXPRESSION "word.*1k250k0k")
-
-  add_executable(pytyliki-division-tests tests/test_division.c)
-  target_link_libraries(pytyliki-division-tests PRIVATE pytyliki_core)
-  add_test(NAME division-engine-tests COMMAND pytyliki-division-tests)
+pytyliki_add_native_test("pytyliki-division-tests" "division-engine-tests" "tests/test_division.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME division-cli-smoke COMMAND pytyliki --divide -17 5)
   set_tests_properties(division-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "quotient=-4")
   add_test(NAME partition-cli-smoke COMMAND pytyliki --partition 10 3)
   set_tests_properties(partition-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "recommended-workers=3")
   add_test(NAME partition-stats-cli-smoke COMMAND pytyliki --partition 10 3 1 --partition-stats --alignment 4 --serial-fraction 0.25)
   set_tests_properties(partition-stats-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "amdahl-speedup-bound=2.000000")
-
-
-  add_executable(pytyliki-error-registry-tests tests/test_errors.c)
-  target_link_libraries(pytyliki-error-registry-tests PRIVATE pytyliki_core)
-  add_test(NAME error-registry-tests COMMAND pytyliki-error-registry-tests)
+pytyliki_add_native_test("pytyliki-error-registry-tests" "error-registry-tests" "tests/test_errors.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME error-explain-cli COMMAND pytyliki --explain PYT-E0107)
   set_tests_properties(error-explain-cli PROPERTIES PASS_REGULAR_EXPRESSION "Low-pass cutoff")
   add_test(NAME error-explain-unknown-cli COMMAND pytyliki --explain PYT-E9999)
   set_tests_properties(error-explain-unknown-cli PROPERTIES WILL_FAIL TRUE)
-
-  add_executable(pytyliki-benchmark-stats-tests tests/test_benchmark_stats.c)
-  target_link_libraries(pytyliki-benchmark-stats-tests PRIVATE pytyliki_core)
-  add_test(NAME benchmark-statistics-tests COMMAND pytyliki-benchmark-stats-tests)
+pytyliki_add_native_test("pytyliki-benchmark-stats-tests" "benchmark-statistics-tests" "tests/test_benchmark_stats.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME benchmark-statistics-cli-smoke COMMAND pytyliki-benchstats 1,2,3,4,5,100)
   set_tests_properties(benchmark-statistics-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.benchmark-statistics.v1")
-
-  add_executable(pytyliki-godra-tests tests/test_godra.c)
-  target_link_libraries(pytyliki-godra-tests PRIVATE pytyliki_core)
-  add_test(NAME godra-c11-conformance COMMAND pytyliki-godra-tests)
-
-  add_executable(pytyliki-tests tests/test_core.c)
-  target_link_libraries(pytyliki-tests PRIVATE pytyliki_core)
-  add_test(NAME core-tests COMMAND pytyliki-tests)
-
-  add_executable(pytyliki-concat-tests tests/test_concat.c)
-  target_link_libraries(pytyliki-concat-tests PRIVATE pytyliki_core)
-  add_test(NAME concat-buffer-tests COMMAND pytyliki-concat-tests)
-
-  add_executable(pytyliki-improvement-tests tests/test_improvement.c)
-  target_link_libraries(pytyliki-improvement-tests PRIVATE pytyliki_core)
-  add_test(NAME improvement-engine-tests COMMAND pytyliki-improvement-tests)
-
-  add_executable(pytyliki-hw-rule-tests tests/test_hw_rules.c)
-  target_link_libraries(pytyliki-hw-rule-tests PRIVATE pytyliki_core)
-  add_test(NAME hardware-rule-tests COMMAND pytyliki-hw-rule-tests)
-
-  add_executable(pytyliki-governance-tests tests/test_governance.c)
-  target_link_libraries(pytyliki-governance-tests PRIVATE pytyliki_core)
-  add_test(NAME consent-governance-tests COMMAND pytyliki-governance-tests)
-
-  add_executable(pytyliki-foundation-tests tests/test_engineering_foundations.c)
-  target_link_libraries(pytyliki-foundation-tests PRIVATE pytyliki_core)
-  add_test(NAME engineering-foundation-tests COMMAND pytyliki-foundation-tests)
-
-  add_executable(pytyliki-evolution-tests tests/test_evolution.c)
-  target_link_libraries(pytyliki-evolution-tests PRIVATE pytyliki_core)
-  add_test(NAME evolution-tests COMMAND pytyliki-evolution-tests)
-
-  add_executable(pytyliki-hmga-v3-tests tests/test_hmga_v3.c)
-  target_link_libraries(pytyliki-hmga-v3-tests PRIVATE pytyliki_core)
-  add_test(NAME hmga-v3-matrix-tests COMMAND pytyliki-hmga-v3-tests)
-
-  add_executable(pytyliki-apsia-tests tests/test_apsia.c)
-  target_link_libraries(pytyliki-apsia-tests PRIVATE pytyliki_core)
-  add_test(NAME apsia-routing-tests COMMAND pytyliki-apsia-tests)
-
-  add_executable(pytyliki-syntax-pie-tests tests/test_syntax_pie.c)
-  target_link_libraries(pytyliki-syntax-pie-tests PRIVATE pytyliki_core)
-  add_test(NAME syntax-pie-tests COMMAND pytyliki-syntax-pie-tests)
-
-  add_executable(pytyliki-berry-core-tests tests/test_berry_core.c)
-  target_link_libraries(pytyliki-berry-core-tests PRIVATE pytyliki_core)
-  add_test(NAME berry-core-tests COMMAND pytyliki-berry-core-tests)
-
-  add_executable(pytyliki-mtte-tests tests/test_mtte.c)
-  target_link_libraries(pytyliki-mtte-tests PRIVATE pytyliki_core)
-  add_test(NAME mtte-tests COMMAND pytyliki-mtte-tests)
-
-  add_executable(pytyliki-system-enhancement-tests tests/test_ironclad_systems.c)
-  target_link_libraries(pytyliki-system-enhancement-tests PRIVATE pytyliki_core)
-  add_test(NAME system-enhancement-registry-tests COMMAND pytyliki-system-enhancement-tests)
-
-  add_executable(pytyliki-processor-ide-tests tests/test_processor_ide.c)
-  target_link_libraries(pytyliki-processor-ide-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-ide-session-tests COMMAND pytyliki-processor-ide-tests)
+pytyliki_add_native_test("pytyliki-godra-tests" "godra-c11-conformance" "tests/test_godra.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-tests" "core-tests" "tests/test_core.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-concat-tests" "concat-buffer-tests" "tests/test_concat.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-improvement-tests" "improvement-engine-tests" "tests/test_improvement.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-hw-rule-tests" "hardware-rule-tests" "tests/test_hw_rules.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-governance-tests" "consent-governance-tests" "tests/test_governance.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-foundation-tests" "engineering-foundation-tests" "tests/test_engineering_foundations.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-evolution-tests" "evolution-tests" "tests/test_evolution.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-hmga-v3-tests" "hmga-v3-matrix-tests" "tests/test_hmga_v3.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-apsia-tests" "apsia-routing-tests" "tests/test_apsia.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-syntax-pie-tests" "syntax-pie-tests" "tests/test_syntax_pie.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-berry-core-tests" "berry-core-tests" "tests/test_berry_core.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-mtte-tests" "mtte-tests" "tests/test_mtte.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-system-enhancement-tests" "system-enhancement-registry-tests" "tests/test_ironclad_systems.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-processor-ide-tests" "processor-ide-session-tests" "tests/test_processor_ide.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME system-enhancement-cli-smoke COMMAND pytyliki --systems)
   set_tests_properties(system-enhancement-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "Twenty-system engineering contract catalogue")
-
-
-  add_executable(pytyliki-forge66-tests tests/test_forge66.c)
-  target_link_libraries(pytyliki-forge66-tests PRIVATE pytyliki_core)
-  add_test(NAME forge66-tests COMMAND pytyliki-forge66-tests)
-
-  add_executable(pytyliki-cpu-suite-tests tests/test_cpu_suite.c)
-  target_link_libraries(pytyliki-cpu-suite-tests PRIVATE pytyliki_core)
-  add_test(NAME cpu-suite-tests COMMAND pytyliki-cpu-suite-tests)
+pytyliki_add_native_test("pytyliki-forge66-tests" "forge66-tests" "tests/test_forge66.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-cpu-suite-tests" "cpu-suite-tests" "tests/test_cpu_suite.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME e2k-profile-cli-smoke COMMAND pytyliki --e2k-profile)
   set_tests_properties(e2k-profile-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "AETHER-ANAS native backend: not implemented")
-
-  add_executable(pytyliki-trimatrix-tests tests/test_trimatrix_autoforge.c)
-  target_link_libraries(pytyliki-trimatrix-tests PRIVATE pytyliki_core)
-  add_test(NAME trimatrix-autoforge-tests COMMAND pytyliki-trimatrix-tests)
+pytyliki_add_native_test("pytyliki-trimatrix-tests" "trimatrix-autoforge-tests" "tests/test_trimatrix_autoforge.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME trimatrix-cli-smoke COMMAND pytyliki --trimatrix 1)
 
   add_test(NAME apsia-cli-cpu COMMAND pytyliki-apsia cpu 2.0 0.1 0.2 0 0 0 0)
@@ -787,80 +664,34 @@ if(BUILD_TESTING)
   set_tests_properties(apsia-cli-plugin-without-wasm PROPERTIES WILL_FAIL TRUE)
   add_test(NAME apsia-cli-sandbox-without-wasm COMMAND pytyliki-apsia cpu 2.0 0.05 0.10 0 0 0 1)
   set_tests_properties(apsia-cli-sandbox-without-wasm PROPERTIES WILL_FAIL TRUE)
-
-  add_executable(pytyliki-processor-silicon-tests tests/test_processor_silicon.c)
-  target_link_libraries(pytyliki-processor-silicon-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-silicon-tests COMMAND pytyliki-processor-silicon-tests)
-
-  add_executable(pytyliki-embedded-tests tests/test_embedded.c)
-  target_link_libraries(pytyliki-embedded-tests PRIVATE pytyliki_core)
-  add_test(NAME embedded-c-core-tests COMMAND pytyliki-embedded-tests)
+pytyliki_add_native_test("pytyliki-processor-silicon-tests" "processor-silicon-tests" "tests/test_processor_silicon.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-embedded-tests" "embedded-c-core-tests" "tests/test_embedded.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME embedded-silicon-cli-smoke COMMAND pytyliki --embedded silicon)
   set_tests_properties(embedded-silicon-cli-smoke PROPERTIES
     PASS_REGULAR_EXPRESSION "Native/JIT execution: disabled")
-
-  add_executable(pytyliki-embedded-kernel-tests tests/test_embedded_kernel.c)
-  target_link_libraries(pytyliki-embedded-kernel-tests PRIVATE pytyliki_core)
-  add_test(NAME embedded-kernel-control-model-tests COMMAND pytyliki-embedded-kernel-tests)
-
-  add_executable(pytyliki-virtual-programmer-tests tests/test_virtual_programmer.c)
-  target_link_libraries(pytyliki-virtual-programmer-tests PRIVATE pytyliki_core)
-  add_test(NAME embedded-virtual-programmer-tests COMMAND pytyliki-virtual-programmer-tests)
-
-  add_executable(pytyliki-low-level-contract-tests tests/test_low_level_contract.c)
-  target_link_libraries(pytyliki-low-level-contract-tests PRIVATE pytyliki_core)
-  add_test(NAME low-level-hardware-contract-tests COMMAND pytyliki-low-level-contract-tests)
-
-  add_executable(pytyliki-abi-layout-tests tests/test_abi_layout.c)
-  target_link_libraries(pytyliki-abi-layout-tests PRIVATE pytyliki_core)
-  add_test(NAME abi-layout-v1-tests COMMAND pytyliki-abi-layout-tests)
-
-  add_executable(pytyliki-native-frameworks-tests tests/test_native_frameworks.c)
-  target_link_libraries(pytyliki-native-frameworks-tests PRIVATE pytyliki_core)
-  add_test(NAME native-hardware-frameworks-v1-tests COMMAND pytyliki-native-frameworks-tests)
+pytyliki_add_native_test("pytyliki-embedded-kernel-tests" "embedded-kernel-control-model-tests" "tests/test_embedded_kernel.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-virtual-programmer-tests" "embedded-virtual-programmer-tests" "tests/test_virtual_programmer.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-low-level-contract-tests" "low-level-hardware-contract-tests" "tests/test_low_level_contract.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-abi-layout-tests" "abi-layout-v1-tests" "tests/test_abi_layout.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-native-frameworks-tests" "native-hardware-frameworks-v1-tests" "tests/test_native_frameworks.c" LINK_LIBRARIES "pytyliki_core")
 
   add_executable(pytyliki-flow-contract-tests tests/test_flow_contract.c)
   target_link_libraries(pytyliki-flow-contract-tests PRIVATE pytyliki_core)
-
-  add_executable(pytyliki-pulse-contract-tests tests/test_pulse_contract.c)
-  target_link_libraries(pytyliki-pulse-contract-tests PRIVATE pytyliki_core)
-  add_test(NAME pulse-plan-contract-v1-tests COMMAND pytyliki-pulse-contract-tests)
-  add_executable(pytyliki-linguistic-system-tests tests/test_linguistic_system.c)
-  target_link_libraries(pytyliki-linguistic-system-tests PRIVATE pytyliki_core)
-  add_test(NAME linguistic-system-contract-v1-tests COMMAND pytyliki-linguistic-system-tests)
-  add_executable(pytyliki-project-quality-tests tests/test_project_quality.c)
-  target_link_libraries(pytyliki-project-quality-tests PRIVATE pytyliki_core)
-  add_test(NAME native-project-quality-v1-tests COMMAND pytyliki-project-quality-tests)
+pytyliki_add_native_test("pytyliki-pulse-contract-tests" "pulse-plan-contract-v1-tests" "tests/test_pulse_contract.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-linguistic-system-tests" "linguistic-system-contract-v1-tests" "tests/test_linguistic_system.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-project-quality-tests" "native-project-quality-v1-tests" "tests/test_project_quality.c" LINK_LIBRARIES "pytyliki_core")
 
   add_test(NAME reaper-flow-contract-v1-tests COMMAND pytyliki-flow-contract-tests)
-
-  add_executable(pytyliki-pfl-dependency-tests tests/test_pfl_dependency.c)
-  target_link_libraries(pytyliki-pfl-dependency-tests PRIVATE pytyliki_core)
-  add_test(NAME pfl-dependency-core-v1-tests COMMAND pytyliki-pfl-dependency-tests)
-
-  add_executable(pytyliki-systems-accel-tests tests/test_systems_accel.c)
-  target_link_libraries(pytyliki-systems-accel-tests PRIVATE pytyliki_core)
-  add_test(NAME systems-accel-tests COMMAND pytyliki-systems-accel-tests)
+pytyliki_add_native_test("pytyliki-pfl-dependency-tests" "pfl-dependency-core-v1-tests" "tests/test_pfl_dependency.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-systems-accel-tests" "systems-accel-tests" "tests/test_systems_accel.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME systems-lab-cli-smoke COMMAND pytyliki --systems-lab)
   set_tests_properties(systems-lab-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "33-function blockchain and processor systems lab")
-
-  add_executable(pytyliki-trace-tests tests/test_trace.c)
-  target_link_libraries(pytyliki-trace-tests PRIVATE pytyliki_trace)
-  add_test(NAME measurement-trace-tests COMMAND pytyliki-trace-tests)
-
-  add_executable(pytyliki-trace-ledger-tests tests/test_trace_ledger.c)
-  target_link_libraries(pytyliki-trace-ledger-tests PRIVATE pytyliki_core)
-  add_test(NAME trace-ledger-v1 COMMAND pytyliki-trace-ledger-tests)
-
-  add_executable(pytyliki-qcs-tests tests/test_qcs.c)
-  target_link_libraries(pytyliki-qcs-tests PRIVATE pytyliki_qcs)
-  add_test(NAME qcs-native-frontend-tests COMMAND pytyliki-qcs-tests)
+pytyliki_add_native_test("pytyliki-trace-tests" "measurement-trace-tests" "tests/test_trace.c" LINK_LIBRARIES "pytyliki_trace")
+pytyliki_add_native_test("pytyliki-trace-ledger-tests" "trace-ledger-v1" "tests/test_trace_ledger.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-qcs-tests" "qcs-native-frontend-tests" "tests/test_qcs.c" LINK_LIBRARIES "pytyliki_qcs")
   add_test(NAME qcs-cli-smoke COMMAND pytyliki-qcs check ${CMAKE_CURRENT_SOURCE_DIR}/examples/qcs_irq.qcs)
   set_tests_properties(qcs-cli-smoke PROPERTIES PASS_REGULAR_EXPRESSION "QCS valid")
-
-  add_executable(pytyliki-hardware-syntax-tests tests/test_hardware_syntax.c)
-  target_link_libraries(pytyliki-hardware-syntax-tests PRIVATE pytyliki_core)
-  add_test(NAME hardware-syntax-catalog-tests COMMAND pytyliki-hardware-syntax-tests)
+pytyliki_add_native_test("pytyliki-hardware-syntax-tests" "hardware-syntax-catalog-tests" "tests/test_hardware_syntax.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME hardware-syntax-catalog-json COMMAND pytyliki-hw-syntax --catalog --json)
   set_tests_properties(hardware-syntax-catalog-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.hardware-construct-ast.v1")
   add_test(NAME hardware-syntax-physical-model-example COMMAND pytyliki-hw-syntax --check ${CMAKE_CURRENT_SOURCE_DIR}/examples/hardware-constructs/21_physical_model.syntax)
@@ -877,18 +708,12 @@ if(BUILD_TESTING)
     add_test(NAME processor-domain-example-${example}
       COMMAND pytyliki-hw-syntax --check ${CMAKE_CURRENT_SOURCE_DIR}/examples/processor-domain/${example}.syntax)
   endforeach()
-
-  add_executable(pytyliki-system-array-tests tests/test_system_array.c)
-  target_link_libraries(pytyliki-system-array-tests PRIVATE pytyliki_core)
-  add_test(NAME system-array-syntax-tests COMMAND pytyliki-system-array-tests)
+pytyliki_add_native_test("pytyliki-system-array-tests" "system-array-syntax-tests" "tests/test_system_array.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME system-array-cli-normalize COMMAND pytyliki-system-array --normalize system_array)
   set_tests_properties(system-array-cli-normalize PROPERTIES PASS_REGULAR_EXPRESSION "system")
   add_test(NAME system-array-cli-json COMMAND pytyliki-system-array --json "system_array")
   set_tests_properties(system-array-cli-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.system-array-ast.v2")
-
-  add_executable(pytyliki-processor-fabric-tests tests/test_processor_fabric.c)
-  target_link_libraries(pytyliki-processor-fabric-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-fabric-inventory-and-planner COMMAND pytyliki-processor-fabric-tests)
+pytyliki_add_native_test("pytyliki-processor-fabric-tests" "processor-fabric-inventory-and-planner" "tests/test_processor_fabric.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME processor-fabric-catalogue-cli COMMAND pytyliki-fabric --catalogues-json)
   set_tests_properties(processor-fabric-catalogue-cli PROPERTIES PASS_REGULAR_EXPRESSION "processor-fabric-catalogues.v1.*hardware_access_performed.*false")
 
@@ -898,18 +723,9 @@ if(BUILD_TESTING)
 
   add_test(NAME processor-topology-cli-json COMMAND pytyliki-topology --json)
   set_tests_properties(processor-topology-cli-json PROPERTIES PASS_REGULAR_EXPRESSION "pytyliki.processor-topology-evidence.v2.*hardware_access_performed.*false")
-
-  add_executable(pytyliki-processor-placement-tests tests/test_processor_placement.c)
-  target_link_libraries(pytyliki-processor-placement-tests PRIVATE pytyliki_core)
-  add_test(NAME processor-placement-v2-deterministic-cost COMMAND pytyliki-processor-placement-tests)
-
-  add_executable(pytyliki-hardware-resource-tests tests/test_hardware_resource.c)
-  target_link_libraries(pytyliki-hardware-resource-tests PRIVATE pytyliki_core)
-  add_test(NAME typed-hardware-resource-ownership COMMAND pytyliki-hardware-resource-tests)
-
-  add_executable(pytyliki-system-sigil-tests tests/test_system_sigil.c)
-  target_link_libraries(pytyliki-system-sigil-tests PRIVATE pytyliki_core)
-  add_test(NAME system-sigil-registry-tests COMMAND pytyliki-system-sigil-tests)
+pytyliki_add_native_test("pytyliki-processor-placement-tests" "processor-placement-v2-deterministic-cost" "tests/test_processor_placement.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-hardware-resource-tests" "typed-hardware-resource-ownership" "tests/test_hardware_resource.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-system-sigil-tests" "system-sigil-registry-tests" "tests/test_system_sigil.c" LINK_LIBRARIES "pytyliki_core")
   add_test(NAME system-sigil-catalog COMMAND pytyliki-system-sigil --catalog-json)
   set_tests_properties(system-sigil-catalog PROPERTIES PASS_REGULAR_EXPRESSION "logic.equal_with_validity.*operator_execution_performed.*false")
   add_test(NAME system-sigil-cli-ast COMMAND pytyliki-system-sigil --ast-json "systemArray ^>==!")
@@ -964,36 +780,21 @@ endif()
 
 
 if(BUILD_TESTING)
-  add_executable(pytyliki-three-medium-tests tests/test_three_medium.c)
-  target_link_libraries(pytyliki-three-medium-tests PRIVATE pytyliki_core)
-  add_test(NAME three-medium-compute-contract-tests COMMAND pytyliki-three-medium-tests)
+pytyliki_add_native_test("pytyliki-three-medium-tests" "three-medium-compute-contract-tests" "tests/test_three_medium.c" LINK_LIBRARIES "pytyliki_core")
 endif()
 
 
 if(BUILD_TESTING)
-  add_executable(pytyliki-runtime-transaction-tests tests/test_runtime_transaction.c)
-  target_link_libraries(pytyliki-runtime-transaction-tests PRIVATE pytyliki_core)
-  add_test(NAME runtime-transaction-contract-tests COMMAND pytyliki-runtime-transaction-tests)
+pytyliki_add_native_test("pytyliki-runtime-transaction-tests" "runtime-transaction-contract-tests" "tests/test_runtime_transaction.c" LINK_LIBRARIES "pytyliki_core")
 endif()
 
 
 # Each public-API example is built and run by CTest on Linux and Windows.
 if(BUILD_TESTING)
-  add_executable(pytyliki-example-processor-profile examples/01_processor_profile.c)
-  target_link_libraries(pytyliki-example-processor-profile PRIVATE pytyliki_core)
-  add_test(NAME example-processor-profile COMMAND pytyliki-example-processor-profile)
-
-  add_executable(pytyliki-example-memory-arena examples/02_memory_arena.c)
-  target_link_libraries(pytyliki-example-memory-arena PRIVATE pytyliki_memory)
-  add_test(NAME example-memory-arena COMMAND pytyliki-example-memory-arena)
-
-  add_executable(pytyliki-example-metric-geometry examples/03_metric_geometry.c)
-  target_link_libraries(pytyliki-example-metric-geometry PRIVATE pytyliki_core)
-  add_test(NAME example-metric-geometry COMMAND pytyliki-example-metric-geometry)
-
-  add_executable(pytyliki-example-benchmark-stats examples/04_benchmark_stats.c)
-  target_link_libraries(pytyliki-example-benchmark-stats PRIVATE pytyliki_core)
-  add_test(NAME example-benchmark-stats COMMAND pytyliki-example-benchmark-stats)
+pytyliki_add_native_test("pytyliki-example-processor-profile" "example-processor-profile" "examples/01_processor_profile.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-example-memory-arena" "example-memory-arena" "examples/02_memory_arena.c" LINK_LIBRARIES "pytyliki_memory")
+pytyliki_add_native_test("pytyliki-example-metric-geometry" "example-metric-geometry" "examples/03_metric_geometry.c" LINK_LIBRARIES "pytyliki_core")
+pytyliki_add_native_test("pytyliki-example-benchmark-stats" "example-benchmark-stats" "examples/04_benchmark_stats.c" LINK_LIBRARIES "pytyliki_core")
 
 endif()
 
@@ -1071,15 +872,7 @@ install(TARGETS pytyliki_duck_tool_provider ARCHIVE DESTINATION lib)
 install(FILES src/duck_tool_provider.h DESTINATION include/pytyliki)
 
 if(BUILD_TESTING)
-    add_executable(pytyliki-duck-tool-provider-tests
-        tests/test_duck_tool_provider.c
-    )
-    target_link_libraries(pytyliki-duck-tool-provider-tests
-        PRIVATE pytyliki_duck_tool_provider
-    )
-    add_test(NAME duck-tool-provider-admission
-        COMMAND pytyliki-duck-tool-provider-tests
-    )
+pytyliki_add_native_test("pytyliki-duck-tool-provider-tests" "duck-tool-provider-admission" "tests/test_duck_tool_provider.c" LINK_LIBRARIES "pytyliki_duck_tool_provider")
     add_test(
         NAME duck-system-primitives-source-check
         COMMAND pytyliki-source-check
