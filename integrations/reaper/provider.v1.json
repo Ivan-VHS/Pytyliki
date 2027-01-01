@@ -1,0 +1,98 @@
+{
+  "schema": "reaper.repository-provider.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "repository_id": "pytyliki",
+  "owner_role": "native-hardware-and-compute",
+  "authoritative_runtime": "Pytyliki C11 native core, CMake and versioned C ABI",
+  "native_authority_boundary": "Pytyliki owns actual processor, memory, ISA, SIMD and device mechanisms. Reaper may request bounded observations and workloads only through the qualified native ABI.",
+  "provider_abi": {
+    "name": "ReaperRepositoryProviderV1",
+    "abi_version": 1,
+    "contract_version": 1
+  },
+  "dispatch": {
+    "register": "reaper_repository_provider_register_v1",
+    "call": "reaper_repository_call_v1",
+    "unregister": "reaper_repository_provider_unregister_v1"
+  },
+  "capabilities": [
+    "processor-profile",
+    "isa-and-simd-discovery",
+    "cpu-measurement",
+    "memory-measurement",
+    "bounded-matrix-workloads",
+    "arena-and-pool-allocation",
+    "source-diagnostics",
+    "native-c-abi"
+  ],
+  "operations": [
+    {
+      "id": "processor.profile.read",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 8192
+    },
+    {
+      "id": "isa.capabilities.read",
+      "required_effects": [
+        "hardware.read"
+      ],
+      "max_payload_bytes": 8192
+    },
+    {
+      "id": "cpu.measure.run",
+      "required_effects": [
+        "hardware.read",
+        "research.compute"
+      ],
+      "max_payload_bytes": 16384
+    },
+    {
+      "id": "memory.measure.run",
+      "required_effects": [
+        "hardware.read",
+        "research.compute"
+      ],
+      "max_payload_bytes": 16384
+    },
+    {
+      "id": "matrix.measure.run",
+      "required_effects": [
+        "research.compute"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "arena.budget.inspect",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 8192
+    },
+    {
+      "id": "source.diagnose",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 65536
+    },
+    {
+      "id": "abi.profile.validate",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 8192
+    }
+  ],
+  "provider_state": "contract_only",
+  "runtime_registration": "not_registered",
+  "safety": {
+    "effects_are_allowlists_not_grants": true,
+    "explicit_grant_required": true,
+    "imported_source_is_never_auto_executed": true,
+    "provider_callback_is_trusted_native_code": true,
+    "owner_approval_required_for_mutation": true
+  }
+}
