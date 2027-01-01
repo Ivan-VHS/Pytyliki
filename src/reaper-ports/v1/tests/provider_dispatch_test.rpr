@@ -1,0 +1,28 @@
+import "../provider_dispatch.rpr" as provider
+
+make host_cpu_usage_result := provider["provider_dispatch"]("host.cpu_usage", [100,25])
+assert(host_cpu_usage_result[0] == "reaper.provider-result.v1" and host_cpu_usage_result[3] == "ok" and host_cpu_usage_result[4] == 75, "host.cpu_usage dispatch mismatch")
+make host_memory_usage_result := provider["provider_dispatch"]("host.memory_usage", [50,200])
+assert(host_memory_usage_result[0] == "reaper.provider-result.v1" and host_memory_usage_result[3] == "ok" and host_memory_usage_result[4] == 25, "host.memory_usage dispatch mismatch")
+make host_pressure_band_result := provider["provider_dispatch"]("host.pressure_band", [95])
+assert(host_pressure_band_result[0] == "reaper.provider-result.v1" and host_pressure_band_result[3] == "ok" and host_pressure_band_result[4] == "critical-pressure", "host.pressure_band dispatch mismatch")
+make host_sample_order_valid_result := provider["provider_dispatch"]("host.sample_order_valid", [5,6,120,5])
+assert(host_sample_order_valid_result[0] == "reaper.provider-result.v1" and host_sample_order_valid_result[3] == "ok" and host_sample_order_valid_result[4] == true, "host.sample_order_valid dispatch mismatch")
+make host_benchmark_result_valid_result := provider["provider_dispatch"]("host.benchmark_result_valid", [10,1000,true,true])
+assert(host_benchmark_result_valid_result[0] == "reaper.provider-result.v1" and host_benchmark_result_valid_result[3] == "ok" and host_benchmark_result_valid_result[4] == true, "host.benchmark_result_valid dispatch mismatch")
+make tool_input_valid_result := provider["provider_dispatch"]("tool.input_valid", [2,4,128,1024])
+assert(tool_input_valid_result[0] == "reaper.provider-result.v1" and tool_input_valid_result[3] == "ok" and tool_input_valid_result[4] == true, "tool.input_valid dispatch mismatch")
+make tool_effect_allowed_result := provider["provider_dispatch"]("tool.effect_allowed", ["delete",true,false])
+assert(tool_effect_allowed_result[0] == "reaper.provider-result.v1" and tool_effect_allowed_result[3] == "ok" and tool_effect_allowed_result[4] == false, "tool.effect_allowed dispatch mismatch")
+make tool_diagnostic_result_valid_result := provider["provider_dispatch"]("tool.diagnostic_result_valid", [0,true,true])
+assert(tool_diagnostic_result_valid_result[0] == "reaper.provider-result.v1" and tool_diagnostic_result_valid_result[3] == "ok" and tool_diagnostic_result_valid_result[4] == true, "tool.diagnostic_result_valid dispatch mismatch")
+make tool_path_scope_valid_result := provider["provider_dispatch"]("tool.path_scope_valid", [true,true,true])
+assert(tool_path_scope_valid_result[0] == "reaper.provider-result.v1" and tool_path_scope_valid_result[3] == "ok" and tool_path_scope_valid_result[4] == true, "tool.path_scope_valid dispatch mismatch")
+
+make bad_arity := provider["provider_dispatch"]("host.cpu_usage", [])
+assert(bad_arity[3] == "error" and bad_arity[4] == "invalid-arity", "argument count must be validated")
+make unknown := provider["provider_dispatch"]("unknown.operation", [])
+assert(unknown[3] == "error" and unknown[4] == "unknown-operation", "unknown operations must fail closed")
+make malformed := provider["provider_dispatch"]("", [])
+assert(malformed[3] == "error" and malformed[4] == "invalid-request", "malformed request must be rejected")
+emit "PYTYLIKI_REAPER_PROVIDER_DISPATCH_V1:PASS"
