@@ -38,6 +38,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
 from control_center import ControlCenterWindow
+from budget_planner import BudgetPlannerWindow
 from native_theme import palette_for
 from layout_geometry import landscape_geometry
 
@@ -488,6 +489,7 @@ class PytylikiWorkbench(tk.Tk):
         self._toolbar_button(toolbar, "Inspect host CPU", self.inspect_profile)
         self._toolbar_button(toolbar, "Run CPU suite", self.run_suite)
         self._toolbar_button(toolbar, "Save host report", self.save_report)
+        self._toolbar_button(toolbar, "Budget planner", self.open_budget_planner)
 
         self.project_context = tk.StringVar(value="No Embedded C project open")
         ttk.Label(root, textvariable=self.project_context, foreground=self._palette["accent"]).pack(
@@ -801,6 +803,24 @@ class PytylikiWorkbench(tk.Tk):
         menu.add_cascade(label="Справка и система", menu=help_menu)
 
         self.configure(menu=menu)
+
+    def open_budget_planner(self) -> None:
+        """Open the native six-category budget planner inside the Workbench."""
+        existing = getattr(self, "_budget_planner_window", None)
+        if existing is not None:
+            try:
+                if existing.winfo_exists():
+                    existing.deiconify()
+                    existing.lift()
+                    existing.focus_force()
+                    return
+            except tk.TclError:
+                self._budget_planner_window = None
+
+        try:
+            self._budget_planner_window = BudgetPlannerWindow(self)
+        except (OSError, RuntimeError, tk.TclError, ValueError) as exc:
+            messagebox.showerror("Budget Planner", str(exc), parent=self)
 
     def open_control_center(self) -> None:
         """Open the repository catalogue as a native Workbench window."""
