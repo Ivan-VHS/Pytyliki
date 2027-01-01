@@ -36,7 +36,7 @@ Pytyliki is a native systems workbench for processor discovery, bounded hardware
 |---|---|
 | Native core | C11 |
 | Build system | CMake 3.16+ |
-| Repository tooling | Python 3 |
+| Application logic and repository tooling | Reaper (.rpr) |
 | Targets | Windows and Linux; desktop workbench is Windows-focused |
 | Optional integrations | Rust EDAC and Reaper via CMake options |
 
@@ -68,6 +68,13 @@ Benchmarks are bounded and hardware-dependent; results are not universal ranking
 - [Unified project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
 - [Security](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
+
+
+The C11 workbench remains the low-level hardware authority; Reaper owns the workflow, policy, evidence contract and automation above it.
+
+## Reaper-first architecture
+
+Reaper (`.rpr`) is the canonical language for this repository's application logic, domain rules, workflow orchestration, validation, tests and developer tools. Native components are retained only for the documented platform, ABI, hardware, rendering, media or real-time boundaries. Python is not an accepted target dependency for shipped runtime or first-party tooling; remaining legacy paths are migration work and must be replaced behavior-first with parity evidence. See [Reaper-first architecture](docs/REAPER_FIRST_ARCHITECTURE_V1.md).
 
 ## Maintainer
 
