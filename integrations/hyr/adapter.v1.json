@@ -35,6 +35,7 @@
   ],
   "verification": [
     "Build CMake target pytyliki_hope_you_rise",
-    "Run CTest hope-you-rise-native-contract-v1-tests"
+    "Run CTest hope-you-rise-native-contract-v1-tests",
+    "For a HopeYouRise runtime upgrade, pin the exact engine commit and attach CMake/CTest plus Zig 0.17.1 build-and-test receipts from that same source SHA; a descriptor alone is not a runtime qualification."
   ]
 }
