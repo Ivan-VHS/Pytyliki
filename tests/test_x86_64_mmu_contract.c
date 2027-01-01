@@ -164,6 +164,11 @@ static void test_mapping_admission(void)
         user_rw | (UINT64_C(1) << 20u)
     ) == PL_X86_64_INVALID_ARGUMENT);
 
+    assert(pl_x86_64_mapping_validate(
+        &target, base, physical, 4096u,
+        user_rw | (UINT64_C(1) << 63u)
+    ) == PL_X86_64_INVALID_ARGUMENT);
+
     target.nx_enabled = 0u;
     assert(pl_x86_64_mapping_validate(
         &target, base, physical, 4096u, user_rw
