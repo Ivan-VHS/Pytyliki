@@ -1,0 +1,158 @@
+{
+  "schema": "reaper.portfolio-peer-bridge.v1",
+  "version": "1.0.0",
+  "peer": {
+    "id": "pytyliki",
+    "repository": "Ivan-VHS/Pytyliki",
+    "role": "C11 processor diagnostics, hardware characterization and bounded measurement primitives.",
+    "language_surfaces": [
+      "C11",
+      "Reaper policy"
+    ]
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "entrypoint_header": "include/reaper/ecosystem_provider.h",
+    "entrypoint_symbol": "rpr_ecosystem_invoke",
+    "capability_dispatch_symbol": "rpr_ecosystem_invoke_capability",
+    "abi_version": 1
+  },
+  "provider": {
+    "primary_capability": "pytyliki.profile",
+    "registration_symbol_required": "rpr_pytyliki_provider_v1",
+    "registration": "explicit-at-startup",
+    "status": "contract-only",
+    "runtime_registered": false,
+    "exports": [
+      {
+        "id": "processor.profile.read",
+        "summary": "Expose normalized processor identity, topology and reported ISA facts.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "processor.measurement.plan",
+        "summary": "Validate a bounded CPU/memory measurement plan.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "processor.measurement.report",
+        "summary": "Return source-attributed measurement evidence.",
+        "maturity": "contract-to-implement"
+      }
+    ],
+    "allowed_effects": [
+      "device"
+    ]
+  },
+  "imports_through_reaper": [
+    {
+      "dependency": "Reaper compiler target facts and provider ABI",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    },
+    {
+      "dependency": "DAK target/ABI contracts",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    },
+    {
+      "dependency": "OPlague read-only device inspection",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    }
+  ],
+  "peer_routes": [
+    {
+      "repository_id": "oplague",
+      "capability": "oplague.inspect",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "ventusample",
+      "capability": "ventusample.audio",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "dak",
+      "capability": "dak.system",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "kaskad",
+      "capability": "kaskad.research",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "sam",
+      "capability": "sam.delivery",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "kungen",
+      "capability": "kungen.knowledge",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "potreby",
+      "capability": "potreby.game",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "dind",
+      "capability": "dind.production",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "noi",
+      "capability": "noi.media",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "builder-upt",
+      "capability": "builder.build",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "hope-you-rise",
+      "capability": "hope-you-rise.engine",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    }
+  ],
+  "ownership_boundary": "Live host probing and measurement remain native Pytyliki mechanisms; Reaper consumes validated records and must not duplicate machine probing.",
+  "security": {
+    "default_effect_grants": [],
+    "effects_are_per_invocation": true,
+    "unregistered_provider": "deny",
+    "unknown_abi": "deny",
+    "native_provider_isolation": "in-process trusted code; this ABI is not a sandbox"
+  },
+  "promotion_gates": [
+    "implement the exported provider callback against Reaper ABI v1",
+    "add owner-side positive, negative and malformed-input tests",
+    "enforce declared effects and bounded request/response sizes",
+    "verify target ABI and deterministic behavior",
+    "pass pair-level Reaper-to-provider runtime CI before setting maturity to verified"
+  ]
+}
