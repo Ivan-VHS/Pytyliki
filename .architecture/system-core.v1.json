@@ -1368,6 +1368,1354 @@
           "next_action": "Inspect the owning module and tests; implement the smallest domain-owned capability or a tested analog."
         }
       ]
+    },
+    {
+      "id": "low-level-foundation-and-physical-model",
+      "label": "Low-level: 1–20. Foundation and physical model",
+      "module": "target-contract",
+      "requirements": [
+        {
+          "id": "pyll-001",
+          "number": 1,
+          "title": "1 — begin iron )",
+          "acceptance": "Reset vector, early CPU and memory initialization, and explicit readiness gates.",
+          "applicability": "domain-specific",
+          "status": "target-specific",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-002",
+          "number": 2,
+          "title": "2 — () core --",
+          "acceptance": "Versioned target profile declares ISA, address and word widths, endian, bus width and core count.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-003",
+          "number": 3,
+          "title": "3 — [ system ]-",
+          "acceptance": "System calls are not voltage writes; device, GPIO, clock and power are separate capabilities.",
+          "applicability": "domain-specific",
+          "status": "not-physical",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-004",
+          "number": 4,
+          "title": "4 — stop option ;",
+          "acceptance": "Stop is a validated idle, degraded or halted lifecycle transition, not a physical circuit break.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-005",
+          "number": 5,
+          "title": "5 — ] level .",
+          "acceptance": "Privilege comes from CPU and OS state plus trusted capabilities, never source-selected atomic depth.",
+          "applicability": "domain-specific",
+          "status": "target-specific",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-006",
+          "number": 6,
+          "title": "6 — { selective /",
+          "acceptance": "Branches are deterministic typed predicates; quantum superposition is not a CPU branch primitive.",
+          "applicability": "domain-specific",
+          "status": "not-physical",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-007",
+          "number": 7,
+          "title": "7 — } operation P)-",
+          "acceptance": "Thermal settling is separate from operation completion and must use target telemetry.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-008",
+          "number": 8,
+          "title": "8 — ?? massive <>",
+          "acceptance": "Use bounded arenas, pools, typed views and separately declared address spaces.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-009",
+          "number": 9,
+          "title": "9 — < start >?",
+          "acceptance": "Startup requires a declared entrypoint and CPU, memory, clock and interrupt health gates.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-010",
+          "number": 10,
+          "title": "10 — grown new-work >/",
+          "acceptance": "Admit code as deterministic modules with budgets; live mutation is never implicit.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-011",
+          "number": 11,
+          "title": "11 — > concrete //*",
+          "acceptance": "Every device address belongs to a non-overlapping region with permissions and alignment.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-012",
+          "number": 12,
+          "title": "12 — ## utility _",
+          "acceptance": "Intrinsics and hardware utilities come from a target capability catalogue.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-013",
+          "number": 13,
+          "title": "13 — # unify TAB",
+          "acceptance": "Synchronization uses memory-order rules and target fences, not electron-wide synchronization.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-014",
+          "number": 14,
+          "title": "14 — setup brachpass ^^",
+          "acceptance": "Branch hints and predictor access are optional target features.",
+          "applicability": "domain-specific",
+          "status": "target-specific",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-015",
+          "number": 15,
+          "title": "15 — !+ hyper tournament ^",
+          "acceptance": "Scheduling uses bounded costs and deterministic tie-breaks; energy and latency remain separate.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-016",
+          "number": 16,
+          "title": "16 — CC based rules ^^^",
+          "acceptance": "Resource policy uses measured thermal/power telemetry and safe thresholds.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-017",
+          "number": 17,
+          "title": "17 — level jump to run *(",
+          "acceptance": "Context/privilege transitions save state and delegate to OS or target ABI.",
+          "applicability": "domain-specific",
+          "status": "target-specific",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-018",
+          "number": 18,
+          "title": "18 — TRUE connective *+",
+          "acceptance": "Boolean conjunction remains typed logic; cross-core visibility uses synchronization, not entanglement.",
+          "applicability": "domain-specific",
+          "status": "not-physical",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-019",
+          "number": 19,
+          "title": "19 — verison ///. *",
+          "acceptance": "Language, AST, ABI, target and artifact versions are separate identities.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-020",
+          "number": 20,
+          "title": "20 — verificated /// !!",
+          "acceptance": "Checksums detect corruption; authenticity requires signatures and trusted attestation.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        }
+      ]
+    },
+    {
+      "id": "low-level-memory-and-resources",
+      "label": "Low-level: 21–40. Memory and resources",
+      "module": "memory-kernel",
+      "requirements": [
+        {
+          "id": "pyll-021",
+          "number": 21,
+          "title": "21 — Memory reservation",
+          "acceptance": "Allocation uses explicit allocators, pools and quotas with overflow checks.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-022",
+          "number": 22,
+          "title": "22 — Pointers as coordinates",
+          "acceptance": "Pointers carry bounded extent, type, alignment, permissions and provenance.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-023",
+          "number": 23,
+          "title": "23 — No garbage collector",
+          "acceptance": "Low-level lifetimes use explicit release, arenas and pools.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-024",
+          "number": 24,
+          "title": "24 — Stack grows down",
+          "acceptance": "Stack direction, bounds, guards, alignment and reserve belong to target/linker contract.",
+          "applicability": "domain-specific",
+          "status": "target-specific",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-025",
+          "number": 25,
+          "title": "25 — Cache is silicon memory",
+          "acceptance": "Cache line and cacheability are target metadata; maintenance operations need backends.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-026",
+          "number": 26,
+          "title": "26 — Registers hold state",
+          "acceptance": "Registers require typed width, reset, masks and side-effect policy.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-027",
+          "number": 27,
+          "title": "27 — Bus is nervous system",
+          "acceptance": "Bus access checks width, alignment, region and capability through trusted backend.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-028",
+          "number": 28,
+          "title": "27b — Register semantics are explicit",
+          "acceptance": "Register descriptors constrain access mode, writable/reserved bits and side-effecting reads.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-029",
+          "number": 29,
+          "title": "28 — Interrupts are pain",
+          "acceptance": "Fixed IRQ dispatch requires bounded, non-blocking, no-allocation handler contracts.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-030",
+          "number": 30,
+          "title": "29 — Clock is heartbeat",
+          "acceptance": "Clock is target metadata; jitter is measured with units and wrap bounds.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-031",
+          "number": 31,
+          "title": "30 — Energy is souls",
+          "acceptance": "Energy uses physical units, sensor provenance and uncertainty; no soul metric exists.",
+          "applicability": "domain-specific",
+          "status": "not-physical",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-032",
+          "number": 32,
+          "title": "31 — Heat is code sin",
+          "acceptance": "Temperature is sensor telemetry, not inferred from code style.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-033",
+          "number": 33,
+          "title": "32 — Bits are particles",
+          "acceptance": "Bit operations use fixed-width types, masks and defined overflow semantics.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-034",
+          "number": 34,
+          "title": "33 — Byte is molecule",
+          "acceptance": "Serialized bytes are octets with explicit lengths and ABI encoding.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-035",
+          "number": 35,
+          "title": "34 — Word is atom",
+          "acceptance": "Target word width is explicit, not inferred from host compiler.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-036",
+          "number": 36,
+          "title": "35 — Addresses to infinity",
+          "acceptance": "Address width, region ends, spans and arithmetic overflow are checked.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-037",
+          "number": 37,
+          "title": "36 — No virtual memory",
+          "acceptance": "Virtual and physical addresses are distinct; MMU translation is target-specific.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-038",
+          "number": 38,
+          "title": "37 — Magnetic write protection",
+          "acceptance": "Region and MPU/MMU permissions protect writes; W+X is rejected by default.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-039",
+          "number": 39,
+          "title": "38 — Read faster than light",
+          "acceptance": "Latency is measured; caches, wait states and uncertainty are recorded.",
+          "applicability": "domain-specific",
+          "status": "not-physical",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-040",
+          "number": 40,
+          "title": "39 — Writes change history",
+          "acceptance": "Bounded trace records transitions and reports overflow; no cosmic persistence is implied.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-041",
+          "number": 41,
+          "title": "40 — Clear reality",
+          "acceptance": "Secure wipe applies only to allocator-owned memory and tracked high-water ranges.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        }
+      ]
+    },
+    {
+      "id": "low-level-logic-and-execution",
+      "label": "Low-level: 41–60. Logic and execution",
+      "module": "processor-services",
+      "requirements": [
+        {
+          "id": "pyll-042",
+          "number": 42,
+          "title": "41 — Conditions test fate",
+          "acceptance": "Conditions are typed booleans with explicit evaluation and error semantics.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-043",
+          "number": 43,
+          "title": "42 — Loops reverse time",
+          "acceptance": "Loops use bounded iterations, deadlines, cancellation and wrap-safe timers.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-044",
+          "number": 44,
+          "title": "43 — Functions are rituals",
+          "acceptance": "Calls specify argument/return layout, clobbers, stack alignment and ABI version.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-045",
+          "number": 45,
+          "title": "44 — Recursion mirrors",
+          "acceptance": "Recursion requires a bounded depth and stack budget on finite-stack targets.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-046",
+          "number": 46,
+          "title": "45 — Parallel worlds",
+          "acceptance": "Parallel tasks need bounded admission, dependencies and synchronization.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-047",
+          "number": 47,
+          "title": "46 — Locks bind chaos",
+          "acceptance": "Lock contracts define owner, ordering and timeout; ISR paths must not block.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-048",
+          "number": 48,
+          "title": "47 — Mutexes unlock doors",
+          "acceptance": "Mutexes define owner, acquire/release, recursion and priority-inheritance policy.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-049",
+          "number": 49,
+          "title": "48 — Semaphores are signals",
+          "acceptance": "Counting semaphores define bounded counts, wake order and overflow behavior.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-050",
+          "number": 50,
+          "title": "49 — Queues wait forever",
+          "acceptance": "Queues define fixed capacity, ownership, backpressure, ordering and loss policy.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-051",
+          "number": 51,
+          "title": "50 — Priority weighs souls",
+          "acceptance": "Priority is numeric policy with fairness and starvation rules.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-052",
+          "number": 52,
+          "title": "51 — Scheduler is god",
+          "acceptance": "Hard real-time claims require WCET, interrupt and schedulability evidence.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-053",
+          "number": 53,
+          "title": "52 — Context in ether",
+          "acceptance": "A context snapshot names registers, flags, PC, SP and ownership.",
+          "applicability": "domain-specific",
+          "status": "target-specific",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-054",
+          "number": 54,
+          "title": "53 — Task teleportation",
+          "acceptance": "Context switching belongs to an OS/target backend with prescribed save/restore order.",
+          "applicability": "domain-specific",
+          "status": "target-specific",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-055",
+          "number": 55,
+          "title": "54 — Stream is Ariadne thread",
+          "acceptance": "Streams specify element type, capacity, backpressure, cancellation and errors.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-056",
+          "number": 56,
+          "title": "55 — Process is universe",
+          "acceptance": "Isolation requires address spaces, privilege and quotas from OS/MMU/MPU.",
+          "applicability": "domain-specific",
+          "status": "target-specific",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-057",
+          "number": 57,
+          "title": "56 — Daemon is background spirit",
+          "acceptance": "Background services have explicit lifecycle, health, cancellation and quotas.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-058",
+          "number": 58,
+          "title": "57 — Service worship",
+          "acceptance": "Services expose versioned request/response, timeout, health and failure contracts.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-059",
+          "number": 59,
+          "title": "58 — Driver translator",
+          "acceptance": "Drivers are explicit target adapters; discovery never loads drivers implicitly.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-060",
+          "number": 60,
+          "title": "59 — Kernel heart",
+          "acceptance": "The embedded lifecycle model is a reference model, not a production kernel.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-061",
+          "number": 61,
+          "title": "60 — Shell skin",
+          "acceptance": "CLI and imported files are untrusted; parsing is bounded and inspection never executes source.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        }
+      ]
+    },
+    {
+      "id": "low-level-security-and-integrity",
+      "label": "Low-level: 61–80. Security and integrity",
+      "module": "device-boundary",
+      "requirements": [
+        {
+          "id": "pyll-062",
+          "number": 62,
+          "title": "61 — Encryption is noise",
+          "acceptance": "Use vetted AEAD with unique nonces, opaque key handles and authenticated metadata.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-063",
+          "number": 63,
+          "title": "62 — Key is author DNA",
+          "acceptance": "Secrets are provider-owned handles, never author identity or source literals.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-064",
+          "number": 64,
+          "title": "63 — Hash is fingerprint",
+          "acceptance": "A digest identifies bytes; it is not a publisher signature.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-065",
+          "number": 65,
+          "title": "64 — Signature is oath",
+          "acceptance": "Artifacts require trusted signing providers, canonical bytes and trust-anchor validation.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-066",
+          "number": 66,
+          "title": "65 — Certificate is indulgence",
+          "acceptance": "Certificate validation checks issuer, chain, use, expiry and revocation.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-067",
+          "number": 67,
+          "title": "66 — Firewall wall",
+          "acceptance": "Network filters use default-deny rules with direction, protocol, state and audit.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-068",
+          "number": 68,
+          "title": "67 — Virus is design error",
+          "acceptance": "Imported code and binaries remain data; static scanning never executes samples.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-069",
+          "number": 69,
+          "title": "68 — Antivirus immunity",
+          "acceptance": "Scanning is one signal; use least privilege, sandboxing, signatures and recovery.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-070",
+          "number": 70,
+          "title": "69 — Exploit cracks armor",
+          "acceptance": "Use W^X, bounds checks, stack guards, parser limits and least privilege.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-071",
+          "number": 71,
+          "title": "70 — Vulnerability weakness",
+          "acceptance": "Records include affected versions, preconditions, impact, remediation and tests.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-072",
+          "number": 72,
+          "title": "71 — Patch plaster",
+          "acceptance": "Data updates use staging, validation, generation checks, commit and rollback.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-073",
+          "number": 73,
+          "title": "72 — Update evolution",
+          "acceptance": "Schema migrations are versioned and reversible with compatibility checks.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-074",
+          "number": 74,
+          "title": "73 — Bug is design",
+          "acceptance": "Defects become reproducible diagnostics and regression tests.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-075",
+          "number": 75,
+          "title": "74 — Feature is law",
+          "acceptance": "Features have stable IDs, maturity, limits and source/test evidence.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-076",
+          "number": 76,
+          "title": "75 — Docs are mythology",
+          "acceptance": "Capabilities link authoritative code, build steps, examples and maturity.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-077",
+          "number": 77,
+          "title": "76 — Comments are whispers",
+          "acceptance": "Comments explain intent, constraints and trade-offs, not obvious code.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-078",
+          "number": 78,
+          "title": "77 — Logs are chronicles",
+          "acceptance": "Logs and traces are bounded, structured, report loss and exclude secrets.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-079",
+          "number": 79,
+          "title": "78 — Debugging confession",
+          "acceptance": "Debug reads are separately authorized and read-only by default.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-080",
+          "number": 80,
+          "title": "79 — Testing is judgment",
+          "acceptance": "CTest, native tests, malformed cases and sanitizers verify contracts; hardware needs HIL.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-081",
+          "number": 81,
+          "title": "80 — Deploy new life",
+          "acceptance": "Releases use reproducible builds, provenance, signatures and rollback; no firmware deploy claimed.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        }
+      ]
+    },
+    {
+      "id": "low-level-aesthetics-and-performance",
+      "label": "Low-level: 81–100. Aesthetics and performance",
+      "module": "processor-services",
+      "requirements": [
+        {
+          "id": "pyll-082",
+          "number": 82,
+          "title": "81 — Sharp transitions",
+          "acceptance": "State transitions are explicit, validated and return typed errors.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-083",
+          "number": 83,
+          "title": "82 — Immaculate mastering",
+          "acceptance": "Changed code follows style, warnings, tests, docs and reviewed diffs.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-084",
+          "number": 84,
+          "title": "83 — No intro build",
+          "acceptance": "Startup removes needless work but never skips initialization or readiness gates.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-085",
+          "number": 85,
+          "title": "84 — Layered slices",
+          "acceptance": "Separate syntax, typed contract, Hardware IR, target backend, tooling and runtime.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-086",
+          "number": 86,
+          "title": "85 — Thunderous syncopation",
+          "acceptance": "Jitter, cadence, throughput and latency are measured with units, windows and uncertainty.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-087",
+          "number": 87,
+          "title": "86 — Hidden gems",
+          "acceptance": "Optimizations need baseline data and regression checks; no hidden self-modifying transform.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-088",
+          "number": 88,
+          "title": "87 — Punchy mix",
+          "acceptance": "Performance is measured alongside correctness, memory, energy and thermal constraints.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-089",
+          "number": 89,
+          "title": "88 — Stereo width",
+          "acceptance": "Channels are independent typed buffers/streams; no native stereo DSP is claimed.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-090",
+          "number": 90,
+          "title": "89 — Dynamic range",
+          "acceptance": "Numeric paths define format, saturation, overflow, quantization and headroom.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-091",
+          "number": 91,
+          "title": "90 — Frequency response",
+          "acceptance": "Frequency response is a DSP characteristic requiring measured audio tests.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-092",
+          "number": 92,
+          "title": "91 — Distortion",
+          "acceptance": "Nonlinear transforms require explicit curves, limits and reference tests.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-093",
+          "number": 93,
+          "title": "92 — Compression",
+          "acceptance": "Compression declares output capacity, expansion limit and malformed-input behavior.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-094",
+          "number": 94,
+          "title": "93 — Limiting",
+          "acceptance": "Workers, memory, queues, recursion, samples and runtime are bounded by quotas.",
+          "applicability": "domain-specific",
+          "status": "implemented",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-095",
+          "number": 95,
+          "title": "94 — EQ",
+          "acceptance": "Profiles expose latency, throughput, energy, thermal and reliability trade-offs.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-096",
+          "number": 96,
+          "title": "95 — Reverb",
+          "acceptance": "Audio reverb is separate from trace history; replay needs bounded provenance.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-097",
+          "number": 97,
+          "title": "96 — Delay",
+          "acceptance": "Delay uses monotonic deadlines, bounded waits and cancellation.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-098",
+          "number": 98,
+          "title": "97 — Chorus",
+          "acceptance": "Fan-out duplicates immutable events to bounded consumers with backpressure.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-099",
+          "number": 99,
+          "title": "98 — Flanger",
+          "acceptance": "A flanger requires a bounded delay line, interpolation and modulation policy.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-100",
+          "number": 100,
+          "title": "99 — Phaser",
+          "acceptance": "Phase operations declare numeric format, accumulator bounds and measured response.",
+          "applicability": "domain-specific",
+          "status": "planned",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        },
+        {
+          "id": "pyll-101",
+          "number": 101,
+          "title": "100 — Silence",
+          "acceptance": "Avoid needless I/O, allocation and synchronization; no-op elimination preserves behavior.",
+          "applicability": "domain-specific",
+          "status": "partial",
+          "evidence": [
+            "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md"
+          ],
+          "analog": "",
+          "next_action": "Keep the recorded maturity boundary; physical behavior requires target-qualified backend and target-specific verification."
+        }
+      ]
     }
   ]
 }
