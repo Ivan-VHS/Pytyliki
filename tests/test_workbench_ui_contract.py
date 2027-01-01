@@ -61,6 +61,12 @@ class WorkbenchUiContractTests(unittest.TestCase):
         self.assertIn('["--suite", "--repeat", str(repeat), "--json"]', self.source)
         self.assertIn("shell=False", self.source)
 
+    def test_native_controls_keep_accessible_spacing(self) -> None:
+        self.assertIn("padding=(14, 14)", self.source)
+        self.assertIn("padding=(15, 14)", self.source)
+        self.assertIn("padding=(12, 11)", self.source)
+        self.assertIn("rowheight=40", self.source)
+
     def test_no_fake_progress_percentage_is_introduced(self) -> None:
         self.assertIn("не подменяет его выдуманным прогрессом", self.source)
 
