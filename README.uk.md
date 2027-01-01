@@ -1,10 +1,11 @@
 <!-- Pytyliki README · Українська · top-tier repository identity v1 -->
 <!-- Pytyliki / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/brand/readme-cover-2027.svg" alt="Pytyliki editorial identity cover" width="100%" />
 <h1>Pytyliki — робоче середовище процесора та систем на C11</h1>
 <p><strong>Нативне середовище для виявлення обладнання, вимірювання обмежених навантажень і дослідження систем низького рівня.</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
+
+<img src="docs/readme-assets/identity-hero.svg" alt="Банер айдентики Pytyliki" width="100%" />
 </div>
 
 ## Огляд
@@ -302,6 +303,9 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Security re
 
 </details>
 
+
 ---
 
-> 见微知著，循证而行。
+> “知其界，量其能，方可驭其力。”
+
+<sub>项目箴言 · A project-specific maxim.</sub>
