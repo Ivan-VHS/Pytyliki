@@ -1,0 +1,51 @@
+# Reaper operation router over the repository's existing domain functions.
+# The adapter is executable policy dispatch; it does not itself perform host side effects.
+import "host_telemetry.rpr" as host
+import "tool_contracts.rpr" as tools
+
+export make PROVIDER_ID := "pytyliki.local"
+export make PROVIDER_RESULT_SCHEMA := "reaper.provider-result.v1"
+export make PROVIDER_ADAPTER_STATE := "partial"
+
+export craft provider_dispatch(operation, arguments) {
+    when kind(operation) != "text" or size(operation) == 0 or kind(arguments) != "list" {
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, "invalid", "error", "invalid-request"]
+    }
+    when operation == "host.cpu_usage" {
+        when size(arguments) != 2 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", host["cpu_usage_percent"](arguments[0], arguments[1])]
+    }
+    when operation == "host.memory_usage" {
+        when size(arguments) != 2 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", host["memory_usage_percent"](arguments[0], arguments[1])]
+    }
+    when operation == "host.pressure_band" {
+        when size(arguments) != 1 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", host["pressure_band"](arguments[0])]
+    }
+    when operation == "host.sample_order_valid" {
+        when size(arguments) != 4 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", host["sample_order_valid"](arguments[0], arguments[1], arguments[2], arguments[3])]
+    }
+    when operation == "host.benchmark_result_valid" {
+        when size(arguments) != 4 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", host["benchmark_result_valid"](arguments[0], arguments[1], arguments[2], arguments[3])]
+    }
+    when operation == "tool.input_valid" {
+        when size(arguments) != 4 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", tools["tool_input_valid"](arguments[0], arguments[1], arguments[2], arguments[3])]
+    }
+    when operation == "tool.effect_allowed" {
+        when size(arguments) != 3 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", tools["tool_effect_allowed"](arguments[0], arguments[1], arguments[2])]
+    }
+    when operation == "tool.diagnostic_result_valid" {
+        when size(arguments) != 3 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", tools["diagnostic_result_valid"](arguments[0], arguments[1], arguments[2])]
+    }
+    when operation == "tool.path_scope_valid" {
+        when size(arguments) != 3 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", tools["path_scope_valid"](arguments[0], arguments[1], arguments[2])]
+    }
+    yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "unknown-operation"]
+}
