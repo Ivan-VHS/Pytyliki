@@ -1,0 +1,38 @@
+name: Pytyliki Reaper Native Provider ABI
+
+on:
+  pull_request:
+    paths:
+      - "src/interop.c"
+      - "src/interop.h"
+      - "src/reaper-ports/v1/native_provider.rpr"
+      - "tests/test_interop.c"
+      - "scripts/CMakeLists.txt"
+      - ".github/workflows/pytyliki-reaper-native-provider.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/interop.c"
+      - "src/interop.h"
+      - "src/reaper-ports/v1/native_provider.rpr"
+      - "tests/test_interop.c"
+      - "scripts/CMakeLists.txt"
+      - ".github/workflows/pytyliki-reaper-native-provider.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-provider:
+    name: C11 shared ABI and interop CTest
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure native provider
+        run: cmake -S scripts -B build/reaper-provider -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build Pytyliki's native FFI and interop fixture
+        run: cmake --build build/reaper-provider --parallel 2 --target pytyliki-interop-tests
+      - name: Verify native ABI and provider calls
+        run: ctest --test-dir build/reaper-provider --output-on-failure -R '^interop-abi-tests$'

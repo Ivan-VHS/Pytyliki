@@ -299,6 +299,17 @@ PYTYLIKI_FFI_API int32_t pytyliki_v1_norm_f64(const double *, uint64_t, double *
 PYTYLIKI_FFI_API int32_t pytyliki_v1_distance_f64(const double *, const double *, uint64_t, double *);
 PYTYLIKI_FFI_API int32_t pytyliki_v1_orthogonal_f64(const double *, const double *, uint64_t, double, int32_t *);
 
+/* Scalar Reaper bridge. These wrappers delegate to the pointer-based canonical
+ * vector API, so Reaper's FFI never has to marshal caller-owned C arrays.
+ */
+PYTYLIKI_FFI_API uint32_t pytyliki_reaper_abi_compatible_v1(uint32_t requested_abi);
+PYTYLIKI_FFI_API double pytyliki_reaper_dot2_v1(double ax, double ay, double bx, double by);
+PYTYLIKI_FFI_API double pytyliki_reaper_norm2_v1(double x, double y);
+PYTYLIKI_FFI_API double pytyliki_reaper_distance2_v1(double ax, double ay, double bx, double by);
+PYTYLIKI_FFI_API int32_t pytyliki_reaper_orthogonal2_v1(
+    double ax, double ay, double bx, double by, double tolerance);
+PYTYLIKI_FFI_API int64_t pytyliki_reaper_catalog_count_v1(uint32_t catalog_id);
+
 /* Embedded C metadata and host-side FLASH/SRAM budget evaluation.
  * All calls are synchronous and never access physical MCU addresses. */
 PYTYLIKI_FFI_API int32_t pytyliki_v1_embedded_profile_count(uint64_t *);

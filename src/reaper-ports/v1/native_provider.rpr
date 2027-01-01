@@ -1,0 +1,51 @@
+# Canonical Reaper facade for Pytyliki's native C11 provider.
+# Build the pytyliki_ffi target from scripts/CMakeLists.txt.
+# Pass an explicit trusted shared-library path and run with --allow-native-ffi.
+
+export craft provider_open(library_path) {
+    make library := ffi_open(library_path)
+    make abi_check := ffi_bind(library, "pytyliki_reaper_abi_compatible_v1", "u32", "u32")
+    make dot2 := ffi_bind(library, "pytyliki_reaper_dot2_v1", "f64", "f64,f64,f64,f64")
+    make norm2 := ffi_bind(library, "pytyliki_reaper_norm2_v1", "f64", "f64,f64")
+    make distance2 := ffi_bind(library, "pytyliki_reaper_distance2_v1", "f64", "f64,f64,f64,f64")
+    make orthogonal2 := ffi_bind(library, "pytyliki_reaper_orthogonal2_v1", "i32", "f64,f64,f64,f64,f64")
+    make catalog_count := ffi_bind(library, "pytyliki_reaper_catalog_count_v1", "i64", "u32")
+    when abi_check(1) != 1 {
+        ffi_close(library)
+        yield ["ERR", "PYTYRE-ABI-0001", "Pytyliki provider ABI v1 is unavailable"]
+    }
+    yield ["OK", library, dot2, norm2, distance2, orthogonal2, catalog_count]
+}
+
+# Stable common shape: provider.call(operation, positional_arguments).
+export craft provider_call(provider, operation, arguments) {
+    when kind(arguments) != "list" {
+        yield ["ERR", "PYTYRE-ABI-0002", "arguments must be a list"]
+    }
+    when operation == "math.dot2" {
+        when size(arguments) != 4 { yield ["ERR", "PYTYRE-ABI-0003", "math.dot2 expects 4 arguments"] }
+        yield ["OK", provider[2](arguments[0], arguments[1], arguments[2], arguments[3])]
+    }
+    when operation == "math.norm2" {
+        when size(arguments) != 2 { yield ["ERR", "PYTYRE-ABI-0004", "math.norm2 expects 2 arguments"] }
+        yield ["OK", provider[3](arguments[0], arguments[1])]
+    }
+    when operation == "math.distance2" {
+        when size(arguments) != 4 { yield ["ERR", "PYTYRE-ABI-0005", "math.distance2 expects 4 arguments"] }
+        yield ["OK", provider[4](arguments[0], arguments[1], arguments[2], arguments[3])]
+    }
+    when operation == "math.orthogonal2" {
+        when size(arguments) != 5 { yield ["ERR", "PYTYRE-ABI-0006", "math.orthogonal2 expects 5 arguments"] }
+        yield ["OK", provider[5](arguments[0], arguments[1], arguments[2], arguments[3], arguments[4])]
+    }
+    when operation == "catalog.count" {
+        when size(arguments) != 1 { yield ["ERR", "PYTYRE-ABI-0007", "catalog.count expects 1 argument"] }
+        yield ["OK", provider[6](arguments[0])]
+    }
+    yield ["ERR", "PYTYRE-ABI-0008", "unknown Pytyliki provider operation"]
+}
+
+export craft provider_close(provider) {
+    ffi_close(provider[1])
+    yield ["OK"]
+}

@@ -63,6 +63,18 @@ int main(void) {
     assert(pytyliki_v1_dot_f64(a,y,2u,&value)==0&&fabs(value-4.0)<1e-12);
     assert(pytyliki_v1_distance_f64(a,b,2u,&value)==0&&fabs(value-5.0)<1e-12);
 
+    /* Reaper-friendly scalar exports exercise the same native metric API. */
+    assert(pytyliki_reaper_abi_compatible_v1(PYTYLIKI_ABI_VERSION) == 1u);
+    assert(pytyliki_reaper_abi_compatible_v1(99u) == 0u);
+    assert(fabs(pytyliki_reaper_dot2_v1(3.0, 4.0, 0.0, 1.0) - 4.0) < 1e-12);
+    assert(fabs(pytyliki_reaper_norm2_v1(3.0, 4.0) - 5.0) < 1e-12);
+    assert(fabs(pytyliki_reaper_distance2_v1(3.0, 4.0, 0.0, 0.0) - 5.0) < 1e-12);
+    assert(pytyliki_reaper_orthogonal2_v1(1.0, 0.0, 0.0, 1.0, 1e-12) == 1);
+    assert(pytyliki_reaper_orthogonal2_v1(1.0, 0.0, 1.0, 0.0, 1e-12) == 0);
+    assert(pytyliki_reaper_catalog_count_v1(1u) == 18);
+    assert(pytyliki_reaper_catalog_count_v1(2u) == 3);
+    assert(pytyliki_reaper_catalog_count_v1(99u) == PYTYLIKI_ABI_INVALID_ARGUMENT);
+
     /* The native hardware FFI is read-only and caller-owned. Placement is a pure proposal. */
     assert(pytyliki_v1_native_snapshot_descriptor(
         &native_contract_version, &native_structure_size) == PYTYLIKI_ABI_OK);

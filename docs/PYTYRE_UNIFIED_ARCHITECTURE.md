@@ -53,3 +53,12 @@ Reaper remains Apache-2.0 and Pytyliki remains MIT. Keep each work's license and
 ## Reciprocal development rule
 
 A feature developed in Reaper is also PytyRe development and must be evaluated against Pytyliki's processor and target contracts. A feature developed in Pytyliki is also PytyRe development and must be evaluated against Reaper's language, typed IR, compiler and ABI contracts. Shared changes are reviewed and tested on both sides before being called complete.
+
+
+## Reaper native provider facade v1
+
+The native C ABI now exposes a Reaper-friendly scalar facade in `src/interop.c`. The exported functions forward to the existing Pytyliki implementations (`pytyliki_v1_dot_f64`, `pytyliki_v1_norm_f64`, `pytyliki_v1_distance_f64`, `pytyliki_v1_orthogonal_f64`, and the existing plugin/profile catalog APIs); no numeric or catalog implementation is copied into the adapter.
+
+The common Reaper module entry points are `provider_open`, `provider_call`, and `provider_close` in `src/reaper-ports/v1/native_provider.rpr`. Supported operations are `math.dot2`, `math.norm2`, `math.distance2`, `math.orthogonal2`, and `catalog.count` (catalog id 1 = native plugin descriptors, id 2 = embedded target profiles). The caller supplies the absolute shared-library path; native FFI remains opt-in via `--allow-native-ffi`.
+
+This is a real, ABI-tested native provider edge. It is not yet an automatic registration in Reaper's central saturation registry; that remains a separate startup/runtime integration gate.

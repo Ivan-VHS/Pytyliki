@@ -8,6 +8,7 @@
 #include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
+#include <math.h>
 
 typedef struct { const char *id, *name, *domain, *service, *capabilities; } plugin_entry;
 static const plugin_entry PLUGIN_CATALOG[] = {
@@ -221,6 +222,57 @@ int32_t pytyliki_v1_orthogonal_f64(const double *a,const double *b,uint64_t n,do
     *out=result?1:0; return PYTYLIKI_ABI_OK;
 }
 
+uint32_t pytyliki_reaper_abi_compatible_v1(uint32_t requested_abi) {
+    return requested_abi == PYTYLIKI_ABI_VERSION &&
+        pytyliki_abi_version() == PYTYLIKI_ABI_VERSION ? 1u : 0u;
+}
+
+double pytyliki_reaper_dot2_v1(double ax, double ay, double bx, double by) {
+    const double left[2] = {ax, ay};
+    const double right[2] = {bx, by};
+    double result = 0.0;
+    return pytyliki_v1_dot_f64(left, right, 2u, &result) == PYTYLIKI_ABI_OK ? result : NAN;
+}
+
+double pytyliki_reaper_norm2_v1(double x, double y) {
+    const double vector[2] = {x, y};
+    double result = 0.0;
+    return pytyliki_v1_norm_f64(vector, 2u, &result) == PYTYLIKI_ABI_OK ? result : NAN;
+}
+
+double pytyliki_reaper_distance2_v1(double ax, double ay, double bx, double by) {
+    const double left[2] = {ax, ay};
+    const double right[2] = {bx, by};
+    double result = 0.0;
+    return pytyliki_v1_distance_f64(left, right, 2u, &result) == PYTYLIKI_ABI_OK ? result : NAN;
+}
+
+int32_t pytyliki_reaper_orthogonal2_v1(
+    double ax, double ay, double bx, double by, double tolerance
+) {
+    const double left[2] = {ax, ay};
+    const double right[2] = {bx, by};
+    int32_t result = 0;
+    if (pytyliki_v1_orthogonal_f64(left, right, 2u, tolerance, &result) != PYTYLIKI_ABI_OK)
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    return result;
+}
+
+int64_t pytyliki_reaper_catalog_count_v1(uint32_t catalog_id) {
+    uint64_t count = 0u;
+    int32_t status;
+    if (catalog_id == 1u) {
+        status = pytyliki_v1_plugin_count(&count);
+    } else if (catalog_id == 2u) {
+        status = pytyliki_v1_embedded_profile_count(&count);
+    } else {
+        return PYTYLIKI_ABI_INVALID_ARGUMENT;
+    }
+    if (status != PYTYLIKI_ABI_OK || count > (uint64_t)INT64_MAX)
+        return status == PYTYLIKI_ABI_OK ? PYTYLIKI_ABI_LIMIT_EXCEEDED : status;
+    return (int64_t)count;
+}
+
 static void copy_embedded_text(char *out, size_t capacity, const char *value) {
     size_t length;
     if (out == NULL || capacity == 0u || value == NULL) return;
@@ -367,4 +419,54 @@ int32_t pytyliki_v1_plugin_find(const char *id_or_name, pytyliki_plugin_descript
     if (plugin == NULL) return PYTYLIKI_ABI_INVALID_ARGUMENT;
     copy_plugin_descriptor(out, plugin);
     return PYTYLIKI_ABI_OK;
+}
+
+
+#include "reaper/provider_sdk_v1.h"
+#include <math.h>
+
+static ReaperTypedStatus pytyliki_dot2_handler(
+    void *context, const ReaperTypedValue *arguments, size_t count, ReaperTypedValue *result
+) {
+    (void)context;
+    if (arguments == NULL || result == NULL || count != 4U ||
+        arguments[0].kind != REAPER_TYPED_F64 ||
+        arguments[1].kind != REAPER_TYPED_F64 ||
+        arguments[2].kind != REAPER_TYPED_F64 ||
+        arguments[3].kind != REAPER_TYPED_F64)
+        return REAPER_TYPED_INVALID_ARGUMENT;
+    const double value = pytyliki_reaper_dot2_v1(
+        arguments[0].as.f64, arguments[1].as.f64,
+        arguments[2].as.f64, arguments[3].as.f64);
+    if (!isfinite(value)) return REAPER_TYPED_HANDLER_ERROR;
+    result->kind = REAPER_TYPED_F64;
+    result->flags = 0U;
+    result->as.f64 = value;
+    return REAPER_TYPED_OK;
+}
+
+int32_t reaper_provider_register_v1(const ReaperProviderHostV1 *host) {
+    static const ReaperTypedArgumentSpec args[] = {
+        {.kind = REAPER_TYPED_F64}, {.kind = REAPER_TYPED_F64},
+        {.kind = REAPER_TYPED_F64}, {.kind = REAPER_TYPED_F64}
+    };
+    static const ReaperTypedOperationSpec operation = {
+        .domain = "math", .name = "dot2",
+        .abi_major = 1U, .abi_minor = 0U, .required_capabilities = 0U,
+        .arguments = args, .argument_count = 4U,
+        .result = {.kind = REAPER_TYPED_F64},
+        .handler = pytyliki_dot2_handler, .context = NULL
+    };
+    static const ReaperProviderExportV1 provider_export = {
+        .struct_size = (uint32_t)sizeof(ReaperProviderExportV1),
+        .contract_suffix = "math.dot2",
+        .domain = "math", .name = "dot2",
+        .abi_major = 1U, .abi_minor = 0U, .effects = 0U,
+        .operation = &operation
+    };
+    if (host == NULL || host->struct_size < (uint32_t)sizeof(*host) ||
+        host->abi_version != REAPER_PROVIDER_SDK_ABI_VERSION ||
+        host->identity == NULL || host->register_export == NULL)
+        return REAPER_PROVIDER_SDK_ABI_MISMATCH;
+    return host->register_export(host->context, &provider_export);
 }
