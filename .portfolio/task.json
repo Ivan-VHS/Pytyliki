@@ -2,13 +2,14 @@
   "schema_version": 1,
   "task_id": "2027-01-01-hyr-cinematic-render-graph-v1",
   "repository": "Ivan-VHS/Pytyliki",
-  "contribution": "Add a C11 render-budget diagnostic for RGBA16F surfaces and fixed-rate frame-time headroom, with overflow-safe arithmetic and boundary regression tests. Pytyliki measures resource-cost envelopes; HopeYouRise remains the sole owner of the render-graph compiler.",
+  "contribution": "Add C11 render-cost diagnostics for RGBA16F surface bytes, MSAA multipliers and target frame-time headroom with boundary tests; repair the missing Reaper submodule URL so CI can reach validation.",
   "deliverables": [
     "config/examples/hyr_render_budget.h",
     "config/examples/hyr_render_budget.c",
     "config/examples/hyr_render_budget_tests.c",
+    ".gitmodules",
     ".portfolio/task.json"
   ],
-  "evidence": "C11 local verification passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror. The harness verifies 1080p RGBA16F single-sample and 4x-MSAA byte counts, frame budgets at 60/30 Hz, invalid dimensions/sample counts, and invalid target/margin bounds. Repository CI and the Reaper portfolio gate remain pending.",
+  "evidence": "Strict C11 warnings-as-errors harness passed. CI checkout originally failed because src/ecosystem/Reaper was a gitlink with no .gitmodules URL; this branch now maps it to the verified Ivan-VHS/Reaper repository. The branch CI rerun is pending.",
   "status": "implemented"
 }
