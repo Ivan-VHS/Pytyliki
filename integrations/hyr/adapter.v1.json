@@ -1,0 +1,40 @@
+{
+  "schema": "hope-you-rise.ecosystem-adapter.v1",
+  "version": 1,
+  "product": "HopeYouRise",
+  "repository": "Ivan-VHS/Pytyliki",
+  "role": "native-render-resource-provider-validation",
+  "status": "implemented",
+  "capabilities": [
+    "pipeline-lifecycle-validation",
+    "render-scene-soa-validation",
+    "asset-package-validation",
+    "stream-batch-validation"
+  ],
+  "consumes": [
+    "HYR renderer-neutral draw descriptors",
+    "Generation-qualified scene and resource identities",
+    "Bounded asset chunk and stream request metadata"
+  ],
+  "produces": [
+    "Validated render/provider descriptor receipts",
+    "Stable rejection codes for malformed or stale batches"
+  ],
+  "authority_boundary": {
+    "world_authority": "none",
+    "can_mutate_hyr_world": false,
+    "can_execute_model_output": false,
+    "device_access": "none",
+    "network_access": false
+  },
+  "implementation": [
+    "src/hope_you_rise_native.h",
+    "src/hope_you_rise_native.c",
+    "tests/test_hope_you_rise_native.c",
+    "docs/HOPE_YOU_RISE_NATIVE_PROVIDER_V1.md"
+  ],
+  "verification": [
+    "Build CMake target pytyliki_hope_you_rise",
+    "Run CTest hope-you-rise-native-contract-v1-tests"
+  ]
+}
