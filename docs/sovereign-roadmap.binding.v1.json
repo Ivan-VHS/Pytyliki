@@ -1,0 +1,149 @@
+{
+  "schema": "ivhs.sovereign-roadmap.binding.v1",
+  "roadmap_id": "ivhs.sovereign-roadmap",
+  "roadmap_version": "2027.1",
+  "canonical": {
+    "repository": "Ivan-VHS/Reaper",
+    "markdown": "SOVEREIGN-ROADMAP.md",
+    "machine_contract": "sovereign-roadmap.v1.json",
+    "url": "https://github.com/Ivan-VHS/Reaper/blob/main/sovereign-roadmap.v1.json"
+  },
+  "repository": {
+    "id": "pytyliki",
+    "name": "Pytyliki",
+    "full_name": "Ivan-VHS/Pytyliki",
+    "role": "C11 processor and systems workbench",
+    "focus": "Read-only hardware discovery, bounded CPU/memory workloads, source inspection and native interfaces.",
+    "first_work": "PYT-001",
+    "task_ids": [
+      "PYT-001",
+      "PYT-002",
+      "PYT-003",
+      "PYT-004",
+      "PYT-005"
+    ]
+  },
+  "constraints": [
+    "Keep hardware discovery read-only by default.",
+    "Use bounded inputs, memory, execution and output.",
+    "Keep the project a C11 systems workbench; do not introduce a competing general-purpose language authority.",
+    "Separate host fake-provider tests from real-hardware evidence."
+  ],
+  "phase_order": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+  ],
+  "task_source": "canonical.tasks filtered by owner == repository.id",
+  "tasks": [
+    {
+      "id": "PYT-001",
+      "owner": "pytyliki",
+      "phase": "S3",
+      "title": "Verify C11 read-only CPU and memory discovery",
+      "dependencies": [],
+      "acceptance": "host fake-provider tests and explicit unsupported hardware report",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "PYT-002",
+      "owner": "pytyliki",
+      "phase": "S3",
+      "title": "Harden bounded readers, arenas, checkpoints and malformed-input handling",
+      "dependencies": [
+        "PYT-001"
+      ],
+      "acceptance": "overflow, boundary, fuzz and no-source-mutation tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "PYT-003",
+      "owner": "pytyliki",
+      "phase": "S3",
+      "title": "Close .ptl target profile, layout evaluator and x86_64 ELF relocatable output",
+      "dependencies": [
+        "RPR-001",
+        "PYT-002"
+      ],
+      "acceptance": "reproducible ELF section/symbol/relocation and ABI fixtures",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "PYT-004",
+      "owner": "pytyliki",
+      "phase": "S2",
+      "title": "Emit versioned hardware measurement evidence for DAK/OPlague consumers",
+      "dependencies": [
+        "PYT-001",
+        "PYT-002"
+      ],
+      "acceptance": "provenanced bounded evidence fixture; no privileged machine writes",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "PYT-005",
+      "owner": "pytyliki",
+      "phase": "S2",
+      "title": "Enforce and complete the portfolio SVG asset floor in Pytyliki",
+      "dependencies": [
+        "RPR-014"
+      ],
+      "acceptance": "Baseline audit: 30 SVG files, 0 below 209920 bytes as of 2027-01-01. all 30 SVG files remain above the floor and pass XML/render/accessibility checks; CI prevents new undersized files. No meaningless padding, invalid XML or visual/functional regressions.",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "low"
+    }
+  ],
+  "generated_from": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "sovereign-roadmap.v1.json",
+    "blob_sha": "fd95fe6060b0b294b42e82d220b257b1d670580a",
+    "branch": "governance/sovereign-roadmap-2027-01-01"
+  },
+  "portfolio_policies": {
+    "svg": {
+      "minimum_bytes": 209920,
+      "minimum_kib": 205,
+      "all_repositories": true,
+      "require_well_formed_xml": true,
+      "preserve_rendering_and_accessibility": true,
+      "forbid_meaningless_padding": true,
+      "baseline": {
+        "total_svg": 30,
+        "below_floor": 0
+      }
+    }
+  }
+}
