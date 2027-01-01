@@ -1,18 +1,10 @@
 <!-- Pytyliki README · 简体中文 · top-tier repository identity v1 -->
+<!-- Pytyliki / editorial README identity 2027 -->
 <div align="center">
-<img src="config/assets/readme/hero-banner-dark.svg" alt="Pytyliki systems workbench hero artwork" width="100%" />
-<img src="config/assets/readme/dashboard.svg" alt="Pytyliki dashboard visual" width="49%" />
-<img src="config/assets/readme/workflow.svg" alt="Pytyliki workflow visual" width="49%" />
-
-# Pytyliki — C11 处理器与系统工作台
-
-**用于硬件发现、受限负载测量和底层系统检查的原生工作台。**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Core-C11-171717?style=for-the-badge" alt="C11 native core" />
-<img src="https://img.shields.io/badge/Build-CMake%203.16%2B-d4af37?style=for-the-badge" alt="CMake 3.16 or newer" />
-<img src="https://img.shields.io/badge/Targets-Windows%20%7C%20Linux-171717?style=for-the-badge" alt="Windows and Linux targets" />
+<img src="docs/brand/readme-cover-2027.svg" alt="Pytyliki editorial identity cover" width="100%" />
+<h1>Pytyliki — C11 处理器与系统工作台</h1>
+<p><strong>用于硬件发现、受限负载测量和底层系统检查的原生工作台。</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## 项目概览
@@ -81,3 +73,11 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Security re
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). Project visuals describe the workbench and its documented workflows; measurements remain hardware-dependent.</sub>
+
+## 视觉识别与证据
+
+封面属于品牌编辑视觉，并非产品界面截图。架构图和流程图会明确标注为示意图。只有在记录了具体构建版本、提交、平台和采集环境后，才会发布真实运行截图；概念图不会冒充运行证据。
+
+---
+
+> 见微知著，循证而行。
