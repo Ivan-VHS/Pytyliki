@@ -1,18 +1,10 @@
 <!-- Pytyliki README · Українська · top-tier repository identity v1 -->
+<!-- Pytyliki / editorial README identity 2027 -->
 <div align="center">
-<img src="config/assets/readme/hero-banner-dark.svg" alt="Pytyliki systems workbench hero artwork" width="100%" />
-<img src="config/assets/readme/dashboard.svg" alt="Pytyliki dashboard visual" width="49%" />
-<img src="config/assets/readme/workflow.svg" alt="Pytyliki workflow visual" width="49%" />
-
-# Pytyliki — робоче середовище процесора та систем на C11
-
-**Нативне середовище для виявлення обладнання, вимірювання обмежених навантажень і дослідження систем низького рівня.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Core-C11-171717?style=for-the-badge" alt="C11 native core" />
-<img src="https://img.shields.io/badge/Build-CMake%203.16%2B-d4af37?style=for-the-badge" alt="CMake 3.16 or newer" />
-<img src="https://img.shields.io/badge/Targets-Windows%20%7C%20Linux-171717?style=for-the-badge" alt="Windows and Linux targets" />
+<img src="docs/brand/readme-cover-2027.svg" alt="Pytyliki editorial identity cover" width="100%" />
+<h1>Pytyliki — робоче середовище процесора та систем на C11</h1>
+<p><strong>Нативне середовище для виявлення обладнання, вимірювання обмежених навантажень і дослідження систем низького рівня.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Огляд
@@ -81,3 +73,11 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Security re
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). Project visuals describe the workbench and its documented workflows; measurements remain hardware-dependent.</sub>
+
+## Візуальна айдентика та докази
+
+Обкладинка є редакційним бренд-матеріалом, а не знімком інтерфейсу. Архітектурні схеми та діаграми процесів позначаються саме як схеми. Знімок програми публікується лише після фіксації конкретної збірки, коміту, платформи й умов захоплення; концепт-арт ніколи не видається за свідчення роботи програми.
+
+---
+
+> 见微知著，循证而行。
