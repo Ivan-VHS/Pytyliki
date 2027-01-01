@@ -3,14 +3,18 @@
   "project": {
     "name": "Pytyliki",
     "model": "polyglot",
-    "description": "Language-neutral integration layer; original toolchains remain authoritative."
+    "description": "Reaper is the mandatory source-policy and runtime authority; Pytyliki retains its explicitly bounded C11 native-provider boundary."
   },
   "discovery": {
     "exclude_dirs": [],
     "extensions": {
       ".rpr": "reaper",
       ".opl": "opl",
-      ".oplag": "oplag"
+      ".oplag": "oplag",
+      ".ptl": "pytyliki",
+      ".ka": "reaper",
+      ".gdr": "godra",
+      ".most": "reaper"
     }
   },
   "interoperability": {
@@ -22,7 +26,41 @@
     ],
     "artifact_root": "build/polyglot"
   },
-  "runtimes": {},
+  "runtimes": {
+    "reaper": {
+      "command": [
+        "reaper",
+        "--check",
+        "{file}"
+      ],
+      "timeout": 120
+    },
+    "pytyliki": {
+      "command": [
+        "pytyliki-source-check",
+        "check",
+        "{file}"
+      ],
+      "timeout": 120
+    },
+    "opl": {
+      "command": [
+        "python",
+        "-m",
+        "oplague.lang",
+        "check",
+        "{file}"
+      ],
+      "timeout": 120
+    },
+    "godra": {
+      "command": [
+        "reaper-godra",
+        "{file}"
+      ],
+      "timeout": 120
+    }
+  },
   "build": {
     "targets": {
       "native": {
@@ -87,10 +125,26 @@
               "test_vhs_toolchain_manifest.py",
               "-v"
             ]
+          },
+          {
+            "id": "reaper-runtime-adoption",
+            "command": [
+              "node",
+              "tools/validate_reaper_runtime_adoption.mjs"
+            ],
+            "timeout": 120
           }
         ]
       }
     }
   },
-  "services": []
+  "services": [],
+  "runtime_authority": {
+    "schema": "ivhs.reaper.required-runtime-authority.v1",
+    "authority": "Reaper",
+    "mandatory": true,
+    "contract": "reaper-runtime.adoption.v1.json",
+    "unknown_extension": "reject",
+    "fallback": "none"
+  }
 }

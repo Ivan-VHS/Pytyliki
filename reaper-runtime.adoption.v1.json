@@ -1,0 +1,61 @@
+{
+  "schema": "ivhs.reaper.runtime-consumer.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "runtime_authority": {
+    "name": "Reaper",
+    "mandatory": true,
+    "entrypoint": "Reaper Polyglot Fabric",
+    "source_of_truth": "https://github.com/Ivan-VHS/Reaper/blob/main/language/reaper-required-runtime-formats.v1.json",
+    "fallback": "forbidden"
+  },
+  "project_role": {
+    "id": "native-systems-provider",
+    "responsibility": "Owns the C11 .ptl parser, typed IR and bounded native system/DSP mechanisms. Reaper owns source admission, diagnostics, capability policy, resource budgets and cross-project orchestration; C11 remains the explicit low-level provider."
+  },
+  "format_routes": {
+    ".ptl": {
+      "adapter": "pytyliki",
+      "profile": "pytyliki-c11",
+      "purpose": "Primary C11 language/provider source; parser and IR admission are required before native compilation.",
+      "execution_boundary": "C11 backend is allowed only through a Reaper-admitted, versioned DABI contract; no implicit dynamic loading."
+    },
+    ".opl": {
+      "adapter": "opl",
+      "profile": "opl-v1",
+      "purpose": "Read-only artifact and configuration inspection; never a driver or device mutation path.",
+      "execution_boundary": "OPlague inspection provider with explicit read-only capabilities."
+    },
+    ".ka": {
+      "adapter": "reaper",
+      "profile": "ka",
+      "purpose": "Ukrainian Reaper source profile for tooling, policy and host orchestration.",
+      "execution_boundary": "Executed by Reaper; not a replacement for C11 hardware primitives."
+    },
+    ".gdr": {
+      "adapter": "godra",
+      "profile": "god ra-0.1",
+      "purpose": "Mathematical/model source and proof-obligation notation.",
+      "execution_boundary": "Syntax validation only until Reaper IR lowering and proof semantics are implemented."
+    },
+    ".most": {
+      "adapter": "reaper",
+      "profile": "most-ru",
+      "purpose": "Russian Reaper source profile for tooling and workflow policy.",
+      "execution_boundary": "Executed by Reaper; aliases do not create a separate language runtime."
+    }
+  },
+  "host_boundary": {
+    "native_provider_is_not_semantic_authority": true,
+    "explicit_capability_grants": true,
+    "source_digest_binding_required": true,
+    "unsupported_constructs": "stable-diagnostic",
+    "unknown_formats": "reject",
+    "runtime_fallback": "none"
+  },
+  "release_gates": [
+    "Reaper admission runs before PTL codegen or host effects.",
+    "PTL C11 runtime calls use versioned, bounded ABI contracts.",
+    "The five source formats pass the shared Reaper conformance corpus."
+  ]
+}
