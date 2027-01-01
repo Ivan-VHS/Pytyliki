@@ -1,4 +1,4 @@
-name: Pytyliki native compiler executable
+name: Pytyliki src/native compiler executable
 
 on:
   pull_request:
@@ -11,8 +11,8 @@ on:
       - "tests/test_pytyliki_native_compiler.c"
       - "tests/test_pytyliki_200_requirement_traceability.rpr"
       - "docs/PYTYLIKI_200_REQUIREMENTS_TRACEABILITY_V1.md"
-      - "examples/native-compiler/**"
-      - "CMakeLists.txt"
+      - "config/examples/native-compiler/**"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/pytyliki-native-executable.yml"
   workflow_dispatch:
 
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
+        src/include:
           - name: GCC release
             cc: gcc
             cflags: ""
@@ -44,17 +44,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configure native compiler tests
+      - name: Configure src/native compiler tests
         run: >
-          cmake -S . -B build/native-compiler
+          scripts/cmake -S . -B build/native-compiler
           -DBUILD_TESTING=ON
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_C_COMPILER=${{ matrix.cc }}
           -DCMAKE_C_FLAGS="${{ matrix.cflags }}"
 
-      - name: Build source frontend, native compiler, CLI and tests
+      - name: Build source frontend, src/native compiler, CLI and tests
         run: >
-          cmake --build build/native-compiler --parallel 2
+          scripts/cmake --build build/native-compiler --parallel 2
           --target pytyliki-native-compile pytyliki-native-compiler-tests
 
       - name: Execute compiler and generated ELF regressions

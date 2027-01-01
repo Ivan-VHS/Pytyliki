@@ -9,13 +9,13 @@ on:
       - "src/pytyliki_tir.h"
       - "src/pytyliki_dabi64.c"
       - "src/pytyliki_dabi64.h"
-      - "tools/pytyliki_compile.c"
-      - "examples/function-first/dabi64_arithmetic.ptl"
+      - "scripts/tools/pytyliki_compile.c"
+      - "config/examples/function-first/dabi64_arithmetic.ptl"
       - "tests/test_pytyliki_tir.c"
       - "tests/test_pytyliki_dabi64_smoke.c"
       - "tests/pytyliki_dabi64_call_bridge.S"
       - "tests/support/dabi64_test_abi.h"
-      - "CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/pytyliki-dabi64-backend.yml"
   push:
     branches: [main, "feat/**"]
@@ -26,13 +26,13 @@ on:
       - "src/pytyliki_tir.h"
       - "src/pytyliki_dabi64.c"
       - "src/pytyliki_dabi64.h"
-      - "tools/pytyliki_compile.c"
-      - "examples/function-first/dabi64_arithmetic.ptl"
+      - "scripts/tools/pytyliki_compile.c"
+      - "config/examples/function-first/dabi64_arithmetic.ptl"
       - "tests/test_pytyliki_tir.c"
       - "tests/test_pytyliki_dabi64_smoke.c"
       - "tests/pytyliki_dabi64_call_bridge.S"
       - "tests/support/dabi64_test_abi.h"
-      - "CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/pytyliki-dabi64-backend.yml"
   workflow_dispatch:
 
@@ -46,11 +46,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure strict C11 build
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+        run: scripts/cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
 
       - name: Build source checker, typed IR, compiler and generated-code smoke test
         run: |
-          cmake --build build --parallel --target \
+          scripts/cmake --build build --parallel --target \
             pytyliki-source-check \
             pytyliki-tir-tests \
             pytyliki-compile \

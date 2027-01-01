@@ -7,9 +7,9 @@ on:
     paths-ignore: ["README*", "docs/**"]
   pull_request:
     paths:
-      - "CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - "src/**"
-      - "desktop/**"
+      - "src/desktop/**"
       - "tests/**"
       - ".github/workflows/desktop-build.yml"
   workflow_dispatch:
@@ -34,13 +34,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-      - name: Configure C11 release build and native regression tests
-        run: cmake -S . -B build -DBUILD_TESTING=ON
-      - name: Build native Workbench CLI and path-policy tests
-        run: cmake --build build --config Release --target pytyliki-workbench-cli pytyliki-project-path-policy-tests --parallel
-      - name: Run native path-policy and desktop adapter tests
+      - name: Configure C11 release build and src/native regression tests
+        run: scripts/cmake -S . -B build -DBUILD_TESTING=ON
+      - name: Build src/native Workbench CLI and path-policy tests
+        run: scripts/cmake --build build --config Release --target pytyliki-workbench-cli pytyliki-project-path-policy-tests --parallel
+      - name: Run src/native path-policy and src/desktop adapter tests
         run: ctest --test-dir build -C Release -R "native-project-path-policy-v1|native-control-center-adapter-v1" --output-on-failure
-      - name: Verify desktop CLI profile and bounded suite
+      - name: Verify src/desktop CLI profile and bounded suite
         shell: pwsh
         run: |
           $cli = "build/Release/pytyliki-workbench-cli.exe"
@@ -54,13 +54,13 @@ jobs:
           if ($suite.schema -ne "pytyliki.report.v1" -or $suite.suite.measured_runs -ne 3 -or $suite.suite.integrity_ok -ne $true) { throw "Measurement suite JSON did not satisfy its report contract." }
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Install desktop packager
+      - name: Install src/desktop packager
         run: python -m pip install --disable-pip-version-check --upgrade pyinstaller
-      - name: Package desktop workbench with native CLI
+      - name: Package src/desktop workbench with src/native CLI
         shell: pwsh
         run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "control-center/catalog.json;control-center" desktop/pytyliki_desktop.rpr
-          if ($LASTEXITCODE -ne 0) { throw "PyInstaller packaging failed." }
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "docs/control-center/catalog.json;docs/control-center" src/desktop/pytyliki_desktop.rpr
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller scripts/packaging failed." }
       - name: Sign Windows executables for tagged releases
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
@@ -69,11 +69,11 @@ jobs:
           WINDOWS_SIGNING_CERT_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERT_PASSWORD }}
           WINDOWS_SIGNING_TIMESTAMP_URL: ${{ vars.WINDOWS_SIGNING_TIMESTAMP_URL }}
         run: ./.github/scripts/sign_windows_artifacts.ps1 -Paths @("dist/Pytyliki-Workbench.exe", "build/Release/pytyliki-workbench-cli.exe")
-      - name: Verify frozen desktop package
+      - name: Verify frozen src/desktop package
         shell: pwsh
         run: |
           $smoke = Start-Process -FilePath "dist/Pytyliki-Workbench.exe" -ArgumentList "--smoke-test" -PassThru -Wait
-          if ($smoke.ExitCode -ne 0) { throw "Frozen desktop package smoke test failed (exit $($smoke.ExitCode))." }
+          if ($smoke.ExitCode -ne 0) { throw "Frozen src/desktop package smoke test failed (exit $($smoke.ExitCode))." }
       - name: Prepare IVHS v1 application package
         shell: pwsh
         run: |
@@ -106,21 +106,21 @@ jobs:
       - uses: actions/checkout@v7
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Install Tk and native build tools
+      - name: Install Tk and src/native build scripts/tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb python3-tk cmake ninja-build
+          sudo apt-get install -y xvfb python3-tk scripts/cmake ninja-build
           python -m pip install --upgrade pyinstaller
       - name: Configure and test C11 workbench
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-          cmake --build build --parallel 2
+          scripts/cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          scripts/cmake --build build --parallel 2
           ctest --test-dir build --output-on-failure
-      - name: Package desktop workbench with native CLI
-        run: python -m PyInstaller --noconfirm --clean --onefile --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" desktop/pytyliki_desktop.rpr
-      - name: Verify frozen package and native CLI
+      - name: Package src/desktop workbench with src/native CLI
+        run: python -m PyInstaller --noconfirm --clean --onefile --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" src/desktop/pytyliki_desktop.rpr
+      - name: Verify frozen package and src/native CLI
         run: xvfb-run -a ./dist/Pytyliki-Workbench --smoke-test
-      - name: Prepare portable Linux distribution
+      - name: Prepare portable Linux scripts/distribution
         run: |
           mkdir -p package/bin
           cp dist/Pytyliki-Workbench build/pytyliki-workbench-cli README.md LICENSE package/
@@ -152,22 +152,22 @@ jobs:
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Configure and test C11 workbench
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-          cmake --build build --parallel 2
+          scripts/cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          scripts/cmake --build build --parallel 2
           ctest --test-dir build --output-on-failure
-      - name: Install desktop packager
+      - name: Install src/desktop packager
         run: python -m pip install --upgrade pyinstaller
-      - name: Package macOS workbench with native CLI
-        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --target-architecture arm64 --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" desktop/pytyliki_desktop.rpr
-      - name: Verify frozen macOS package and native CLI
+      - name: Package macOS workbench with src/native CLI
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --target-architecture arm64 --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" src/desktop/pytyliki_desktop.rpr
+      - name: Verify frozen macOS package and src/native CLI
         run: dist/Pytyliki-Workbench.app/Contents/MacOS/Pytyliki-Workbench --smoke-test
-      - name: Smoke test native app launch
+      - name: Smoke test src/native app launch
         run: |
           open -n dist/Pytyliki-Workbench.app
           sleep 8
           pgrep -f Pytyliki-Workbench >/dev/null
           pkill -f Pytyliki-Workbench || true
-      - name: Prepare macOS distribution archive
+      - name: Prepare macOS scripts/distribution archive
         run: |
           mkdir -p package/bin
           cp build/pytyliki-workbench-cli package/bin/
@@ -190,7 +190,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
+        src/include:
           - os: ubuntu-24.04
             platform: linux-x86_64
           - os: macos-15-intel
@@ -204,16 +204,16 @@ jobs:
           persist-credentials: false
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Install native build and Tk dependencies
+      - name: Install src/native build and Tk dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake python3-tk tk-dev
+          sudo apt-get install -y build-essential scripts/cmake python3-tk tk-dev
       - name: Configure C11 release build
-        run: cmake -S . -B build -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-      - name: Build native workbench CLI
-        run: cmake --build build --config Release --target pytyliki-workbench-cli --parallel 2
-      - name: Verify native CLI profile and measurement suite
+        run: scripts/cmake -S . -B build -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - name: Build src/native workbench CLI
+        run: scripts/cmake --build build --config Release --target pytyliki-workbench-cli --parallel 2
+      - name: Verify src/native CLI profile and measurement suite
         shell: bash
         run: |
           set -euo pipefail
@@ -231,14 +231,14 @@ jobs:
           assert suite["suite"]["integrity_ok"] is True
           print("PYTYLIKI_NATIVE_CLI_CONFORMANCE:PASS")
           PY
-      - name: Install desktop packager
+      - name: Install src/desktop packager
         run: python -m pip install --disable-pip-version-check --upgrade pyinstaller
-      - name: Package desktop workbench with native CLI
+      - name: Package src/desktop workbench with src/native CLI
         shell: bash
         run: |
           set -euo pipefail
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" desktop/pytyliki_desktop.rpr
-      - name: Verify frozen desktop package
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" src/desktop/pytyliki_desktop.rpr
+      - name: Verify frozen src/desktop package
         shell: bash
         run: |
           set -euo pipefail

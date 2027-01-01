@@ -7,14 +7,14 @@ on:
       - "src/softgpu_vram.c"
       - "src/softgpu_vram.h"
       - "tests/test_softgpu_vram.c"
-      - "CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/software-gpu-vram.yml"
   pull_request:
     paths:
       - "src/softgpu_vram.c"
       - "src/softgpu_vram.h"
       - "tests/test_softgpu_vram.c"
-      - "CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/software-gpu-vram.yml"
   workflow_dispatch:
 
@@ -27,9 +27,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - name: Configure native C11 build
-        run: cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
-      - name: Build the software GPU and virtual-VRAM conformance test
-        run: cmake --build build --config Release --target pytyliki-softgpu-vram-tests --parallel 2
+      - name: Configure src/native C11 build
+        run: scripts/cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build the software GPU and virtual-VRAM tests/conformance test
+        run: scripts/cmake --build build --config Release --target pytyliki-softgpu-vram-tests --parallel 2
       - name: Run sparse 32 GiB virtual-VRAM test
         run: ctest --test-dir build -C Release -R '^pytyliki-softgpu-vram-v1$' --output-on-failure

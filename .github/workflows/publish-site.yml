@@ -4,13 +4,13 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "site/**"
-      - "design-system/**"
+      - "docs/site/**"
+      - "docs/design-system/**"
       - ".github/workflows/publish-site.yml"
   pull_request:
     branches: ["main"]
     paths:
-      - "site/**"
+      - "docs/site/**"
       - ".github/workflows/publish-site.yml"
   workflow_dispatch:
 
@@ -33,17 +33,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Verify website entrypoint and theme assets
+      - name: Verify website entrypoint and theme config/assets
         shell: bash
         run: |
           set -euo pipefail
-          test -s site/index.html
-                    test -s "site/teal-theme.css" || { echo "Missing required theme asset: teal-theme.css" >&2; exit 1; }
-          test -s "site/utka-noir-yellow.css" || { echo "Missing required theme asset: utka-noir-yellow.css" >&2; exit 1; }
+          test -s docs/site/index.html
+                    test -s "docs/site/teal-theme.css" || { echo "Missing required theme asset: teal-theme.css" >&2; exit 1; }
+          test -s "docs/site/utka-noir-yellow.css" || { echo "Missing required theme asset: utka-noir-yellow.css" >&2; exit 1; }
           mkdir -p _site/design-system
-          cp -a site/. _site/
-          cp design-system/ivhs-concept-2027.css _site/design-system/
-          cp design-system/east-coast-night-v1.css _site/design-system/
+          cp -a docs/site/. _site/
+          cp docs/design-system/ivhs-concept-2027.css _site/design-system/
+          cp docs/design-system/east-coast-night-v1.css _site/design-system/
           test -s _site/index.html
           python - <<'PY'
           from pathlib import Path
@@ -70,7 +70,7 @@ jobs:
           parser = AssetCheck()
           parser.feed((root / "index.html").read_text(encoding="utf-8"))
           if missing:
-              raise SystemExit("Unresolved local site assets: " + repr(missing))
+              raise SystemExit("Unresolved local docs/site config/assets: " + repr(missing))
           print("Website entrypoint and local references: PASS")
           PY
       - name: Configure GitHub Pages

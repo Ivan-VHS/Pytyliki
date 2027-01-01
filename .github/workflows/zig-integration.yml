@@ -3,16 +3,16 @@ name: Zig integration
 on:
   pull_request:
     paths:
-      - "zig/**"
-      - "CMakeLists.txt"
+      - "src/zig/**"
+      - "scripts/CMakeLists.txt"
       - "src/division.c"
       - "src/division.h"
       - ".github/workflows/zig-integration.yml"
   push:
     branches: [main]
     paths:
-      - "zig/**"
-      - "CMakeLists.txt"
+      - "src/zig/**"
+      - "scripts/CMakeLists.txt"
       - "src/division.c"
       - "src/division.h"
   workflow_dispatch:
@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 jobs:
-  zig:
+  src/zig:
     name: Zig 0.17.1 / format, tests, archive
     runs-on: ubuntu-latest
     steps:
@@ -30,17 +30,17 @@ jobs:
         with:
           version: 0.17.1
       - name: Format
-        working-directory: zig
-        run: zig fmt --check build.zig src/root.zig
+        working-directory: src/zig
+        run: src/zig fmt --check build.zig src/root.zig
       - name: Unit tests
-        working-directory: zig
-        run: zig build test --summary all
+        working-directory: src/zig
+        run: src/zig build test --summary all
       - name: Build static library
-        working-directory: zig
-        run: zig build --summary all
+        working-directory: src/zig
+        run: src/zig build --summary all
       - name: Configure the C11 host with Zig enabled
-        run: cmake -S . -B build-zig -DPYTYLIKI_ENABLE_ZIG_NATIVE_ABI=ON -DPYTYLIKI_INSTALL_DESKTOP_WORKBENCH=OFF
+        run: scripts/cmake -S . -B build-zig -DPYTYLIKI_ENABLE_ZIG_NATIVE_ABI=ON -DPYTYLIKI_INSTALL_DESKTOP_WORKBENCH=OFF
       - name: Build C ABI integration test
-        run: cmake --build build-zig --target pytyliki-zig-abi-tests --parallel 2
+        run: scripts/cmake --build build-zig --target pytyliki-zig-abi-tests --parallel 2
       - name: Run C ABI integration test
         run: ctest --test-dir build-zig -R pytyliki-zig-c-abi --output-on-failure
