@@ -1,5 +1,9 @@
 #include "division.h"
 
+#ifdef PYTYLIKI_USE_ZIG_NATIVE_ABI
+#include "ivhs_pytyliki_zig.h"
+#endif
+
 #include <limits.h>
 #include <math.h>
 #include <stdint.h>
@@ -13,8 +17,15 @@ int pl_division_euclidean(int64_t dividend, int64_t divisor,
         return -1;
     }
 
+#ifdef PYTYLIKI_USE_ZIG_NATIVE_ABI
+    if (ivhs_pytyliki_checked_divide_i64(dividend, divisor, &quotient) != 0u) {
+        return -1;
+    }
+    remainder = dividend - quotient * divisor;
+#else
     quotient = dividend / divisor;
     remainder = dividend % divisor;
+#endif
     if (remainder < 0) {
         if (divisor > 0) {
             --quotient;
