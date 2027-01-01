@@ -1,8 +1,8 @@
 <!-- Pytyliki README · 简体中文 · maintained by Ivan-VHS -->
 <div align="center">
 <img src="assets/readme/hero-banner-dark.svg" alt="Pytyliki 系统工作台主视觉" width="100%" />
-<img src="assets/readme/dashboard.svg" alt="Pytyliki 仪表盘视觉" width="32%" />
-<img src="assets/readme/workflow.svg" alt="Pytyliki 工作流程视觉" width="32%" />
+<img src="assets/readme/dashboard.svg" alt="Pytyliki 仪表盘视觉" width="49%" />
+<img src="assets/readme/workflow.svg" alt="Pytyliki 工作流程视觉" width="49%" />
 
 # Pytyliki — C11 处理器与系统工作台
 
