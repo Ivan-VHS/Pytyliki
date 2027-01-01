@@ -1,0 +1,47 @@
+{
+  "schema": "ivhs.omni-repo-repository.v1",
+  "program": "OmniRepo",
+  "program_version": "1.0.0",
+  "repository": {
+    "id": "pytyliki",
+    "full_name": "Ivan-VHS/Pytyliki",
+    "default_branch": "main"
+  },
+  "portfolio_contract": {
+    "roster_size": 13,
+    "required": true,
+    "participates_in_every_task": true,
+    "local_contribution_required": true,
+    "forbidden_outcomes": [
+      "not_applicable",
+      "skip",
+      "out_of_scope"
+    ],
+    "minimum_deliverables": [
+      "project-native implementation, adapter, prototype, or authored content artifact",
+      "versioned integration contract or explicit interface",
+      "automated test, executable validation, or reproducible review check",
+      "evidence record with inputs, outputs, and result",
+      "documentation update describing the local contribution"
+    ]
+  },
+  "workstream": {
+    "domain": "processor-systems-and-bounded-diagnostics",
+    "role": "C11 processor systems and bounded hardware diagnostics",
+    "responsibility": "Translate each task into read-only hardware discovery, bounded measurement, C11 ABI, source diagnostics, memory tooling, or reproducible hardware evidence in Pytyliki.",
+    "task_translation": "Translate each task into read-only hardware discovery, bounded measurement, C11 ABI, source diagnostics, memory tooling, or reproducible hardware evidence in Pytyliki.",
+    "owned_capabilities": [
+      "processor and instruction-set discovery",
+      "bounded CPU/memory measurement",
+      "native C11 ABI and memory primitives",
+      "static diagnostics and hardware evidence"
+    ],
+    "expected_outputs": [
+      "project-native implementation, adapter, prototype, or authored content artifact",
+      "versioned integration contract or explicit interface",
+      "automated test, executable validation, or reproducible review check",
+      "evidence record with inputs, outputs, and result",
+      "documentation update describing the local contribution"
+    ]
+  }
+}
