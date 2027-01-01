@@ -1,0 +1,10 @@
+import "provider_adapter_v1.rpr" as adapter
+assert(adapter["provider_call"]("workbench.startup-decision", ["workspace-demo", true, true]) == "allow-workbench-session")
+assert(adapter["provider_call"]("workbench.shutdown-decision", [0, true]) == "allow-clean-shutdown")
+assert(adapter["provider_call"]("unknown.operation", []) == ["ERR", "PYT_PROVIDER_UNKNOWN_OPERATION"])
+# Every registered operation must be recognized and reject wrong arity before invoking project code.
+assert(adapter["provider_call"]("workbench.startup-decision", [null, null, null, null]) == ["ERR", "PYTYLIKI_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("workbench.command-decision", [null, null]) == ["ERR", "PYTYLIKI_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("hardware.mutation-decision", [null, null]) == ["ERR", "PYTYLIKI_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("workbench.shutdown-decision", [null, null, null]) == ["ERR", "PYTYLIKI_PROVIDER_ARGUMENT_COUNT"])
+emit "Pytyliki Reaper provider adapter tests: PASS"
