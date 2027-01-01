@@ -1,10 +1,11 @@
 <!-- Pytyliki README · English · top-tier repository identity v1 -->
 <!-- Pytyliki / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/brand/readme-cover-2027.svg" alt="Pytyliki editorial identity cover" width="100%" />
 <h1>Pytyliki — C11 Processor &amp; Systems Workbench</h1>
 <p><strong>A native workbench for discovering hardware, measuring bounded workloads and inspecting low-level systems.</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
+
+<img src="docs/readme-assets/identity-hero.svg" alt="Pytyliki product identity banner" width="100%" />
 </div>
 
 ## Overview
@@ -306,6 +307,9 @@ Validate untrusted input before side effects
 
 </details>
 
+
 ---
 
-> 见微知著，循证而行。
+> “知其界，量其能，方可驭其力。”
+
+<sub>项目箴言 · A project-specific maxim.</sub>
