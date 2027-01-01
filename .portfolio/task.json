@@ -1,13 +1,14 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-dak-anthem-mobile-os-platform",
+  "task_id": "2027-01-01-hyr-cinematic-render-graph-v1",
   "repository": "Ivan-VHS/Pytyliki",
-  "contribution": "Provide a reproducible, privacy-safe hardware qualification evidence contract for exact DAK Anthem device profiles, separating measured CPU/memory/display/input/radio/power facts from driver certification.",
+  "contribution": "Add a C11 render-budget diagnostic for RGBA16F surfaces and fixed-rate frame-time headroom, with overflow-safe arithmetic and boundary regression tests. Pytyliki measures resource-cost envelopes; HopeYouRise remains the sole owner of the render-graph compiler.",
   "deliverables": [
-    "docs/DAK_ANTHEM_HARDWARE_QUALIFICATION_V1.md",
-    "docs/DAK_ANTHEM_HARDWARE_QUALIFICATION_V1.schema.json",
+    "config/examples/hyr_render_budget.h",
+    "config/examples/hyr_render_budget.c",
+    "config/examples/hyr_render_budget_tests.c",
     ".portfolio/task.json"
   ],
-  "evidence": "Evidence contract committed to main: qualification document 3b71c0e3bbe11198cfb3dae0047b2157d4d58316 and schema 3c0e829b6d2665146bab8d79f52b4621fc728401. No physical device measurement was performed in this task.",
+  "evidence": "C11 local verification passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror. The harness verifies 1080p RGBA16F single-sample and 4x-MSAA byte counts, frame budgets at 60/30 Hz, invalid dimensions/sample counts, and invalid target/margin bounds. Repository CI and the Reaper portfolio gate remain pending.",
   "status": "implemented"
 }
