@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pytyliki.dev/schemas/dak.game-session-usage.v1.schema.json",
+  "title": "DAK game-session usage evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema","session_id","session_generation","authority_epoch","tick_id","resident_memory_bytes","surface_bytes","cpu_time_us","worker_count","provider"],
+  "properties": {
+    "schema": {"const":"dak.game-session-usage.v1"},
+    "session_id": {"type":"integer","minimum":1},
+    "session_generation": {"type":"integer","minimum":1},
+    "authority_epoch": {"type":"integer","minimum":1},
+    "tick_id": {"type":"integer","minimum":0},
+    "resident_memory_bytes": {"type":"integer","minimum":0,"maximum":1073741824},
+    "surface_bytes": {"type":"integer","minimum":0,"maximum":134217728},
+    "cpu_time_us": {"type":"integer","minimum":0,"maximum":16666},
+    "worker_count": {"type":"integer","minimum":0,"maximum":16},
+    "provider": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["kind","trust","read_only"],
+      "properties":{
+        "kind":{"enum":["os-accounting","host-telemetry","process-reported"]},
+        "trust":{"enum":["trusted","advisory","unverified"]},
+        "read_only":{"const":true}
+      }
+    }
+  }
+}
