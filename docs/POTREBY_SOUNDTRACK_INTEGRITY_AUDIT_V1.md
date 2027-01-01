@@ -6,7 +6,7 @@ and DSP remain in VentuSample.
 
 ## Input evidence
 
-The local import package provides six normalized MP3 files and a manifest
+The local import package provides six normalized MP3 files and a manifest. The runtime consumes them only during active Fight-screen gameplay; menu, selection, planning, result and gallery screens stay silent.
 containing file size, SHA-256, sample rate, channels and gameplay context.
 The expected profile is 48 kHz, stereo, six unique tracks. The second
 Terminal Knockout 2 upload is an identical duplicate and is not a seventh asset.
@@ -27,4 +27,4 @@ Terminal Knockout 2 upload is an identical duplicate and is not a seventh asset.
 
 A matching digest proves byte identity only. It does not prove audio quality,
 integrated loudness, true peak, loop quality, licence or device compatibility.
-Those outcomes require their owning VentuSample, SAM and OPlague reviews.
+The audit should also verify that no playlist or menu flow schedules a track before Fight. Those outcomes require their owning VentuSample, SAM and OPlague reviews.
