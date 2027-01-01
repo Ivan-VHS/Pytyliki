@@ -1,8 +1,8 @@
 <!-- Pytyliki README · Українська · top-tier repository identity v1 -->
 <div align="center">
-<img src="assets/readme/hero-banner-dark.svg" alt="Pytyliki systems workbench hero artwork" width="100%" />
-<img src="assets/readme/dashboard.svg" alt="Pytyliki dashboard visual" width="49%" />
-<img src="assets/readme/workflow.svg" alt="Pytyliki workflow visual" width="49%" />
+<img src="config/assets/readme/hero-banner-dark.svg" alt="Pytyliki systems workbench hero artwork" width="100%" />
+<img src="config/assets/readme/dashboard.svg" alt="Pytyliki dashboard visual" width="49%" />
+<img src="config/assets/readme/workflow.svg" alt="Pytyliki workflow visual" width="49%" />
 
 # Pytyliki — робоче середовище процесора та систем на C11
 
@@ -57,11 +57,11 @@ ctest --test-dir build --output-on-failure
 
 Документація та матеріали проєкту
 
-- [Getting started](GETTING_STARTED.md)
-- [Architecture](ARCHITECTURE.md)
+- [Getting started](docs/GETTING_STARTED.md)
+- [Architecture](docs/ARCHITECTURE_2.md)
 - [Unified project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
-- [Security](SECURITY.md)
-- [Contributing](CONTRIBUTING.md)
+- [Security](docs/SECURITY.md)
+- [Contributing](docs/CONTRIBUTING.md)
 - [License](LICENSE)
 
 ## Збирання та тести
@@ -76,7 +76,7 @@ ctest --test-dir build --output-on-failure
 
 ## Участь і ліцензія
 
-Contributions should follow [CONTRIBUTING.md](CONTRIBUTING.md). Security reports belong under the process documented in [SECURITY.md](SECURITY.md). The repository is distributed under the terms in [LICENSE](LICENSE).
+Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Security reports belong under the process documented in [SECURITY.md](docs/SECURITY.md). The repository is distributed under the terms in [LICENSE](LICENSE).
 
 ---
 
