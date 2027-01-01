@@ -32,12 +32,17 @@ int main(void)
     assert(vee_guard_check_relative_path(&guard, 445U, "A-12", "plugin-path-1", "plugins/eq.vst3") == VEEELZEVUL_ALLOW);
     assert(vee_guard_check_relative_path(&guard, 445U, "A-12", "plugin-path-2", "../outside.dll") == VEEELZEVUL_DENY);
     assert(vee_guard_check_relative_path(&guard, 445U, "A-12", "plugin-path-3", "/etc/passwd") == VEEELZEVUL_DENY);
+    assert(vee_guard_check_relative_path(&guard, 445U, "A-12", "plugin-path-4", "plugins/CON.txt") == VEEELZEVUL_DENY);
+    assert(vee_guard_check_relative_path(&guard, 445U, "A-12", "plugin-path-5", "plugins/LPT1.sys") == VEEELZEVUL_DENY);
+    assert(vee_guard_check_relative_path(&guard, 445U, "A-12", "plugin-path-6", "plugins/Trailing./file.dll") == VEEELZEVUL_DENY);
+    assert(vee_guard_check_relative_path(&guard, 445U, "A-12", "plugin-path-7", "plugins/name /file.dll") == VEEELZEVUL_DENY);
+    assert(vee_guard_check_relative_path(&guard, 445U, "A-12", "plugin-path-8", "plugins/converter.dll") == VEEELZEVUL_ALLOW);
     assert(vee_guard_authorize(&guard, 223U, "Я-03", "driver-install", 1) == VEEELZEVUL_ALLOW);
     assert(vee_guard_authorize(&guard, 223U, "Я-03", "driver-install", 0) == VEEELZEVUL_DENY);
     assert(vee_guard_authorize(&guard, 223U, "Я-03", "driver-install", -1) == VEEELZEVUL_DENY);
 
-    assert(audit.count == 12U);
-    assert(audit.denied >= 5U);
+    assert(audit.count == 17U);
+    assert(audit.denied >= 9U);
     assert(audit.degraded == 1U);
     puts("Veelsevul AppGuard runtime smoke tests: PASS");
     return 0;

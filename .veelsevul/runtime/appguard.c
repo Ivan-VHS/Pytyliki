@@ -8,6 +8,49 @@ static int vee_valid_context(unsigned level_id, const char *rule_id, const char 
            object_id != NULL && object_id[0] != '\0';
 }
 
+static unsigned char vee_ascii_lower(unsigned char value)
+{
+    if (value >= (unsigned char)'A' && value <= (unsigned char)'Z') {
+        return (unsigned char)(value - (unsigned char)'A' + (unsigned char)'a');
+    }
+    return value;
+}
+
+/* Windows treats these names as device aliases even when followed by an extension.
+   Reject them so archive and plugin paths remain portable across host platforms. */
+static int vee_reserved_windows_segment(const char *segment, size_t length)
+{
+    static const char *const reserved[] = {"con", "prn", "aux", "nul"};
+    size_t base_length = 0U;
+    size_t index;
+
+    while (base_length < length && segment[base_length] != '.') ++base_length;
+    while (base_length > 0U && segment[base_length - 1U] == ' ') --base_length;
+
+    for (index = 0U; index < sizeof(reserved) / sizeof(reserved[0]); ++index) {
+        const char *name = reserved[index];
+        if (base_length == 3U &&
+            vee_ascii_lower((unsigned char)segment[0]) == (unsigned char)name[0] &&
+            vee_ascii_lower((unsigned char)segment[1]) == (unsigned char)name[1] &&
+            vee_ascii_lower((unsigned char)segment[2]) == (unsigned char)name[2]) {
+            return 1;
+        }
+    }
+
+    if (base_length == 4U &&
+        vee_ascii_lower((unsigned char)segment[3]) >= (unsigned char)'1' &&
+        vee_ascii_lower((unsigned char)segment[3]) <= (unsigned char)'9') {
+        const unsigned char first = vee_ascii_lower((unsigned char)segment[0]);
+        const unsigned char second = vee_ascii_lower((unsigned char)segment[1]);
+        const unsigned char third = vee_ascii_lower((unsigned char)segment[2]);
+        if ((first == 'c' && second == 'o' && third == 'm') ||
+            (first == 'l' && second == 'p' && third == 't')) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static vee_decision vee_emit(const vee_guard *guard, unsigned level_id,
                              const char *rule_id, const char *object_id,
                              vee_decision decision, const char *reason)
@@ -98,8 +141,11 @@ vee_decision vee_guard_check_relative_path(const vee_guard *guard, unsigned leve
             const size_t segment_length = (size_t)(cursor - segment);
             if (segment_length == 0U ||
                 (segment_length == 1U && segment[0] == '.') ||
-                (segment_length == 2U && segment[0] == '.' && segment[1] == '.'))
-                return vee_emit(guard, level_id, rule_id, object_id, VEEELZEVUL_DENY, "path traversal or empty segment rejected");
+                (segment_length == 2U && segment[0] == '.' && segment[1] == '.') ||
+                segment[segment_length - 1U] == '.' ||
+                segment[segment_length - 1U] == ' ' ||
+                vee_reserved_windows_segment(segment, segment_length))
+                return vee_emit(guard, level_id, rule_id, object_id, VEEELZEVUL_DENY, "non-portable, reserved or traversal path segment rejected");
             if (ch == 0U) break;
             segment = cursor + 1;
         }
