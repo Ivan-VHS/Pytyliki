@@ -114,8 +114,8 @@ static void test_effect_names_are_exported_for_agent_auditing(void) {
     stream = open_temporary_stream(); assert(stream != NULL);
     assert(pl_sh_write_ir_json(&module, stream));
     rewind(stream); count=fread(buffer,1u,sizeof(buffer)-1u,stream); buffer[count]='\\0';
-    assert(strstr(buffer, "\\"allowed_names\\": [\\"mmio.read\\"]") != NULL);
-    assert(strstr(buffer, "\\"inferred_names\\": [\\"mmio.read\\"]") != NULL);
+        assert(strstr(buffer, "\\"allowed_names\\": [\\"mmio.read\\"]") != NULL);
+        assert(strstr(buffer, "\\"inferred_names\\": [\\"mmio.read\\"]") != NULL);
     fclose(stream);
 }
 
