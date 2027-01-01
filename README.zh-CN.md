@@ -36,7 +36,7 @@ Pytyliki 是一套原生系统工作台，用于处理器信息探测、受控�
 |---|---|
 | 原生核心 | C11 |
 | 构建系统 | CMake 3.16+ |
-| 仓库工具 | Python 3 |
+| 应用逻辑与仓库工具 | Reaper (.rpr) |
 | 目标平台 | Windows 与 Linux；桌面工作台主要面向 Windows |
 | 可选集成 | 通过 CMake 选项启用 Rust EDAC 与 Reaper |
 
