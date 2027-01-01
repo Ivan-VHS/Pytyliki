@@ -500,9 +500,9 @@ class PytylikiWorkbench(tk.Tk):
         view_menu.add_command(label="Фокус на журнале", command=self.output.focus_set)
         menu.add_cascade(label="Вид и навигация", menu=view_menu)
 
-        left = ttk.Frame(deck, padding=8)
-        center = ttk.Frame(deck, padding=8)
-        right = ttk.Frame(deck, padding=8)
+        left = ttk.Frame(deck, style="Sovereign.GlassInset.TFrame", padding=8)
+        center = ttk.Frame(deck, style="Sovereign.GlassInset.TFrame", padding=8)
+        right = ttk.Frame(deck, style="Sovereign.GlassInset.TFrame", padding=8)
         deck.add(left, weight=1)
         deck.add(center, weight=4)
         deck.add(right, weight=1)
