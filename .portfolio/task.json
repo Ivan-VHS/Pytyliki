@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-replay-zig-foundation",
+  "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/Pytyliki",
   "contribution": "Add a read-only measurement profile for the HopeYouRise C# editor and native CPU viewport, including repeatable warm-up, frame-time percentiles and target provenance without tuning or mutating the host.",
   "deliverables": [
     "docs/HYR_ZIG_CPU_MEASUREMENT_PROFILE_V1.md",
     "docs/HYR_EDITOR_HOST_BENCHMARK_PROFILE_V1.md"
   ],
-  "evidence": "Artifact commit 1a9a40836b22190fe520468963df4ae401947554 adds docs/HYR_REPLAY_C_ABI_CONFORMANCE_V1.md on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
+  "evidence": "The two repository-specific benchmark deliverables are present on the default branch. This record is aligned to Reaper's canonical 2027-01-01-hyr-zig-native-profile task; benchmark collection remains a separately measured activity.",
   "status": "implemented"
 }
