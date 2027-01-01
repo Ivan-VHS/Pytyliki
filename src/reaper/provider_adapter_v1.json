@@ -1,0 +1,50 @@
+{
+  "schema": "vhs.local-provider.v1",
+  "provider_id": "pytyliki",
+  "repository": "Ivan-VHS/Pytyliki",
+  "adapter_abi": "reaper-polyglot-adapter.v1",
+  "adapter_source": "src/reaper/provider_adapter_v1.rpr",
+  "transport": "reaper-provider-framed-json.v1",
+  "transport_abi": 1,
+  "operations": [
+    {
+      "id": "workbench.startup-decision",
+      "function_id": "startup_decision",
+      "argument_count": 3,
+      "effect": "workbench.admit",
+      "capability": "workbench.policy"
+    },
+    {
+      "id": "workbench.command-decision",
+      "function_id": "command_decision",
+      "argument_count": 1,
+      "effect": "workbench.command",
+      "capability": "workbench.policy"
+    },
+    {
+      "id": "hardware.mutation-decision",
+      "function_id": "hardware_mutation_decision",
+      "argument_count": 1,
+      "effect": "hardware.mutate",
+      "capability": "hardware.policy"
+    },
+    {
+      "id": "workbench.shutdown-decision",
+      "function_id": "shutdown_decision",
+      "argument_count": 2,
+      "effect": "workbench.shutdown",
+      "capability": "workbench.policy"
+    }
+  ],
+  "qualification": {
+    "status": "pending_native_execution",
+    "qualified_operations": [],
+    "required_evidence": [
+      "native Reaper runtime test",
+      "provider operation result receipt",
+      "host permission and resource-limit test",
+      "CI run for this repository"
+    ],
+    "reason": "Adapter is registered and maps existing Reaper-domain functions; native host/provider execution evidence has not yet been collected."
+  }
+}
