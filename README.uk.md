@@ -303,9 +303,8 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Security re
 
 </details>
 
-
 ---
 
 > “知其界，量其能，方可驭其力。”
-
-<sub>项目箴言 · A project-specific maxim.</sub>
+>
+> Знай свої межі, вимірюй можливості — тоді опануєш силу.
