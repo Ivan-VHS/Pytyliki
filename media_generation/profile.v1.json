@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "project": "Pytyliki",
+  "creative_focus": "Create accurate, reproducible explanatory media for hardware inspection, processor and memory diagnostics, benchmark methods and systems documentation. Never fabricate measurements or imply synthetic outputs are hardware evidence.",
+  "modalities": {
+    "image": {
+      "min_long_edge_px": 1280,
+      "preferred_formats": [
+        "png",
+        "svg"
+      ],
+      "preferred_quality": "high or max for published diagrams",
+      "alpha_policy": "preserve transparent overlays"
+    },
+    "gif": {
+      "min_frames": 8,
+      "max_frames": 16,
+      "min_short_edge_px": 480,
+      "frame_duration_ms": 100,
+      "loop_policy": "loop only for self-contained explanatory cycles"
+    },
+    "video": {
+      "min_width_px": 1920,
+      "min_height_px": 1080,
+      "min_fps": 30,
+      "preferred_video_codecs": [
+        "h264",
+        "prores"
+      ],
+      "require_audio": false,
+      "inspect_with": "ffprobe"
+    },
+    "audio": {
+      "min_sample_rate_hz": 48000,
+      "min_channels": 2,
+      "min_bit_depth": 24,
+      "preferred_format": "wav",
+      "peak_ceiling_dbfs": -1,
+      "inspect_with": "ffprobe or Python wave"
+    }
+  },
+  "provider_capabilities": {
+    "image": "Use ChatGPT image generation for explanatory art and documentation visuals. Synthetic media is not a hardware measurement.",
+    "gif": "Generate short instructional loops with stable labels, consistent geometry and readable motion.",
+    "video": "Sora Web/App and Sora API were discontinued in 2026; use a separately configured local or external video renderer.",
+    "audio": "ChatGPT Work sound generation is interactive, not a public API; it supports instrumentals, effects, ambience and speech, not full sung songs."
+  },
+  "modality_directions": {
+    "image": "Show accurate component relationships, signal paths, units and labels. Do not add fake benchmark graphs, CPU specifications or fabricated values.",
+    "gif": "Animate one measured or clearly illustrative operation at a time. Keep the frame geometry, labels and scale constant.",
+    "video": "Use clean capture or clearly marked conceptual visualization. Separate measured host output from explanatory overlays and retain compiler, machine and workload metadata.",
+    "audio": "Use restrained instructional narration or unobtrusive instrumental beds; avoid masking speech and never fabricate device telemetry."
+  },
+  "project_guardrails": [
+    "Pytyliki is a read-only systems workbench; media generation must not trigger host administration or device changes.",
+    "Benchmark graphics must be derived from actual captured results, with host/compiler/workload metadata.",
+    "Generated explanatory art must be labeled as illustrative and kept separate from measured evidence."
+  ],
+  "privacy": {
+    "default": "local-first",
+    "upload": "only by explicit user action",
+    "secrets": "environment variables or secret storage; never commit credentials"
+  }
+}
