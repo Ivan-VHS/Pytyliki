@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-zig-native-profile",
+  "task_id": "2027-01-01-hyr-replay-zig-foundation",
   "repository": "Ivan-VHS/Pytyliki",
-  "contribution": "Add a read-only Zig CPU benchmark intake profile with target provenance and bounded, non-mutating measurement rules. The benchmark is specified but no hardware measurement is claimed.",
+  "contribution": "Add a C11 read-only diagnostic/conformance profile for HYR replay bytes with fixed-width parsing, checked size bounds, exact error classes and no duplicate ownership of the authoritative codec.",
   "deliverables": [
-    "docs/HYR_ZIG_CPU_MEASUREMENT_PROFILE_V1.md"
+    "docs/HYR_REPLAY_C_ABI_CONFORMANCE_V1.md"
   ],
-  "evidence": "GitHub commit a98c159000d6ec5f05aa122001a2c1e32010be9c adds docs/HYR_ZIG_CPU_MEASUREMENT_PROFILE_V1.md on the repository default branch. This repository-specific artifact is in place; cross-repository Zig CI and final package verification remain pending.",
+  "evidence": "Artifact commit 1a9a40836b22190fe520468963df4ae401947554 adds docs/HYR_REPLAY_C_ABI_CONFORMANCE_V1.md on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
   "status": "implemented"
 }
