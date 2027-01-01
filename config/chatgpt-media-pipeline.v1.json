@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project": "Pytyliki",
+  "role": "Hardware-evidence visualizer for processor and memory workbench content",
+  "asset_domains": [
+    "CPU topology, instruction-set capability and memory architecture diagrams",
+    "Benchmark and measurement visualizations with explicit units and host/compiler context",
+    "Read-only source diagnostics and bounded memory experiments"
+  ],
+  "visual_identity": "precise instrument-panel graphics; restrained technical palette; high-contrast labels",
+  "continuity_locks": [
+    "Never invent a benchmark value, hardware capability, CPU model or measurement.",
+    "Show units, host, compiler, build mode and workload identity wherever a metric is displayed.",
+    "Keep inspection/read-only actions visually distinct from execution or host administration."
+  ],
+  "quality_gates": [
+    "All values in charts must come from a recorded measurement or be visibly marked as illustrative.",
+    "Text, axes and units remain readable at the target canvas size.",
+    "A generated diagram is not presented as a captured runtime screen or verified benchmark."
+  ],
+  "generation": {
+    "gif": {
+      "default_duration_seconds": 4,
+      "max_duration_seconds": 8,
+      "default_fps": 12,
+      "default_aspect_ratio": "1:1",
+      "aspect_ratios": [
+        "1:1",
+        "4:5",
+        "9:16",
+        "16:9"
+      ]
+    },
+    "video": {
+      "default_duration_seconds": 30,
+      "max_duration_seconds": 180,
+      "default_fps": 24,
+      "default_aspect_ratio": "16:9",
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:5",
+        "21:9"
+      ]
+    }
+  },
+  "limits": {
+    "max_frames": 2400,
+    "max_dimension": 4096,
+    "max_output_bytes": 1073741824
+  }
+}
