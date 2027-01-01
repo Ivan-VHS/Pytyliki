@@ -1,0 +1,105 @@
+{
+  "schema": "ivhs.sovereign-roadmap.binding.v1",
+  "roadmap_id": "ivhs.sovereign-roadmap",
+  "roadmap_version": "2027.1",
+  "canonical": {
+    "repository": "Ivan-VHS/Reaper",
+    "markdown": "SOVEREIGN-ROADMAP.md",
+    "machine_contract": "sovereign-roadmap.v1.json",
+    "url": "https://github.com/Ivan-VHS/Reaper/blob/main/sovereign-roadmap.v1.json"
+  },
+  "repository": {
+    "id": "pytyliki",
+    "name": "Pytyliki",
+    "full_name": "Ivan-VHS/Pytyliki",
+    "role": "C11 processor and systems workbench",
+    "focus": "Read-only hardware discovery, bounded CPU/memory workloads, source inspection and native interfaces.",
+    "first_work": "PYT-001"
+  },
+  "constraints": [
+    "Keep hardware discovery read-only by default.",
+    "Use bounded inputs, memory, execution and output.",
+    "Keep the project a C11 systems workbench; do not introduce a competing general-purpose language authority.",
+    "Separate host fake-provider tests from real-hardware evidence."
+  ],
+  "phase_order": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+  ],
+  "task_source": "canonical.tasks filtered by owner == repository.id",
+  "tasks": [
+    {
+      "id": "PYT-001",
+      "owner": "pytyliki",
+      "phase": "S3",
+      "title": "Verify C11 read-only CPU and memory discovery",
+      "dependencies": [],
+      "acceptance": "host fake-provider tests and explicit unsupported hardware report",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "PYT-002",
+      "owner": "pytyliki",
+      "phase": "S3",
+      "title": "Harden bounded readers, arenas, checkpoints and malformed-input handling",
+      "dependencies": [
+        "PYT-001"
+      ],
+      "acceptance": "overflow, boundary, fuzz and no-source-mutation tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "PYT-003",
+      "owner": "pytyliki",
+      "phase": "S3",
+      "title": "Close .ptl target profile, layout evaluator and x86_64 ELF relocatable output",
+      "dependencies": [
+        "RPR-001",
+        "PYT-002"
+      ],
+      "acceptance": "reproducible ELF section/symbol/relocation and ABI fixtures",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "PYT-004",
+      "owner": "pytyliki",
+      "phase": "S2",
+      "title": "Emit versioned hardware measurement evidence for DAK/OPlague consumers",
+      "dependencies": [
+        "PYT-001",
+        "PYT-002"
+      ],
+      "acceptance": "provenanced bounded evidence fixture; no privileged machine writes",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    }
+  ]
+}
