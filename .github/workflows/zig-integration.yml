@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 jobs:
-  src/zig:
+  zig:
     name: Zig 0.17.1 / format, tests, archive
     runs-on: ubuntu-latest
     steps:
