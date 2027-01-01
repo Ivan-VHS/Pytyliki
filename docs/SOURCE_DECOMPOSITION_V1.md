@@ -1,50 +1,56 @@
-# Pytyliki source decomposition v1
+# Pytyliki source decomposition v2
 
-**Status:** six-group native C11 core compilation split implemented; bounded memory extracted as a standalone static leaf; public core and ABI contracts preserved.  
-**Scope:** foundations, processor, compute, measurement, flow/runtime and evolution modules.
+**Status:** seven-owner C11 core compilation split; duplicate translation-unit ownership gate added; audio-owned code removed from Pytyliki.  
+**Compatibility:** `pytyliki_core` remains the public aggregate and `pytyliki_ffi` remains the versioned native boundary.
 
-## 1. Native build modules
+## 1. Core ownership groups
 
-The broad `pytyliki_core` source list is now compiled through six independent CMake OBJECT targets:
+| CMake OBJECT target | Canonical responsibility | Selected owner notes |
+|---|---|---|
+| `pytyliki_foundation_objects` | embedded boundary, low-level contracts, native foundations, core buffers and error implementation | `src/errors.c` is owned here only. |
+| `pytyliki_processor_objects` | processor API, facade, catalog, CPU suite and hardware rules | Processor discovery and capability evidence have one owner. |
+| `pytyliki_compute_objects` | compute operations, metric geometry/registry and accelerator/system kernels | No audio render-profile source is part of this group. |
+| `pytyliki_measurement_objects` | measurement engine | Owns measurement mechanics, not domain-specific audio workloads. |
+| `pytyliki_flow_runtime_objects` | backend runtime, flow contract, PFL dependency, pipeline/policy, transactions, snapshots, arrays and workframes | One bounded local runtime contract. |
+| `pytyliki_evolution_objects` | improvement/evolution, APSIA, syntax, Berry, MTTE, Ironclad, Forge66, Trimatrix and linguistic systems | `src/godra.c` and `src/hmga_v3.c` are owned here only. |
+| `pytyliki_native_contract_objects` | ABI layout, evidence, integrity, hardware resources, processor control/evidence/topology and native platform contracts | Must not recompile foundation or evolution source files. |
 
-| Object target | Owned responsibility |
-|---|---|
-| `pytyliki_foundation_objects` | embedded kernel boundary, low-level contracts, native frameworks, core buffers and embedded support |
-| `pytyliki_processor_objects` | processor, processor catalog, CPU suite and hardware rules |
-| `pytyliki_compute_objects` | compute operations, metric geometry/registry, accelerator systems, QCS, atomic quantum and three-medium kernels |
-| `pytyliki_measurement_objects` | benchmark statistics/regression, TRACE records and budget measurements |
-| `pytyliki_flow_runtime_objects` | flow contracts, PFL dependency graph, pipeline/policy, transactions, snapshot store, system arrays and workframes |
-| `pytyliki_evolution_objects` | improvement/evolution, APSIA, syntax, Berry, MTTE, Ironclad, Forge66, Trimatrix, architecture atlas, self-product and linguistic systems |
+## 2. Single-source ownership gate
 
-`pytyliki_memory` is a standalone C11 static leaf owning typed views, checked slices, arenas, checkpoints and fixed-block pools; its focused test and example link directly to it. `pytyliki_core` publicly links this leaf and remains the compatibility aggregate. Existing independently linkable `pytyliki_division`, `pytyliki_locale_tag`, `pytyliki_audio_dsp` and `pytyliki_ffi` targets remain intact. The FFI continues to depend on the aggregate core; offline audio DSP remains outside the general-purpose core and FFI.
+The root `CMakeLists.txt` enumerates the seven OBJECT groups and resolves every registered source path. If a C file appears in more than one group, configuration stops with a fatal error naming the path and conflicting group.
 
-## 2. Why OBJECT targets first
+The first audit found repeated ownership of:
 
-This separates compilation ownership and provides a direct path to module-local tests without guessing cross-module symbol dependencies. It deliberately preserves the existing archive/link surface. A later conversion to separate static libraries requires an include/symbol graph, direct dependent tests and a verified acyclic link graph.
+- `src/errors.c` — retained in the foundation group only;
+- `src/godra.c` — retained in the evolution group only;
+- `src/hmga_v3.c` — retained in the evolution group only.
 
-## 3. Dependency direction
+The native-contract group no longer compiles those translation units. This is an ownership correction, not a rewrite of their algorithms or public APIs.
 
-```text
-leaf contracts: division / locale / memory
-          |
-          v
-processor + compute + measurement + flow/runtime + evolution
-          |
-          v
-pytyliki_core compatibility aggregate
-          |
-          v
-CLI / Win32 GUI / versioned FFI
+## 3. Independent leaves and compatibility
 
-pytyliki_memory     (independent C11 memory contract)
+The memory leaf owns typed views, checked slices, arenas, checkpoints and fixed-block pools. Other narrow native leaves retain their existing boundaries (division, locale tags, QCS, exact/numeric helpers, trace, budget, self-product, architecture catalogue, software compute and offline tensor).
 
-pytyliki_audio_dsp  (independent offline analysis library)
-```
+`pytyliki_core` aggregates the core OBJECT groups and publicly links required leaves to preserve the established consumer link contract. `pytyliki_ffi` depends on the aggregate core and preserves the versioned C ABI. Further conversion of OBJECT groups into independent static libraries requires include/symbol graph evidence, direct module tests and a verified acyclic link graph.
 
-The diagram shows build ownership, not an assertion that all runtime calls flow through every listed layer. Hardware discovery and source inspection remain read-only. Reaper requests native work through explicit versioned contracts.
+## 4. Audio ownership retirement
 
-## 4. Acceptance gates
+Audio-specific render-profile and workload-budget code was removed from Pytyliki:
 
-The memory leaf is independently compiled and its focused regression executable/example link directly to it. Each further static-library extraction must pass standalone compilation, direct unit tests, full workstation CTest, FFI/ABI tests, sanitizer builds and clean-checkout builds. Preserve C11 ABI layout, numeric precision, ordering, bounded memory behavior and caller-owned-buffer rules. Do not add Python product logic or a second runtime.
+- `src/audio_render_profile.c/.h`;
+- `src/audio_workload_budget.c/.h`;
+- their dedicated CTest source files;
+- their CMake core-source and test registrations.
 
-**This increment preserves the public core and ABI. It does not claim that all object groups are already independently linkable or that the Python compatibility/support tools have been retired.**
+Audio production, sample generation, DSP, audio render planning and audio workload policy belong to **VentuSample**. Pytyliki may publish generic CPU/memory capability evidence through its normal measurement contracts, but it must not own audio-specific policy or an audio engine.
+
+## 5. Verification gates
+
+- Configure the exact PR checkout with `cmake -S . -B build -DBUILD_TESTING=ON`; the unique-source-owner gate must pass.
+- Build the native aggregate and FFI with the repository's supported compiler matrix.
+- Run the full configured CTest suite, including the native leaves.
+- Run sanitizer configuration for supported GCC/Clang builds.
+- Verify ABI layout and diagnostics compatibility for existing consumers.
+- Do not claim that Python compatibility/support tools, every backend or all native submodules have been retired merely because the core object split succeeds.
+
+The public aggregate remains in place until each independently extracted replacement passes direct tests and downstream integration checks.
