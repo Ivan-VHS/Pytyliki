@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "desktop"))
+from layout_geometry import landscape_geometry
 
 
 def read_json(path: Path) -> dict:
@@ -43,6 +46,14 @@ class UiLayout16x9And8KTests(unittest.TestCase):
         self.assertTrue(any("7680x4320" in gate for gate in layout["quality_gates"]))
 
     def test_geometry_helpers_are_opt_in_and_scroll_safe(self):
+        for width, height in ((1920, 1080), (3840, 2160), (1366, 768), (768, 1024), (390, 844)):
+            with self.subTest(screen=(width, height)):
+                window_width, window_height = landscape_geometry(width, height)
+                self.assertEqual(window_width * 9, window_height * 16)
+                self.assertLessEqual(window_width, int(width * 0.94))
+                self.assertLessEqual(window_height, int(height * 0.90))
+        with self.assertRaises(ValueError):
+            landscape_geometry(0, 1080)
         css = (ROOT / "design-system" / "ui-resolution-layout-v2.css").read_text(encoding="utf-8")
         for selector in (".ui-16x9-workspace", ".ui-workspace-scroll", ".ui-modal-surface", ".ui-workspace-grid"):
             with self.subTest(selector=selector):
@@ -95,7 +106,8 @@ class UiLayout16x9And8KTests(unittest.TestCase):
         pytyliki = ROOT / "desktop" / "pytyliki_desktop.py"
         if pytyliki.is_file():
             source = pytyliki.read_text(encoding="utf-8")
-            self.assertIn("self.aspect(16, 9, 16, 9)", source)
+            self.assertIn("landscape_geometry", source)
+            self.assertIn('self.geometry(f"{width}x{height}")', source)
             self.assertIn("DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2", source)
 
         kaskad = ROOT / "desktop" / "kaskad_desktop.py"
