@@ -1,0 +1,31 @@
+name: CROWN FOUR content bundle policy
+
+on:
+  push:
+    branches:
+      - feat/crown-four-mini-game-2027-01
+    paths:
+      - 'tools/validate_crown_four_bundle.py'
+      - 'tests/test_crown_four_bundle.py'
+      - '.github/workflows/crown-four-bundle.yml'
+  pull_request:
+    paths:
+      - 'tools/validate_crown_four_bundle.py'
+      - 'tests/test_crown_four_bundle.py'
+      - '.github/workflows/crown-four-bundle.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run offline package safety tests
+        run: python -m unittest discover -s tests -p 'test_crown_four_bundle.py' -v
