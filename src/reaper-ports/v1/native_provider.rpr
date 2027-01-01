@@ -2,7 +2,7 @@
 # Build the pytyliki_ffi target from scripts/CMakeLists.txt.
 # Pass an explicit trusted shared-library path and run with --allow-native-ffi.
 
-export craft pytyliki_provider_open(library_path) {
+export craft provider_open(library_path) {
     make library := ffi_open(library_path)
     make abi_check := ffi_bind(library, "pytyliki_reaper_abi_compatible_v1", "u32", "u32")
     make dot2 := ffi_bind(library, "pytyliki_reaper_dot2_v1", "f64", "f64,f64,f64,f64")
@@ -18,7 +18,7 @@ export craft pytyliki_provider_open(library_path) {
 }
 
 # Stable common shape: provider.call(operation, positional_arguments).
-export craft pytyliki_provider_call(provider, operation, arguments) {
+export craft provider_call(provider, operation, arguments) {
     when kind(arguments) != "list" {
         yield ["ERR", "PYTYRE-ABI-0002", "arguments must be a list"]
     }
@@ -45,7 +45,7 @@ export craft pytyliki_provider_call(provider, operation, arguments) {
     yield ["ERR", "PYTYRE-ABI-0008", "unknown Pytyliki provider operation"]
 }
 
-export craft pytyliki_provider_close(provider) {
+export craft provider_close(provider) {
     ffi_close(provider[1])
     yield ["OK"]
 }
