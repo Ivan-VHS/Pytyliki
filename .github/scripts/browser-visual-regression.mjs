@@ -13,6 +13,7 @@ const ROUTES = [
 ];
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 1000 },
+  { name: "8k-uhd", width: 2560, height: 1440 },
   { name: "mobile", width: 390, height: 844 }
 ];
 const EIGHT_K_VIEWPORT = {
@@ -128,7 +129,7 @@ async function capture(browser, origin, route, viewport, side) {
 
     const metrics = await page.evaluate(() => {
       const width = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0);
-      return { title: document.title, width, viewport: innerWidth, overflow: width > innerWidth + 1 };
+      return { title: document.title, width, viewport: innerWidth, devicePixelRatio: window.devicePixelRatio, overflow: width > innerWidth + 1 };
     });
 
     await page.addScriptTag({ path: AXE });
