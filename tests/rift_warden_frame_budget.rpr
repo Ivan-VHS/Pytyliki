@@ -1,0 +1,20 @@
+import "../policy/rift_warden/frame_budget.rpr" as timing
+
+make profile := [60, 16667, 8, 240, 250000]
+assert(timing["rift_py_frame_profile_valid"](profile), "60 Hz bounded profile is valid")
+assert(not timing["rift_py_frame_profile_valid"]([120, 8333, 8, 240, 250000]),
+    "unsupported fixed tick rate is rejected")
+assert(timing["rift_py_frame_budget_status"](16000, profile) == "within-budget",
+    "frame time inside budget is classified")
+assert(timing["rift_py_frame_budget_status"](25000, profile) == "single-overrun",
+    "one missed frame budget is visible")
+assert(timing["rift_py_frame_budget_status"](40000, profile) == "over-budget",
+    "sustained overrun is visible")
+
+make pending := ["rift-warden.frame-evidence.v1", "not-measured", 0, 0, 0, 0, "none"]
+assert(timing["rift_py_timing_evidence_valid"](pending),
+    "unmeasured hardware evidence remains explicitly empty")
+make forged_empty := ["rift-warden.frame-evidence.v1", "not-measured", 0, 15000, 16000, 300, "none"]
+assert(not timing["rift_py_timing_evidence_valid"](forged_empty),
+    "unmeasured records cannot carry invented timing values")
+emit "RIFT_WARDEN_PYTYLIKI_TIMING:PASS"
