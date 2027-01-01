@@ -108,7 +108,7 @@ pytyliki_add_core_module(pytyliki_processor_objects
     src/processor_catalog.c
     src/cpu_suite.c
     src/hw_rules.c
-    src/hw_syntax.c
+    src/hardware_syntax.c
 )
 target_include_directories(pytyliki_processor_objects PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -349,12 +349,13 @@ install(TARGETS
     pytyliki_vhs_ir
     pytyliki_json_output
     pytyliki_project_path_policy
+    pytyliki_x86_64_mmu_contract
     pytyliki_offline_tensor
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )
-install(FILES src/softgpu.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/theory_evidence.h src/offline_tensor.h DESTINATION include/pytyliki)
+install(FILES src/softgpu.h src/sasv_evaluator.h src/preservation_manifest.h src/interop.h src/embedded.h src/division.h src/qcs.h src/self_product.h src/trace.h src/three_medium.h src/atomic_quantum.h src/budget.h src/backend_runtime.h src/runtime_transaction.h src/snapshot_store.h src/k3.h src/vhs_language_host.h src/vhs_ir_verify.h src/json_output.h src/project_path_policy.h src/x86_64_mmu_contract.h src/theory_evidence.h src/offline_tensor.h DESTINATION include/pytyliki)
 if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
@@ -439,6 +440,14 @@ if(BUILD_TESTING)
   add_executable(pytyliki-softgpu-tests tests/test_softgpu.c)
   target_link_libraries(pytyliki-softgpu-tests PRIVATE pytyliki_softgpu)
   add_test(NAME pytyliki-softgpu-v1 COMMAND pytyliki-softgpu-tests)
+
+  add_executable(pytyliki-x86-64-mmu-contract-tests
+    tests/test_x86_64_mmu_contract.c
+  )
+  target_link_libraries(pytyliki-x86-64-mmu-contract-tests PRIVATE
+    pytyliki_x86_64_mmu_contract
+  )
+  add_test(NAME x86-64-mmu-contract-v1 COMMAND pytyliki-x86-64-mmu-contract-tests)
 
   add_executable(pytyliki-project-path-policy-tests tests/test_project_path_policy.c)
   target_link_libraries(pytyliki-project-path-policy-tests PRIVATE pytyliki_project_path_policy)

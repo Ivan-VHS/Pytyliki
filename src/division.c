@@ -83,6 +83,12 @@ int pl_partition_plan_range(const pl_partition_plan *plan, uint64_t index,
         return -1;
     }
 
+    /* Keep every derived range value unsigned and wide enough for item_count. */
+    uint64_t base_offset;
+    uint64_t extra_offset;
+    uint64_t computed_offset;
+    uint64_t computed_count;
+
     if (index != 0u && plan->base_count > UINT64_MAX / index) {
         return -1;
     }
