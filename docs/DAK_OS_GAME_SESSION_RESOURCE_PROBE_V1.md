@@ -16,7 +16,7 @@ A usage sample is bound to `session_id`, `session_generation`, `authority_epoch`
 - CPU consumption: microseconds per 60 Hz simulation tick;
 - worker count: active engine workers.
 
-The v1 observation ceilings match DAK's lease contract: 1 GiB memory, 128 MiB surface memory, 16,666 microseconds CPU per tick and 16 workers. A reading above a ceiling is evidence for the trusted host to enforce its own policy; it is not a command to Pytyliki to kill or modify the process.
+The DAK v1 policy thresholds are 1 GiB resident memory, 128 MiB surface memory, 16,666 microseconds CPU per tick and 16 workers. The telemetry schema deliberately allows observations above those thresholds so over-budget use remains measurable instead of being clipped by validation. A reading above a threshold is evidence for the trusted host to enforce its own policy; it is not a command to Pytyliki to kill or modify the process.
 
 ## Trust boundary
 
