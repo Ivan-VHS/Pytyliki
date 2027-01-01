@@ -1,0 +1,50 @@
+{
+  "schema": "ivhs.chatgpt-motion-profile.v1",
+  "profile_version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "product_role": "hardware_workbench_demo",
+  "purpose": "Create accurate motion explainers and product demos for CPU/memory discovery, bounded workloads and static diagnostics.",
+  "handoff": {
+    "generation_surface": "ChatGPT user interface",
+    "invocation": "manual_copy_paste_and_manual_download",
+    "direct_api_assumed": false,
+    "credentials": "never stored in repository"
+  },
+  "motion_outputs": {
+    "gif": "short UI interaction and workflow loops (4–8 seconds)",
+    "video": "technical explainers and product demos (15–45 seconds)"
+  },
+  "visual_direction": {
+    "style": "precise technical motion graphics, restrained dark workbench UI, clean labels, real hardware silhouettes",
+    "palette": [
+      "graphite",
+      "white",
+      "signal yellow"
+    ],
+    "continuity_invariants": [
+      "Use only UI states and hardware fields present in the project.",
+      "Benchmark values, CPU names, memory sizes and instruction-set support must come from actual recorded output.",
+      "Mark simulated or illustrative hardware visuals as illustrative; never imply a synthetic result is a real measurement."
+    ],
+    "exclusions": [
+      "fabricated benchmark values",
+      "fake hardware identifiers",
+      "unsupported CPU features",
+      "invented performance rankings",
+      "fake test or diagnostic success"
+    ]
+  },
+  "quality_gates": [
+    "source_reference_attached",
+    "factual_claims_verified",
+    "text_and_numbers_legible",
+    "identity_and_layout_stable",
+    "no_flicker_or_unintended_motion",
+    "rights_and_provenance_recorded"
+  ],
+  "integration": {
+    "canonical_prompt_pack": "prompts/CHATGPT_GIF_VIDEO_PROMPTS.md",
+    "workflow_doc": "docs/CHATGPT_GIF_VIDEO_WORKFLOW.md",
+    "evidence_owner": "Pytyliki"
+  }
+}
